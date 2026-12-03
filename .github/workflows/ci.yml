@@ -36,6 +36,7 @@ jobs:
       - run: grep -Fq 'CREATE TRIGGER "AuditEvent_no_delete"' prisma/migrations/20261203220000_sqlite_mvp/migration.sql
       - run: grep -Fq 'DELETE FROM "AdminSession"' prisma/migrations/20261204200000_admin_auth/migration.sql
       - run: grep -Fq 'CREATE TRIGGER "AdminSession_token_insert"' prisma/migrations/20261204200000_admin_auth/migration.sql
+      - run: grep -Fq 'CREATE TRIGGER "AdminSession_delete_audit"' prisma/migrations/20261204200000_admin_auth/migration.sql
       - run: npm run db:deploy
       - run: npm run db:check-drift
       - run: npm run typecheck

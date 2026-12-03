@@ -160,19 +160,6 @@ export function createAuthOptions({
             },
           });
         },
-        delete: {
-          after: async (session: { userId: string; id: string }) => {
-            await prisma.auditEvent.create({
-              data: {
-                actorType: "ADMIN",
-                actorAdminId: session.userId,
-                action: "ADMIN_SESSION_REVOKED",
-                targetType: "AdminSession",
-                targetId: session.id,
-              },
-            });
-          },
-        },
       },
     },
   };
