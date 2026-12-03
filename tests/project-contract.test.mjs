@@ -45,3 +45,20 @@ test("committed npm lockfile matches the package manifest", async () => {
   assert.deepEqual(lock.packages[""].dependencies, manifest.dependencies);
   assert.deepEqual(lock.packages[""].devDependencies, manifest.devDependencies);
 });
+
+test("Prisma packages are aligned to the supported version", async () => {
+  const manifest = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
+  assert.equal(manifest.dependencies["@prisma/client"], "7.10.1");
+  assert.equal(manifest.dependencies["@prisma/adapter-pg"], "7.10.1");
+  assert.equal(manifest.devDependencies.prisma, "7.10.1");
+  assert.equal(manifest.overrides["@prisma/config"].effect, "3.22.1");
+});
+
+test("Prisma 7 uses config-owned connection settings and generated client output", async () => {
+  const schema = await readFile(join(root, "prisma", "schema.prisma"), "utf8");
+  const config = await readFile(join(root, "prisma.config.ts"), "utf8");
+  assert.match(schema, /provider = "prisma-client"/);
+  assert.match(schema, /output\s*= "\.\.\/src\/generated\/prisma"/);
+  assert.doesNotMatch(schema, /directUrl\s*=/);
+  assert.match(config, /env\("DIRECT_URL"\)/);
+});

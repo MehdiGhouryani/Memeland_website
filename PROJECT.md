@@ -5,7 +5,7 @@
 **Repository:** https://github.com/MehdiGhouryani/Memeland_website  
 **Default branch:** main  
 **Product:** Independent, English-first digital-asset research website  
-**Current phase:** Foundation hardening  
+**Current phase:** Phase 1 — Prisma 7 and data-model readiness  
 **Verified status:** Initial Next.js app and public page shells exist. GitHub Actions run 47111999220 passed on commit `accc4e8` (install, Prisma generate, typecheck, lint, tests, production build). No production deployment, live database, admin authentication, or bot integration exists.
 
 ## 1. Product outcome
@@ -377,4 +377,4 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** Phase 1 begins with a controlled migration from unsupported Prisma 6 to a maintained stable Prisma 7 release, including ESM/config/generator/driver-adapter changes and resolution of the full npm audit findings. Validate Prisma generation, schema validation, lint, typecheck, tests, and production build; do not provision PostgreSQL or create migrations until the full audit is clean. Preserve the i18n/RTL contract. Do not start CMS/database feature implementation yet.
+**Next task:** finish the Prisma 7 migration on `phase1/prisma7-foundation`, verify the full audit and CI, then review the existing data model before selecting/provisioning PostgreSQL. Do not create migrations until the Prisma toolchain and schema pass review. Preserve the i18n/RTL contract.
