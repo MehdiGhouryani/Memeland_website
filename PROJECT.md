@@ -238,7 +238,7 @@ Dedicated authenticated, versioned HTTPS API; allowlisted read-only fields; expl
 
 ## 5. Data and security
 
-- Roles: OWNER, EDITOR, ANALYST. Enforce authorization on every server action/route, not just UI visibility.
+- Roles: OWNER, EDITOR, ANALYST. A deny-by-default permission matrix and server guard are implemented; wire them into every route, server action, DAL operation and object/workflow check before enabling writes.
 - Admin sessions: secure HttpOnly/SameSite cookies, rotation/revocation, strong password hashing, login throttling.
 - Audit authentication, role changes, edits, publication, approvals, and imports.
 - Public content queries filter published/approved records at the data-access layer.
@@ -249,12 +249,20 @@ Dedicated authenticated, versioned HTTPS API; allowlisted read-only fields; expl
 - SQLite exports use the Online Backup API, AES-256-GCM authentication/encryption, a separately stored 32-byte key, no-overwrite publication, and restore-to-new-file verification. The local utility does not itself schedule or upload off-instance backups.
 - Security verification baseline: OWASP ASVS 5.0 — https://asvs.owasp.org/
 
+### Initial server-side role policy
+
+- **OWNER:** full editorial, project, performance, admin-account, audit and platform-settings access.
+- **EDITOR:** read private article/project drafts; create, update and submit them for review. Cannot approve, publish, archive, view/change performance records, manage admins, or read the audit log.
+- **ANALYST:** same draft/review-submission access for articles/projects, plus read/create/update/submit performance records. Cannot approve, publish, revoke performance records, manage admins, or read the audit log.
+- **Approval/publishing:** OWNER-only at this stage. A future multi-person editorial policy may narrow this further; authorship must not be treated as approval.
+- The current src/modules/identity/permissions.ts guard is coarse-grained only. It does not prove record ownership, editorial state transitions, or reviewer/author separation. Those checks must be enforced inside the trusted service/DAL after session verification, not inferred from UI state.
+
 ### Security engineering baseline
 
 - Target **OWASP ASVS 5.0 Level 2** for the public site and especially the privileged admin surface; document exceptions rather than claiming blanket compliance.
 - Threat-model each new trust boundary/high-impact workflow: assets, actors, entry points, abuse cases, mitigations and security tests.
 - Centralize session verification and authorization close to protected data. Enforce least privilege, default-deny and object/operation-level permissions.
-- Use a maintained password-hashing algorithm and reviewed parameters; prefer a maintained authentication/session library over custom cryptography.
+- Use a maintained password-hashing algorithm and reviewed parameters; prefer a maintained authentication/session library over custom cryptography. Better Auth 1.7.29 is the current candidate: official docs show Prisma 7 and SQLite adapter support, but exact model mapping, first-owner provisioning, account deactivation and revocation behavior must pass repository integration tests before adoption.
 - Use HttpOnly, Secure-in-production, SameSite cookies; rotate/revoke sessions; throttle login and sensitive actions; consider MFA/re-authentication for high-impact actions.
 - Prevent injection with parameterized queries; sanitize rich content; apply restrictive CSP and secure headers; validate upload type/size/storage policy if uploads are introduced.
 - Protect state-changing endpoints against CSRF and origin/host confusion; keep allowed origins narrow. Verify webhook signatures and replay windows if introduced.
@@ -264,7 +272,7 @@ Dedicated authenticated, versioned HTTPS API; allowlisted read-only fields; expl
 - Record security events (authentication, denied access, permission changes, publication, approval, revocation and imports) separately from diagnostics. Protect audit integrity/retention; never log secrets.
 - Verify backups with restore drills, migrations with recovery plans and incident response with a runbook before launch.
 
-**Security references:** OWASP ASVS 5.0 — https://asvs.owasp.org/ ; OWASP Next.js Security Cheat Sheet — https://cheatsheetseries.owasp.org/cheatsheets/Nextjs_Security_Cheat_Sheet.html ; Next.js Data Security — https://nextjs.org/docs/app/guides/data-security ; Next.js Authentication — https://nextjs.org/docs/app/guides/authentication ; NIST SSDF — https://csrc.nist.gov/pubs/sp/800/218/final .
+**Security references:** OWASP ASVS 5.0 — https://asvs.owasp.org/ ; OWASP Next.js Security Cheat Sheet — https://cheatsheetseries.owasp.org/cheatsheets/Nextjs_Security_Cheat_Sheet.html ; Next.js Data Security — https://nextjs.org/docs/app/guides/data-security ; Next.js Authentication — https://nextjs.org/docs/app/guides/authentication ; Better Auth database — https://better-auth.com/docs/concepts/database ; Better Auth Prisma adapter — https://better-auth.com/docs/adapters/prisma ; NIST SSDF — https://csrc.nist.gov/pubs/sp/800/218/final .
 
 ### Rich-text document contract — V1
 
@@ -546,7 +554,7 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 
 **Explicitly post-MVP:** Persian content launch (architecture readiness is required now), public user accounts, subscriptions/payments, live market feeds, exchange/trading features, and all bot synchronization. Bot work requires a separate approval and security/data-contract review.
 
-**Current execution position:** Phase 1. PR #15 (`5f4271b`) keeps the SQLite MVP runtime; PR #16 adds AES-256-GCM encrypted Online Backup API exports, validated restore-to-new-file and migration-backed failure/restore tests. The next slice adds the versioned V1 rich-text contract and fail-closed React renderer; endpoint, admin-auth and public-route integration remain pending. No production host or persistent disk is provisioned, and off-instance scheduling/storage plus a production recovery drill remain pending. No PostgreSQL or bot data was imported.
+**Current execution position:** Phase 5 foundation work is in progress. PR #15 (`5f4271b`) keeps the SQLite MVP runtime; PR #16 (`621e881`) adds AES-256-GCM encrypted Online Backup API exports and validated restore-to-new-file tests; PR #17 (`9b0d3e9`) adds the V1 rich-text contract and fail-closed React renderer. The current RBAC slice defines a deny-by-default OWNER/EDITOR/ANALYST policy and a server guard, but does not yet wire it to routes or data operations. Auth provider/model integration, owner provisioning, session lifecycle, login throttling, audit events and public-route integration remain pending. No production host or persistent disk is provisioned, and off-instance scheduling/storage plus a production recovery drill remain pending. No PostgreSQL or bot data was imported.
 
 **Next task:** secure admin authentication/session lifecycle/RBAC with a maintained library, deny-by-default authorization and negative tests; only then wire V1 rich-text validation into write endpoints and connect public detail routes to the published-only DAL. In parallel, choose a single-instance Node.js host with persistent EU storage so encrypted backups can be scheduled off-instance and a provider-level recovery drill can be run. Do not use ephemeral/serverless filesystem for this database or share the bot database. No draft or unapproved data may become public.
 
@@ -561,4 +569,4 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** implement secure admin authentication/session lifecycle/RBAC with a maintained approach and test every protected trust boundary. Then connect V1 rich-text validation to authenticated write endpoints and public detail routes to the published-only DAL. Select the persistent EU host before adding an off-instance backup schedule and production restore drill. Keep publication-aware sitemap/metadata/IndexNow tied to the approved CMS lifecycle. Preserve the i18n/RTL contract and never expose drafts or unapproved records.
+**Next task:** evaluate and integrate the maintained auth provider against the existing AdminUser/SQLite model, including initial OWNER provisioning with public sign-up disabled, session expiry/revocation, database-backed login throttling, active-account checks and server-enforced RBAC. Add negative tests before enabling any write endpoint. Then wire V1 rich-text validation into authenticated writes and connect public detail routes to the published-only DAL. Select the persistent EU host before adding an off-instance backup schedule and production restore drill. Keep publication-aware sitemap/metadata/IndexNow tied to the approved CMS lifecycle. Preserve the i18n/RTL contract and never expose drafts or unapproved records.
