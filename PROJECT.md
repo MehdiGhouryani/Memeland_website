@@ -6,7 +6,7 @@
 **Default branch:** main  
 **Product:** Independent, English-first digital-asset research website  
 **Current phase:** Phase 1 — Prisma 7 and data-model readiness  
-**Verified status:** Architecture/security contract and configuration-boundary hardening are merged. PR #3 CI run `47118701300` passed all checks; main commit `254577a` has its post-merge CI running. No production deployment, live database, admin authentication, or bot integration exists.
+**Verified status:** Architecture/security contract and server-only configuration boundary are merged. Main commit `9ee853f` passed CI run `47118889498` (install, full dependency audit, Prisma validation/generation, typecheck, lint, tests and production build). SEO/GEO/AEO foundation is in review on `seo/geo-aeo-foundation`. No production deployment, live database, admin authentication, or bot integration exists.
 
 ## 1. Product outcome
 
@@ -78,6 +78,37 @@ Adapt the principles; keep MEMELAND's own identity. Do not copy layouts, text, a
 
 ### Content integrity
 Every research item needs author/reviewer, publication/update date, source references, scope, and risk/limitation language. Track-record reporting must define methodology before showing aggregate results and state rules for open, closed, cancelled, losing, and revised records.
+
+### SEO, GEO and AEO contract
+
+Treat discoverability as a product and architecture concern from the first route and content model. SEO fundamentals also support eligibility for AI search and answer engines; no implementation can guarantee ranking, indexing, grounding or citations.
+
+**Technical discovery and index control**
+- Render the primary page content as meaningful server HTML. Use semantic landmarks, one clear page purpose, descriptive headings, crawlable internal `<a>` links, stable human-readable URLs, mobile-friendly layouts and HTTPS.
+- Give every indexable route a unique title and useful description, a single self-referencing canonical URL, correct language metadata and appropriate Open Graph/social metadata. Do not invent preview images, authors, addresses or social profiles.
+- Maintain one canonical URL per resource. Redirect retired/changed URLs deliberately; do not rely on robots.txt for canonicalization or privacy.
+- Keep crawl permission separate from index permission. Use `noindex` for drafts, previews, empty/thin placeholder sections and future private surfaces; robots.txt controls crawler requests, not access control. Never expose private data on the assumption that a path is disallowed.
+- Generate XML sitemap entries only for canonical, public, approved and indexable URLs. Add `lastmod` only from a real content modification timestamp. Exclude drafts, query variants, redirects, errors, admin and API routes.
+- Structured data must be valid JSON-LD, match visible page content, and describe only verified facts. Use Organization/WebSite globally and Article/Report/Person/BreadcrumbList only on matching pages. Do not add fake reviews, ratings, authors, FAQs or unsupported rich-result properties.
+- Keep important content and links accessible without requiring client-side JavaScript. Ensure images have meaningful alt text when informative, stable crawlable URLs, suitable dimensions and optimized formats.
+- Monitor Core Web Vitals against Google's good thresholds: LCP ≤ 2.5s, INP < 200ms, CLS < 0.1. Measure field data and real pages; do not add caching or dependencies without evidence.
+
+**GEO/AEO content quality**
+- Lead with a clear, direct explanation of the page's actual subject; make the scope, timeframe, definitions, assumptions and key limitations easy to identify.
+- Separate verifiable facts, source data, analysis, opinion and forecasts. Link primary sources near the claims they support; preserve source date/access context and disclose methodology, conflicts and uncertainty.
+- Give every substantive research item stable attribution, qualified author/reviewer identity where verified, first publication date, meaningful modification date and a transparent correction/update history.
+- Prefer original analysis, reproducible methodology, useful comparisons and specific evidence over generic summaries or keyword-driven filler. Use concise headings, useful tables and definitions where they help readers—not mechanical "chunking".
+- AI-assisted drafts and metadata require human fact-checking and editorial approval before publication. Structured data, metadata and image alt text are also factual claims and must be reviewed.
+- Do not create mass-produced low-value pages, fake FAQs, fabricated consensus, keyword stuffing, inauthentic mentions or special AI-only versions of content. Do not add `llms.txt` or similar files as a claimed ranking/citation requirement; follow current platform documentation instead.
+
+**Crawler and distribution policy**
+- Keep Google and Bing discovery available through the general crawler policy. Allow `OAI-SearchBot` for potential ChatGPT Search discovery. Keep `GPTBot` training access as a separate policy decision; the initial implementation blocks it pending explicit owner approval. These controls are not interchangeable.
+- Keep `ChatGPT-User` distinct from automatic search crawlers; do not treat it as an indexing control. Verify that hosting/CDN/WAF rules do not accidentally block legitimate search crawlers.
+- Add Bing IndexNow only when the CMS and publication lifecycle exist. Notify it for genuinely published, updated or deleted canonical URLs; never submit drafts or every page on every deploy. Use a verified domain key and bounded, observable delivery.
+- After domain ownership is verified, configure Google Search Console and Bing Webmaster Tools. Monitor indexing/crawl errors, canonical selection, sitemap processing, structured-data validation, search impressions/clicks, referral sources and editorial content health. Treat AI citation monitoring as observational, not a ranking score.
+
+**Localization**
+- When Persian is launched, each translation must have its own stable locale URL, correct `lang`/`dir`, locale-specific canonical and reciprocal `hreflang` only for real equivalent translations. Never point a Persian canonical to English or advertise a translation that does not exist.
 
 ## 4. Architecture
 
@@ -202,30 +233,24 @@ Add folders only when real code needs them. Do not create planning documents unl
 ## 7. Current implementation status
 
 ### Verified
-- [x] Next.js App Router, React, TypeScript, Tailwind foundation.
-- [x] Initial dark visual direction and homepage shell.
-- [x] Public route shells: Research, Projects, Track Record, About, Contact.
-- [x] Initial Prisma domain schema.
-- [x] Health endpoint and environment example.
-- [x] Baseline security headers.
-- [x] Genuine npm lockfile v3 generated on GitHub Actions and committed as `a7a53f5`; lockfile root dependencies and devDependencies match `package.json`.
-- [x] CI uses deterministic `npm ci`; lockfile/manifest consistency is covered by a Node-native contract test.
-- [x] Prisma CLI, Client, and PostgreSQL adapter upgraded to `7.10.1`; `effect` override `3.22.1` resolves the previous advisories. Full audit reported zero vulnerabilities in run `47115796436`.
-- [x] Prisma 7 schema validation and client generation passed; generated client is written to ignored `src/generated/prisma/`.
-- [x] Full dependency audit clean after Prisma 7.10.1 migration and `effect@3.22.1` override; full `npm audit` reported zero vulnerabilities in final PR run `47116177240`.
-- [x] Final Phase 1 Prisma foundation CI passed on `eed99f6` (run `47116177240`): committed-lockfile `npm ci`, full `npm audit` (zero vulnerabilities), Prisma validation/generation, typecheck, lint, 6 tests, and production build.
+- [x] Next.js App Router, React, TypeScript, Tailwind and responsive public route shells.
+- [x] Node 22 toolchain, committed npm lockfile v3, deterministic `npm ci`, CI quality gates.
+- [x] Prisma 7.10.1 + PostgreSQL adapter; schema validation and client generation.
+- [x] Full dependency audit, typecheck, lint, tests and production build passed on main commit `9ee853f` (CI run `47118889498`).
+- [x] Feature-first modular-monolith and OWASP ASVS 5.0 Level 2 security contracts documented.
+- [x] Server-only environment validation; canonical site origin comes from validated `APP_URL`.
+- [x] Initial repository/schema audit recorded; no production migration or database provisioning.
+- [ ] SEO/GEO/AEO technical baseline is being implemented in branch `seo/geo-aeo-foundation`; not yet merged or CI-verified.
 
 ### Not implemented / not verified
-- [ ] Real PostgreSQL provisioned; migrations generated, reviewed, and applied.
-- [ ] Expand automated tests from repository contracts to domain behavior, data-access rules, publication visibility, and authorization (current six Node-native contract tests pass in CI).
-- [ ] Production-ready error handling, structured/redacted logging, CSP, rate limiting, CSRF, readiness checks and security event monitoring.
-- [ ] Real CMS and secure admin authentication/RBAC.
-- [ ] Real database-backed content; remove all mock editorial content.
-- [ ] Track-record methodology and audited import/approval pipeline.
-- [ ] Per-route SEO, sitemap, robots, structured data, OG images.
-- [ ] Accessibility and responsive visual QA.
-- [ ] Bot adapter and data reconciliation (requires separate approval).
-- [ ] Deployment, domain, backups, restore drill, monitoring, legal review.
+- [ ] PostgreSQL provisioned; reviewed migrations and domain integration tests.
+- [ ] DAL, secure admin authentication/RBAC, CMS and editorial workflows.
+- [ ] Real published articles/projects, author/reviewer profiles and verified organizational details.
+- [ ] Performance provenance, methodology, approval/correction/revocation pipeline.
+- [ ] Dynamic article/project metadata and structured data, media/OG assets, publication-triggered IndexNow.
+- [ ] Full accessibility, responsive, Core Web Vitals and search-console validation.
+- [ ] Production hosting/domain, security operations, backups/restore, monitoring and legal review.
+- [ ] Bot integration; requires separate explicit approval.
 
 ## 8. Decisions and open questions
 
@@ -402,8 +427,8 @@ Acceptance:
 **Goal:** make the public product discoverable, usable, and technically polished.
 
 Scope:
-1. Add per-route metadata, canonical URLs, robots policy, sitemap, structured data where accurate, and social preview metadata.
-2. Ensure drafts/private records are excluded from indexing and sitemap.
+1. Extend the initial SEO baseline to database-backed articles/projects: unique editorial metadata, canonical URLs, Article/Report and BreadcrumbList JSON-LD where accurate, OG image handling, stable redirects, and publication-aware sitemap updates.
+2. Enforce draft/preview/private exclusion from indexing and sitemap at the DAL, route metadata and publication lifecycle boundaries.
 3. Verify semantic HTML, keyboard-only flows, visible focus, contrast, reduced motion, and screen-reader labels.
 4. Run responsive visual QA across representative mobile/tablet/desktop sizes.
 5. Audit bundle size, server/client boundaries, image handling, caching, and Core Web Vitals; optimize measured bottlenecks only.
@@ -443,7 +468,7 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 
 **Explicitly post-MVP:** Persian content launch (architecture readiness is required now), public user accounts, subscriptions/payments, live market feeds, exchange/trading features, and all bot synchronization. Bot work requires a separate approval and security/data-contract review.
 
-**Current execution position:** Phase 1. Architecture/security contract merged as `a64484f`; configuration boundary merged as `254577a`. PR CI runs `47117239354` and `47118701300` passed all jobs, including npm audit, Prisma validation/generation, typecheck, lint, nine tests and production build. Post-merge main CI for `254577a` is pending. Server-only environment parsing and canonical URL centralization are implemented. No production database or migration exists; schema risks must be resolved before provisioning.
+**Current execution position:** Phase 1. Architecture/security and server-only configuration boundaries are merged. Main commit `9ee853f` passed CI run `47118889498`. A focused SEO/GEO/AEO baseline is being added now; it must pass its own CI before merge. No production database or migration exists; schema risks must be resolved before provisioning.
 
 ## 10. Protocol for every future AI session
 
@@ -456,4 +481,4 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** complete the post-merge main CI verification, then design and test the smallest coherent domain-model revision for project history, article review/publication, admin sessions, performance provenance/approval/revocation and audit events. Do not provision PostgreSQL or create migrations until these decisions and their tests are reviewed. Preserve the i18n/RTL contract.
+**Next task:** finish and verify the SEO/GEO/AEO foundation. Then complete the domain-model design for article/project revisions, editorial review/publication, admin sessions, performance provenance/approval/revocation and audit events. Do not provision PostgreSQL or create migrations until the model and its tests are reviewed. Preserve the i18n/RTL contract.
