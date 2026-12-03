@@ -106,6 +106,7 @@ test("site metadata uses the validated canonical application URL", async () => {
 test("public SEO metadata has a canonical origin and safe organization identity", async () => {
   const layout = await readFile(join(root, "src", "app", "layout.tsx"), "utf8");
   const home = await readFile(join(root, "src", "app", "page.tsx"), "utf8");
+  const metadata = await readFile(join(root, "src", "lib", "metadata.ts"), "utf8");
   const jsonLd = await readFile(join(root, "src", "components", "json-ld.tsx"), "utf8");
   assert.ok(layout.includes("metadataBase: new URL(env.APP_URL)"));
   assert.ok(layout.includes("openGraph:"));
@@ -134,8 +135,8 @@ test("sitemap contains only intentionally indexable public pages", async () => {
 test("empty public content sections are not indexed until substantive content exists", async () => {
   for (const route of ["contact", "projects", "research", "track-record"]) {
     const page = await readFile(join(root, "src", "app", route, "page.tsx"), "utf8");
-    assert.ok(page.includes("robots: { index: false, follow: true }"), route);
-    assert.ok(page.includes("canonical:"), route);
+    assert.ok(page.includes("indexable: false"), route);
+    assert.ok(page.includes("createPageMetadata"), route);
   }
   const about = await readFile(join(root, "src", "app", "about", "page.tsx"), "utf8");
   const notFound = await readFile(join(root, "src", "app", "not-found.tsx"), "utf8");
