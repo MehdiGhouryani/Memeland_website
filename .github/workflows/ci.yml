@@ -18,6 +18,8 @@ jobs:
       APP_URL: https://memeland.test
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -43,7 +45,7 @@ jobs:
           git add package-lock.json prisma/migrations/20261203220000_sqlite_mvp/migration.sql
           if ! git diff --cached --quiet; then
             git commit -m "build: commit generated SQLite MVP migration and lockfile"
-            git push origin "HEAD:${GITHUB_HEAD_REF}"
+            git push origin "HEAD:refs/heads/${GITHUB_HEAD_REF}"
           fi
       - uses: actions/upload-artifact@v4
         with:
