@@ -75,6 +75,23 @@ test("Unicode slug and locale contracts validate real values", async () => {
     assert.equal(contracts.contentLocaleSchema.parse("fa"), "fa");
     assert.throws(() => contracts.contentLocaleSchema.parse("ar"));
     assert.deepEqual(
+      contracts.publicContentSlugQuerySchema.parse({
+        locale: "fa",
+        slug: "گزارش-بازار-فارسی",
+      }),
+      { locale: "fa", slug: "گزارش-بازار-فارسی" },
+    );
+    assert.equal(
+      contracts.publicSourceUrlSchema.parse("https://research.example.org/report"),
+      "https://research.example.org/report",
+    );
+    assert.throws(() =>
+      contracts.publicSourceUrlSchema.parse("javascript:alert(1)"),
+    );
+    assert.throws(() =>
+      contracts.publicSourceUrlSchema.parse("https://user:secret@example.org"),
+    );
+    assert.deepEqual(
       contracts.publicContentListQuerySchema.parse({}),
       { locale: "en", page: 1, pageSize: 12 },
     );
