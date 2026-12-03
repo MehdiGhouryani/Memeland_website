@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [main]
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -24,33 +24,17 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm install --package-lock-only --ignore-scripts
       - run: npm ci
       - run: npm audit
       - run: npm run db:validate
       - run: npm run db:generate
-      - run: npx prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script > prisma/migrations/20261203220000_sqlite_mvp/migration.sql
-      - run: cat prisma/sqlite-extras.sql >> prisma/migrations/20261203220000_sqlite_mvp/migration.sql
+      - run: test -s prisma/migrations/20261203220000_sqlite_mvp/migration.sql
+      - run: grep -Fq 'CREATE TABLE "ArticleTranslation"' prisma/migrations/20261203220000_sqlite_mvp/migration.sql
+      - run: grep -Fq 'CREATE TRIGGER "ArticleTranslation_slug_insert"' prisma/migrations/20261203220000_sqlite_mvp/migration.sql
+      - run: grep -Fq 'CREATE TRIGGER "AuditEvent_no_delete"' prisma/migrations/20261203220000_sqlite_mvp/migration.sql
       - run: npm run db:deploy
       - run: npm run db:check-drift
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
       - run: npm run build
-      - name: Commit generated SQLite bootstrap files
-        if: github.event_name == 'pull_request'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json prisma/migrations/20261203220000_sqlite_mvp/migration.sql
-          if ! git diff --cached --quiet; then
-            git commit -m "build: commit generated SQLite MVP migration and lockfile"
-            git push origin "HEAD:refs/heads/${GITHUB_HEAD_REF}"
-          fi
-      - uses: actions/upload-artifact@v4
-        with:
-          name: sqlite-bootstrap-files
-          path: |
-            package-lock.json
-            prisma/migrations/20261203220000_sqlite_mvp/migration.sql
-          if-no-files-found: error
