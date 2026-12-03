@@ -1,0 +1,1 @@
+-- Generated from prisma/schema.prisma in CI; replaced with reviewed SQL before merge.
