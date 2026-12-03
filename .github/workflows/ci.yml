@@ -16,6 +16,7 @@ jobs:
       DATABASE_URL: file:${{ github.workspace }}/prisma/ci.db
       DATABASE_INTEGRATION_TESTS: "true"
       APP_URL: https://memeland.test
+      AUTH_SECRET: ci-only-secret-not-for-production-000000000000
     steps:
       - uses: actions/checkout@v4
         with:

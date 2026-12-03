@@ -17,7 +17,8 @@
     "test:db": "node --test tests/database.integration.test.mjs",
     "db:check-drift": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script --exit-code",
     "db:backup": "node scripts/sqlite-backup.mjs",
-    "db:restore": "node scripts/sqlite-restore.mjs"
+    "db:restore": "node scripts/sqlite-restore.mjs",
+    "auth:cli": "node scripts/auth-cli.mjs"
   },
   "dependencies": {
     "@prisma/client": "7.10.1",

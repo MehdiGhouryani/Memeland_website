@@ -25,6 +25,30 @@ Useful commands:
 
 To reset only the local development database, stop the application and remove `prisma/memeland.db` plus its `-wal` and `-shm` sidecar files, then re-run `npm run db:deploy`. This is destructive; take a backup first when the file contains useful work.
 
+## Restricted admin access
+
+The administrative sign-in page is `/admin/login`; the protected workspace is `/admin`. Public email/password registration is disabled. Authentication uses Better Auth with the Prisma SQLite adapter, database-backed rate limiting, HttpOnly/SameSite cookies, an eight-hour session lifetime and no rolling session refresh.
+
+Set `AUTH_SECRET` to a private random secret of at least 32 characters. Generate one with:
+
+```sh
+node --input-type=module -e "import { randomBytes } from 'node:crypto'; console.log(randomBytes(32).toString('base64'))"
+```
+
+Production startup fails when `AUTH_SECRET` is missing. Store it in the host's secret manager; do not commit it or use a `NEXT_PUBLIC_*` variable.
+
+After applying migrations and confirming the application points to the intended website SQLite file, provision the first OWNER from a trusted terminal:
+
+```sh
+npm run auth:cli -- create-admin --email owner@example.com --name "MEMELAND Owner" --role OWNER
+```
+
+The CLI prompts for the password; do not put it in shell history or CI logs. Replace the example email with a verified address you control. Run this once for the first owner; do not use `--force` or `--yes` as a routine shortcut. The Better Auth admin plugin is restricted to OWNER accounts and public registration remains disabled.
+
+The current admin page is only the secure workspace shell. CMS write, review, approval, role-management screens and public publishing flows are not enabled yet. Do not treat the presence of a sign-in page as completion of the CMS.
+
+The sign-in rate limiter uses client IP information. Before production, configure the trusted reverse proxy to overwrite forwarded-IP headers and do not accept client-supplied forwarding headers directly. The deployment must also use HTTPS and a single Node.js instance with persistent SQLite storage.
+
 ## Encrypted SQLite backup and restore
 
 The backup command uses SQLite's online backup API to create a consistent snapshot while the application can remain online. It then encrypts the snapshot with AES-256-GCM. The encryption key is independent from the database and is never written into the backup.

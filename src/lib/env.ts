@@ -39,6 +39,10 @@ const schema = z
       (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
       z.string().min(32).optional(),
     ),
+    MEMELAND_BACKUP_KEY: z.preprocess(
+      (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+      z.string().optional(),
+    ),
   })
   .superRefine((value, context) => {
     if (
@@ -51,26 +55,34 @@ const schema = z
       });
     }
 
-    if (value.NODE_ENV === "production" && !value.DATABASE_URL.startsWith("file:/")) {
-      context.addIssue({
-        code: "custom",
-        path: ["DATABASE_URL"],
-        message: "Production SQLite must use an absolute file path on persistent storage.",
-      });
-    }
+    if (value.NODE_ENV === "production") {
+      if (!value.DATABASE_URL.startsWith("file:/")) {
+        context.addIssue({
+          code: "custom",
+          path: ["DATABASE_URL"],
+          message: "Production SQLite must use an absolute file path on persistent storage.",
+        });
+      }
+      if (!value.AUTH_SECRET) {
+        context.addIssue({
+          code: "custom",
+          path: ["AUTH_SECRET"],
+          message: "AUTH_SECRET is required in production.",
+        });
+      }
 
-    const appUrl = URL.canParse(value.APP_URL) ? new URL(value.APP_URL) : undefined;
-    if (
-      value.NODE_ENV === "production" &&
-      appUrl &&
-      (appUrl.protocol !== "https:" ||
-        ["localhost", "127.0.0.1", "::1", "[::1]"].includes(appUrl.hostname))
-    ) {
-      context.addIssue({
-        code: "custom",
-        path: ["APP_URL"],
-        message: "Production APP_URL must use HTTPS and a public hostname.",
-      });
+      const appUrl = URL.canParse(value.APP_URL) ? new URL(value.APP_URL) : undefined;
+      if (
+        appUrl &&
+        (appUrl.protocol !== "https:" ||
+          ["localhost", "127.0.0.1", "::1", "[::1]"].includes(appUrl.hostname))
+      ) {
+        context.addIssue({
+          code: "custom",
+          path: ["APP_URL"],
+          message: "Production APP_URL must use HTTPS and a public hostname.",
+        });
+      }
     }
   });
 
