@@ -37,3 +37,11 @@ test("project control file exists", async () => {
   assert.match(project, /Single source of truth/);
   assert.match(project, /MVP delivery roadmap/);
 });
+
+test("committed npm lockfile matches the package manifest", async () => {
+  const manifest = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
+  const lock = JSON.parse(await readFile(join(root, "package-lock.json"), "utf8"));
+  assert.equal(lock.lockfileVersion, 3);
+  assert.deepEqual(lock.packages[""].dependencies, manifest.dependencies);
+  assert.deepEqual(lock.packages[""].devDependencies, manifest.devDependencies);
+});

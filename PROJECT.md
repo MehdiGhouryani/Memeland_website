@@ -143,7 +143,7 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [ ] Real PostgreSQL provisioned; migrations generated, reviewed, and applied.
 - [ ] Expand automated tests from repository contracts to domain behavior, data-access rules, publication visibility, and authorization (current three Node-native contract tests pass in CI).
 - [ ] Production-ready error handling, logging, CSP, rate limiting, CSRF.
-- [ ] Dependency audit clean at high severity; initial lockfile resolution reported four high-severity findings, now gated by `npm audit --audit-level=high` pending triage.
+- [ ] Full dependency audit clean. Four high-severity findings are in the development-only Prisma 6 CLI dependency chain (`deepmerge-ts` and `effect`); Prisma 6 is unsupported and must be replaced with maintained Prisma 7 in Phase 1. Production dependencies are checked by `npm audit --omit=dev --audit-level=high`.
 - [ ] Real CMS and secure admin authentication/RBAC.
 - [ ] Real database-backed content; remove all mock editorial content.
 - [ ] Track-record methodology and audited import/approval pipeline.
@@ -186,12 +186,13 @@ The MVP is complete only when a real visitor can discover trustworthy research a
 
 Scope:
 1. Generate a genuine `package-lock.json` using the declared Node/npm toolchain; commit it.
-2. Switch CI from `npm install` to `npm ci`; verify clean install, Prisma generation, lint, typecheck, tests, and production build.
+2. Switch CI to `npm ci`; verify clean install, production dependency audit, Prisma generation, lint, typecheck, tests, and production build.
 3. Review Node/npm versions, `.npmrc`, environment validation, scripts, ignore rules, and CI permissions.
 4. Add only high-value repository checks; avoid dependency churn and speculative tooling.
 
 Acceptance:
 - Clean checkout installs deterministically with `npm ci`.
+- Production dependency audit has no high-severity findings; all development-tool findings have explicit, gated remediation.
 - Full CI passes on the resulting commit.
 - No secrets or generated local artifacts are tracked.
 - Lockfile and toolchain are consistent.
@@ -202,13 +203,14 @@ Acceptance:
 **Goal:** establish the correct domain before building CMS screens.
 
 Scope:
-1. Define and review entities/relations for AdminUser, Session, Article, ArticleRevision, Category/Tag, Project, ProjectUpdate, PerformanceRecord, Review/Approval, and AuditEvent where justified.
-2. Define content lifecycle and invariants: draft, in review, approved/published, archived; explicit approval and revocation.
-3. Define stable public slugs/IDs, timestamps, author/reviewer attribution, source references, and publication metadata.
-4. Audit `prisma/schema.prisma`; add constraints, indexes, deletion behavior, and ownership boundaries.
-5. Choose PostgreSQL and hosting only after comparing current official provider documentation, pricing, region, backups, pooling, limits, and operational needs.
-6. Create the first reviewed Prisma migration and a safe seed strategy containing no fake public claims.
-7. Document backup/restore expectations and local development setup.
+1. Upgrade the unsupported Prisma 6 toolchain to a maintained stable Prisma 7 release; follow the official migration guide for ESM, Prisma config, generator output, PostgreSQL driver adapter, and connection-pool behavior. Do not adopt Prisma 8 release candidates for production.
+2. Define and review entities/relations for AdminUser, Session, Article, ArticleRevision, Category/Tag, Project, ProjectUpdate, PerformanceRecord, Review/Approval, and AuditEvent where justified.
+3. Define content lifecycle and invariants: draft, in review, approved/published, archived; explicit approval and revocation.
+4. Define stable public slugs/IDs, timestamps, author/reviewer attribution, source references, and publication metadata.
+5. Audit `prisma/schema.prisma`; add constraints, indexes, deletion behavior, and ownership boundaries.
+6. Choose PostgreSQL and hosting only after comparing current official provider documentation, pricing, region, backups, pooling, limits, and operational needs.
+7. Create the first reviewed Prisma migration and a safe seed strategy containing no fake public claims.
+8. Document backup/restore expectations and local development setup.
 
 Acceptance:
 - Domain rules are documented and reflected in schema constraints.
@@ -362,7 +364,7 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 
 **Explicitly post-MVP:** Persian content launch (architecture readiness is required now), public user accounts, subscriptions/payments, live market feeds, exchange/trading features, and all bot synchronization. Bot work requires a separate approval and security/data-contract review.
 
-**Current execution position:** Phase 0. The stale roadmap-heading test was corrected. A genuine v3 lockfile is committed (`a7a53f5`); CI now uses `npm ci`. GitHub Actions resolved Node `22.23.5` / npm `10.9.9`; `.nvmrc` remains on the Node 22 LTS line and `engines` permits Node 22 only. The initial dependency audit reported four high-severity findings, so the new CI gate runs `npm audit --audit-level=high`; dependency triage and a clean audit are the remaining Phase 0 security gate. Do not begin database/CMS implementation until the final CI run passes.
+**Current execution position:** Phase 0. A genuine npm lockfile v3 is committed (`a7a53f5`) and the CI uses `npm ci`. CI action versions are upgraded and pinned to reviewed upstream release commits. The initial full audit reports four high-severity issues exclusively in Prisma 6 CLI transitive dependencies (`deepmerge-ts` and `effect`); npm's suggested `--force` path is a major Prisma upgrade and is deliberately rejected. Prisma's official support policy says Prisma 6 has been unsupported since 19 November 2026; Phase 1 therefore begins with a controlled Prisma 7 migration before database work. CI gates production dependencies with `npm audit --omit=dev --audit-level=high`. The lockfile contract test and ESLint 10 update are being verified now.
 
 ## 10. Protocol for every future AI session
 
