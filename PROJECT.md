@@ -110,6 +110,17 @@ Treat discoverability as a product and architecture concern from the first route
 **Localization**
 - When Persian is launched, each translation must have its own stable locale URL, correct `lang`/`dir`, locale-specific canonical and reciprocal `hreflang` only for real equivalent translations. Never point a Persian canonical to English or advertise a translation that does not exist.
 
+**Configuration and primary references**
+- Production `APP_URL` must be the verified public HTTPS origin (not a local URL or a path); CI uses a reserved `.test` origin only for build verification.
+- Google Search Essentials: https://developers.google.com/search/docs/essentials
+- Google AI search guidance: https://developers.google.com/search/docs/fundamentals/ai-optimization-guide
+- Google SEO Starter Guide: https://developers.google.com/search/docs/fundamentals/seo-starter-guide
+- Google Article structured data: https://developers.google.com/search/docs/appearance/structured-data/article
+- Bing Webmaster Guidelines: https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a
+- Bing IndexNow: https://www.bing.com/indexnow/getstarted
+- OpenAI crawler controls: https://developers.openai.com/api/docs/bots
+- Core Web Vitals: https://developers.google.com/search/docs/appearance/core-web-vitals
+
 ## 4. Architecture
 
 - Application: Next.js App Router, React, TypeScript.
