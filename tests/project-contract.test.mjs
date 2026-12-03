@@ -167,14 +167,13 @@ test("local PostgreSQL is loopback-only and documented for safe development", as
   const example = await readFile(join(root, ".env.example"), "utf8");
   const readme = await readFile(join(root, "README.md"), "utf8");
 
-  assert.match(compose, /image: postgres:17\\.12-alpine/);
-  assert.match(compose, /127\\.0\\.0\\.1:5432:5432/);
-  assert.match(compose, /memeland_postgres_data/);
-  assert.doesNotMatch(compose, /0\\.0\\.0\\.0:5432/);
+  assert.ok(compose.includes("image: postgres:17.12-alpine"));
+  assert.ok(compose.includes('127.0.0.1:5432:5432'));
+  assert.ok(compose.includes("memeland_postgres_data"));
+  assert.ok(!compose.includes("0.0.0.0:5432"));
 
-  assert.match(example, /127\\.0\\.0\\.1:5432\\/memeland_local/);
-  assert.match(readme, /docker compose up -d db/);
-  assert.match(readme, /docker compose down -v/);
-  assert.match(readme, /local development only/);
+  assert.ok(example.includes("127.0.0.1:5432/memeland_local"));
+  assert.ok(readme.includes("docker compose up -d db"));
+  assert.ok(readme.includes("docker compose down -v"));
+  assert.ok(readme.includes("local development only"));
 });
-
