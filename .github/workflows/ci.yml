@@ -12,12 +12,16 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      DIRECT_URL: postgresql://memeland:memeland@127.0.0.1:5432/memeland?schema=public
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm ci
+      - run: npm audit
+      - run: npm run db:validate
       - run: npm run db:generate
       - run: npm run typecheck
       - run: npm run lint
