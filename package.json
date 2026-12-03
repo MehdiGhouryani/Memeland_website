@@ -19,7 +19,7 @@
     "db:backup": "node scripts/sqlite-backup.mjs",
     "db:restore": "node scripts/sqlite-restore.mjs",
     "auth:cli": "node scripts/auth-cli.mjs",
-    "test:admin-auth": "node scripts/test-admin-auth.mjs"
+    "test:admin-auth": "node scripts/smoke-admin-auth.mjs"
   },
   "dependencies": {
     "@prisma/client": "7.10.1",
