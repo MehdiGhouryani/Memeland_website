@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import { PageFrame } from "@/components/page-frame";
 
-export const metadata = { title: "Contact", description: "Contact the MEMELAND research and editorial team." };
+export const metadata: Metadata = {
+  title: "Contact",
+  description: "Official contact information for the MEMELAND research and editorial team.",
+  alternates: { canonical: "/contact" },
+  robots: { index: false, follow: true },
+};
 
 export default function ContactPage() {
   return (
