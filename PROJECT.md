@@ -135,13 +135,15 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Baseline security headers.
 - [x] Genuine npm lockfile v3 generated on GitHub Actions and committed as `a7a53f5`; lockfile root dependencies and devDependencies match `package.json`.
 - [x] CI uses deterministic `npm ci`; lockfile/manifest consistency is covered by a Node-native contract test.
+- [x] Prisma CLI, Client, and PostgreSQL adapter upgraded to `7.10.1`; `effect` override `3.22.1` resolves the previous advisories. Full audit reported zero vulnerabilities in run `47115796436`.
+- [x] Prisma 7 schema validation and client generation passed; generated client is written to ignored `src/generated/prisma/`.
 - [x] Final deterministic CI passed on `fa05d75` (run `47114934986`): `npm ci`, Prisma generate, typecheck, lint, 4 contract tests, and production build. Node `22.23.5` / npm `10.9.9`; 407 packages installed and 414 audited.
 
 ### Not implemented / not verified
 - [ ] Real PostgreSQL provisioned; migrations generated, reviewed, and applied.
 - [ ] Expand automated tests from repository contracts to domain behavior, data-access rules, publication visibility, and authorization (current four Node-native contract tests pass in CI).
 - [ ] Production-ready error handling, logging, CSP, rate limiting, CSRF.
-- [ ] Full dependency audit clean. Four high-severity findings remain in Prisma 6 CLI's `devOptional` dependency chain (`deepmerge-ts` and `effect`); even `npm audit --omit=dev` reports them. Do not call the audit clean. Prisma 6 is unsupported and must be replaced with maintained Prisma 7 in Phase 1; full audit must pass before database migration.
+- [x] Full dependency audit clean after Prisma 7.10.1 migration and `effect@3.22.1` override; full `npm audit` reported zero vulnerabilities in run `47115796436`.
 - [ ] Real CMS and secure admin authentication/RBAC.
 - [ ] Real database-backed content; remove all mock editorial content.
 - [ ] Track-record methodology and audited import/approval pipeline.
@@ -203,7 +205,7 @@ Acceptance:
 **Goal:** establish the correct domain before building CMS screens.
 
 Scope:
-1. Upgrade the unsupported Prisma 6 toolchain to a maintained stable Prisma 7 release; follow the official migration guide for ESM, Prisma config, generator output, PostgreSQL driver adapter, and connection-pool behavior. Do not adopt Prisma 8 release candidates for production.
+1. [x] Upgrade the unsupported Prisma 6 toolchain to maintained Prisma 7.10.1; follow the official migration guide for ESM, Prisma config, generator output, and PostgreSQL driver adapter. Do not adopt Prisma 8 release candidates for production.
 2. Define and review entities/relations for AdminUser, Session, Article, ArticleRevision, Category/Tag, Project, ProjectUpdate, PerformanceRecord, Review/Approval, and AuditEvent where justified.
 3. Define content lifecycle and invariants: draft, in review, approved/published, archived; explicit approval and revocation.
 4. Define stable public slugs/IDs, timestamps, author/reviewer attribution, source references, and publication metadata.
@@ -377,4 +379,4 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** finish the Prisma 7 migration on `phase1/prisma7-foundation`, verify the full audit and CI, then review the existing data model before selecting/provisioning PostgreSQL. Do not create migrations until the Prisma toolchain and schema pass review. Preserve the i18n/RTL contract.
+**Next task:** complete final PR verification and merge the Prisma 7 foundation. Then review and normalize the existing content/performance data model, compare PostgreSQL hosting providers using current official pricing/region/backup/pooling documentation, and only then provision a database and create reviewed migrations. Preserve the i18n/RTL contract.
