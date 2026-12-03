@@ -61,6 +61,21 @@ Adapt the principles; keep MEMELAND's own identity. Do not copy layouts, text, a
 - Keep client JavaScript and visual effects minimal; motion and decoration must never compete with reading or comprehension.
 - Validate UX with real viewport checks and keyboard/screen-reader-oriented review before calling a page complete.
 
+### Internationalization and localization contract
+
+- English is the initial default locale; Persian (`fa`) is a planned first-class locale, not an afterthought. Keep locale identifiers centralized and extensible.
+- Use locale-aware URL routing (prefer stable locale-prefixed paths such as `/en` and `/fa` when i18n is implemented); preserve the current route when switching language and provide a deliberate fallback for unknown locales.
+- Keep user-facing UI strings out of page/component logic. Use typed, namespaced translation dictionaries with a clear missing-key policy; do not scatter inline translations or duplicate page implementations per language.
+- Set document `lang` and `dir` from the active locale. Persian must use semantic RTL direction; English must use LTR. Never simulate direction by reversing DOM order.
+- Use CSS logical properties (`margin-inline`, `padding-inline`, `inset-inline`, `text-align: start/end`) instead of hard-coded left/right for directional layout.
+- Handle mixed Persian/Latin content explicitly: isolate tickers, URLs, wallet addresses, symbols, and numeric values with appropriate bidi-safe markup such as `dir="ltr"` or `<bdi>` where needed.
+- Format dates, numbers, currencies, percentages, and pluralized messages through locale-aware APIs (e.g. `Intl`); do not manually concatenate localized strings or assume Persian digits everywhere.
+- Keep content identity separate from translations. Articles/projects need stable IDs and locale-specific variants, with an explicit policy for untranslated, draft, reviewed, and published translations. Never silently show one language while labeling it as another.
+- Localize metadata, canonical/hreflang links, sitemap entries, search labels, validation/errors, accessibility text, and email/system messages—not only visible page copy.
+- Select fonts with Persian glyph coverage and deliberate typography metrics; verify line wrapping, numerals, mixed-script text, and responsive layouts in both directions.
+- Add automated locale coverage: route resolution, missing translations, correct `lang`/`dir`, locale switching, metadata, and RTL/LTR visual regression checks.
+- Do not add an i18n framework or restructure routes until the implementation phase is approved. First compare maintained options against current Next.js App Router guidance, bundle cost, server-component support, and project needs.
+
 ### Content integrity
 Every research item needs author/reviewer, publication/update date, source references, scope, and risk/limitation language. Track-record reporting must define methodology before showing aggregate results and state rules for open, closed, cancelled, losing, and revised records.
 
@@ -197,4 +212,4 @@ Security review, accessibility, performance, backups/restore, monitoring, deploy
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** generate and commit a genuine `package-lock.json`, switch CI to `npm ci`, then verify a clean full CI run. Do not start CMS/database features before deterministic dependency installation is established.
+**Next task:** generate and commit a genuine `package-lock.json`, switch CI to `npm ci`, then verify a clean full CI run. Preserve the new i18n/RTL contract when designing shared UI primitives; implement locale routing only in its planned phase. Do not start CMS/database features before deterministic dependency installation is established.
