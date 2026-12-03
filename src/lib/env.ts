@@ -19,6 +19,7 @@ const schema = z
       .string()
       .url()
       .refine((value) => {
+        if (!URL.canParse(value)) return false;
         const url = new URL(value);
         return (
           url.pathname === "/" &&
@@ -47,11 +48,14 @@ const schema = z
       });
     }
 
-    const appUrl = new URL(value.APP_URL);
+    const appUrl = URL.canParse(value.APP_URL)
+      ? new URL(value.APP_URL)
+      : undefined;
     if (
       process.env.NODE_ENV === "production" &&
+      appUrl &&
       (appUrl.protocol !== "https:" ||
-        ["localhost", "127.0.0.1", "::1"].includes(appUrl.hostname))
+        ["localhost", "127.0.0.1", "::1", "[::1]"].includes(appUrl.hostname))
     ) {
       context.addIssue({
         code: "custom",
