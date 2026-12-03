@@ -69,5 +69,5 @@ test("project control file defines modular boundaries and security gates", async
   assert.match(project, /Data Access Layer \(DAL\)/);
   assert.match(project, /OWASP ASVS 5\.0 Level 2/);
   assert.match(project, /Safe change strategy/);
-  assert.match(project, /Negative security tests/);
+  assert.match(project, /negative security tests/i);
 });
