@@ -65,3 +65,149 @@ export function createSlugCandidate(title: string): string {
     .replace(/[\s\p{Z}\u200c_-]+/gu, "-")
     .replace(/^-+|-+$/gu, "");
 }
+
+
+const richTextMarkSchema = z.enum(["bold", "italic", "code", "strike"]);
+
+const richTextHrefSchema = z
+  .string()
+  .min(1)
+  .max(2048)
+  .refine((value) => value === value.trim(), "Links cannot contain leading or trailing whitespace.")
+  .refine((value) => {
+    const containsControlCharacter = Array.from(value).some((character) => {
+      const codePoint = character.charCodeAt(0);
+      return codePoint < 32 || codePoint === 127;
+    });
+
+    if (containsControlCharacter || value.includes(String.fromCharCode(92))) {
+      return false;
+    }
+
+    if (value.startsWith("/")) {
+      return !value.startsWith("//");
+    }
+
+    if (value.startsWith("#")) {
+      return value.length > 1;
+    }
+
+    try {
+      const url = new URL(value);
+      return (
+        (url.protocol === "https:" || url.protocol === "http:") &&
+        !url.username &&
+        !url.password
+      );
+    } catch {
+      return false;
+    }
+  }, "Links must be same-origin paths, non-empty fragments, or public HTTP(S) URLs without credentials.");
+
+const richTextTextNodeSchema = z
+  .object({
+    type: z.literal("text"),
+    text: z.string().min(1).max(10_000),
+    marks: z
+      .array(richTextMarkSchema)
+      .max(4)
+      .optional()
+      .refine(
+        (marks) => !marks || new Set(marks).size === marks.length,
+        "Text marks cannot be repeated.",
+      ),
+  })
+  .strict();
+
+const richTextLinkNodeSchema = z
+  .object({
+    type: z.literal("link"),
+    text: z.string().min(1).max(2_000),
+    href: richTextHrefSchema,
+  })
+  .strict();
+
+const richTextInlineNodeSchema = z.discriminatedUnion("type", [
+  richTextTextNodeSchema,
+  richTextLinkNodeSchema,
+]);
+
+const richTextInlineContentSchema = z
+  .array(richTextInlineNodeSchema)
+  .min(1)
+  .max(60);
+
+const richTextListItemSchema = z
+  .object({
+    content: richTextInlineContentSchema,
+  })
+  .strict();
+
+const richTextBlockSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("paragraph"),
+    content: richTextInlineContentSchema,
+  }).strict(),
+  z.object({
+    type: z.literal("heading"),
+    level: z.union([z.literal(2), z.literal(3)]),
+    content: richTextInlineContentSchema,
+  }).strict(),
+  z.object({
+    type: z.literal("bulletList"),
+    items: z.array(richTextListItemSchema).min(1).max(60),
+  }).strict(),
+  z.object({
+    type: z.literal("orderedList"),
+    items: z.array(richTextListItemSchema).min(1).max(60),
+  }).strict(),
+  z.object({
+    type: z.literal("blockquote"),
+    content: richTextInlineContentSchema,
+  }).strict(),
+  z.object({
+    type: z.literal("codeBlock"),
+    language: z.enum(["text", "json", "javascript", "typescript", "bash", "sql"]).optional(),
+    text: z.string().min(1).max(10_000),
+  }).strict(),
+  z.object({
+    type: z.literal("divider"),
+  }).strict(),
+]);
+
+const richTextDocumentVersionSchema = z.discriminatedUnion("schemaVersion", [
+  z.object({
+    schemaVersion: z.literal(1),
+    blocks: z.array(richTextBlockSchema).min(1).max(120),
+  }).strict(),
+]);
+
+export const richTextDocumentSchema = z.preprocess((value, context) => {
+  let serialized: string | undefined;
+  try {
+    serialized = JSON.stringify(value);
+  } catch {
+    context.addIssue({
+      code: "custom",
+      message: "Rich-text documents must be JSON-serializable.",
+    });
+    return z.NEVER;
+  }
+
+  if (
+    typeof serialized !== "string" ||
+    new TextEncoder().encode(serialized).byteLength > 256 * 1024
+  ) {
+    context.addIssue({
+      code: "custom",
+      message: "Rich-text documents cannot exceed 256 KiB.",
+    });
+    return z.NEVER;
+  }
+
+  return value;
+}, richTextDocumentVersionSchema);
+
+export type RichTextDocument = z.infer<typeof richTextDocumentSchema>;
+export type RichTextBlock = z.infer<typeof richTextBlockSchema>;
+export type RichTextInlineNode = z.infer<typeof richTextInlineNodeSchema>;

@@ -266,6 +266,15 @@ Dedicated authenticated, versioned HTTPS API; allowlisted read-only fields; expl
 
 **Security references:** OWASP ASVS 5.0 — https://asvs.owasp.org/ ; OWASP Next.js Security Cheat Sheet — https://cheatsheetseries.owasp.org/cheatsheets/Nextjs_Security_Cheat_Sheet.html ; Next.js Data Security — https://nextjs.org/docs/app/guides/data-security ; Next.js Authentication — https://nextjs.org/docs/app/guides/authentication ; NIST SSDF — https://csrc.nist.gov/pubs/sp/800/218/final .
 
+### Rich-text document contract — V1
+
+- Persist article and project-update bodies as a versioned JSON document with `schemaVersion: 1`; revision snapshot versioning remains a separate concern.
+- Allow only paragraphs, H2/H3 headings, ordered/unordered lists, blockquotes, bounded code blocks and dividers. Inline nodes are plain text with allow-listed marks or validated links.
+- Reject unknown properties/nodes, raw HTML, embedded scripts, images, iframes, unsupported versions, duplicate marks, credential-bearing URLs and non-HTTP(S)/non-local links.
+- Bound individual text, node counts and total serialized document size to 256 KiB before structural validation.
+- Render through React text nodes and fixed semantic elements only. No `dangerouslySetInnerHTML`; invalid or unsupported documents render nothing until corrected.
+- V1 is a foundation contract, not an admin API. Write endpoints, publication transitions and public detail routes must call the same schema and remain unavailable until authentication/authorization and review gates are implemented.
+
 ## 6. Repository rules
 
 Keep the root readable. Intended layout:
@@ -290,6 +299,7 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Prisma 7.10.1 + SQLite `better-sqlite3` driver adapter; schema validation and client generation.
 - [x] SQLite MVP CI: deterministic `npm ci`, dependency audit, Prisma validation/generation, committed SQLite baseline replay, SQLite trigger tests, zero Prisma-visible drift, TypeScript, lint, 23 tests and production build (PR CI `47196457267`).
 - [x] Feature-first modular-monolith and OWASP ASVS 5.0 Level 2 security contracts documented.
+- [x] Versioned V1 rich-text JSON contract and fail-closed React renderer; strict allow-list, validated URL targets, raw HTML exclusion and payload bounds are covered by tests. Not yet wired to write endpoints or public detail routes.
 - [x] Server-only environment validation; canonical site origin comes from validated `APP_URL`.
 - [x] SQLite MVP baseline migration generated, committed and reviewed; fresh-file replay and zero Prisma-visible drift verified in PR CI (`47196457267`).
 - [x] Local SQLite file, ignored database/WAL/SHM files, WAL mode, foreign-key enforcement, busy timeout and single-file local runbook configured.
@@ -299,7 +309,7 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Encrypted SQLite backup/export and non-destructive restore-to-new-file utilities, with migration-backed restore and failure tests added to CI.
 - [ ] Single-instance production hosting and persistent disk selected; off-instance backup scheduling and a provider-level recovery drill remain pending.
 - [x] Server-only public DAL for published article/project summaries, explicit minimal DTOs, locale and pagination validation, and source URL validation.
-- [ ] Public route integration, write-side versioned rich-content validation, secure admin session verification/authentication/RBAC, CMS and editorial workflows.
+- [ ] Public article/project detail routes and write-endpoint integration for the V1 rich-text contract; secure admin session verification/authentication/RBAC, CMS and editorial workflows.
 - [ ] Real published articles/projects, author/reviewer profiles and verified organizational details.
 - [ ] Application-level performance workflows: source ingestion/validation, methodology calculation, reviewer authorization, correction/revocation operations and public reporting.
 - [ ] Dynamic article/project metadata and structured data, media/OG assets, publication-triggered IndexNow.
@@ -536,9 +546,9 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 
 **Explicitly post-MVP:** Persian content launch (architecture readiness is required now), public user accounts, subscriptions/payments, live market feeds, exchange/trading features, and all bot synchronization. Bot work requires a separate approval and security/data-contract review.
 
-**Current execution position:** Phase 1. PR #15 (`5f4271b`) merged the SQLite MVP runtime. The follow-up backup/restore mission adds AES-256-GCM encrypted exports using SQLite's Online Backup API and restore-to-new-file validation; CI is configured to exercise successful restore, schema/integrity checks, overwrite rejection, wrong-key and tamper failures. No production host or persistent disk is provisioned, and off-instance scheduling/storage plus a production recovery drill remain pending. The previous PostgreSQL migration SQL is no longer active; no old database or bot SQLite storage was imported or deleted. The published-only server DAL is implemented, but public routes remain disconnected until write-side content validation, rich-text rendering and approved content exist.
+**Current execution position:** Phase 1. PR #15 (`5f4271b`) keeps the SQLite MVP runtime; PR #16 adds AES-256-GCM encrypted Online Backup API exports, validated restore-to-new-file and migration-backed failure/restore tests. The next slice adds the versioned V1 rich-text contract and fail-closed React renderer; endpoint, admin-auth and public-route integration remain pending. No production host or persistent disk is provisioned, and off-instance scheduling/storage plus a production recovery drill remain pending. No PostgreSQL or bot data was imported.
 
-**Next task:** implement versioned rich-text write validation and safe rendering contracts, then secure admin authentication/session lifecycle/RBAC before CMS workflows. In parallel, choose a single-instance Node.js host with persistent EU storage so encrypted backups can be scheduled off-instance and a provider-level recovery drill can be run. Do not use ephemeral/serverless filesystem for this database or share the bot database. No draft or unapproved data may become public.
+**Next task:** secure admin authentication/session lifecycle/RBAC with a maintained library, deny-by-default authorization and negative tests; only then wire V1 rich-text validation into write endpoints and connect public detail routes to the published-only DAL. In parallel, choose a single-instance Node.js host with persistent EU storage so encrypted backups can be scheduled off-instance and a provider-level recovery drill can be run. Do not use ephemeral/serverless filesystem for this database or share the bot database. No draft or unapproved data may become public.
 
 ## 10. Protocol for every future AI session
 
@@ -551,4 +561,4 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** implement versioned rich-text write validation and safe rendering contracts, then secure admin authentication/session lifecycle/RBAC before CMS workflows. Select the persistent EU host before adding an off-instance backup schedule and production restore drill. Connect public routes to the published-only DAL only after validation, rendering and publication gates pass. Keep publication-aware sitemap/metadata/IndexNow tied to the approved CMS lifecycle. Preserve the i18n/RTL contract and never expose drafts or unapproved records.
+**Next task:** implement secure admin authentication/session lifecycle/RBAC with a maintained approach and test every protected trust boundary. Then connect V1 rich-text validation to authenticated write endpoints and public detail routes to the published-only DAL. Select the persistent EU host before adding an off-instance backup schedule and production restore drill. Keep publication-aware sitemap/metadata/IndexNow tied to the approved CMS lifecycle. Preserve the i18n/RTL contract and never expose drafts or unapproved records.
