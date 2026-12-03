@@ -62,3 +62,12 @@ test("Prisma 7 uses config-owned connection settings and generated client output
   assert.doesNotMatch(schema, /directUrl\s*=/);
   assert.match(config, /env\("DIRECT_URL"\)/);
 });
+
+test("project control file defines modular boundaries and security gates", async () => {
+  const project = await readFile(join(root, "PROJECT.md"), "utf8");
+  assert.match(project, /feature-first modular monolith/i);
+  assert.match(project, /Data Access Layer \(DAL\)/);
+  assert.match(project, /OWASP ASVS 5\.0 Level 2/);
+  assert.match(project, /Safe change strategy/);
+  assert.match(project, /Negative security tests/);
+});

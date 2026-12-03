@@ -6,7 +6,7 @@
 **Default branch:** main  
 **Product:** Independent, English-first digital-asset research website  
 **Current phase:** Phase 1 — Prisma 7 and data-model readiness  
-**Verified status:** Initial Next.js app and public page shells exist. GitHub Actions run 47111999220 passed on commit `accc4e8` (install, Prisma generate, typecheck, lint, tests, production build). No production deployment, live database, admin authentication, or bot integration exists.
+**Verified status:** Next.js public shells exist. Prisma 7.10.1 migration is merged; latest CI run `47116594831` passed on `93c3d04` (install, full npm audit with zero vulnerabilities, Prisma validation/generation, typecheck, lint, 6 tests, production build). No production deployment, live database, admin authentication, or bot integration exists.
 
 ## 1. Product outcome
 
@@ -90,6 +90,45 @@ Every research item needs author/reviewer, publication/update date, source refer
 - Shape: modular monolith, not microservices.
 - Hosting: choose after operational requirements and cost are validated.
 
+### Extensibility and module boundaries
+
+**Decision:** use a feature-first modular monolith: one deployable application and one website-owned PostgreSQL database until measured operational needs justify separation. Do not introduce microservices, a plugin framework, an event bus or empty scaffolding for hypothetical features.
+
+**Capability ownership (create modules only when implemented):** Content (articles, taxonomy, revisions and publication); Projects (profiles, updates and sources); Performance (raw observations, methodology versions, approvals, corrections and revocations); Identity & Access (admins, sessions, permissions); Audit (append-oriented security/business events); Platform (configuration, database, errors, logging, rate limits and provider adapters); Integrations (future isolated adapters; bot sync remains post-MVP).
+
+**Dependency rules:**
+1. `src/app` routes are thin adapters: validate route context, call an application use case and render. No business rules or direct Prisma queries in route/UI files.
+2. Put real capability code in `src/modules/<capability>/`. Add domain/application/infrastructure/UI subfolders only when needed; no empty layers.
+3. Domain rules do not import Next.js, Prisma, HTTP, UI, environment variables or provider SDKs.
+4. Application use cases coordinate domain behavior and define required ports; infrastructure implements persistence/provider adapters; a small composition boundary wires them.
+5. Each module exposes a small public API. Other modules cannot import private files or write its tables directly. Cross-capability work uses explicit contracts.
+6. Keep shared primitives small and stable; never turn `shared` into a dumping ground.
+7. One database initially, with clear table ownership. Cross-module relations require explicit ownership and deletion rules.
+
+**Data access and trust boundaries:**
+- A server-only Data Access Layer (DAL) owns Prisma access, authorization and minimal typed DTOs.
+- Public queries select only published/approved fields. Admin queries verify session and object-level permission before returning protected data.
+- Never pass Prisma records, password hashes, session tokens, internal notes or unfiltered JSON to Client Components. Never import database/config modules into client code.
+- Validate all untrusted boundaries: forms, Server Actions, Route Handlers, URL params, headers, webhooks and imported records. TypeScript types do not validate runtime input.
+- Treat every Server Action and Route Handler as independently callable HTTP entry points. Proxy/layout/UI checks are convenience only, never the sole authorization control.
+
+**Safe change strategy:**
+- Adding a capability: define owner, data classification, use cases, public contract, permissions, failure modes and acceptance tests; then add the smallest coherent schema/UI/API slice.
+- Changing data: prefer additive expand → backfill → switch → verify → contract migrations. Separate destructive changes and require backup/restore and rollback plans.
+- Removing a capability: stop new writes/exposure, identify dependent modules/routes/SEO/webhooks/retention duties, preserve required data, then remove code/schema through a reviewed migration. Removing a screen is not permission to delete its data.
+- Keep public IDs/URLs stable. Version external contracts, not internal functions without a real consumer.
+- Add abstractions only for a concrete second implementation or a rule that must be enforced consistently.
+
+**Reliability and failure handling:**
+- Use a small typed error vocabulary: validation, unauthenticated, forbidden, not found, conflict, rate limited, dependency unavailable and unexpected. Map errors at boundaries to safe responses; never swallow errors or expose stack traces.
+- Add request/correlation IDs. Logs are structured, access-controlled and exclude passwords, tokens, cookies, secrets and unnecessary personal data.
+- Use explicit external-call timeouts. Retry transient failures with bounded backoff/jitter; retry writes only when idempotent. Enforce invariants with DB constraints and transactions.
+- Make future imports/webhooks idempotent, trace provenance, deduplicate stable external IDs and support safe replay/reconciliation.
+- Separate liveness from readiness; health responses reveal no secrets or sensitive topology.
+- Define caching explicitly: approved public content may be cached with deliberate invalidation; admin, drafts, sessions and personalized responses are private/no-store. Cache is never an authorization control.
+
+**Structural quality gates:** domain unit tests; PostgreSQL integration tests for constraints/transactions/migrations/DAL filtering; end-to-end visitor/editor journeys; negative security tests that call actions/handlers/DAL directly; failure-path tests for malformed input, expired sessions, denied roles, stale writes, duplicate imports, DB/provider outage, revocation and cache leakage. Add architecture-boundary tests when modules exist (no Prisma in UI/routes, no cross-module private imports), without building a custom dependency framework prematurely. CI retains deterministic install, full audit, schema validation/generation, lint, typecheck, tests and build; add migration/browser E2E jobs as those capabilities arrive.
+
 ### Ownership boundary
 Website PostgreSQL owns website admins, articles, projects, revisions, approval state, and audit events. Existing bot SQLite owns bot operational, Telegram, VIP, and subscription data. The systems remain independent. Bot integration is disabled until a separately reviewed adapter and contract exist.
 
@@ -107,6 +146,23 @@ Dedicated authenticated, versioned HTTPS API; allowlisted read-only fields; expl
 - Keep secrets out of Git and browser bundles. No secret uses a NEXT_PUBLIC_ name.
 - Before production: CSP, rate limits, CSRF defenses, backups/restore tests, dependency review, monitoring.
 - Security verification baseline: OWASP ASVS 5.0 — https://asvs.owasp.org/
+
+### Security engineering baseline
+
+- Target **OWASP ASVS 5.0 Level 2** for the public site and especially the privileged admin surface; document exceptions rather than claiming blanket compliance.
+- Threat-model each new trust boundary/high-impact workflow: assets, actors, entry points, abuse cases, mitigations and security tests.
+- Centralize session verification and authorization close to protected data. Enforce least privilege, default-deny and object/operation-level permissions.
+- Use a maintained password-hashing algorithm and reviewed parameters; prefer a maintained authentication/session library over custom cryptography.
+- Use HttpOnly, Secure-in-production, SameSite cookies; rotate/revoke sessions; throttle login and sensitive actions; consider MFA/re-authentication for high-impact actions.
+- Prevent injection with parameterized queries; sanitize rich content; apply restrictive CSP and secure headers; validate upload type/size/storage policy if uploads are introduced.
+- Protect state-changing endpoints against CSRF and origin/host confusion; keep allowed origins narrow. Verify webhook signatures and replay windows if introduced.
+- Keep secrets in deployment secret storage or untracked environment files; validate required production configuration at startup. Never expose secrets through `NEXT_PUBLIC_*`, logs, errors or client DTOs. Use least-privilege service/database accounts and rotate credentials.
+- Rate-limit login, contact, search, import and expensive public endpoints. Bound request sizes, pagination, query complexity and external-call duration.
+- Keep dependencies patched; run lockfile-backed full audits and review transitive overrides. A clean scanner is necessary, not proof of security.
+- Record security events (authentication, denied access, permission changes, publication, approval, revocation and imports) separately from diagnostics. Protect audit integrity/retention; never log secrets.
+- Verify backups with restore drills, migrations with recovery plans and incident response with a runbook before launch.
+
+**Security references:** OWASP ASVS 5.0 — https://asvs.owasp.org/ ; OWASP Next.js Security Cheat Sheet — https://cheatsheetseries.owasp.org/cheatsheets/Nextjs_Security_Cheat_Sheet.html ; Next.js Data Security — https://nextjs.org/docs/app/guides/data-security ; Next.js Authentication — https://nextjs.org/docs/app/guides/authentication ; NIST SSDF — https://csrc.nist.gov/pubs/sp/800/218/final .
 
 ## 6. Repository rules
 
@@ -143,7 +199,7 @@ Add folders only when real code needs them. Do not create planning documents unl
 ### Not implemented / not verified
 - [ ] Real PostgreSQL provisioned; migrations generated, reviewed, and applied.
 - [ ] Expand automated tests from repository contracts to domain behavior, data-access rules, publication visibility, and authorization (current six Node-native contract tests pass in CI).
-- [ ] Production-ready error handling, logging, CSP, rate limiting, CSRF.
+- [ ] Production-ready error handling, structured/redacted logging, CSP, rate limiting, CSRF, readiness checks and security event monitoring.
 - [ ] Real CMS and secure admin authentication/RBAC.
 - [ ] Real database-backed content; remove all mock editorial content.
 - [ ] Track-record methodology and audited import/approval pipeline.
@@ -201,18 +257,20 @@ Acceptance:
 
 **Exit artifact:** reproducible repository and verified CI baseline.
 
-### Phase 1 — Product model, data contracts, and database readiness
-**Goal:** establish the correct domain before building CMS screens.
+### Phase 1 — Architecture, product model, data contracts, and database readiness
+**Goal:** establish safe extension boundaries and the correct domain before building CMS screens.
 
 Scope:
 1. [x] Upgrade the unsupported Prisma 6 toolchain to maintained Prisma 7.10.1; follow the official migration guide for ESM, Prisma config, generator output, and PostgreSQL driver adapter. Do not adopt Prisma 8 release candidates for production.
-2. Define and review entities/relations for AdminUser, Session, Article, ArticleRevision, Category/Tag, Project, ProjectUpdate, PerformanceRecord, Review/Approval, and AuditEvent where justified.
-3. Define content lifecycle and invariants: draft, in review, approved/published, archived; explicit approval and revocation.
-4. Define stable public slugs/IDs, timestamps, author/reviewer attribution, source references, and publication metadata.
-5. Audit `prisma/schema.prisma`; add constraints, indexes, deletion behavior, and ownership boundaries.
-6. Choose PostgreSQL and hosting only after comparing current official provider documentation, pricing, region, backups, pooling, limits, and operational needs.
-7. Create the first reviewed Prisma migration and a safe seed strategy containing no fake public claims.
-8. Document backup/restore expectations and local development setup.
+2. [ ] Audit current configuration, route entry points, data-access boundaries, error handling, health checks and client/server imports before adding modules.
+3. [ ] Review module ownership and security boundaries above; define dependency rules for the first real capabilities.
+4. Define and review entities/relations for AdminUser, Session, Article, ArticleRevision, Category/Tag, Project, ProjectUpdate, PerformanceRecord, Review/Approval, and AuditEvent where justified.
+5. Define content lifecycle and invariants: draft, in review, approved/published, archived; explicit approval and revocation.
+6. Define stable public slugs/IDs, timestamps, author/reviewer attribution, source references, and publication metadata.
+7. Audit `prisma/schema.prisma`; add constraints, indexes, deletion behavior, and ownership boundaries.
+8. Choose PostgreSQL and hosting only after comparing current official provider documentation, pricing, region, backups, pooling, limits, and operational needs.
+9. Create the first reviewed Prisma migration and a safe seed strategy containing no fake public claims.
+10. Document backup/restore expectations and local development setup.
 
 Acceptance:
 - Domain rules are documented and reflected in schema constraints.
@@ -366,7 +424,7 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 
 **Explicitly post-MVP:** Persian content launch (architecture readiness is required now), public user accounts, subscriptions/payments, live market feeds, exchange/trading features, and all bot synchronization. Bot work requires a separate approval and security/data-contract review.
 
-**Current execution position:** Phase 0. A genuine npm lockfile v3 is committed (`a7a53f5`) and the CI uses `npm ci`. The CI uses the Node 22 LTS line and read-only repository permissions. The full npm audit reports four high-severity issues in Prisma 6 CLI's optional-peer dependency chain (`deepmerge-ts` and `effect`). Even `npm audit --omit=dev` still reports them, so they are not falsely classified as clean production results. npm's suggested `--force` path performs a major Prisma upgrade and is deliberately rejected. Prisma's official support policy says Prisma 6 has been unsupported since 19 November 2026; Phase 1 begins with a controlled Prisma 7 migration and a clean full audit before database work. ESLint 9.39.5 emits an upstream deprecation warning; its major upgrade is deferred until the Next.js lint integration is separately validated.
+**Current execution position:** Phase 1 — Prisma 7 migration is merged and verified. Main commit `93c3d04` passed CI run `47116594831`, including full `npm audit` with zero vulnerabilities, Prisma validation/generation, typecheck, lint, six tests and production build. No database has been provisioned and no migration has been created. The next mission is a focused architecture/configuration/data-model audit; current schema is only a starting proposal and must not be migrated as-is. The initial code review identified a compact but not yet separated configuration boundary, a single static liveness endpoint (not readiness), and an oversized homepage component; address these in their relevant phases without speculative rewrites.
 
 ## 10. Protocol for every future AI session
 
@@ -379,4 +437,4 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** merge PR #1 after final review. Then perform a dedicated domain-model audit: content lifecycle, article/project revisions, author/reviewer attribution, performance provenance/approval/revocation, indexes, constraints, and deletion rules. Compare PostgreSQL providers using current official pricing, region, pooling, backup, and restore documentation before provisioning. Preserve the i18n/RTL contract.
+**Next task:** complete the architecture/configuration and domain-model audit before provisioning PostgreSQL. Review env validation and secret boundaries, DAL/module ownership, server entry points, session/approval/audit models, article/project revision strategy, performance provenance/revocation, constraints/indexes/deletion rules and failure handling. Compare PostgreSQL providers only after the model is stable. Preserve the i18n/RTL contract.
