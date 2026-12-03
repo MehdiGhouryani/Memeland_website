@@ -89,7 +89,7 @@ test("runtime environment access is isolated behind the server-only config bound
 test("site metadata uses the validated canonical application URL", async () => {
   const layout = await readFile(join(root, "src", "app", "layout.tsx"), "utf8");
   const example = await readFile(join(root, ".env.example"), "utf8");
-  assert.match(layout, /metadataBase:\\s*new URL\\(env\\.APP_URL\\)/);
+  assert.match(layout, /metadataBase:\s*new URL\(env\.APP_URL\)/);
   assert.doesNotMatch(layout, /process\\.env/);
   assert.match(example, /^APP_URL=/m);
   assert.doesNotMatch(example, /^NEXT_PUBLIC_SITE_URL=/m);
