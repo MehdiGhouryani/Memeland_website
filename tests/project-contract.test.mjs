@@ -71,3 +71,26 @@ test("project control file defines modular boundaries and security gates", async
   assert.match(project, /Safe change strategy/);
   assert.match(project, /negative security tests/i);
 });
+
+test("runtime environment access is isolated behind the server-only config boundary", async () => {
+  const files = await sourceFiles(join(root, "src"));
+  const directReads = [];
+  for (const file of files) {
+    const content = await readFile(file, "utf8");
+    if (file.endsWith(join("lib", "env.ts"))) {
+      assert.match(content, /^import ["']server-only["'];/);
+      continue;
+    }
+    if (/process\\.env/.test(content)) directReads.push(file.replace(root + "/", ""));
+  }
+  assert.deepEqual(directReads, []);
+});
+
+test("site metadata uses the validated canonical application URL", async () => {
+  const layout = await readFile(join(root, "src", "app", "layout.tsx"), "utf8");
+  const example = await readFile(join(root, ".env.example"), "utf8");
+  assert.match(layout, /metadataBase:\\s*new URL\\(env\\.APP_URL\\)/);
+  assert.doesNotMatch(layout, /process\\.env/);
+  assert.match(example, /^APP_URL=/m);
+  assert.doesNotMatch(example, /^NEXT_PUBLIC_SITE_URL=/m);
+});
