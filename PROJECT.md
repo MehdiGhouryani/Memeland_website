@@ -137,13 +137,13 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] CI uses deterministic `npm ci`; lockfile/manifest consistency is covered by a Node-native contract test.
 - [x] Prisma CLI, Client, and PostgreSQL adapter upgraded to `7.10.1`; `effect` override `3.22.1` resolves the previous advisories. Full audit reported zero vulnerabilities in run `47115796436`.
 - [x] Prisma 7 schema validation and client generation passed; generated client is written to ignored `src/generated/prisma/`.
-- [x] Final deterministic CI passed on `fa05d75` (run `47114934986`): `npm ci`, Prisma generate, typecheck, lint, 4 contract tests, and production build. Node `22.23.5` / npm `10.9.9`; 407 packages installed and 414 audited.
+- [x] Full dependency audit clean after Prisma 7.10.1 migration and `effect@3.22.1` override; full `npm audit` reported zero vulnerabilities in final PR run `47116177240`.
+- [x] Final Phase 1 Prisma foundation CI passed on `eed99f6` (run `47116177240`): committed-lockfile `npm ci`, full `npm audit` (zero vulnerabilities), Prisma validation/generation, typecheck, lint, 6 tests, and production build.
 
 ### Not implemented / not verified
 - [ ] Real PostgreSQL provisioned; migrations generated, reviewed, and applied.
-- [ ] Expand automated tests from repository contracts to domain behavior, data-access rules, publication visibility, and authorization (current four Node-native contract tests pass in CI).
+- [ ] Expand automated tests from repository contracts to domain behavior, data-access rules, publication visibility, and authorization (current six Node-native contract tests pass in CI).
 - [ ] Production-ready error handling, logging, CSP, rate limiting, CSRF.
-- [x] Full dependency audit clean after Prisma 7.10.1 migration and `effect@3.22.1` override; full `npm audit` reported zero vulnerabilities in run `47115796436`.
 - [ ] Real CMS and secure admin authentication/RBAC.
 - [ ] Real database-backed content; remove all mock editorial content.
 - [ ] Track-record methodology and audited import/approval pipeline.
@@ -379,4 +379,4 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** complete final PR verification and merge the Prisma 7 foundation. Then review and normalize the existing content/performance data model, compare PostgreSQL hosting providers using current official pricing/region/backup/pooling documentation, and only then provision a database and create reviewed migrations. Preserve the i18n/RTL contract.
+**Next task:** merge PR #1 after final review. Then perform a dedicated domain-model audit: content lifecycle, article/project revisions, author/reviewer attribution, performance provenance/approval/revocation, indexes, constraints, and deletion rules. Compare PostgreSQL providers using current official pricing, region, pooling, backup, and restore documentation before provisioning. Preserve the i18n/RTL contract.
