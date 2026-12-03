@@ -133,17 +133,18 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Initial Prisma domain schema.
 - [x] Health endpoint and environment example.
 - [x] Baseline security headers.
+- [x] Genuine npm lockfile v3 generated on GitHub Actions and committed as `a7a53f5`; lockfile root dependencies and devDependencies match `package.json`.
+- [x] CI uses deterministic `npm ci`; lockfile/manifest consistency is covered by a Node-native contract test.
 - [x] GitHub Actions runs dependency install, Prisma generate, typecheck, lint, contract tests, production build; run 47111999220 passed on `accc4e8`.
 - [x] Latest baseline CI passed for 1fdd161 (2026-12-03).
 - [x] Genuine npm lockfile v3 generated on GitHub Actions (Node 22.23.5 / npm 10.9.9) and committed as `a7a53f5`; lockfile root dependencies and devDependencies match `package.json`.
-- [x] `npm ci` passed with the committed lockfile in full CI run `47113831395` (407 packages installed; 414 audited).
+- [x] Final deterministic CI passed on `fa05d75` (run `47114934986`): `npm ci`, Prisma generate, typecheck, lint, 4 contract tests, and production build. Node `22.23.5` / npm `10.9.9`; 407 packages installed and 414 audited.
 
 ### Not implemented / not verified
-- [x] Lockfile committed; CI now uses deterministic `npm ci`.
 - [ ] Real PostgreSQL provisioned; migrations generated, reviewed, and applied.
-- [ ] Expand automated tests from repository contracts to domain behavior, data-access rules, publication visibility, and authorization (current three Node-native contract tests pass in CI).
+- [ ] Expand automated tests from repository contracts to domain behavior, data-access rules, publication visibility, and authorization (current four Node-native contract tests pass in CI).
 - [ ] Production-ready error handling, logging, CSP, rate limiting, CSRF.
-- [ ] Full dependency audit clean. Four high-severity findings are in the development-only Prisma 6 CLI dependency chain (`deepmerge-ts` and `effect`); Prisma 6 is unsupported and must be replaced with maintained Prisma 7 in Phase 1. Production dependencies are checked by `npm audit --omit=dev --audit-level=high`.
+- [ ] Full dependency audit clean. Four high-severity findings remain in Prisma 6 CLI's `devOptional` dependency chain (`deepmerge-ts` and `effect`); even `npm audit --omit=dev` reports them. Do not call the audit clean. Prisma 6 is unsupported and must be replaced with maintained Prisma 7 in Phase 1; full audit must pass before database migration.
 - [ ] Real CMS and secure admin authentication/RBAC.
 - [ ] Real database-backed content; remove all mock editorial content.
 - [ ] Track-record methodology and audited import/approval pipeline.
@@ -182,6 +183,8 @@ The MVP is complete only when a real visitor can discover trustworthy research a
 - Bot integration remains excluded from MVP and requires a separately approved project.
 
 ### Phase 0 — Deterministic engineering foundation
+<badge>COMPLETE — CI run 47114934986 passed</badge>
+
 **Goal:** make every later change reproducible and verifiable.
 
 Scope:
@@ -377,4 +380,4 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** generate and commit a genuine `package-lock.json`, switch CI to `npm ci`, then verify a clean full CI run. Preserve the new i18n/RTL contract when designing shared UI primitives; implement locale routing only in its planned phase. Do not start CMS/database features before deterministic dependency installation is established.
+**Next task:** Phase 1 begins with a controlled migration from unsupported Prisma 6 to a maintained stable Prisma 7 release, including ESM/config/generator/driver-adapter changes and resolution of the full npm audit findings. Validate Prisma generation, schema validation, lint, typecheck, tests, and production build; do not provision PostgreSQL or create migrations until the full audit is clean. Preserve the i18n/RTL contract. Do not start CMS/database feature implementation yet.
