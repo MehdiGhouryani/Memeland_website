@@ -7,6 +7,10 @@ const migration = await readFile(
   new URL("../prisma/migrations/20261203200000_domain_foundation/migration.sql", import.meta.url),
   "utf8",
 );
+const localizedSlugMigration = await readFile(
+  new URL("../prisma/migrations/20261203210000_unicode_localized_slugs/migration.sql", import.meta.url),
+  "utf8",
+);
 const locales = await readFile(new URL("../src/lib/i18n/locales.ts", import.meta.url), "utf8");
 const prismaClient = await readFile(new URL("../src/lib/prisma.ts", import.meta.url), "utf8");
 
@@ -60,4 +64,20 @@ test("Prisma access is server-only and uses bounded PostgreSQL pooling", () => {
   assert.match(prismaClient, /connectionTimeoutMillis: 5_000/);
   assert.match(prismaClient, /idleTimeoutMillis: 10_000/);
   assert.match(prismaClient, /globalForPrisma/);
+});
+
+test("localized slug migration permits Unicode while rejecting unsafe path segments", () => {
+  for (const table of [
+    "ArticleCategoryTranslation",
+    "ArticleTranslation",
+    "ProjectTranslation",
+  ]) {
+    assert.ok(localizedSlugMigration.includes(`ALTER TABLE "${table}"`));
+    assert.ok(localizedSlugMigration.includes(`DROP CONSTRAINT "${table}_slug_check"`));
+    assert.ok(localizedSlugMigration.includes(`ADD CONSTRAINT "${table}_slug_check"`));
+  }
+
+  assert.ok(localizedSlugMigration.includes("[^[:space:]/?#%]+"));
+  assert.ok(localizedSlugMigration.includes('"slug" = lower("slug")'));
+  assert.ok(localizedSlugMigration.includes("Locale-safe Unicode slug path segment"));
 });
