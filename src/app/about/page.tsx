@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
 import { PageFrame } from "@/components/page-frame";
+import { createPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "About",
   description: "MEMELAND's research principles, independence standards, and editorial commitments.",
-  alternates: { canonical: "/about" },
-};
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (
