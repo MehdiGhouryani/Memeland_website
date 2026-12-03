@@ -11,6 +11,11 @@ const schema = z
   .object({
     DATABASE_URL: optionalUrl,
     DIRECT_URL: optionalUrl,
+    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    DATABASE_POOL_MAX: z.preprocess(
+      (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+      z.coerce.number().int().min(1).max(10).default(5),
+    ),
     AUTH_SECRET: z.preprocess(
       (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
       z.string().min(32).optional(),
@@ -52,7 +57,7 @@ const schema = z
       ? new URL(value.APP_URL)
       : undefined;
     if (
-      process.env.NODE_ENV === "production" &&
+      value.NODE_ENV === "production" &&
       appUrl &&
       (appUrl.protocol !== "https:" ||
         ["localhost", "127.0.0.1", "::1", "[::1]"].includes(appUrl.hostname))

@@ -99,7 +99,8 @@ test("site metadata uses the validated canonical application URL", async () => {
   assert.doesNotMatch(example, /^NEXT_PUBLIC_SITE_URL=/m);
   assert.match(env, /APP_URL must be an origin/);
   assert.match(env, /Production APP_URL must use HTTPS/);
-  assert.match(env, /process\.env\.NODE_ENV === "production"/);
+  assert.match(env, /value\.NODE_ENV === "production"/);
+  assert.match(env, /DATABASE_POOL_MAX/);
 });
 
 
@@ -157,4 +158,6 @@ test("project control file requires evidence-led SEO, GEO and AEO foundations", 
   assert.ok(project.includes("No ranking or citation guarantees"));
   const workflow = await readFile(join(root, ".github", "workflows", "ci.yml"), "utf8");
   assert.ok(workflow.includes("APP_URL: https://memeland.test"));
+  assert.ok(workflow.includes("npm run db:deploy"));
+  assert.ok(workflow.includes("npm run db:check-drift"));
 });

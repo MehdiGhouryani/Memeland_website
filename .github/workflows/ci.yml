@@ -12,18 +12,38 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: memeland
+          POSTGRES_PASSWORD: memeland
+          POSTGRES_DB: memeland
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U memeland -d memeland"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     env:
+      DATABASE_URL: postgresql://memeland:memeland@127.0.0.1:5432/memeland?schema=public
       DIRECT_URL: postgresql://memeland:memeland@127.0.0.1:5432/memeland?schema=public
+      DATABASE_POOL_MAX: "5"
+      DATABASE_INTEGRATION_TESTS: "true"
       APP_URL: https://memeland.test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - run: npm ci
       - run: npm audit
       - run: npm run db:validate
       - run: npm run db:generate
+      - run: npm run db:deploy
+      - run: npm run db:check-drift
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test

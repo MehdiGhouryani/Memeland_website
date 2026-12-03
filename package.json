@@ -13,7 +13,9 @@
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "test": "node --test",
-    "db:validate": "prisma validate"
+    "db:validate": "prisma validate",
+    "test:db": "node --test tests/database.integration.test.mjs",
+    "db:check-drift": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script --exit-code"
   },
   "dependencies": {
     "@prisma/client": "7.10.1",
