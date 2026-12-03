@@ -77,7 +77,7 @@ test("localized slug migration permits Unicode while rejecting unsafe path segme
     assert.ok(localizedSlugMigration.includes(`ADD CONSTRAINT "${table}_slug_check"`));
   }
 
-  assert.ok(localizedSlugMigration.includes("[^[:space:]/?#%]+"));
+  assert.ok(localizedSlugMigration.includes("(^-|-$|--|[[:space:]/?#%])"));
   assert.ok(localizedSlugMigration.includes('"slug" = lower("slug")'));
   assert.ok(localizedSlugMigration.includes("Locale-safe Unicode slug path segment"));
 });
