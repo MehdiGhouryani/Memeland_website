@@ -161,3 +161,20 @@ test("project control file requires evidence-led SEO, GEO and AEO foundations", 
   assert.ok(workflow.includes("npm run db:deploy"));
   assert.ok(workflow.includes("npm run db:check-drift"));
 });
+
+test("local PostgreSQL is loopback-only and documented for safe development", async () => {
+  const compose = await readFile(join(root, "compose.yaml"), "utf8");
+  const example = await readFile(join(root, ".env.example"), "utf8");
+  const readme = await readFile(join(root, "README.md"), "utf8");
+
+  assert.match(compose, /image: postgres:17\\.12-alpine/);
+  assert.match(compose, /127\\.0\\.0\\.1:5432:5432/);
+  assert.match(compose, /memeland_postgres_data/);
+  assert.doesNotMatch(compose, /0\\.0\\.0\\.0:5432/);
+
+  assert.match(example, /127\\.0\\.0\\.1:5432\\/memeland_local/);
+  assert.match(readme, /docker compose up -d db/);
+  assert.match(readme, /docker compose down -v/);
+  assert.match(readme, /local development only/);
+});
+
