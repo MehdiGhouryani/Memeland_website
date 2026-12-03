@@ -182,7 +182,7 @@ try {
     const owner = database.prepare(
       'SELECT "id", "role", "isActive", "passwordHash" FROM "AdminUser" WHERE "email"=?',
     ).get(adminEmail);
-    assert.ok(owner);
+    assert.ok(owner, "provisioned OWNER row was not found");
     assert.equal(owner.role, "OWNER");
     assert.equal(owner.isActive, 1);
     assert.equal(owner.passwordHash, null, "Better Auth credential hashes must not be stored in the legacy passwordHash field");
@@ -190,16 +190,16 @@ try {
     const credential = database.prepare(
       'SELECT "password" FROM "AdminAccount" WHERE "userId"=? AND "providerId"=?',
     ).get(owner.id, "credential");
-    assert.ok(credential?.password);
+    assert.ok(credential?.password, "credential password hash was not persisted in AdminAccount");
     assert.notEqual(credential.password, adminPassword);
 
     const session = database.prepare(
       'SELECT "token", "createdAt", "expiresAt" FROM "AdminSession" WHERE "adminUserId"=?',
     ).get(owner.id);
-    assert.ok(session?.token);
-    assert.ok(session.token.length >= 32);
+    assert.ok(session?.token, "Better Auth session token was not persisted");
+    assert.ok(session.token.length >= 32, "persisted session token is shorter than 32 characters");
     const lifetime = new Date(session.expiresAt).getTime() - new Date(session.createdAt).getTime();
-    assert.ok(Math.abs(lifetime - 8 * 60 * 60 * 1000) < 5000);
+    assert.ok(Math.abs(lifetime - 8 * 60 * 60 * 1000) < 5000, `expected eight-hour session; actual lifetime was ${lifetime}ms`);
     database.close();
 
     const signOutResponse = await fetch(`${localOrigin}/api/auth/sign-out`, {
@@ -225,15 +225,18 @@ try {
         afterLogout.prepare('SELECT COUNT(*) AS count FROM "AdminSession" WHERE "adminUserId"=?').get(owner.id).count,
         0,
       );
+      const auditEvents = afterLogout.prepare(
+        'SELECT "action", "targetType", "targetId" FROM "AuditEvent" WHERE "actorAdminId"=? ORDER BY "occurredAt" ASC',
+      ).all(owner.id);
+      const createdEvents = auditEvents.filter((event) => event.action === "ADMIN_SESSION_CREATED");
+      const revokedEvents = auditEvents.filter((event) => event.action === "ADMIN_SESSION_REVOKED");
       assert.ok(
-        afterLogout.prepare(
-          'SELECT COUNT(*) AS count FROM "AuditEvent" WHERE "actorAdminId"=? AND "action"=?',
-        ).get(owner.id, "ADMIN_SESSION_CREATED").count >= 1,
+        createdEvents.length >= 1,
+        `expected ADMIN_SESSION_CREATED audit event; observed: ${JSON.stringify(auditEvents)}`,
       );
       assert.ok(
-        afterLogout.prepare(
-          'SELECT COUNT(*) AS count FROM "AuditEvent" WHERE "actorAdminId"=? AND "action"=?',
-        ).get(owner.id, "ADMIN_SESSION_REVOKED").count >= 1,
+        revokedEvents.length >= 1,
+        `expected ADMIN_SESSION_REVOKED audit event; observed: ${JSON.stringify(auditEvents)}`,
       );
       afterLogout.prepare('UPDATE "AdminUser" SET "isActive"=0 WHERE "id"=?').run(owner.id);
     } finally {
