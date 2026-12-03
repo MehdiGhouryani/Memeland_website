@@ -291,6 +291,7 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Feature-first modular-monolith and OWASP ASVS 5.0 Level 2 security contracts documented.
 - [x] Server-only environment validation; canonical site origin comes from validated `APP_URL`.
 - [x] Domain schema and initial PostgreSQL migration implemented; migration replay and zero Prisma-visible drift verified against fresh PostgreSQL 17 in CI.
+- [x] Local PostgreSQL 17.12 Compose service, loopback-only port binding, persistent named volume, sample local connection strings and setup/teardown runbook added; CI validates the Compose configuration.
 - [x] SEO/GEO/AEO technical baseline: canonical metadata, Open Graph/Twitter, Organization/WebSite JSON-LD, robots policy, curated sitemap, placeholder noindex, production APP_URL validation; merged as `ccd7233` and CI-verified.
 
 ### Not implemented / not verified
@@ -314,12 +315,29 @@ Add folders only when real code needs them. Do not create planning documents unl
 - Public performance data requires explicit review/approval.
 
 ### Open — do not silently assume
-- Managed PostgreSQL provider and hosting provider.
+- Managed PostgreSQL provider and hosting provider. See the provisional comparison below; no account or production resource has been created.
 - Official domain and verified contact address.
 - Whether to enable GPTBot access for potential model training; currently disallowed while OAI-SearchBot remains allowed.
 - Actual editorial owners/authors and publication categories.
 - Exact bot-side public data fields and event lifecycle.
 - Performance calculation policy: fees, leverage, partial exits, stop changes, cancellations, open positions, benchmark.
+
+### Infrastructure shortlist — researched 2026-12-03 (provisional)
+
+**Preferred candidate for technical evaluation: Vercel Pro + Neon Launch**
+- Run Next.js functions in Frankfurt (`fra1`); configure this explicitly because Vercel defaults new functions to `iad1`. Place Neon Postgres in Frankfurt (`eu-central-1`) to keep application compute close to its database.
+- Vercel Pro currently starts at $20/month and includes $20 of usage credit. Neon Launch has usage-based billing with no monthly minimum: $0.106/CU-hour, $0.35/GB-month storage, 500 GB/project monthly egress allowance, and up to 7 days of Instant Restore billed by retained change-history volume.
+- Neon scale-to-zero defaults to 5 minutes on Launch and can be disabled. Model the cost/latency trade-off before deciding whether production should remain warm. Use the pooled endpoint for application traffic and the direct endpoint for migrations and backup tools.
+- Before provisioning, verify exact Frankfurt availability for the chosen Neon project, account billing limits, DPA/data-processing terms, region placement of logs/observability, Vercel region configuration and a restore/export procedure. EU-region placement alone is not a blanket data-residency or compliance guarantee.
+
+**Alternative: Render Web Service + Render Postgres in Frankfurt**
+- One platform can host both services in the same region with private networking. Current entry prices list a 512 MB web service from $7/month and a 256 MB Postgres instance from $6/month; these are low-end starting resources, not an endorsed production sizing.
+- Paid Postgres PITR is 3 days on Hobby workspace plans and 7 days on Pro-or-higher workspaces. Render does not currently move an existing service/database between regions; relocation requires new resources and a data migration.
+
+**Alternative when bundled backend features are useful: Supabase Pro**
+- Starts at $25/month and includes a dedicated Postgres project, 8 GB disk and daily backups retained for 7 days. PITR is a separate $100/month per 7-day retention add-on. It is less compelling if MEMELAND only needs PostgreSQL and continues with its own server-side admin/session layer.
+
+**Provisional recommendation:** evaluate Vercel + Neon first for the existing Next.js/Prisma architecture; keep Render as the simpler single-platform fallback. Do not select or buy either until the expected steady-state compute, storage, backup retention, traffic, support needs and monthly spend ceiling are agreed.
 
 ## 9. MVP delivery roadmap
 
@@ -366,7 +384,7 @@ Scope:
 7. [x] Audit and implement `prisma/schema.prisma`; add reviewed constraints, indexes, restrictive deletion behavior, and ownership boundaries.
 8. Choose PostgreSQL and hosting only after comparing current official provider documentation, pricing, region, backups, pooling, limits, and operational needs.
 9. [x] Create and review the first PostgreSQL migration; verify clean replay and schema drift against a disposable PostgreSQL 17 database in CI. A production seed strategy remains pending.
-10. Document backup/restore expectations and local development setup.
+10. [x] Document local PostgreSQL Compose setup, migration commands, persistent-volume behavior and safe local teardown. Production backup/restore policy and restore drill remain pending.
 11. [x] Implement and verify the foundational SEO/GEO/AEO contract: canonical origin validation, crawl/index policy, sitemap, truthful site structured data, and noindex for empty placeholder routes.
 
 Acceptance:
