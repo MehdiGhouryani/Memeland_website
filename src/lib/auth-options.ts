@@ -1,7 +1,8 @@
 import { APIError } from "better-auth/api";
+import { admin } from "better-auth/plugins";
 import type { prismaAdapter } from "better-auth/adapters/prisma";
 import type { PrismaClient } from "../generated/prisma/client";
-import { authAccessControl } from "@/modules/identity/auth-access-control";
+import { authAccessControl } from "../modules/identity/auth-access-control";
 
 type AuthOptionsInput = {
   database: ReturnType<typeof prismaAdapter>;
@@ -64,7 +65,11 @@ export function createAuthOptions({
       modelName: "AdminVerification",
     },
     plugins: [
-      (awaitlessAdminPlugin()),
+      admin({
+        ...authAccessControl,
+        defaultRole: "ANALYST",
+        adminRoles: ["OWNER"],
+      }),
     ],
     rateLimit: {
       enabled: true,
@@ -88,7 +93,7 @@ export function createAuthOptions({
     databaseHooks: {
       user: {
         create: {
-          before: async (user: { email: string; [key: string]: unknown }) => ({
+          before: async (user: { email: string }) => ({
             data: {
               ...user,
               email: user.email.trim().toLowerCase(),
@@ -96,7 +101,7 @@ export function createAuthOptions({
           }),
         },
         update: {
-          before: async (user: { email?: unknown; [key: string]: unknown }) => ({
+          before: async (user: { email?: string }) => ({
             data: {
               ...user,
               ...(typeof user.email === "string"
@@ -108,7 +113,7 @@ export function createAuthOptions({
       },
       session: {
         create: {
-          before: async (session: { userId: string; [key: string]: unknown }) => {
+          before: async (session: { userId: string }) => {
             const user = await prisma.adminUser.findUnique({
               where: { id: session.userId },
               select: {
@@ -159,14 +164,3 @@ export function createAuthOptions({
     },
   };
 }
-
-function awaitlessAdminPlugin() {
-  // Kept in a tiny function so the runtime and schema-generator configs share one options factory.
-  return adminPlugin({
-    ...authAccessControl,
-    defaultRole: "ANALYST",
-    adminRoles: ["OWNER"],
-  });
-}
-
-import { admin as adminPlugin } from "better-auth/plugins";
