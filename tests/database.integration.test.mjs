@@ -6,8 +6,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readFile } from "node:fs/promises";
 
-const migrationPath = new URL(
+const baselineMigrationPath = new URL(
   "../prisma/migrations/20261203220000_sqlite_mvp/migration.sql",
+  import.meta.url,
+);
+const authMigrationPath = new URL(
+  "../prisma/migrations/20261204200000_admin_auth/migration.sql",
   import.meta.url,
 );
 
@@ -19,12 +23,42 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
     db.pragma("foreign_keys = ON");
     db.pragma("journal_mode = WAL");
     db.pragma("busy_timeout = 5000");
-    db.exec(await readFile(migrationPath, "utf8"));
+    db.exec(await readFile(baselineMigrationPath, "utf8"));
+
+    const legacyId = `legacy_${randomUUID().replaceAll("-", "")}`;
+    const now = new Date().toISOString();
+    const legacyExpiry = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+    db.prepare(`INSERT INTO "AdminUser"
+      ("id","email","passwordHash","displayName","role","isActive","createdAt","updatedAt")
+      VALUES (?,? ,? ,? ,'OWNER',1,?,?)`).run(
+        legacyId, `${legacyId}@example.test`, "legacy-password-hash", "Legacy Owner", now, now
+      );
+    db.prepare(`INSERT INTO "AdminSession"
+      ("id","adminUserId","tokenHash","expiresAt","createdAt")
+      VALUES (?, ?, ?, ?, ?)`).run(
+        `legacy_session_${legacyId}`, legacyId, "a".repeat(64), legacyExpiry, now
+      );
+
+    db.exec(await readFile(authMigrationPath, "utf8"));
 
     const tables = db.prepare(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (?, ?, ?, ?)",
-    ).all("AdminUser", "ArticleTranslation", "PerformanceRecord", "AuditEvent");
-    assert.equal(tables.length, 4);
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (?, ?, ?, ?, ?, ?, ?)",
+    ).all("AdminUser", "ArticleTranslation", "PerformanceRecord", "AuditEvent", "AdminAccount", "AdminVerification", "rateLimit");
+    assert.equal(tables.length, 7);
+    const legacyUser = db.prepare(
+      'SELECT "email", "passwordHash", "role" FROM "AdminUser" WHERE "id"=?'
+    ).get(legacyId);
+    assert.deepEqual(legacyUser, {
+      email: `${legacyId}@example.test`,
+      passwordHash: "legacy-password-hash",
+      role: "OWNER",
+    });
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM "AdminSession"').get().count, 0);
+    const sessionColumns = db.prepare('PRAGMA table_info("AdminSession")').all().map((column) => column.name);
+    assert.ok(sessionColumns.includes("token"));
+    assert.ok(!sessionColumns.includes("tokenHash"));
+    const userColumns = db.prepare('PRAGMA table_info("AdminUser")').all();
+    assert.equal(userColumns.find((column) => column.name === "passwordHash")?.notnull, 0);
     assert.equal(db.pragma("foreign_keys", { simple: true }), 1);
     assert.equal(db.pragma("journal_mode", { simple: true }), "wal");
 
@@ -34,13 +68,43 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
     const articleId = `article_${id}`;
     const translationId = `translation_${id}`;
     const revisionId = `revision_${id}`;
-    const now = new Date().toISOString();
-
     db.prepare(`INSERT INTO "AdminUser"
       ("id","email","passwordHash","displayName","role","isActive","createdAt","updatedAt")
       VALUES (?,? ,? ,? ,'EDITOR',1,?,?)`).run(
         adminId, `ci+${id}@example.test`, "test-only-hash", "CI Admin", now, now
       );
+
+    const passwordlessAdminId = `auth_admin_${id}`;
+    db.prepare(`INSERT INTO "AdminUser"
+      ("id","email","displayName","role","isActive","createdAt","updatedAt")
+      VALUES (?,? ,? ,'ANALYST',1,?,?)`).run(
+        passwordlessAdminId, `auth+${id}@example.test`, "Better Auth Admin", now, now
+      );
+    assert.equal(
+      db.prepare('SELECT "passwordHash" FROM "AdminUser" WHERE "id"=?').get(passwordlessAdminId).passwordHash,
+      null,
+    );
+
+    db.prepare(`INSERT INTO "AdminSession"
+      ("id","adminUserId","token","expiresAt","createdAt")
+      VALUES (?,?,?,?,?)`).run(
+        `session_${id}`, adminId, "T".repeat(32),
+        new Date(Date.now() + 60 * 60 * 1000).toISOString(), now
+      );
+    assert.throws(() => db.prepare(`INSERT INTO "AdminSession"
+      ("id","adminUserId","token","expiresAt","createdAt")
+      VALUES (?,?,?,?,?)`).run(
+        `bad_session_${id}`, adminId, "short",
+        new Date(Date.now() + 60 * 60 * 1000).toISOString(), now
+      ));
+    assert.throws(() => db.prepare(`UPDATE "AdminSession" SET "token"=? WHERE "id"=?`)
+      .run("short", `session_${id}`));
+    assert.throws(() => db.prepare(`INSERT INTO "AdminSession"
+      ("id","adminUserId","token","expiresAt","createdAt")
+      VALUES (?,?,?,?,?)`).run(
+        `bad_dates_${id}`, adminId, "V".repeat(32), now, now
+      ));
+    assert.deepEqual(db.pragma("foreign_key_check"), []);
 
     assert.throws(() => db.prepare(`INSERT INTO "AdminUser"
       ("id","email","passwordHash","displayName","role","isActive","createdAt","updatedAt")
