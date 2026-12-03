@@ -1,9 +1,9 @@
 import "server-only";
 
 import { cache } from "react";
-import { DEFAULT_LOCALE, type SupportedLocale } from "@/lib/i18n/locales";
+import type { SupportedLocale } from "@/lib/i18n/locales";
 import { getPrismaClient } from "@/lib/prisma";
-import { publicContentListQuerySchema } from "./contracts";
+import { publicContentListQuerySchema, publicSourceUrlSchema } from "./contracts";
 
 export type PublicSourceSummary = {
   title: string;
@@ -39,6 +39,34 @@ export type PublicContentPage<T> = {
   pageSize: number;
   hasMore: boolean;
 };
+
+type SourceRecord = {
+  title: string;
+  publisher: string | null;
+  canonicalUrl: string;
+  publishedAt: Date | null;
+  retrievedAt: Date;
+};
+
+function toPublicSources(
+  relations: ReadonlyArray<{ sourceReference: SourceRecord }>,
+  locale: SupportedLocale,
+): PublicSourceSummary[] {
+  return relations
+    .flatMap(({ sourceReference }) => {
+      const url = publicSourceUrlSchema.safeParse(sourceReference.canonicalUrl);
+      if (!url.success) return [];
+
+      return [{
+        title: sourceReference.title,
+        publisher: sourceReference.publisher,
+        canonicalUrl: url.data,
+        publishedAt: sourceReference.publishedAt?.toISOString() ?? null,
+        retrievedAt: sourceReference.retrievedAt.toISOString(),
+      }];
+    })
+    .sort((a, b) => a.title.localeCompare(b.title, locale));
+}
 
 const loadPublishedArticleSummaries = cache(
   async (
@@ -96,15 +124,7 @@ const loadPublishedArticleSummaries = cache(
       if (!row.publishedAt) return [];
 
       const category = row.category.translations[0] ?? null;
-      const sources = row.sources
-        .map(({ sourceReference }) => ({
-          title: sourceReference.title,
-          publisher: sourceReference.publisher,
-          canonicalUrl: sourceReference.canonicalUrl,
-          publishedAt: sourceReference.publishedAt?.toISOString() ?? null,
-          retrievedAt: sourceReference.retrievedAt.toISOString(),
-        }))
-        .sort((a, b) => a.title.localeCompare(b.title, locale));
+      const sources = toPublicSources(row.sources, locale);
 
       return [{
         slug: row.slug,
@@ -168,15 +188,7 @@ const loadPublishedProjectSummaries = cache(
     const items = rows.slice(0, pageSize).flatMap((row) => {
       if (!row.publishedAt) return [];
 
-      const sources = row.sources
-        .map(({ sourceReference }) => ({
-          title: sourceReference.title,
-          publisher: sourceReference.publisher,
-          canonicalUrl: sourceReference.canonicalUrl,
-          publishedAt: sourceReference.publishedAt?.toISOString() ?? null,
-          retrievedAt: sourceReference.retrievedAt.toISOString(),
-        }))
-        .sort((a, b) => a.title.localeCompare(b.title, locale));
+      const sources = toPublicSources(row.sources, locale);
 
       return [{
         slug: row.slug,
