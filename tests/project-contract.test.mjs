@@ -150,4 +150,6 @@ test("project control file requires evidence-led SEO, GEO and AEO foundations", 
   assert.ok(project.includes("IndexNow"));
   assert.ok(project.includes("visible content"));
   assert.ok(project.includes("No ranking or citation guarantees"));
+  const workflow = await readFile(join(root, ".github", "workflows", "ci.yml"), "utf8");
+  assert.ok(workflow.includes("APP_URL: https://memeland.test"));
 });
