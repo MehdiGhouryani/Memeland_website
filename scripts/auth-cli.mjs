@@ -9,18 +9,13 @@ if (!command || !allowedCommands.has(command)) {
 }
 
 const executable = process.platform === "win32" ? "npx.cmd" : "npx";
-const nodeOptions = [
-  process.env.NODE_OPTIONS,
-  "--conditions=react-server",
-].filter(Boolean).join(" ");
-
 const child = spawn(
   executable,
-  ["--yes", "auth@1.7.29", command, ...args, "--config", "src/lib/auth.ts"],
+  ["--yes", "auth@1.7.29", command, ...args, "--config", "src/lib/auth-schema.config.ts"],
   {
     stdio: "inherit",
     shell: process.platform === "win32",
-    env: { ...process.env, NODE_OPTIONS: nodeOptions },
+    env: { ...process.env },
   },
 );
 
