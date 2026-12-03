@@ -11,7 +11,7 @@ if (!command || !allowedCommands.has(command)) {
 const executable = process.platform === "win32" ? "npx.cmd" : "npx";
 const child = spawn(
   executable,
-  ["--yes", "auth@1.7.29", command, ...args, "--config", "src/lib/auth-schema.config.ts"],
+  ["--yes", "auth@1.7.29", command, ...args, "--config", "scripts/auth-schema.config.ts"],
   {
     stdio: "inherit",
     shell: process.platform === "win32",

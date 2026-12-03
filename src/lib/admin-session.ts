@@ -21,13 +21,12 @@ export class AdminAuthenticationError extends Error {
 }
 
 export const getCurrentAdmin = cache(async () => {
+  const prisma = await prepareDatabase();
   const session = await auth.api.getSession({
     headers: await headers(),
   });
 
   if (!session) return null;
-
-  const prisma = await prepareDatabase();
   const user = await prisma.adminUser.findUnique({
     where: { id: session.user.id },
     select: {

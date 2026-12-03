@@ -27,8 +27,6 @@ To reset only the local development database, stop the application and remove `p
 
 ## Restricted admin access
 
-The administrative sign-in page is `/admin/login`; `/admin` requires a valid database-backed session. There is no public sign-up page or open registration endpoint.
-
 The administrative sign-in page is `/admin/login`; the protected workspace is `/admin`. Public email/password registration is disabled. Authentication uses Better Auth with the Prisma SQLite adapter, database-backed rate limiting, HttpOnly/SameSite cookies, an eight-hour session lifetime and no rolling session refresh.
 
 Set `AUTH_SECRET` to a private random secret of at least 32 characters. Generate one with:
