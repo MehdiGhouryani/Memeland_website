@@ -6,7 +6,7 @@
 **Default branch:** main  
 **Product:** Independent, English-first digital-asset research website  
 **Current phase:** Phase 1 — architecture, data model and discoverability foundation  
-**Verified status:** Phase 0 is complete. Architecture/security, server-only configuration and foundational SEO/GEO/AEO contracts are merged. PR #5 recorded the domain contract (`881553a`). PR #6 implemented the 21-model Prisma schema, initial PostgreSQL migration, server-only Prisma runtime, readiness probe and real database CI gates, merged as `220d964`. Main push CI run `47187278103` passed deterministic install/audit, Prisma validation/generation, migration replay on fresh PostgreSQL 17, zero Prisma-visible schema drift, TypeScript, lint, tests and production build. No production database, DAL, admin authentication, CMS, deployment or bot integration exists.
+**Verified status:** Phase 0 is complete. Architecture/security and foundational SEO/GEO/AEO contracts are merged. PR #5 recorded the domain contract (`881553a`); PR #6 added the 21-model Prisma schema, initial migration, server-only Prisma runtime, readiness probe and PostgreSQL CI gates (`220d964`). PR #7 added the loopback-only PostgreSQL 17.12 Compose setup, local env defaults and developer runbook (`072c202`). PR #7 CI run `47188314472` passed Compose validation, deterministic install/audit, Prisma validation/generation, fresh PostgreSQL 17.12 migration replay, zero Prisma-visible drift, TypeScript, lint, tests and production build. The provider shortlist is documented but no hosting provider or production database is selected. DAL, authentication, CMS, deployment and bot integration do not exist yet.
 
 ## 1. Product outcome
 
@@ -287,7 +287,7 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Next.js App Router, React, TypeScript, Tailwind and responsive public route shells.
 - [x] Node 22 toolchain, committed npm lockfile v3, deterministic `npm ci`, CI quality gates.
 - [x] Prisma 7.10.1 + PostgreSQL adapter; schema validation and client generation.
-- [x] Full dependency audit, typecheck, lint, tests and production build passed on main commit `9ee853f` (CI run `47118889498`).
+- [x] Latest implementation CI (PR #7 head `101a361`, run `47188314472`): Compose validation, `npm ci`, `npm audit`, Prisma validation/generation, PostgreSQL 17.12 migration replay, zero Prisma-visible drift, TypeScript, lint, tests and production build all passed. This is PR CI verification, not a production deployment test.
 - [x] Feature-first modular-monolith and OWASP ASVS 5.0 Level 2 security contracts documented.
 - [x] Server-only environment validation; canonical site origin comes from validated `APP_URL`.
 - [x] Domain schema and initial PostgreSQL migration implemented; migration replay and zero Prisma-visible drift verified against fresh PostgreSQL 17 in CI.
@@ -298,7 +298,7 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [ ] Production PostgreSQL provisioned; provider selected; backup/restore and recovery drills completed.
 - [ ] DAL/application use cases, secure admin authentication/RBAC, CMS and editorial workflows.
 - [ ] Real published articles/projects, author/reviewer profiles and verified organizational details.
-- [ ] Performance provenance, methodology, approval/correction/revocation pipeline.
+- [ ] Application-level performance workflows: source ingestion/validation, methodology calculation, reviewer authorization, correction/revocation operations and public reporting.
 - [ ] Dynamic article/project metadata and structured data, media/OG assets, publication-triggered IndexNow.
 - [ ] Full accessibility, responsive, Core Web Vitals and search-console validation.
 - [ ] Production hosting/domain, security operations, backups/restore, monitoring and legal review.
@@ -539,9 +539,9 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 
 **Explicitly post-MVP:** Persian content launch (architecture readiness is required now), public user accounts, subscriptions/payments, live market feeds, exchange/trading features, and all bot synchronization. Bot work requires a separate approval and security/data-contract review.
 
-**Current execution position:** Phase 1. Phase 0 is complete. PR #5 domain contracts and PR #6 database foundation are merged. PR #6 main commit `220d964` passed CI run `47187278103`: fresh PostgreSQL 17 migration replay, zero Prisma-visible drift, database invariant/immutability tests, TypeScript, lint, tests and production build. The 21-model schema, initial migration and server-side Prisma boundary now exist. No production database, DAL, authentication or CMS exists yet.
+**Current execution position:** Phase 1. Phase 0 and the Phase 1 logical model, schema, initial migration, PostgreSQL CI verification and local developer setup are complete. PR #6 introduced the 21-model domain schema and database gates. PR #7 (`072c202`) added local PostgreSQL 17.12 Compose and the developer runbook; PR CI run `47188314472` passed all steps, including Compose parse, clean database migration, zero Prisma-visible drift, integration tests and Build. The Vercel Pro + Neon Launch Frankfurt combination is the preferred infrastructure candidate for further evaluation; Render Frankfurt remains the single-platform alternative. No provider has been selected, no production database is provisioned, and no production credentials have been created.
 
-**Next task:** complete provider/hosting evaluation and local/recovery runbooks, then decide when to provision a non-production managed database. Keep production credentials and data out of CI. Do not use `db push`; all deployed schema changes must use reviewed SQL migrations. The application DAL, authentication, editorial workflows and public publishing remain later implementation gates.
+**Next task:** close the provider decision with a monthly spend ceiling, required availability/restore window, EU data-processing requirements and expected steady-state workload. Then define the production backup/export and restore runbook before creating a non-production managed database. Keep credentials outside GitHub and never use `db push`; deployed schema changes must use reviewed migrations. DAL, session verification, RBAC, editorial workflows and public publishing remain unimplemented application work.
 
 ## 10. Protocol for every future AI session
 
