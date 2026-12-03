@@ -97,3 +97,51 @@ test("site metadata uses the validated canonical application URL", async () => {
   assert.match(example, /^APP_URL=/m);
   assert.doesNotMatch(example, /^NEXT_PUBLIC_SITE_URL=/m);
 });
+
+test("public SEO metadata has a canonical origin and safe organization identity", async () => {
+  const layout = await readFile(join(root, "src", "app", "layout.tsx"), "utf8");
+  const home = await readFile(join(root, "src", "app", "page.tsx"), "utf8");
+  const jsonLd = await readFile(join(root, "src", "components", "json-ld.tsx"), "utf8");
+  assert.match(layout, /metadataBase:\\s*new URL\\(env\\.APP_URL\\)/);
+  assert.match(layout, /openGraph:/);
+  assert.match(layout, /twitter:/);
+  assert.match(layout, /"@type": "Organization"/);
+  assert.match(layout, /"@type": "WebSite"/);
+  assert.match(layout, /publisher:/);
+  assert.match(home, /canonical: "\/"/);
+  assert.match(jsonLd, /replace\\(\/<\\/g, "\\\\u003c"\\)/);
+});
+
+test("robots policy allows search discovery while keeping AI training policy separate", async () => {
+  const robots = await readFile(join(root, "src", "app", "robots.ts"), "utf8");
+  assert.match(robots, /userAgent: "\*"/);
+  assert.match(robots, /userAgent: "OAI-SearchBot"[\\s\\S]*?allow: "\/"/);
+  assert.match(robots, /userAgent: "GPTBot"[\\s\\S]*?disallow: "\/"/);
+  assert.match(robots, /sitemap:/);
+  assert.match(robots, /env\\.APP_URL/);
+});
+
+test("sitemap contains only intentionally indexable public pages", async () => {
+  const sitemap = await readFile(join(root, "src", "app", "sitemap.ts"), "utf8");
+  assert.match(sitemap, /indexablePaths = \\[\s*"\/",\s*"\/about"/);
+  assert.match(sitemap, /new URL\\(path, env\\.APP_URL\\)/);
+});
+
+test("empty public content sections are not indexed until substantive content exists", async () => {
+  for (const route of ["contact", "projects", "research", "track-record"]) {
+    const page = await readFile(join(root, "src", "app", route, "page.tsx"), "utf8");
+    assert.match(page, /robots: \\{ index: false, follow: true \\}/, route);
+    assert.match(page, /canonical:/, route);
+  }
+  const about = await readFile(join(root, "src", "app", "about", "page.tsx"), "utf8");
+  assert.doesNotMatch(about, /index: false/);
+});
+
+test("project control file requires evidence-led SEO, GEO and AEO foundations", async () => {
+  const project = await readFile(join(root, "PROJECT.md"), "utf8");
+  assert.match(project, /SEO, GEO and AEO contract/);
+  assert.match(project, /OAI-SearchBot/);
+  assert.match(project, /IndexNow/);
+  assert.match(project, /visible content/);
+  assert.match(project, /No ranking or citation guarantees/);
+});
