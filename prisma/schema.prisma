@@ -58,9 +58,9 @@ enum AuditActorType {
 model AdminUser {
   id                         String                             @id @default(cuid())
   email                      String                             @unique
-  passwordHash               String
+  passwordHash               String?
   displayName                String
-  role                       AdminRole                          @default(EDITOR)
+  role                       AdminRole                          @default(ANALYST)
   isActive                   Boolean                            @default(true)
   createdAt                  DateTime                           @default(now())
   updatedAt                  DateTime                           @updatedAt
@@ -86,10 +86,10 @@ model AdminUser {
   performanceRevisions       PerformanceRecordRevision[]
   emailVerified              Boolean                            @default(false)
   image                      String?
-  banned                     Boolean?                           @default(false)
+  banned                     Boolean                            @default(false)
   banReason                  String?
   banExpires                 DateTime?
-  adminaccounts              AdminAccount[]
+  accounts                   AdminAccount[]
 
   @@map("AdminUser")
 }
@@ -97,22 +97,20 @@ model AdminUser {
 model AdminSession {
   id          String    @id @default(cuid())
   adminUserId String
-  tokenHash   String    @unique
   expiresAt   DateTime
   lastSeenAt  DateTime?
   revokedAt   DateTime?
   createdAt   DateTime  @default(now())
   adminUser   AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
 
-  token          String
-  updatedAt      DateTime @updatedAt
+  token          String   @unique
+  updatedAt      DateTime @default(now()) @updatedAt
   ipAddress      String?
   userAgent      String?
   impersonatedBy String?
 
   @@index([adminUserId, expiresAt])
   @@index([expiresAt])
-  @@unique([token])
   @@map("AdminSession")
 }
 
