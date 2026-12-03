@@ -39,8 +39,8 @@ test("Unicode slug and locale contracts validate real values", async () => {
       "گزارش-بازار-فارسی",
     );
     assert.equal(
-      contracts.contentSlugSchema.parse("Cafe\u0301-au"),
-      "Café-au",
+      contracts.contentSlugSchema.parse("cafe\u0301-au"),
+      "café-au",
     );
     assert.equal(
       contracts.createSlugCandidate("  گزارش بازار\u200cفارسی  "),
