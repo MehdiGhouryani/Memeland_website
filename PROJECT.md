@@ -166,40 +166,200 @@ Add folders only when real code needs them. Do not create planning documents unl
 - Exact bot-side public data fields and event lifecycle.
 - Performance calculation policy: fees, leverage, partial exits, stop changes, cancellations, open positions, benchmark.
 
-## 9. Ordered roadmap
+## 9. MVP delivery roadmap
 
-**P0 — Stabilize foundation (current)**
-1. [x] Consolidate governance here and remove duplicate planning docs.
-2. [x] Remove fictional research cards and unverified contact details from public UI.
-3. [x] Remove unused dependencies. [ ] Generate/commit lockfile and switch CI to npm ci.
-4. [x] Confirm contract tests and full CI pass on `accc4e8` (run 47111999220).
-5. [x] Add Node-native project contract tests and include them in CI; verified passing in run 47111999220.
-6. Validate database schema and introduce first reviewed migration when DB workflow is ready.
+The MVP is complete only when a real visitor can discover trustworthy research and a permitted editor can safely create, review, publish, update, and revoke it. A green build alone is not product completion.
 
-**P1 — Public research product**
-1. Finalize design tokens, navigation, responsive shell, typography, accessible primitives.
-2. Implement database-backed research and article pages.
-3. Implement project profiles and update history.
-4. Implement methodology and approved-only track record.
-5. Complete legal, contact, SEO, sitemap, metadata, structured data and editorial review.
+### Delivery rules
+- Execute phases in order. A phase is not complete because its code exists; its acceptance gate must pass.
+- Each mission is a substantial, coherent delivery: inspect → design → implement → test → review → update this file.
+- Keep changes focused, but do not split one mission into premature micro-tasks or stop at a superficial UI shell.
+- Never fabricate editorial content, performance figures, authors, credentials, legal claims, or contact details.
+- Use real provider documentation and current cost/operational facts before selecting hosting, database, email, or storage vendors.
+- Bot integration remains excluded from MVP and requires a separately approved project.
 
-**P2 — Admin CMS**
-1. Authentication and session lifecycle.
-2. RBAC and audit log.
-3. Draft → review → preview → publish/archive workflow.
-4. Project management and update history.
-5. Performance import → validation → review → approval/revocation.
-6. Authorization, validation, and audit tests.
+### Phase 0 — Deterministic engineering foundation
+**Goal:** make every later change reproducible and verifiable.
 
-**P3 — Bot integration (separate gated project)**
-1. Re-audit actual bot implementation and data lifecycle.
-2. Agree exact public data contract with owner.
-3. Build read-only adapter and idempotent sync.
-4. Test failure modes, privacy boundaries, reconciliation and revocation.
-5. Enable only after explicit approval.
+Scope:
+1. Generate a genuine `package-lock.json` using the declared Node/npm toolchain; commit it.
+2. Switch CI from `npm install` to `npm ci`; verify clean install, Prisma generation, lint, typecheck, tests, and production build.
+3. Review Node/npm versions, `.npmrc`, environment validation, scripts, ignore rules, and CI permissions.
+4. Add only high-value repository checks; avoid dependency churn and speculative tooling.
 
-**P4 — Production**
-Security review, accessibility, performance, backups/restore, monitoring, deployment rollback, domain/TLS, legal and content verification.
+Acceptance:
+- Clean checkout installs deterministically with `npm ci`.
+- Full CI passes on the resulting commit.
+- No secrets or generated local artifacts are tracked.
+- Lockfile and toolchain are consistent.
+
+**Exit artifact:** reproducible repository and verified CI baseline.
+
+### Phase 1 — Product model, data contracts, and database readiness
+**Goal:** establish the correct domain before building CMS screens.
+
+Scope:
+1. Define and review entities/relations for AdminUser, Session, Article, ArticleRevision, Category/Tag, Project, ProjectUpdate, PerformanceRecord, Review/Approval, and AuditEvent where justified.
+2. Define content lifecycle and invariants: draft, in review, approved/published, archived; explicit approval and revocation.
+3. Define stable public slugs/IDs, timestamps, author/reviewer attribution, source references, and publication metadata.
+4. Audit `prisma/schema.prisma`; add constraints, indexes, deletion behavior, and ownership boundaries.
+5. Choose PostgreSQL and hosting only after comparing current official provider documentation, pricing, region, backups, pooling, limits, and operational needs.
+6. Create the first reviewed Prisma migration and a safe seed strategy containing no fake public claims.
+7. Document backup/restore expectations and local development setup.
+
+Acceptance:
+- Domain rules are documented and reflected in schema constraints.
+- Migration is committed and reproducible from an empty database.
+- No production schema push; no bot database access.
+- Database connection and migration behavior are verified against a real PostgreSQL instance before claiming DB readiness.
+
+**Exit artifact:** reviewed domain model, migrations, and verified database workflow.
+
+### Phase 2 — Visual system and public experience foundation
+**Goal:** turn the current page shells into a coherent, high-trust product.
+
+Scope:
+1. Study selected editorial/research references and translate principles into MEMELAND's own visual language.
+2. Define restrained dark-premium tokens: color, typography, spacing, widths, borders, elevation, focus, motion.
+3. Build a small shared set of semantic components: site header/navigation, footer, page container, buttons, links, cards, badges, metadata, form controls, empty/error states.
+4. Implement responsive navigation and layouts for mobile, tablet, and desktop.
+5. Establish accessible keyboard/focus behavior, contrast, reduced motion, semantic landmarks, and clear interaction states.
+6. Preserve RTL-safe CSS logical properties and the future English/Persian locale contract; do not prematurely implement translations.
+
+Acceptance:
+- All existing public routes share one consistent visual system.
+- No dead links, fake metrics, placeholder claims, or decorative controls pretending to work.
+- Responsive and keyboard checks pass on representative viewports.
+- Components remain small and reusable; no unnecessary client-side state.
+
+**Exit artifact:** production-quality public shell and reusable design primitives.
+
+### Phase 3 — Public research and project publishing
+**Goal:** deliver the core editorial product using database-backed content.
+
+Scope:
+1. Implement Research listing, filtering/pagination where justified, and article detail pages.
+2. Implement Projects listing and project detail pages with update history.
+3. Build server-side data access that exposes only published/approved content.
+4. Add content validation, safe rich-text rendering, stable URLs, related content, author/reviewer and source metadata.
+5. Implement loading, empty, not-found, and error states.
+6. Remove mock editorial data; show honest empty states until real approved content exists.
+
+Acceptance:
+- Public pages read from PostgreSQL, not hardcoded/mock arrays.
+- Draft, review, archived, and revoked content never leaks through public routes or metadata.
+- Slugs, pagination/filtering, invalid input, and missing content behave predictably.
+- Content remains readable and responsive on mobile.
+
+**Exit artifact:** functioning public research and project publication experience.
+
+### Phase 4 — Methodology and trustworthy track record
+**Goal:** make performance reporting defensible, auditable, and resistant to selective presentation.
+
+Scope:
+1. Define the reporting policy before implementing aggregate figures: inclusion rules, fees, leverage, partial exits, stop changes, cancellations, open positions, revisions, benchmark, time zone, and calculation windows.
+2. Define the source/provenance and evidence required for each record.
+3. Implement private-by-default records and a review/approval/revocation lifecycle.
+4. Separate raw imported observations from normalized and publicly approved records.
+5. Prevent duplicate imports and preserve immutable history of material corrections.
+6. Publish methodology, limitations, and clear risk disclosures beside relevant reporting.
+7. If verified performance data is unavailable, show methodology and an honest unavailable state—not invented results.
+
+Acceptance:
+- Every public figure can be traced to approved source records and a documented calculation.
+- Open, closed, cancelled, losing, revised, and revoked records follow explicit rules.
+- Unauthorized or unapproved records cannot affect public totals.
+- Negative tests cover leakage, duplicate ingestion, approval bypass, and revocation.
+
+**Exit artifact:** transparent methodology and controlled track-record publication.
+
+### Phase 5 — Admin identity, sessions, authorization, and audit
+**Goal:** secure the administrative boundary before exposing content management.
+
+Scope:
+1. Implement secure admin sign-in and session lifecycle using a maintained, reviewed approach.
+2. Define OWNER, EDITOR, and ANALYST permissions as server-enforced policies.
+3. Add secure HttpOnly/SameSite cookies, session rotation/revocation, password hashing, login throttling, and safe error responses.
+4. Protect every admin route, server action, and data mutation; UI hiding is not authorization.
+5. Add audit events for sign-in failures/success, role changes, edits, approvals, publication, imports, and revocations.
+6. Define initial owner provisioning without hardcoded credentials or public self-registration.
+
+Acceptance:
+- Anonymous users cannot access admin data or mutations.
+- Role checks are enforced at every server trust boundary.
+- Session expiry/revocation and login throttling are tested.
+- Audit events are attributable and do not store passwords, tokens, or unnecessary sensitive data.
+- Critical authorization paths have positive and negative tests.
+
+**Exit artifact:** verified admin security foundation.
+
+### Phase 6 — CMS and editorial operations
+**Goal:** enable the team to operate the publication without direct database edits.
+
+Scope:
+1. Build admin dashboard with useful status summaries, not vanity metrics.
+2. Implement article/category/tag authoring, editing, preview, review, publish, archive, and revision history.
+3. Implement project management and project update history.
+4. Implement reviewer assignment/approval and clear validation feedback.
+5. Implement controlled media handling only if needed: file type/size validation, safe storage, access policy, and metadata.
+6. Add performance-record import, validation, duplicate detection, review, approval, correction, and revocation workflows.
+7. Make every consequential action auditable and provide recoverable failure states.
+
+Acceptance:
+- An authorized editor can complete the editorial lifecycle end-to-end.
+- An unauthorized role cannot perform restricted actions, even by direct requests.
+- Preview and public publication are separate; drafts are never indexed or publicly accessible.
+- Revision history and audit trail explain who changed/approved what and when.
+- Forms are usable, validated, accessible, and resilient to errors.
+
+**Exit artifact:** operational custom CMS for the MVP content types.
+
+### Phase 7 — SEO, localization readiness, accessibility, and performance
+**Goal:** make the public product discoverable, usable, and technically polished.
+
+Scope:
+1. Add per-route metadata, canonical URLs, robots policy, sitemap, structured data where accurate, and social preview metadata.
+2. Ensure drafts/private records are excluded from indexing and sitemap.
+3. Verify semantic HTML, keyboard-only flows, visible focus, contrast, reduced motion, and screen-reader labels.
+4. Run responsive visual QA across representative mobile/tablet/desktop sizes.
+5. Audit bundle size, server/client boundaries, image handling, caching, and Core Web Vitals; optimize measured bottlenecks only.
+6. Validate the planned i18n architecture: centralized locale identifiers, route strategy, translation boundaries, locale metadata, and RTL-safe layout. Actual Persian launch can follow MVP unless explicitly brought into scope.
+
+Acceptance:
+- SEO output is correct and contains no private/draft content.
+- Accessibility review has no known critical blockers; WCAG 2.2 AA is the target.
+- No major responsive defects or broken keyboard flows.
+- Performance decisions are based on measurements, not speculative caching.
+
+**Exit artifact:** discoverable, accessible, responsive, performance-reviewed public site.
+
+### Phase 8 — Production launch and operational readiness
+**Goal:** launch safely and prove the system can be operated and recovered.
+
+Scope:
+1. Select and configure hosting, PostgreSQL, domain, TLS, environment secrets, and media storage.
+2. Set production migrations and release/rollback procedure.
+3. Configure security headers/CSP, rate limits, CSRF defenses where applicable, logging, monitoring, and alerting.
+4. Configure automated backups and perform a restore drill.
+5. Verify health checks, error handling, dependency/security review, and least-privilege provider access.
+6. Complete content, legal/risk disclosure, contact-channel, and ownership verification.
+7. Run end-to-end smoke tests on production and document incident/rollback steps.
+
+Acceptance:
+- Production deployment is repeatable and rollback is understood.
+- Backup restore is demonstrated, not merely configured.
+- Admin and public journeys pass production smoke tests.
+- No unresolved critical/high security issue; all known limitations are recorded.
+- Real contact/legal/editorial details are verified before public launch.
+
+**Exit artifact:** launched and operational MVP with documented recovery.
+
+### MVP completion definition
+MVP is accepted only when Phases 0–8 meet their exit criteria, public content is real and approved, CMS operations are usable, track-record claims are governed by a documented methodology, security and accessibility reviews have no critical blockers, and production backup/restore plus rollback have been demonstrated.
+
+**Explicitly post-MVP:** Persian content launch (architecture readiness is required now), public user accounts, subscriptions/payments, live market feeds, exchange/trading features, and all bot synchronization. Bot work requires a separate approval and security/data-contract review.
+
+**Current execution position:** Phase 0. Next mission: produce a genuine lockfile and move CI to deterministic `npm ci`; do not begin database/CMS implementation until this gate passes.
 
 ## 10. Protocol for every future AI session
 
