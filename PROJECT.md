@@ -6,7 +6,7 @@
 **Default branch:** main  
 **Product:** Independent, English-first digital-asset research website  
 **Current phase:** Phase 1 — architecture, data model and discoverability foundation  
-**Verified status:** Architecture/security, server-only configuration and foundational SEO/GEO/AEO contracts are merged. SEO PR #4 merged as `ccd7233`; latest main commit `f3074cd` passed CI run `47122603614` (dependency audit, Prisma validation/generation, typecheck, lint, 14 tests and production build). No production deployment, live database, admin authentication, or bot integration exists.
+**Verified status:** Phase 0 is complete. Architecture/security, server-only configuration and foundational SEO/GEO/AEO contracts are merged. Latest `main` commit `30817b5` passed CI run `47122816558` (deterministic `npm ci`, `npm audit`, Prisma validation/generation, typecheck, lint, 14 tests and production build). Phase 1 domain-model design is now recorded; the Prisma schema is still a draft, with no migration, live database, runtime Prisma client, DAL, admin authentication, production deployment, or bot integration.
 
 ## 1. Product outcome
 
@@ -179,7 +179,37 @@ Treat discoverability as a product and architecture concern from the first route
 - Only one API route exists: a static liveness response. It does not check database/dependency readiness and must not be presented as readiness.
 - Public routes are editorial shells; research, project and track-record content is intentionally empty. The home page is a large single component and should receive a later focused UX refactor, not be mixed into this data/security task.
 
-**Schema risks to resolve before the first migration:**
+### Phase 1 domain-model decisions — 2026-12-03
+
+The logical model is defined before schema implementation. The existing `prisma/schema.prisma` is a proposal and must not be treated as production-ready.
+
+**Content identity and localization**
+- `Article` and `Project` are stable, language-neutral identities. `ArticleTranslation`, `ProjectTranslation`, and `ProjectUpdateTranslation` own locale-specific copy, slug, SEO metadata, review/publication state, and timestamps.
+- Store locale as a canonical BCP 47 string validated against one centralized allow-list (initially `en`; Persian `fa` is planned), not a database enum. Enforce one translation per identity/locale and unique slugs per locale. Every translation is reviewed and published independently; never silently fall back to another language.
+- Localized categories have stable identities and translated labels. Start with one category per article; defer tags and category hierarchies until actual editorial needs justify them.
+
+**Editorial workflow and history**
+- Translation lifecycle: `DRAFT → IN_REVIEW → APPROVED → PUBLISHED → ARCHIVED`. A request for changes returns the translation to draft and is retained in the audit history. Approval and publication are distinct actions with reviewer/publisher identity and timestamps.
+- Each content translation has immutable, sequential revisions containing a versioned snapshot, actor, and creation time. A normal edit creates a new revision; it never overwrites the only historical copy.
+- Project research status is separate from editorial publication status. Project updates are individually attributed and revisioned. Projects are archived rather than hard-deleted; historical updates and audit records must not disappear through cascading deletion.
+
+**Research sources and performance integrity**
+- Use normalized, reusable source references with canonical URL, publisher/title, source publication time where known, and retrieval time. Attach them explicitly to article/project translations; no unsupported source or author data is fabricated.
+- Performance records remain private until approved. Keep record workflow state separate from outcome: approval/revocation is not the same thing as win/loss/open/cancelled. Preserve source evidence and revision history; every material correction to an approved record requires renewed review. Public queries include approved records only.
+- Store source observations separately from normalized performance records. Do not define aggregate-return formulas or publish summary metrics until Phase 4 locks rules for fees, leverage, partial exits, stop changes, cancellations, open positions, and benchmarks.
+
+**Identity, sessions, and audit**
+- Admin email is normalized (trimmed and lowercase) before persistence and is unique in canonical form. Deactivate accounts instead of deleting identities referenced by content or audit history.
+- An admin session stores only a cryptographic hash of its opaque token, plus expiry, revocation, and activity timestamps; raw session tokens are never persisted.
+- Audit events are append-only and use stable namespaced action names, actor type/identity, target identity, correlation ID, timestamp, and schema-versioned safe metadata. Never store passwords, session tokens, raw secrets, or unnecessary personal data in audit metadata.
+
+**Database enforcement and migration policy**
+- Enforce referential integrity, uniqueness, status/publication consistency, valid numeric ranges, and chronological invariants in PostgreSQL where possible. Validate JSON document shapes at runtime with versioned Zod schemas; TypeScript types alone are not validation.
+- Use restrictive delete behavior for authors, projects, revisions, source evidence, and audit history. Cascade only disposable join/association rows where deleting the parent must remove the association and not the historical record.
+- Index only actual public/admin query paths (for example status + publication time, locale + slug, and parent + creation time); review query plans after real query shapes exist.
+- Generate migrations as reviewable SQL, test replay from an empty PostgreSQL database, and run `prisma migrate deploy` in CI. Never use `db push` as a production migration strategy.
+
+### Current schema gaps against the decisions above:
 1. `ProjectUpdate` uses `onDelete: Cascade` and has no editor attribution or immutable revision trail; deleting a project can erase its update history.
 2. `PerformanceRecord.isPublicApproved` is a boolean without approver, approval/revocation timestamps, reason, correction history, or source provenance. Direction, timeframe and outcome are unconstrained strings; methodology is only a free-form version label.
 3. `Article` has author attribution but no reviewer/publication actor, publication event history, or explicit structured source references. `ContentRevision` covers articles only; JSON snapshots/body lack a schema version.
@@ -188,7 +218,7 @@ Treat discoverability as a product and architecture concern from the first route
 6. `AdminAuditLog` uses free-form action/target strings and nullable actor with `SetNull`; event taxonomy, correlation ID, retention, tamper-resistance and anonymous/system actor policy are undefined.
 7. Content lifecycle invariants (e.g. published status requiring publication metadata) are not enforced yet. Indexes and delete behavior need query/use-case review, not speculative additions.
 
-**Priority before database provisioning:** define editorial and performance state transitions, project/history retention, identity/session policy, audit event contract, source provenance and JSON payload versions. Then validate constraints/indexes against concrete use cases and write the first migration only after review.
+**Priority before database provisioning:** translate these decisions into the Prisma schema, review the generated SQL (including PostgreSQL CHECK constraints and referential actions), and add migration replay plus negative invariant tests against real PostgreSQL in CI. Provider selection and production provisioning remain separate operational decisions.
 
 ### Ownership boundary
 Website PostgreSQL owns website admins, articles, projects, revisions, approval state, and audit events. Existing bot SQLite owns bot operational, Telegram, VIP, and subscription data. The systems remain independent. Bot integration is disabled until a separately reviewed adapter and contract exist.
@@ -320,9 +350,9 @@ Scope:
 1. [x] Upgrade the unsupported Prisma 6 toolchain to maintained Prisma 7.10.1; follow the official migration guide for ESM, Prisma config, generator output, and PostgreSQL driver adapter. Do not adopt Prisma 8 release candidates for production.
 2. [x] Complete the initial configuration, route, data-access, health-check and client/server boundary audit; record remaining implementation gaps above.
 3. [x] Define feature-first module ownership, dependency rules and the security baseline before adding real capabilities.
-4. Define and review entities/relations for AdminUser, Session, Article, ArticleRevision, Category/Tag, Project, ProjectUpdate, PerformanceRecord, Review/Approval, and AuditEvent where justified.
-5. Define content lifecycle and invariants: draft, in review, approved/published, archived; explicit approval and revocation.
-6. Define stable public slugs/IDs, timestamps, author/reviewer attribution, source references, and publication metadata.
+4. [x] Define the logical entities and ownership: AdminUser/Session, stable Article and Project identities with locale-specific translations, immutable revisions, category/source references, ProjectUpdate history, PerformanceRecord/evidence/approval, and append-only AuditEvent.
+5. [x] Define editorial and performance state machines, independent review/publication decisions, approval/revocation attribution, and public visibility rules.
+6. [x] Define stable content identity, per-locale slug uniqueness, BCP 47 locale values, revision numbering/schema versions, timestamps, author/reviewer attribution, source provenance, and publication metadata.
 7. Audit `prisma/schema.prisma`; add constraints, indexes, deletion behavior, and ownership boundaries.
 8. Choose PostgreSQL and hosting only after comparing current official provider documentation, pricing, region, backups, pooling, limits, and operational needs.
 9. Create the first reviewed Prisma migration and a safe seed strategy containing no fake public claims.
@@ -481,7 +511,9 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 
 **Explicitly post-MVP:** Persian content launch (architecture readiness is required now), public user accounts, subscriptions/payments, live market feeds, exchange/trading features, and all bot synchronization. Bot work requires a separate approval and security/data-contract review.
 
-**Current execution position:** Phase 1. Architecture/security, server-only configuration and SEO/GEO/AEO foundations are merged. Main commit `f3074cd` passed CI run `47122603614`; all 14 contract tests and the production build passed. No production database or migration exists; schema risks must be resolved before provisioning.
+**Current execution position:** Phase 1. Phase 0 is complete. Architecture/security, server-only configuration and SEO/GEO/AEO foundations are merged. Latest `main` commit `30817b5` passed CI run `47122816558`; all CI steps completed successfully. The Phase 1 logical data model and lifecycle contracts are now defined, but the current Prisma schema does not yet implement them. There is still no migration history, PostgreSQL runtime connection, DAL, or production database.
+
+**Next task:** implement the approved domain model in Prisma, add database-enforced invariants and immutable revision/evidence structures, then create and review the first migration. Add an ephemeral PostgreSQL service to CI and prove clean migration replay plus essential constraint behavior before declaring database readiness. Do not provision production data or use `db push`; choose the managed provider and region only after deployment-host alignment, cost, backups/restore, connection pooling and operational requirements are compared.
 
 ## 10. Protocol for every future AI session
 
