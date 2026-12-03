@@ -7,8 +7,9 @@ ALTER TABLE "ArticleCategoryTranslation"
 ALTER TABLE "ArticleCategoryTranslation"
   ADD CONSTRAINT "ArticleCategoryTranslation_slug_check"
   CHECK (
-    "slug" ~ '^[^[:space:]/?#%]+(-[^[:space:]/?#%]+)*$'
+    "slug" <> ''
     AND "slug" = lower("slug")
+    AND "slug" !~ '(^-|-$|--|[[:space:]/?#%])'
   );
 
 ALTER TABLE "ArticleTranslation"
@@ -16,8 +17,9 @@ ALTER TABLE "ArticleTranslation"
 ALTER TABLE "ArticleTranslation"
   ADD CONSTRAINT "ArticleTranslation_slug_check"
   CHECK (
-    "slug" ~ '^[^[:space:]/?#%]+(-[^[:space:]/?#%]+)*$'
+    "slug" <> ''
     AND "slug" = lower("slug")
+    AND "slug" !~ '(^-|-$|--|[[:space:]/?#%])'
   );
 
 ALTER TABLE "ProjectTranslation"
@@ -25,8 +27,9 @@ ALTER TABLE "ProjectTranslation"
 ALTER TABLE "ProjectTranslation"
   ADD CONSTRAINT "ProjectTranslation_slug_check"
   CHECK (
-    "slug" ~ '^[^[:space:]/?#%]+(-[^[:space:]/?#%]+)*$'
+    "slug" <> ''
     AND "slug" = lower("slug")
+    AND "slug" !~ '(^-|-$|--|[[:space:]/?#%])'
   );
 
 COMMENT ON CONSTRAINT "ArticleCategoryTranslation_slug_check" ON "ArticleCategoryTranslation"
