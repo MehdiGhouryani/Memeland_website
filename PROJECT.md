@@ -6,7 +6,7 @@
 **Default branch:** main  
 **Product:** Independent, English-first digital-asset research website  
 **Current phase:** Phase 1 — Prisma 7 and data-model readiness  
-**Verified status:** Architecture/security contract merged in `a64484f`; PR CI `47117239354` passed. Configuration-boundary hardening is in progress on `phase1/config-boundary-audit`; its CI is not yet verified. No production deployment, live database, admin authentication, or bot integration exists.
+**Verified status:** Architecture/security contract and configuration-boundary hardening are merged. PR #3 CI run `47118701300` passed all checks; main commit `254577a` has its post-merge CI running. No production deployment, live database, admin authentication, or bot integration exists.
 
 ## 1. Product outcome
 
@@ -443,7 +443,7 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 
 **Explicitly post-MVP:** Persian content launch (architecture readiness is required now), public user accounts, subscriptions/payments, live market feeds, exchange/trading features, and all bot synchronization. Bot work requires a separate approval and security/data-contract review.
 
-**Current execution position:** Phase 1. Architecture/security contract merged as `a64484f`; PR CI run `47117239354` passed all jobs. A focused code/schema audit is recorded above. Configuration hardening is underway in `phase1/config-boundary-audit`: server-only environment parsing, canonical URL centralization and regression tests. No production database or migration exists; schema risks must be resolved before provisioning.
+**Current execution position:** Phase 1. Architecture/security contract merged as `a64484f`; configuration boundary merged as `254577a`. PR CI runs `47117239354` and `47118701300` passed all jobs, including npm audit, Prisma validation/generation, typecheck, lint, nine tests and production build. Post-merge main CI for `254577a` is pending. Server-only environment parsing and canonical URL centralization are implemented. No production database or migration exists; schema risks must be resolved before provisioning.
 
 ## 10. Protocol for every future AI session
 
@@ -456,4 +456,4 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** finish and verify configuration-boundary hardening, then design the smallest coherent domain-model revision for project history, article review/publication, admin sessions, performance provenance/approval/revocation and audit events. Do not provision PostgreSQL or create migrations until these decisions and their tests are reviewed. Preserve the i18n/RTL contract.
+**Next task:** complete the post-merge main CI verification, then design and test the smallest coherent domain-model revision for project history, article review/publication, admin sessions, performance provenance/approval/revocation and audit events. Do not provision PostgreSQL or create migrations until these decisions and their tests are reviewed. Preserve the i18n/RTL contract.
