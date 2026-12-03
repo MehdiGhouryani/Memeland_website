@@ -6,7 +6,7 @@
 **Default branch:** main  
 **Product:** Independent, English-first digital-asset research website  
 **Current phase:** Phase 1 — architecture, data model and discoverability foundation  
-**Verified history:** Phase 0 and the SEO/GEO/AEO, domain contract, PostgreSQL-era domain schema, Unicode slug and server-only published DAL changes were previously merged in PRs #4–#9. The SQLite MVP branch now replaces the active database provider and migration chain with a local SQLite file; the PostgreSQL history remains in Git but is no longer the active migration provider. SQLite CI verification is pending in PR review. The previous PostgreSQL Compose volume is not deleted or imported. No production database is provisioned. Authentication/RBAC, write-side validation, CMS and deployment remain unimplemented.
+**Verified status:** PR #15 merged as `5f4271b`, switching the active MVP database to SQLite. The merged baseline is `prisma/migrations/20261203220000_sqlite_mvp/migration.sql`, with the Prisma 7 `better-sqlite3` adapter, WAL, foreign keys, busy timeout and SQLite-specific integrity triggers. The generated `package-lock.json` is committed. Final PR CI run `47196457267` passed clean install/audit, Prisma validation/generation, committed migration replay on a fresh SQLite file, zero Prisma-visible drift, TypeScript, lint, all 23 tests and production build. Historical PostgreSQL migrations remain in Git history only; they are not the active migration provider. No production SQLite host or persistent disk is provisioned. Authentication/RBAC, write-side validation, CMS and deployment remain unimplemented.
 
 ## 1. Product outcome
 
@@ -175,13 +175,13 @@ Treat discoverability as a product and architecture concern from the first route
 
 **Verified implementation facts (not assumptions):**
 - The runtime environment parser previously allowed optional values but was not marked server-only; the root layout independently read `NEXT_PUBLIC_SITE_URL`. The current change centralizes site metadata on validated `APP_URL`, marks the config module server-only, and adds a regression test against direct `process.env` reads in `src/`.
-- The current MVP branch uses the same 21-model domain on SQLite with a local file, the `better-sqlite3` adapter, WAL mode, a bounded busy timeout and explicit application-level enum/lifecycle/immutability triggers. The active migration chain is regenerated for SQLite; no PostgreSQL SQL is mixed into it. CI must replay the SQLite baseline on an empty file and verify Prisma-visible drift.
+- The merged MVP uses the same 21-model domain on SQLite with a local file, the `better-sqlite3` adapter, WAL mode, a 5-second busy timeout and explicit enum/locale/lifecycle/JSON/slug/immutability triggers. The active migration chain is SQLite-only. CI replays the committed baseline on an empty file and requires zero Prisma-visible drift.
 - `/api/health` is dependency-independent liveness. `/api/health/ready` performs a bounded database query and returns 503 when database access is unavailable; neither endpoint exposes internal errors.
 - Public routes are editorial shells; research, project and track-record content is intentionally empty. The home page is a large single component and should receive a later focused UX refactor, not be mixed into this data/security task.
 
 ### Phase 1 domain-model decisions — 2026-12-03
 
-The logical model remains in `prisma/schema.prisma`. For the MVP, Prisma provider is SQLite and the migration baseline is regenerated for SQLite. PostgreSQL-era migrations remain historical Git commits only. Schema validity, migration replay and zero Prisma-visible drift are acceptance gates on a fresh SQLite file.
+The logical model remains in `prisma/schema.prisma`. Prisma provider and committed migration baseline are SQLite. PostgreSQL-era migrations remain historical Git commits only. Schema validity, clean replay and zero Prisma-visible drift are verified against a fresh SQLite file in PR CI.
 
 **Content identity and localization**
 - `Article` and `Project` are stable, language-neutral identities. `ArticleTranslation`, `ProjectTranslation`, and `ProjectUpdateTranslation` own locale-specific copy, slug, SEO metadata, review/publication state, and timestamps.
@@ -216,7 +216,7 @@ The logical model remains in `prisma/schema.prisma`. For the MVP, Prisma provide
 - Editorial states separate draft, review, approval, publication and archival. Reviewer/publisher identities and timestamps are modeled; database CHECK constraints reject incomplete approval/publication states.
 - Performance outcome is separate from review status. Records are private by default, approval/revocation metadata is explicit, source references are traceable, and raw observations are stored separately with payload hashes.
 - Admin sessions store a SHA-256 token hash, expiry and revocation timestamps. Email is required to be lowercase/trimmed by a database CHECK.
-- SQLite MVP migration `20261203220000_sqlite_mvp` replaces the PostgreSQL migration chain. CI applies it to a new file and runs `prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script --exit-code`; zero Prisma-visible drift is required.
+- SQLite MVP migration `20261203220000_sqlite_mvp` replaces the PostgreSQL migration chain. PR CI run `47196457267` applies it to a new file and runs `prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script --exit-code`; zero Prisma-visible drift was verified.
 - `src/lib/prisma.ts` creates a server-only PrismaPg client with bounded pool size and explicit connection/idle timeouts. Liveness and readiness are separate.
 
 ### Remaining boundaries — schema is not completed product behavior
@@ -287,10 +287,10 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Next.js App Router, React, TypeScript, Tailwind and responsive public route shells.
 - [x] Node 22 toolchain, committed npm lockfile v3, deterministic `npm ci`, CI quality gates.
 - [x] Prisma 7.10.1 + SQLite `better-sqlite3` driver adapter; schema validation and client generation.
-- [ ] SQLite MVP CI: clean install/audit, Prisma validation/generation, generated SQLite baseline replay, SQLite trigger tests, zero Prisma-visible drift, TypeScript, lint, tests and production build.
+- [x] SQLite MVP CI: deterministic `npm ci`, dependency audit, Prisma validation/generation, committed SQLite baseline replay, SQLite trigger tests, zero Prisma-visible drift, TypeScript, lint, 23 tests and production build (PR CI `47196457267`).
 - [x] Feature-first modular-monolith and OWASP ASVS 5.0 Level 2 security contracts documented.
 - [x] Server-only environment validation; canonical site origin comes from validated `APP_URL`.
-- [ ] SQLite MVP migration baseline generated and reviewed; fresh-file replay and zero Prisma-visible drift still pending CI.
+- [x] SQLite MVP baseline migration generated, committed and reviewed; fresh-file replay and zero Prisma-visible drift verified in PR CI (`47196457267`).
 - [x] Local SQLite file, ignored database/WAL/SHM files, WAL mode, foreign-key enforcement, busy timeout and single-file local runbook configured.
 - [x] SEO/GEO/AEO technical baseline: canonical metadata, Open Graph/Twitter, Organization/WebSite JSON-LD, robots policy, curated sitemap, placeholder noindex, production APP_URL validation; merged as `ccd7233` and CI-verified.
 
@@ -534,9 +534,9 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 
 **Explicitly post-MVP:** Persian content launch (architecture readiness is required now), public user accounts, subscriptions/payments, live market feeds, exchange/trading features, and all bot synchronization. Bot work requires a separate approval and security/data-contract review.
 
-**Current execution position:** Phase 1. The SQLite MVP branch replaces the PostgreSQL provider and migration chain with a local file using Prisma 7 `better-sqlite3`. The server singleton enables WAL, foreign keys and busy timeout; local DB/WAL/SHM files are ignored. SQLite enum, locale, lifecycle, JSON, slug and append-only triggers supplement the Prisma schema. CI migration generation/replay and lockfile bootstrap are being verified in PR review. The published-only server DAL is implemented, but public routes remain disconnected until write-side content validation, rich-text rendering and approved content exist. The earlier PostgreSQL volume is retained and is not imported or deleted.
+**Current execution position:** Phase 1. PR #15 (`5f4271b`) has merged the SQLite MVP runtime and committed migration/package lock. Final PR CI `47196457267` passed clean `npm ci`, audit, committed migration replay, zero Prisma-visible drift, TypeScript, lint, 23 tests and production build. The active app uses one SQLite file with WAL, foreign keys, busy timeout and supplemental integrity triggers. The previous PostgreSQL migration SQL is no longer active; no old database or bot SQLite storage was imported or deleted. No production host or persistent disk is provisioned. The published-only server DAL is implemented, but public routes remain disconnected until write-side content validation, rich-text rendering and approved content exist.
 
-**Next task:** complete SQLite CI and commit the generated migration/package lock. Then implement versioned rich-text write validation, secure admin sessions/RBAC and a SQLite backup/restore procedure. Select a single-instance Node.js host with persistent EU storage before production; do not use ephemeral/serverless filesystem for this database. No draft or unapproved data may become public.
+**Next task:** choose a single-instance Node.js host with persistent EU storage and implement encrypted SQLite backup/export plus a tested restore procedure. Next add versioned rich-text write validation, secure admin sessions/RBAC and the CMS workflows. Do not use ephemeral/serverless filesystem for this database or share the bot database. No draft or unapproved data may become public.
 
 ## 10. Protocol for every future AI session
 
@@ -549,4 +549,4 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** complete the domain-model design for article/project revisions, editorial review/publication, admin sessions, performance provenance/approval/revocation and audit events. Keep dynamic Article/Report schema, publication-aware sitemap updates and IndexNow tied to the future CMS lifecycle. Do not provision PostgreSQL or create migrations until the model and its tests are reviewed. Preserve the i18n/RTL contract.
+**Next task:** implement the SQLite backup/export and restore runbook, then versioned rich-text write validation, secure admin authentication/session lifecycle/RBAC and the CMS. Connect public routes to the published-only DAL only after these gates pass. Keep publication-aware sitemap/metadata/IndexNow tied to the approved CMS lifecycle. Preserve the i18n/RTL contract and never expose drafts or unapproved records.
