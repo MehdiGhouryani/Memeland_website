@@ -5,7 +5,7 @@
 **Repository:** https://github.com/MehdiGhouryani/Memeland_website  
 **Default branch:** main  
 **Product:** Independent, English-first digital-asset research website  
-**Current phase:** Phase 1 — Prisma 7 and data-model readiness  
+**Current phase:** Phase 1 — architecture, data model and discoverability foundation  
 **Verified status:** Architecture/security contract and server-only configuration boundary are merged. Main commit `9ee853f` passed CI run `47118889498` (install, full dependency audit, Prisma validation/generation, typecheck, lint, tests and production build). SEO/GEO/AEO foundation is in review on `seo/geo-aeo-foundation`. No production deployment, live database, admin authentication, or bot integration exists.
 
 ## 1. Product outcome
@@ -265,13 +265,14 @@ Add folders only when real code needs them. Do not create planning documents unl
 ### Open — do not silently assume
 - Managed PostgreSQL provider and hosting provider.
 - Official domain and verified contact address.
+- Whether to enable GPTBot access for potential model training; currently disallowed while OAI-SearchBot remains allowed.
 - Actual editorial owners/authors and publication categories.
 - Exact bot-side public data fields and event lifecycle.
 - Performance calculation policy: fees, leverage, partial exits, stop changes, cancellations, open positions, benchmark.
 
 ## 9. MVP delivery roadmap
 
-The MVP is complete only when a real visitor can discover trustworthy research and a permitted editor can safely create, review, publish, update, and revoke it. A green build alone is not product completion.
+The MVP is complete only when a real visitor can discover trustworthy research and a permitted editor can safely create, review, publish, update, and revoke it. A green build alone is not product completion. Foundational SEO/GEO/AEO rules apply from Phase 1; Phase 7 completes content-aware SEO, accessibility and performance verification.
 
 ### Delivery rules
 - Execute phases in order. A phase is not complete because its code exists; its acceptance gate must pass.
@@ -306,8 +307,8 @@ Acceptance:
 
 Scope:
 1. [x] Upgrade the unsupported Prisma 6 toolchain to maintained Prisma 7.10.1; follow the official migration guide for ESM, Prisma config, generator output, and PostgreSQL driver adapter. Do not adopt Prisma 8 release candidates for production.
-2. [ ] Audit current configuration, route entry points, data-access boundaries, error handling, health checks and client/server imports before adding modules.
-3. [ ] Review module ownership and security boundaries above; define dependency rules for the first real capabilities.
+2. [x] Complete the initial configuration, route, data-access, health-check and client/server boundary audit; record remaining implementation gaps above.
+3. [x] Define feature-first module ownership, dependency rules and the security baseline before adding real capabilities.
 4. Define and review entities/relations for AdminUser, Session, Article, ArticleRevision, Category/Tag, Project, ProjectUpdate, PerformanceRecord, Review/Approval, and AuditEvent where justified.
 5. Define content lifecycle and invariants: draft, in review, approved/published, archived; explicit approval and revocation.
 6. Define stable public slugs/IDs, timestamps, author/reviewer attribution, source references, and publication metadata.
@@ -315,6 +316,7 @@ Scope:
 8. Choose PostgreSQL and hosting only after comparing current official provider documentation, pricing, region, backups, pooling, limits, and operational needs.
 9. Create the first reviewed Prisma migration and a safe seed strategy containing no fake public claims.
 10. Document backup/restore expectations and local development setup.
+11. Implement and verify the foundational SEO/GEO/AEO contract: canonical origin validation, crawl/index policy, sitemap, truthful site structured data, and noindex for empty placeholder routes.
 
 Acceptance:
 - Domain rules are documented and reflected in schema constraints.
