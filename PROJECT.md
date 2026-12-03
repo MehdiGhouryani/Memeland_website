@@ -81,7 +81,7 @@ Every research item needs author/reviewer, publication/update date, source refer
 
 ### SEO, GEO and AEO contract
 
-Treat discoverability as a product and architecture concern from the first route and content model. SEO fundamentals also support eligibility for AI search and answer engines; no implementation can guarantee ranking, indexing, grounding or citations.
+Treat discoverability as a product and architecture concern from the first route and content model. SEO fundamentals also support eligibility for AI search and answer engines. No ranking or citation guarantees: no implementation can guarantee ranking, indexing, grounding or citations.
 
 **Technical discovery and index control**
 - Render the primary page content as meaningful server HTML. Use semantic landmarks, one clear page purpose, descriptive headings, crawlable internal `<a>` links, stable human-readable URLs, mobile-friendly layouts and HTTPS.
@@ -89,7 +89,7 @@ Treat discoverability as a product and architecture concern from the first route
 - Maintain one canonical URL per resource. Redirect retired/changed URLs deliberately; do not rely on robots.txt for canonicalization or privacy.
 - Keep crawl permission separate from index permission. Use `noindex` for drafts, previews, empty/thin placeholder sections and future private surfaces; robots.txt controls crawler requests, not access control. Never expose private data on the assumption that a path is disallowed.
 - Generate XML sitemap entries only for canonical, public, approved and indexable URLs. Add `lastmod` only from a real content modification timestamp. Exclude drafts, query variants, redirects, errors, admin and API routes.
-- Structured data must be valid JSON-LD, match visible page content, and describe only verified facts. Use Organization/WebSite globally and Article/Report/Person/BreadcrumbList only on matching pages. Do not add fake reviews, ratings, authors, FAQs or unsupported rich-result properties.
+- Structured data must be valid JSON-LD, match the visible content on each page, and describe only verified facts. Use Organization/WebSite globally and Article/Report/Person/BreadcrumbList only on matching pages. Do not add fake reviews, ratings, authors, FAQs or unsupported rich-result properties.
 - Keep important content and links accessible without requiring client-side JavaScript. Ensure images have meaningful alt text when informative, stable crawlable URLs, suitable dimensions and optimized formats.
 - Monitor Core Web Vitals against Google's good thresholds: LCP ≤ 2.5s, INP < 200ms, CLS < 0.1. Measure field data and real pages; do not add caching or dependencies without evidence.
 
