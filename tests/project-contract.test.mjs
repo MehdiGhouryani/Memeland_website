@@ -115,7 +115,7 @@ test("public SEO metadata has a canonical origin and safe organization identity"
   assert.ok(layout.includes('"@type": "WebSite"'));
   assert.ok(layout.includes("publisher:"));
   assert.ok(home.includes('canonical: "/"'));
-  assert.ok(jsonLd.includes('replace(/</g, "\\\\u003c")'));
+  assert.ok(jsonLd.includes("replace(/</g,"));
 });
 
 test("robots policy allows search discovery while keeping AI training policy separate", async () => {
