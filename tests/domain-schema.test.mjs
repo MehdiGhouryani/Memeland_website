@@ -17,9 +17,9 @@ test("SQLite schema keeps stable content identity and locale-specific translatio
   ]) {
     assert.match(schema, new RegExp("model " + model + " \\{"));
   }
-  assert.match(schema, /@@unique\\(\\[articleId, locale\\]\\)/);
-  assert.match(schema, /@@unique\\(\\[projectId, locale\\]\\)/);
-  assert.match(schema, /@@unique\\(\\[locale, slug\\]\\)/);
+  assert.ok(schema.includes("@@unique([articleId, locale])"));
+  assert.ok(schema.includes("@@unique([projectId, locale])"));
+  assert.ok(schema.includes("@@unique([locale, slug])"));
 });
 
 test("SQLite triggers preserve enums, content lifecycle and append-only history", () => {
@@ -45,7 +45,7 @@ test("SQLite slugs retain Unicode and reject unsafe URL path values", () => {
 });
 
 test("locale identifiers stay centralized and support the first two locales", () => {
-  assert.match(locales, /SUPPORTED_LOCALES = \\["en", "fa"\\] as const/);
+  assert.ok(locales.includes('SUPPORTED_LOCALES = ["en", "fa"] as const'));
   assert.match(locales, /DEFAULT_LOCALE/);
 });
 
