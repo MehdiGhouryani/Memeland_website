@@ -6,7 +6,7 @@
 **Default branch:** main  
 **Product:** Independent, English-first digital-asset research website  
 **Current phase:** Phase 1 — architecture, data model and discoverability foundation  
-**Verified status:** Architecture/security, server-only configuration and foundational SEO/GEO/AEO contracts are merged. SEO PR #4 merged as `ccd7233`; main CI run `47122432250` passed dependency audit, Prisma validation/generation, typecheck, lint, 14 tests and production build. No production deployment, live database, admin authentication, or bot integration exists.
+**Verified status:** Architecture/security, server-only configuration and foundational SEO/GEO/AEO contracts are merged. SEO PR #4 merged as `ccd7233`; latest main commit `f3074cd` passed CI run `47122603614` (dependency audit, Prisma validation/generation, typecheck, lint, 14 tests and production build). No production deployment, live database, admin authentication, or bot integration exists.
 
 ## 1. Product outcome
 
@@ -481,7 +481,7 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 
 **Explicitly post-MVP:** Persian content launch (architecture readiness is required now), public user accounts, subscriptions/payments, live market feeds, exchange/trading features, and all bot synchronization. Bot work requires a separate approval and security/data-contract review.
 
-**Current execution position:** Phase 1. Architecture/security, server-only configuration and SEO/GEO/AEO foundations are merged. Main commit `ccd7233` passed CI run `47122432250`; all 14 contract tests and the production build passed. No production database or migration exists; schema risks must be resolved before provisioning.
+**Current execution position:** Phase 1. Architecture/security, server-only configuration and SEO/GEO/AEO foundations are merged. Main commit `f3074cd` passed CI run `47122603614`; all 14 contract tests and the production build passed. No production database or migration exists; schema risks must be resolved before provisioning.
 
 ## 10. Protocol for every future AI session
 
