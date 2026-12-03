@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [main]
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -35,6 +35,16 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - name: Commit generated SQLite bootstrap files
+        if: github.event_name == 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json prisma/migrations/20261203220000_sqlite_mvp/migration.sql
+          if ! git diff --cached --quiet; then
+            git commit -m "build: commit generated SQLite MVP migration and lockfile"
+            git push origin "HEAD:${GITHUB_HEAD_REF}"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: sqlite-bootstrap-files
