@@ -11,10 +11,10 @@ coverage
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
-prisma/*.db
-prisma/*.db-journal
 src/generated/prisma/
 
-# Local SQLite database and write-ahead log files
+# Local SQLite database, WAL sidecars, encrypted exports and temporary files
 prisma/*.db
 prisma/*.db-*
+*.memeland.enc
+*.partial

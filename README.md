@@ -25,10 +25,44 @@ Useful commands:
 
 To reset only the local development database, stop the application and remove `prisma/memeland.db` plus its `-wal` and `-shm` sidecar files, then re-run `npm run db:deploy`. This is destructive; take a backup first when the file contains useful work.
 
+## Encrypted SQLite backup and restore
+
+The backup command uses SQLite's online backup API to create a consistent snapshot while the application can remain online. It then encrypts the snapshot with AES-256-GCM. The encryption key is independent from the database and is never written into the backup.
+
+Generate a key once and store it in your deployment secret manager or another protected secret store:
+
+```sh
+node --input-type=module -e "import { randomBytes } from 'node:crypto'; console.log(randomBytes(32).toString('base64'))"
+```
+
+Set the result as `MEMELAND_BACKUP_KEY` for the backup/restore process. Keep a protected copy separate from the application host. Losing this key makes encrypted backups unrecoverable. Do not commit the key, put it in a `NEXT_PUBLIC_*` variable, or write it beside the backup.
+
+Create a backup to a mounted off-instance destination:
+
+```sh
+npm run db:backup -- --output /secure/off-instance/memeland-2026-12-04.memeland.enc
+```
+
+The command requires an existing migrated database and a configured `DATABASE_URL`. It refuses to overwrite an existing backup. The resulting file is created with owner-only permissions where supported. Upload or synchronize it to independent encrypted storage; a directory on the same host or disk is not an off-instance backup.
+
+Restore is deliberately non-destructive. It decrypts, authenticates and validates the SQLite integrity, foreign keys and required MEMELAND tables, then writes a **new file**. It never replaces the live database or changes `DATABASE_URL`:
+
+```sh
+npm run db:restore -- --input /secure/off-instance/memeland-2026-12-04.memeland.enc --output /var/data/memeland-restored.db
+```
+
+### Recovery procedure
+
+1. Put the application into maintenance mode and stop the Node.js process before switching database files.
+2. Preserve the existing database and its `-wal`/`-shm` sidecars as a separate incident artifact; do not delete them during recovery triage.
+3. Restore the selected backup to a new path using the command above. A wrong key, truncated file, changed ciphertext or invalid SQLite database fails before the new file is published.
+4. Point a controlled maintenance environment at the restored file and run `npm run db:deploy` plus the application readiness check. Review the migration output before restarting the public instance.
+5. Update the production `DATABASE_URL` to the verified restored file, restart one application instance, and verify public/admin health checks before reopening traffic. Keep the prior database untouched until recovery is accepted.
+
+This repository provides the encrypted backup and validated restore primitives, plus CI restore tests. It does **not** yet schedule backups, upload them to a storage provider, rotate keys automatically, or prove a production-host restore drill. Those depend on the hosting and storage provider decision. Backups must be off-instance, access-controlled, retained according to an approved policy, and periodically restored in a controlled environment.
+
 ## SQLite MVP deployment constraints
 
 SQLite is appropriate for the first single-instance MVP, not horizontally scaled serverless functions. Deploy the Node.js application as one active instance with the database file on persistent storage mounted outside the release/ephemeral filesystem. Set `DATABASE_URL` to an absolute file URL such as `file:/var/data/memeland.db`. Preserve the file across deploys and restarts.
 
-Use SQLite's online backup API (or a consistent stopped-service copy) for backups; copying only the main file while WAL writes are active is not a safe backup procedure. Keep backups encrypted, off-instance and periodically test restores. Do not mount the same SQLite file into multiple independently running application instances.
-
-If traffic/write concurrency outgrows this single-instance model, move to a managed SQLite-compatible service or PostgreSQL in a separately planned migration; do not add multiple application replicas to the same local file.
+Do not mount the same SQLite file into multiple independently running application instances. If traffic/write concurrency outgrows this single-instance model, move to a managed SQLite-compatible service or PostgreSQL in a separately planned migration; do not add multiple application replicas to the same local file.
