@@ -1,0 +1,1 @@
+export function jsonResponse<T>(data: T, init?: ResponseInit): Response { return Response.json(data, { ...init, headers: { "Cache-Control": "no-store", ...init?.headers } }); }
