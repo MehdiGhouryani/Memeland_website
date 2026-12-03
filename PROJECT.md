@@ -296,7 +296,7 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] SEO/GEO/AEO technical baseline: canonical metadata, Open Graph/Twitter, Organization/WebSite JSON-LD, robots policy, curated sitemap, placeholder noindex, production APP_URL validation; merged as `ccd7233` and CI-verified.
 
 ### Not implemented / not verified
-- [x] Encrypted SQLite backup/export and non-destructive restore-to-new-file utilities; restore, integrity, foreign-key and authentication-failure tests run in CI.
+- [x] Encrypted SQLite backup/export and non-destructive restore-to-new-file utilities, with migration-backed restore and failure tests added to CI.
 - [ ] Single-instance production hosting and persistent disk selected; off-instance backup scheduling and a provider-level recovery drill remain pending.
 - [x] Server-only public DAL for published article/project summaries, explicit minimal DTOs, locale and pagination validation, and source URL validation.
 - [ ] Public route integration, write-side versioned rich-content validation, secure admin session verification/authentication/RBAC, CMS and editorial workflows.
@@ -381,7 +381,7 @@ Scope:
 7. [x] Audit and implement `prisma/schema.prisma`; add reviewed constraints, indexes, restrictive deletion behavior, and ownership boundaries.
 8. Use a single-instance SQLite file for MVP. Select Node.js hosting only after verifying persistent disk, EU region, backup/export and recovery support.
 9. Create and review the SQLite baseline migration; verify clean replay and schema drift against a new SQLite file in CI. A production seed strategy remains pending.
-10. [x] Document local SQLite file, migration commands, ignored DB/WAL/SHM files and safe local reset. Production backup/restore policy and restore drill remain pending.
+10. [x] Document local SQLite file, migration commands, ignored DB/WAL/SHM files, safe local reset, encrypted backup export and restore-to-new-file verification. Off-instance scheduling and production recovery drills remain pending.
 11. [x] Implement and verify the foundational SEO/GEO/AEO contract: canonical origin validation, crawl/index policy, sitemap, truthful site structured data, and noindex for empty placeholder routes.
 
 Acceptance:
@@ -536,7 +536,7 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 
 **Explicitly post-MVP:** Persian content launch (architecture readiness is required now), public user accounts, subscriptions/payments, live market feeds, exchange/trading features, and all bot synchronization. Bot work requires a separate approval and security/data-contract review.
 
-**Current execution position:** Phase 1. PR #15 (`5f4271b`) merged the SQLite MVP runtime. The follow-up backup/restore mission adds AES-256-GCM encrypted exports using SQLite's Online Backup API and restore-to-new-file validation; CI covers successful restore, schema/integrity checks, overwrite rejection, wrong-key and tamper failures. No production host or persistent disk is provisioned, and off-instance scheduling/storage plus a production recovery drill remain pending. The previous PostgreSQL migration SQL is no longer active; no old database or bot SQLite storage was imported or deleted. The published-only server DAL is implemented, but public routes remain disconnected until write-side content validation, rich-text rendering and approved content exist.
+**Current execution position:** Phase 1. PR #15 (`5f4271b`) merged the SQLite MVP runtime. The follow-up backup/restore mission adds AES-256-GCM encrypted exports using SQLite's Online Backup API and restore-to-new-file validation; CI is configured to exercise successful restore, schema/integrity checks, overwrite rejection, wrong-key and tamper failures. No production host or persistent disk is provisioned, and off-instance scheduling/storage plus a production recovery drill remain pending. The previous PostgreSQL migration SQL is no longer active; no old database or bot SQLite storage was imported or deleted. The published-only server DAL is implemented, but public routes remain disconnected until write-side content validation, rich-text rendering and approved content exist.
 
 **Next task:** implement versioned rich-text write validation and safe rendering contracts, then secure admin authentication/session lifecycle/RBAC before CMS workflows. In parallel, choose a single-instance Node.js host with persistent EU storage so encrypted backups can be scheduled off-instance and a provider-level recovery drill can be run. Do not use ephemeral/serverless filesystem for this database or share the bot database. No draft or unapproved data may become public.
 
