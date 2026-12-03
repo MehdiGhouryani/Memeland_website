@@ -4,6 +4,7 @@ on:
     branches: [feature/admin-auth-core]
     paths:
       - src/lib/auth-schema.config.ts
+      - src/lib/auth-options.ts
       - src/modules/identity/auth-access-control.ts
       - .github/workflows/generate-auth-schema.yml
 permissions:
