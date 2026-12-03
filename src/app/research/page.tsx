@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
 import { PageFrame } from "@/components/page-frame";
+import { createPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "Research",
   description: "Independent digital-asset market research and editorial perspectives.",
-  alternates: { canonical: "/research" },
-  robots: { index: false, follow: true },
-};
+  path: "/research",
+  indexable: false,
+});
 
 export default function ResearchPage() {
   return (
