@@ -92,10 +92,14 @@ test("runtime environment access is isolated behind the server-only config bound
 test("site metadata uses the validated canonical application URL", async () => {
   const layout = await readFile(join(root, "src", "app", "layout.tsx"), "utf8");
   const example = await readFile(join(root, ".env.example"), "utf8");
+  const env = await readFile(join(root, "src", "lib", "env.ts"), "utf8");
   assert.match(layout, /metadataBase:\s*new URL\(env\.APP_URL\)/);
   assert.doesNotMatch(layout, /process\.env/);
   assert.match(example, /^APP_URL=/m);
   assert.doesNotMatch(example, /^NEXT_PUBLIC_SITE_URL=/m);
+  assert.match(env, /APP_URL must be an origin/);
+  assert.match(env, /Production APP_URL must use HTTPS/);
+  assert.match(env, /process\.env\.NODE_ENV === "production"/);
 });
 
 
@@ -134,7 +138,9 @@ test("empty public content sections are not indexed until substantive content ex
     assert.ok(page.includes("canonical:"), route);
   }
   const about = await readFile(join(root, "src", "app", "about", "page.tsx"), "utf8");
+  const notFound = await readFile(join(root, "src", "app", "not-found.tsx"), "utf8");
   assert.ok(!about.includes("index: false"));
+  assert.ok(notFound.includes("robots: { index: false, follow: false }"));
 });
 
 test("project control file requires evidence-led SEO, GEO and AEO foundations", async () => {
