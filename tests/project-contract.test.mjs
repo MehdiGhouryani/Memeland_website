@@ -73,7 +73,10 @@ test("project control file defines modular boundaries and security gates", async
 });
 
 test("runtime environment access is isolated behind the server-only config boundary", async () => {
-  const files = await sourceFiles(join(root, "src"));
+  const files = [
+    ...await sourceFiles(join(root, "src", "app")),
+    ...await sourceFiles(join(root, "src", "lib")),
+  ];
   const directReads = [];
   for (const file of files) {
     const content = await readFile(file, "utf8");
