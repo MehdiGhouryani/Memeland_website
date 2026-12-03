@@ -49,7 +49,8 @@ test("committed npm lockfile matches the package manifest", async () => {
 test("Prisma packages are aligned to the supported version", async () => {
   const manifest = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
   assert.equal(manifest.dependencies["@prisma/client"], "7.10.1");
-  assert.equal(manifest.dependencies["@prisma/adapter-pg"], "7.10.1");
+  assert.equal(manifest.dependencies["@prisma/adapter-better-sqlite3"], "7.10.1");
+  assert.equal(manifest.dependencies["better-sqlite3"], "13.2.0");
   assert.equal(manifest.devDependencies.prisma, "7.10.1");
   assert.equal(manifest.overrides["@prisma/config"].effect, "3.22.1");
 });
@@ -60,7 +61,9 @@ test("Prisma 7 uses config-owned connection settings and generated client output
   assert.match(schema, /provider = "prisma-client"/);
   assert.match(schema, /output\s*= "\.\.\/src\/generated\/prisma"/);
   assert.doesNotMatch(schema, /directUrl\s*=/);
-  assert.match(config, /env\("DIRECT_URL"\)/);
+  assert.match(schema, /provider = "sqlite"/);
+  assert.match(config, /env\("DATABASE_URL"\)/);
+  assert.doesNotMatch(config, /DIRECT_URL/);
 });
 
 test("project control file defines modular boundaries and security gates", async () => {
@@ -100,7 +103,8 @@ test("site metadata uses the validated canonical application URL", async () => {
   assert.match(env, /APP_URL must be an origin/);
   assert.match(env, /Production APP_URL must use HTTPS/);
   assert.match(env, /value\.NODE_ENV === "production"/);
-  assert.match(env, /DATABASE_POOL_MAX/);
+  assert.match(env, /DATABASE_URL must be a SQLite file URL/);
+  assert.match(env, /absolute file path on persistent storage/);
 });
 
 
@@ -162,18 +166,15 @@ test("project control file requires evidence-led SEO, GEO and AEO foundations", 
   assert.ok(workflow.includes("npm run db:check-drift"));
 });
 
-test("local PostgreSQL is loopback-only and documented for safe development", async () => {
-  const compose = await readFile(join(root, "compose.yaml"), "utf8");
+test("local SQLite uses one persistent file and deployment guards", async () => {
+  const ignore = await readFile(join(root, ".gitignore"), "utf8");
   const example = await readFile(join(root, ".env.example"), "utf8");
   const readme = await readFile(join(root, "README.md"), "utf8");
-
-  assert.ok(compose.includes("image: postgres:17.12-alpine"));
-  assert.ok(compose.includes('127.0.0.1:5432:5432'));
-  assert.ok(compose.includes("memeland_postgres_data"));
-  assert.ok(!compose.includes("0.0.0.0:5432"));
-
-  assert.ok(example.includes("127.0.0.1:5432/memeland_local"));
-  assert.ok(readme.includes("docker compose up -d db"));
-  assert.ok(readme.includes("docker compose down -v"));
-  assert.ok(readme.includes("local development only"));
+  assert.ok(example.includes("file:./prisma/memeland.db"));
+  assert.ok(ignore.includes("prisma/*.db"));
+  assert.ok(readme.includes("prisma/memeland.db"));
+  assert.ok(readme.includes("one active instance"));
+  assert.ok(readme.includes("persistent storage"));
+  assert.ok(readme.includes("online backup API"));
+  assert.ok(!readme.includes("docker compose up -d db"));
 });
