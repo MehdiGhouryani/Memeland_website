@@ -110,6 +110,17 @@ test("PostgreSQL migrations enforce lifecycle and append-only invariants", { ski
       (error) => error.code === "23514",
     );
 
+    for (const unsafeSlug of ["", "-leading", "trailing-", "double--hyphen", "Uppercase"]) {
+      await assert.rejects(
+        client.query(
+          `UPDATE "ArticleTranslation" SET "slug" = $1 WHERE "id" = $2`,
+          [unsafeSlug, persianTranslationId],
+        ),
+        (error) => error.code === "23514",
+        `Expected unsafe slug to be rejected: ${JSON.stringify(unsafeSlug)}`,
+      );
+    }
+
     await assert.rejects(
       client.query(
         `UPDATE "ArticleTranslation" SET "status" = 'PUBLISHED' WHERE "id" = $1`,
