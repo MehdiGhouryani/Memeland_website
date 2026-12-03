@@ -6,7 +6,7 @@
 **Default branch:** main  
 **Product:** Independent, English-first digital-asset research website  
 **Current phase:** Phase 1 — Prisma 7 and data-model readiness  
-**Verified status:** Next.js public shells exist. Prisma 7.10.1 migration is merged; latest CI run `47116594831` passed on `93c3d04` (install, full npm audit with zero vulnerabilities, Prisma validation/generation, typecheck, lint, 6 tests, production build). No production deployment, live database, admin authentication, or bot integration exists.
+**Verified status:** Architecture/security contract merged in `a64484f`; PR CI `47117239354` passed. Configuration-boundary hardening is in progress on `phase1/config-boundary-audit`; its CI is not yet verified. No production deployment, live database, admin authentication, or bot integration exists.
 
 ## 1. Product outcome
 
@@ -128,6 +128,25 @@ Every research item needs author/reviewer, publication/update date, source refer
 - Define caching explicitly: approved public content may be cached with deliberate invalidation; admin, drafts, sessions and personalized responses are private/no-store. Cache is never an authorization control.
 
 **Structural quality gates:** domain unit tests; PostgreSQL integration tests for constraints/transactions/migrations/DAL filtering; end-to-end visitor/editor journeys; negative security tests that call actions/handlers/DAL directly; failure-path tests for malformed input, expired sessions, denied roles, stale writes, duplicate imports, DB/provider outage, revocation and cache leakage. Add architecture-boundary tests when modules exist (no Prisma in UI/routes, no cross-module private imports), without building a custom dependency framework prematurely. CI retains deterministic install, full audit, schema validation/generation, lint, typecheck, tests and build; add migration/browser E2E jobs as those capabilities arrive.
+
+### Phase 1 audit findings — 2026-12-03
+
+**Verified implementation facts (not assumptions):**
+- The runtime environment parser previously allowed optional values but was not marked server-only; the root layout independently read `NEXT_PUBLIC_SITE_URL`. The current change centralizes site metadata on validated `APP_URL`, marks the config module server-only, and adds a regression test against direct `process.env` reads in `src/`.
+- The Prisma schema is a proposal only. The repository has no migration history, Prisma client factory, DAL, admin session implementation, or real database connection path in application code. Do not generate or apply a production migration yet.
+- Only one API route exists: a static liveness response. It does not check database/dependency readiness and must not be presented as readiness.
+- Public routes are editorial shells; research, project and track-record content is intentionally empty. The home page is a large single component and should receive a later focused UX refactor, not be mixed into this data/security task.
+
+**Schema risks to resolve before the first migration:**
+1. `ProjectUpdate` uses `onDelete: Cascade` and has no editor attribution or immutable revision trail; deleting a project can erase its update history.
+2. `PerformanceRecord.isPublicApproved` is a boolean without approver, approval/revocation timestamps, reason, correction history, or source provenance. Direction, timeframe and outcome are unconstrained strings; methodology is only a free-form version label.
+3. `Article` has author attribution but no reviewer/publication actor, publication event history, or explicit structured source references. `ContentRevision` covers articles only; JSON snapshots/body lack a schema version.
+4. `Project` has no author/reviewer attribution or project-level revision history. Its risk/catalyst JSON shapes are not validated by the database or application yet.
+5. `AdminUser` has no session relation/lifecycle model. Email normalization/case-insensitive uniqueness and account recovery policy remain undecided.
+6. `AdminAuditLog` uses free-form action/target strings and nullable actor with `SetNull`; event taxonomy, correlation ID, retention, tamper-resistance and anonymous/system actor policy are undefined.
+7. Content lifecycle invariants (e.g. published status requiring publication metadata) are not enforced yet. Indexes and delete behavior need query/use-case review, not speculative additions.
+
+**Priority before database provisioning:** define editorial and performance state transitions, project/history retention, identity/session policy, audit event contract, source provenance and JSON payload versions. Then validate constraints/indexes against concrete use cases and write the first migration only after review.
 
 ### Ownership boundary
 Website PostgreSQL owns website admins, articles, projects, revisions, approval state, and audit events. Existing bot SQLite owns bot operational, Telegram, VIP, and subscription data. The systems remain independent. Bot integration is disabled until a separately reviewed adapter and contract exist.
@@ -424,7 +443,7 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 
 **Explicitly post-MVP:** Persian content launch (architecture readiness is required now), public user accounts, subscriptions/payments, live market feeds, exchange/trading features, and all bot synchronization. Bot work requires a separate approval and security/data-contract review.
 
-**Current execution position:** Phase 1 — Prisma 7 migration is merged and verified. Main commit `93c3d04` passed CI run `47116594831`, including full `npm audit` with zero vulnerabilities, Prisma validation/generation, typecheck, lint, six tests and production build. No database has been provisioned and no migration has been created. The next mission is a focused architecture/configuration/data-model audit; current schema is only a starting proposal and must not be migrated as-is. The initial code review identified a compact but not yet separated configuration boundary, a single static liveness endpoint (not readiness), and an oversized homepage component; address these in their relevant phases without speculative rewrites.
+**Current execution position:** Phase 1. Architecture/security contract merged as `a64484f`; PR CI run `47117239354` passed all jobs. A focused code/schema audit is recorded above. Configuration hardening is underway in `phase1/config-boundary-audit`: server-only environment parsing, canonical URL centralization and regression tests. No production database or migration exists; schema risks must be resolved before provisioning.
 
 ## 10. Protocol for every future AI session
 
@@ -437,4 +456,4 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** complete the architecture/configuration and domain-model audit before provisioning PostgreSQL. Review env validation and secret boundaries, DAL/module ownership, server entry points, session/approval/audit models, article/project revision strategy, performance provenance/revocation, constraints/indexes/deletion rules and failure handling. Compare PostgreSQL providers only after the model is stable. Preserve the i18n/RTL contract.
+**Next task:** finish and verify configuration-boundary hardening, then design the smallest coherent domain-model revision for project history, article review/publication, admin sessions, performance provenance/approval/revocation and audit events. Do not provision PostgreSQL or create migrations until these decisions and their tests are reviewed. Preserve the i18n/RTL contract.
