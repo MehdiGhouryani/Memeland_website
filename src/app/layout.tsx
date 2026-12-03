@@ -14,10 +14,8 @@ export const metadata: Metadata = {
     template: "%s | MEMELAND",
   },
   description: siteDescription,
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
-    url: "/",
     siteName: "MEMELAND",
     title: "MEMELAND — Independent Digital Asset Research",
     description: siteDescription,
