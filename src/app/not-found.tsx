@@ -4,6 +4,17 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Page not found",
   robots: { index: false, follow: false },
+  openGraph: {
+    type: "website",
+    siteName: "MEMELAND",
+    title: "Page not found | MEMELAND",
+    description: "The requested page could not be found.",
+  },
+  twitter: {
+    card: "summary",
+    title: "Page not found | MEMELAND",
+    description: "The requested page could not be found.",
+  },
 };
 
 export default function NotFound() {
