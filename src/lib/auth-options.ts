@@ -1,8 +1,20 @@
 import { APIError } from "better-auth/api";
+import { createAccessControl } from "better-auth/plugins/access";
 import { admin } from "better-auth/plugins";
+import { defaultStatements } from "better-auth/plugins/admin/access";
 import type { prismaAdapter } from "better-auth/adapters/prisma";
 import type { PrismaClient } from "../generated/prisma/client";
-import { authAccessControl } from "../modules/identity/auth-access-control";
+
+const accessControl = createAccessControl(defaultStatements);
+
+const accessRoles = {
+  OWNER: accessControl.newRole({
+    user: ["create", "list", "set-role", "ban", "get", "update", "set-password"],
+    session: ["list", "revoke"],
+  }),
+  EDITOR: accessControl.newRole({}),
+  ANALYST: accessControl.newRole({}),
+};
 
 type AuthOptionsInput = {
   database: ReturnType<typeof prismaAdapter>;
@@ -66,7 +78,8 @@ export function createAuthOptions({
     },
     plugins: [
       admin({
-        ...authAccessControl,
+        ac: accessControl,
+        roles: accessRoles,
         defaultRole: "ANALYST",
         adminRoles: ["OWNER"],
       }),
