@@ -123,6 +123,7 @@ test("public content DAL is server-only and returns only explicit published DTO 
   assert.match(dal, /take: pageSize \+ 1/);
   assert.match(dal, /category: \{/);
   assert.match(dal, /sources: \{/);
+  assert.match(dal, /publicSourceUrlSchema\.safeParse/);
 
   for (const privateField of [
     "passwordHash",
