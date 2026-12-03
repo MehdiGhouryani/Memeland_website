@@ -269,7 +269,7 @@ CREATE TABLE "ProjectUpdateTranslationRevision" (
   CONSTRAINT "ProjectUpdateTranslationRevision_pkey" PRIMARY KEY ("id"),
   CONSTRAINT "ProjectUpdateTranslationRevision_version_check" CHECK ("revisionNumber" > 0 AND "schemaVersion" > 0)
 );
-CREATE UNIQUE INDEX "ProjectUpdateTranslationRevision_translationId_revisionNumber_key" ON "ProjectUpdateTranslationRevision"("translationId", "revisionNumber");
+CREATE UNIQUE INDEX "ProjectUpdateTranslationRevision_translationId_revisionNumb_key" ON "ProjectUpdateTranslationRevision"("translationId", "revisionNumber");
 CREATE INDEX "ProjectUpdateTranslationRevision_translationId_createdAt_idx" ON "ProjectUpdateTranslationRevision"("translationId", "createdAt");
 ALTER TABLE "ProjectUpdateTranslationRevision" ADD CONSTRAINT "ProjectUpdateTranslationRevision_translationId_fkey"
   FOREIGN KEY ("translationId") REFERENCES "ProjectUpdateTranslation"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -376,7 +376,7 @@ CREATE TABLE "PerformanceRecordRevision" (
   CONSTRAINT "PerformanceRecordRevision_pkey" PRIMARY KEY ("id"),
   CONSTRAINT "PerformanceRecordRevision_version_check" CHECK ("revisionNumber" > 0 AND "schemaVersion" > 0)
 );
-CREATE UNIQUE INDEX "PerformanceRecordRevision_performanceRecordId_revisionNumber_key" ON "PerformanceRecordRevision"("performanceRecordId", "revisionNumber");
+CREATE UNIQUE INDEX "PerformanceRecordRevision_performanceRecordId_revisionNumbe_key" ON "PerformanceRecordRevision"("performanceRecordId", "revisionNumber");
 CREATE INDEX "PerformanceRecordRevision_performanceRecordId_createdAt_idx" ON "PerformanceRecordRevision"("performanceRecordId", "createdAt");
 ALTER TABLE "PerformanceRecordRevision" ADD CONSTRAINT "PerformanceRecordRevision_performanceRecordId_fkey"
   FOREIGN KEY ("performanceRecordId") REFERENCES "PerformanceRecord"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -396,9 +396,9 @@ CREATE TABLE "PerformanceObservation" (
   CONSTRAINT "PerformanceObservation_pkey" PRIMARY KEY ("id"),
   CONSTRAINT "PerformanceObservation_payload_check" CHECK ("payloadSchemaVersion" > 0 AND "payloadSha256" ~ '^[0-9a-f]{64}$')
 );
-CREATE UNIQUE INDEX "PerformanceObservation_sourceSystem_externalReference_payloadSha256_key"
+CREATE UNIQUE INDEX "PerformanceObservation_sourceSystem_externalReference_paylo_key"
   ON "PerformanceObservation"("sourceSystem", "externalReference", "payloadSha256");
-CREATE INDEX "PerformanceObservation_sourceSystem_externalReference_observedAt_idx"
+CREATE INDEX "PerformanceObservation_sourceSystem_externalReference_obser_idx"
   ON "PerformanceObservation"("sourceSystem", "externalReference", "observedAt");
 CREATE INDEX "PerformanceObservation_performanceRecordId_idx" ON "PerformanceObservation"("performanceRecordId");
 ALTER TABLE "PerformanceObservation" ADD CONSTRAINT "PerformanceObservation_performanceRecordId_fkey"
