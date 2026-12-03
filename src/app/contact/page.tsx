@@ -1,0 +1,3 @@
+import { PageFrame } from "@/components/page-frame";
+export const metadata={title:"Contact",description:"Contact the MEMELAND research and editorial team."};
+export default function ContactPage(){return <PageFrame eyebrow="CONTACT" title="Start a conversation." description="For research enquiries, editorial matters, or partnership discussions, contact the team."><div className="panel p-8 md:p-12"><p className="eyebrow">GENERAL ENQUIRIES</p><p className="mt-5 text-2xl">hello@memeland.example</p><p className="muted mt-3 text-sm">Temporary placeholder address — replace with the verified official contact before launch.</p></div></PageFrame>;}
