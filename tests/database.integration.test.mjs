@@ -58,6 +58,13 @@ test("PostgreSQL migrations enforce lifecycle and append-only invariants", { ski
        VALUES ($1, $2, NOW())`,
       [categoryId, `ci-category-${suffix}`],
     );
+
+    await client.query(
+      `INSERT INTO "ArticleCategoryTranslation"
+        ("id", "categoryId", "locale", "label", "slug", "updatedAt")
+       VALUES ($1, $2, 'fa', 'تحلیل', 'تحلیل-بازار-فارسی', NOW())`,
+      [`ci_category_fa_${suffix}`, categoryId],
+    );
     await client.query(
       `INSERT INTO "Article" ("id", "updatedAt") VALUES ($1, NOW())`,
       [articleId],
@@ -69,6 +76,38 @@ test("PostgreSQL migrations enforce lifecycle and append-only invariants", { ski
        VALUES ($1, $2, $3, 'en', $4, 'CI article', 'Test excerpt',
                '{"type":"doc","content":[]}'::jsonb, 'DRAFT', $5, NOW())`,
       [translationId, articleId, categoryId, `ci-article-${suffix}`, adminId],
+    );
+
+    const persianTranslationId = `ci_translation_fa_${suffix}`;
+    await client.query(
+      `INSERT INTO "ArticleTranslation"
+        ("id", "articleId", "categoryId", "locale", "slug", "title", "excerpt", "body",
+         "status", "authorId", "updatedAt")
+       VALUES ($1, $2, $3, 'fa', 'گزارش-بازار-فارسی', 'گزارش بازار', 'خلاصه فارسی',
+               '{"type":"doc","content":[]}'::jsonb, 'DRAFT', $4, NOW())`,
+      [persianTranslationId, articleId, categoryId, adminId],
+    );
+
+    const persianSlug = await client.query(
+      `SELECT "slug" FROM "ArticleTranslation" WHERE "id" = $1 AND "locale" = 'fa'`,
+      [persianTranslationId],
+    );
+    assert.equal(persianSlug.rows[0].slug, "گزارش-بازار-فارسی");
+
+    await assert.rejects(
+      client.query(
+        `UPDATE "ArticleTranslation" SET "slug" = 'invalid/slug' WHERE "id" = $1`,
+        [persianTranslationId],
+      ),
+      (error) => error.code === "23514",
+    );
+
+    await assert.rejects(
+      client.query(
+        `UPDATE "ArticleTranslation" SET "slug" = 'invalid slug' WHERE "id" = $1`,
+        [persianTranslationId],
+      ),
+      (error) => error.code === "23514",
     );
 
     await assert.rejects(
@@ -92,6 +131,30 @@ test("PostgreSQL migrations enforce lifecycle and append-only invariants", { ski
         [revisionId],
       ),
       (error) => error.code === "55000",
+    );
+
+
+    const projectId = `ci_project_${suffix}`;
+    await client.query(
+      `INSERT INTO "Project" ("id", "createdById", "updatedAt")
+       VALUES ($1, $2, NOW())`,
+      [projectId, adminId],
+    );
+    await client.query(
+      `INSERT INTO "ProjectTranslation"
+        ("id", "projectId", "locale", "slug", "name", "summary", "thesis", "risks",
+         "status", "authorId", "updatedAt")
+       VALUES ($1, $2, 'fa', 'پروژه-فارسی', 'پروژه', 'خلاصه', 'فرضیه پژوهش',
+               '[]'::jsonb, 'DRAFT', $3, NOW())`,
+      [`ci_project_translation_${suffix}`, projectId, adminId],
+    );
+    await assert.rejects(
+      client.query(
+        `UPDATE "ProjectTranslation" SET "slug" = 'unsafe?slug'
+         WHERE "projectId" = $1`,
+        [projectId],
+      ),
+      (error) => error.code === "23514",
     );
 
     await client.query(
