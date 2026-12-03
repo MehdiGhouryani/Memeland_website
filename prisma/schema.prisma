@@ -7,13 +7,52 @@ datasource db {
   provider = "postgresql"
 }
 
-enum AdminRole { OWNER EDITOR ANALYST }
-enum ContentStatus { DRAFT IN_REVIEW APPROVED PUBLISHED ARCHIVED }
-enum ProjectStatus { RESEARCHING WATCHLIST COVERED ARCHIVED }
-enum PerformanceStatus { DRAFT IN_REVIEW APPROVED REVOKED }
-enum PerformanceOutcome { OPEN WIN LOSS BREAKEVEN CANCELLED }
-enum PerformanceDirection { LONG SHORT }
-enum AuditActorType { ADMIN SYSTEM ANONYMOUS }
+enum AdminRole {
+  OWNER
+  EDITOR
+  ANALYST
+}
+
+enum ContentStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ProjectStatus {
+  RESEARCHING
+  WATCHLIST
+  COVERED
+  ARCHIVED
+}
+
+enum PerformanceStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  REVOKED
+}
+
+enum PerformanceOutcome {
+  OPEN
+  WIN
+  LOSS
+  BREAKEVEN
+  CANCELLED
+}
+
+enum PerformanceDirection {
+  LONG
+  SHORT
+}
+
+enum AuditActorType {
+  ADMIN
+  SYSTEM
+  ANONYMOUS
+}
 
 model AdminUser {
   id String @id @default(cuid())
