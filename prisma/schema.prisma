@@ -4,7 +4,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
 }
 
 enum AdminRole {
@@ -56,9 +56,9 @@ enum AuditActorType {
 
 model AdminUser {
   id String @id @default(cuid())
-  email String @unique @db.VarChar(320)
+  email String @unique
   passwordHash String
-  displayName String @db.VarChar(120)
+  displayName String
   role AdminRole @default(EDITOR)
   isActive Boolean @default(true)
   createdAt DateTime @default(now())
@@ -88,7 +88,7 @@ model AdminUser {
 model AdminSession {
   id String @id @default(cuid())
   adminUserId String
-  tokenHash String @unique @db.Char(64)
+  tokenHash String @unique
   expiresAt DateTime
   lastSeenAt DateTime?
   revokedAt DateTime?
@@ -100,7 +100,7 @@ model AdminSession {
 
 model ArticleCategory {
   id String @id @default(cuid())
-  key String @unique @db.VarChar(80)
+  key String @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   translations ArticleCategoryTranslation[]
@@ -110,9 +110,9 @@ model ArticleCategory {
 model ArticleCategoryTranslation {
   id String @id @default(cuid())
   categoryId String
-  locale String @db.VarChar(35)
-  label String @db.VarChar(100)
-  slug String @db.VarChar(120)
+  locale String
+  label String
+  slug String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   category ArticleCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
@@ -132,13 +132,13 @@ model ArticleTranslation {
   id String @id @default(cuid())
   articleId String
   categoryId String
-  locale String @db.VarChar(35)
-  slug String @db.VarChar(180)
-  title String @db.VarChar(180)
-  excerpt String @db.VarChar(320)
+  locale String
+  slug String
+  title String
+  excerpt String
   body Json
-  seoTitle String? @db.VarChar(180)
-  seoDescription String? @db.VarChar(320)
+  seoTitle String?
+  seoDescription String?
   status ContentStatus @default(DRAFT)
   authorId String
   reviewerId String?
@@ -191,15 +191,15 @@ model Project {
 model ProjectTranslation {
   id String @id @default(cuid())
   projectId String
-  locale String @db.VarChar(35)
-  slug String @db.VarChar(180)
-  name String @db.VarChar(160)
-  summary String @db.VarChar(500)
-  thesis String @db.Text
+  locale String
+  slug String
+  name String
+  summary String
+  thesis String
   risks Json
   catalysts Json?
-  seoTitle String? @db.VarChar(180)
-  seoDescription String? @db.VarChar(320)
+  seoTitle String?
+  seoDescription String?
   status ContentStatus @default(DRAFT)
   authorId String
   reviewerId String?
@@ -251,8 +251,8 @@ model ProjectUpdate {
 model ProjectUpdateTranslation {
   id String @id @default(cuid())
   projectUpdateId String
-  locale String @db.VarChar(35)
-  title String @db.VarChar(180)
+  locale String
+  title String
   body Json
   status ContentStatus @default(DRAFT)
   authorId String
@@ -290,9 +290,9 @@ model ProjectUpdateTranslationRevision {
 
 model SourceReference {
   id String @id @default(cuid())
-  canonicalUrl String @unique @db.VarChar(2048)
-  title String @db.VarChar(300)
-  publisher String? @db.VarChar(180)
+  canonicalUrl String @unique
+  title String
+  publisher String?
   publishedAt DateTime?
   retrievedAt DateTime @default(now())
   addedById String?
@@ -325,19 +325,19 @@ model ProjectTranslationSource {
 
 model PerformanceRecord {
   id String @id @default(cuid())
-  externalReference String? @unique @db.VarChar(160)
-  instrument String @db.VarChar(80)
+  externalReference String? @unique
+  instrument String
   direction PerformanceDirection
-  timeframe String @db.VarChar(32)
-  entry Decimal @db.Decimal(24, 10)
-  exit Decimal? @db.Decimal(24, 10)
+  timeframe String
+  entry Decimal
+  exit Decimal?
   outcome PerformanceOutcome @default(OPEN)
-  grossReturnPct Decimal? @db.Decimal(16, 6)
-  netReturnPct Decimal? @db.Decimal(16, 6)
-  feesPct Decimal? @db.Decimal(16, 6)
+  grossReturnPct Decimal?
+  netReturnPct Decimal?
+  feesPct Decimal?
   openedAt DateTime
   closedAt DateTime?
-  methodologyVersion String @db.VarChar(50)
+  methodologyVersion String
   status PerformanceStatus @default(DRAFT)
   createdById String
   reviewerId String?
@@ -345,7 +345,7 @@ model PerformanceRecord {
   submittedAt DateTime?
   approvedAt DateTime?
   revokedAt DateTime?
-  revocationReason String? @db.VarChar(500)
+  revocationReason String?
   sourceUpdatedAt DateTime?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -376,11 +376,11 @@ model PerformanceRecordRevision {
 
 model PerformanceObservation {
   id String @id @default(cuid())
-  sourceSystem String @db.VarChar(80)
-  externalReference String @db.VarChar(180)
+  sourceSystem String
+  externalReference String
   payload Json
   payloadSchemaVersion Int @default(1)
-  payloadSha256 String @db.Char(64)
+  payloadSha256 String
   observedAt DateTime
   performanceRecordId String?
   createdAt DateTime @default(now())
@@ -403,13 +403,13 @@ model AuditEvent {
   id String @id @default(cuid())
   actorType AuditActorType @default(SYSTEM)
   actorAdminId String?
-  action String @db.VarChar(120)
-  targetType String? @db.VarChar(80)
-  targetId String? @db.VarChar(180)
-  correlationId String? @db.VarChar(120)
+  action String
+  targetType String?
+  targetId String?
+  correlationId String?
   metadata Json?
   schemaVersion Int @default(1)
-  ipHash String? @db.Char(64)
+  ipHash String?
   occurredAt DateTime @default(now())
   @@index([actorAdminId, occurredAt])
   @@index([targetType, targetId, occurredAt])

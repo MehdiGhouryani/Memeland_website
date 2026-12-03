@@ -2,7 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import type { SupportedLocale } from "@/lib/i18n/locales";
-import { getPrismaClient } from "@/lib/prisma";
+import { prepareDatabase } from "@/lib/prisma";
 import { publicContentListQuerySchema, publicSourceUrlSchema } from "./contracts";
 
 export type PublicSourceSummary = {
@@ -74,7 +74,8 @@ const loadPublishedArticleSummaries = cache(
     page: number,
     pageSize: number,
   ): Promise<PublicContentPage<PublicArticleSummary>> => {
-    const rows = await getPrismaClient().articleTranslation.findMany({
+    const prisma = await prepareDatabase();
+    const rows = await prisma.articleTranslation.findMany({
       where: {
         locale,
         status: "PUBLISHED",
@@ -150,7 +151,8 @@ const loadPublishedProjectSummaries = cache(
     page: number,
     pageSize: number,
   ): Promise<PublicContentPage<PublicProjectSummary>> => {
-    const rows = await getPrismaClient().projectTranslation.findMany({
+    const prisma = await prepareDatabase();
+    const rows = await prisma.projectTranslation.findMany({
       where: {
         locale,
         status: "PUBLISHED",

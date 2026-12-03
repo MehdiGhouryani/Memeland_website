@@ -6,7 +6,7 @@
 **Default branch:** main  
 **Product:** Independent, English-first digital-asset research website  
 **Current phase:** Phase 1 — architecture, data model and discoverability foundation  
-**Verified status:** Phase 0 is complete. Architecture/security and foundational SEO/GEO/AEO contracts are merged. PR #5 recorded the domain contract (`881553a`); PR #6 added the 21-model Prisma schema, initial migration, server-only Prisma runtime, readiness probe and PostgreSQL CI gates (`220d964`). PR #7 added loopback-only PostgreSQL 17.12 Compose and the local developer runbook (`072c202`). PR #8 added a forward migration for Unicode-safe localized slugs (`6d4861c`). Main CI run `47189753188` passed Compose validation, deterministic install/audit, both migrations on fresh PostgreSQL 17.12, zero Prisma-visible drift, Persian category/article/project slug tests, unsafe-slug rejection, TypeScript, lint, all tests and production build. PR #9 added the server-only published-content DAL and central Zod locale/slug/source-URL contracts (`acf2b75`); PR CI run `47191164687` passed migration, drift, TypeScript, lint, runtime Zod tests and production build. Public pages are not yet connected to the DAL. No hosting provider or production database is selected. Admin authentication/RBAC, write-side content validation, CMS, deployment and bot integration remain unimplemented.
+**Verified history:** Phase 0 and the SEO/GEO/AEO, domain contract, PostgreSQL-era domain schema, Unicode slug and server-only published DAL changes were previously merged in PRs #4–#9. The SQLite MVP branch now replaces the active database provider and migration chain with a local SQLite file; the PostgreSQL history remains in Git but is no longer the active migration provider. SQLite CI verification is pending in PR review. The previous PostgreSQL Compose volume is not deleted or imported. No production database is provisioned. Authentication/RBAC, write-side validation, CMS and deployment remain unimplemented.
 
 ## 1. Product outcome
 
@@ -126,7 +126,7 @@ Treat discoverability as a product and architecture concern from the first route
 - Application: Next.js App Router, React, TypeScript.
 - UI: Tailwind CSS, shared tokens, small reusable component set.
 - Validation: Zod at trust boundaries.
-- Database: dedicated managed PostgreSQL for website-owned data.
+- Database: one website-owned SQLite file for the single-instance MVP; bot storage remains separate.
 - ORM: Prisma; SQL migrations committed to Git.
 - Runtime: Node.js 22.
 - Shape: modular monolith, not microservices.
@@ -134,7 +134,7 @@ Treat discoverability as a product and architecture concern from the first route
 
 ### Extensibility and module boundaries
 
-**Decision:** use a feature-first modular monolith: one deployable application and one website-owned PostgreSQL database until measured operational needs justify separation. Do not introduce microservices, a plugin framework, an event bus or empty scaffolding for hypothetical features.
+**Decision:** use a feature-first modular monolith: one deployable application and one website-owned SQLite file for the MVP. Keep the application single-instance until measured traffic justifies a managed multi-writer database. Do not introduce microservices, a plugin framework, an event bus or empty scaffolding for hypothetical features.
 
 **Capability ownership (create modules only when implemented):** Content (articles, taxonomy, revisions and publication); Projects (profiles, updates and sources); Performance (raw observations, methodology versions, approvals, corrections and revocations); Identity & Access (admins, sessions, permissions); Audit (append-oriented security/business events); Platform (configuration, database, errors, logging, rate limits and provider adapters); Integrations (future isolated adapters; bot sync remains post-MVP).
 
@@ -169,19 +169,19 @@ Treat discoverability as a product and architecture concern from the first route
 - Separate liveness from readiness; health responses reveal no secrets or sensitive topology.
 - Define caching explicitly: approved public content may be cached with deliberate invalidation; admin, drafts, sessions and personalized responses are private/no-store. Cache is never an authorization control.
 
-**Structural quality gates:** domain unit tests; PostgreSQL integration tests for constraints/transactions/migrations/DAL filtering; end-to-end visitor/editor journeys; negative security tests that call actions/handlers/DAL directly; failure-path tests for malformed input, expired sessions, denied roles, stale writes, duplicate imports, DB/provider outage, revocation and cache leakage. Add architecture-boundary tests when modules exist (no Prisma in UI/routes, no cross-module private imports), without building a custom dependency framework prematurely. CI retains deterministic install, full audit, schema validation/generation, lint, typecheck, tests and build; add migration/browser E2E jobs as those capabilities arrive.
+**Structural quality gates:** domain unit tests; SQLite integration tests for constraints/triggers/migrations/DAL filtering; end-to-end visitor/editor journeys; negative security tests that call actions/handlers/DAL directly; failure-path tests for malformed input, expired sessions, denied roles, stale writes, duplicate imports, DB/provider outage, revocation and cache leakage. Add architecture-boundary tests when modules exist (no Prisma in UI/routes, no cross-module private imports), without building a custom dependency framework prematurely. CI retains deterministic install, full audit, schema validation/generation, lint, typecheck, tests and build; add migration/browser E2E jobs as those capabilities arrive.
 
 ### Phase 1 audit findings — 2026-12-03
 
 **Verified implementation facts (not assumptions):**
 - The runtime environment parser previously allowed optional values but was not marked server-only; the root layout independently read `NEXT_PUBLIC_SITE_URL`. The current change centralizes site metadata on validated `APP_URL`, marks the config module server-only, and adds a regression test against direct `process.env` reads in `src/`.
-- PR #6 replaced the provisional schema with 21 models and a committed initial migration. CI applies it to an empty PostgreSQL 17 service and runs a Prisma schema-to-database drift check. A server-only PrismaPg client boundary and separate database-aware readiness endpoint now exist. No production database has been provisioned; the DAL, session verification, authentication and domain use cases remain unimplemented.
+- The current MVP branch uses the same 21-model domain on SQLite with a local file, the `better-sqlite3` adapter, WAL mode, a bounded busy timeout and explicit application-level enum/lifecycle/immutability triggers. The active migration chain is regenerated for SQLite; no PostgreSQL SQL is mixed into it. CI must replay the SQLite baseline on an empty file and verify Prisma-visible drift.
 - `/api/health` is dependency-independent liveness. `/api/health/ready` performs a bounded database query and returns 503 when database access is unavailable; neither endpoint exposes internal errors.
 - Public routes are editorial shells; research, project and track-record content is intentionally empty. The home page is a large single component and should receive a later focused UX refactor, not be mixed into this data/security task.
 
 ### Phase 1 domain-model decisions — 2026-12-03
 
-The logical model is implemented in `prisma/schema.prisma` and the initial SQL migration. CI has verified schema validity, migration replay on a fresh PostgreSQL 17 instance and zero Prisma-visible drift. This does not imply production provisioning or application-level workflow enforcement.
+The logical model remains in `prisma/schema.prisma`. For the MVP, Prisma provider is SQLite and the migration baseline is regenerated for SQLite. PostgreSQL-era migrations remain historical Git commits only. Schema validity, migration replay and zero Prisma-visible drift are acceptance gates on a fresh SQLite file.
 
 **Content identity and localization**
 - `Article` and `Project` are stable, language-neutral identities. `ArticleTranslation`, `ProjectTranslation`, and `ProjectUpdateTranslation` own locale-specific copy, slug, SEO metadata, review/publication state, and timestamps.
@@ -204,19 +204,19 @@ The logical model is implemented in `prisma/schema.prisma` and the initial SQL m
 - Audit events are append-only and use stable namespaced action names, actor type/identity, target identity, correlation ID, timestamp, and schema-versioned safe metadata. Never store passwords, session tokens, raw secrets, or unnecessary personal data in audit metadata.
 
 **Database enforcement and migration policy**
-- Enforce referential integrity, uniqueness, status/publication consistency, valid numeric ranges, and chronological invariants in PostgreSQL where possible. Validate JSON document shapes at runtime with versioned Zod schemas; TypeScript types alone are not validation.
+- Enforce referential integrity, uniqueness and core business invariants with SQLite foreign keys and supplemental triggers. SQLite stores Prisma enums as text, so keep enum allow-lists in triggers and Zod. Validate JSON document shapes at runtime with versioned Zod schemas; TypeScript types alone are not validation.
 - Use restrictive delete behavior for authors, projects, revisions, source evidence, and audit history. Cascade only disposable join/association rows where deleting the parent must remove the association and not the historical record.
 - Index only actual public/admin query paths (for example status + publication time, locale + slug, and parent + creation time); review query plans after real query shapes exist.
-- Generate migrations as reviewable SQL, test replay from an empty PostgreSQL database, and run `prisma migrate deploy` in CI. Never use `db push` as a production migration strategy.
+- Generate migrations as reviewable SQL, test replay from an empty SQLite file, and run `prisma migrate deploy` in CI. Never use `db push` as a production migration strategy.
 
 ### Verified Phase 1 implementation — 2026-12-03
 
 - Stable `Article`/`Project` identities have locale-specific translations; category labels/slugs are localized independently. The centralized supported-locale list contains `en` and `fa`; Persian routes/content are not launched.
-- Article, project, project-update and performance revisions have schema versions and sequential revision numbers. PostgreSQL triggers reject UPDATE/DELETE on revision history and audit events.
+- Article, project, project-update and performance revisions have schema versions and sequential revision numbers. SQLite triggers reject UPDATE/DELETE on revision history and audit events.
 - Editorial states separate draft, review, approval, publication and archival. Reviewer/publisher identities and timestamps are modeled; database CHECK constraints reject incomplete approval/publication states.
 - Performance outcome is separate from review status. Records are private by default, approval/revocation metadata is explicit, source references are traceable, and raw observations are stored separately with payload hashes.
 - Admin sessions store a SHA-256 token hash, expiry and revocation timestamps. Email is required to be lowercase/trimmed by a database CHECK.
-- Migration `20261203200000_domain_foundation` is committed. CI applies it to an empty PostgreSQL 17 service and runs `prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script --exit-code`; zero Prisma-visible drift is required.
+- SQLite MVP migration `20261203220000_sqlite_mvp` replaces the PostgreSQL migration chain. CI applies it to a new file and runs `prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script --exit-code`; zero Prisma-visible drift is required.
 - `src/lib/prisma.ts` creates a server-only PrismaPg client with bounded pool size and explicit connection/idle timeouts. Liveness and readiness are separate.
 
 ### Remaining boundaries — schema is not completed product behavior
@@ -225,13 +225,13 @@ The logical model is implemented in `prisma/schema.prisma` and the initial SQL m
 2. Hashed session storage exists in the schema, but login, token generation/verification, secure cookies, rotation, expiry enforcement, revocation workflows and RBAC are not implemented.
 3. Rich-content, risks/catalysts and observation payloads still require versioned Zod validators at write boundaries.
 4. Database triggers protect against ordinary UPDATE/DELETE statements; they are not a substitute for restricted database roles, backups, retention policy or privileged-access controls.
-5. No production PostgreSQL provider, production migration, seed strategy, backup/restore drill or deployment target has been selected.
+5. No production storage host or persistent-disk target has been selected. Backup/restore runbook, seed strategy and restore rehearsal remain pending.
 6. No editorial UI/CMS, approved public content, performance calculation policy, media storage or publication-triggered IndexNow workflow exists.
 
-**Next priority:** compare managed PostgreSQL and hosting options against the intended deployment region, pooled/direct connection needs, cost, backups/restore, limits and operational burden. Document local development and recovery procedures before provisioning a production database. Keep DAL, authentication and publishing UI as separately tested implementation missions.
+**Next priority:** select a single-instance Node.js host with a persistent disk, define encrypted SQLite backup/export and restore procedures, then test a real non-production deployment. Upgrade to managed SQLite-compatible storage or PostgreSQL only when concurrency, availability or operational requirements exceed the MVP model.
 
 ### Ownership boundary
-Website PostgreSQL owns website admins, articles, projects, revisions, approval state, and audit events. Existing bot SQLite owns bot operational, Telegram, VIP, and subscription data. The systems remain independent. Bot integration is disabled until a separately reviewed adapter and contract exist.
+Website SQLite owns website admins, articles, projects, revisions, approval state and audit events. Bot SQLite continues to own bot operational, Telegram, VIP and subscription data in its own separate file/storage. Never share, mount or copy the bot database into the website. Bot integration stays disabled until a separately reviewed adapter and contract exist.
 
 ### Future bot integration contract
 Dedicated authenticated, versioned HTTPS API; allowlisted read-only fields; explicit public approval; stable event IDs; idempotent ingestion; cursor pagination; retries/backoff; tombstones/revocation; provenance; schema validation; timeouts/rate limits; kill switch. Never import Telegram identifiers, private messages, VIP/payment data, credentials, or internal notes. Bot outage must not take down the website.
@@ -286,16 +286,16 @@ Add folders only when real code needs them. Do not create planning documents unl
 ### Verified
 - [x] Next.js App Router, React, TypeScript, Tailwind and responsive public route shells.
 - [x] Node 22 toolchain, committed npm lockfile v3, deterministic `npm ci`, CI quality gates.
-- [x] Prisma 7.10.1 + PostgreSQL adapter; schema validation and client generation.
-- [x] Latest implementation CI (PR #7 head `101a361`, run `47188314472`): Compose validation, `npm ci`, `npm audit`, Prisma validation/generation, PostgreSQL 17.12 migration replay, zero Prisma-visible drift, TypeScript, lint, tests and production build all passed. This is PR CI verification, not a production deployment test.
+- [x] Prisma 7.10.1 + SQLite `better-sqlite3` driver adapter; schema validation and client generation.
+- [ ] SQLite MVP CI: clean install/audit, Prisma validation/generation, generated SQLite baseline replay, SQLite trigger tests, zero Prisma-visible drift, TypeScript, lint, tests and production build.
 - [x] Feature-first modular-monolith and OWASP ASVS 5.0 Level 2 security contracts documented.
 - [x] Server-only environment validation; canonical site origin comes from validated `APP_URL`.
-- [x] Domain schema and initial plus Unicode-localized-slug migrations implemented; both replay cleanly and have zero Prisma-visible drift against fresh PostgreSQL 17.12 in CI.
-- [x] Local PostgreSQL 17.12 Compose service, loopback-only port binding, persistent named volume, sample local connection strings and setup/teardown runbook added; CI validates the Compose configuration.
+- [ ] SQLite MVP migration baseline generated and reviewed; fresh-file replay and zero Prisma-visible drift still pending CI.
+- [x] Local SQLite file, ignored database/WAL/SHM files, WAL mode, foreign-key enforcement, busy timeout and single-file local runbook configured.
 - [x] SEO/GEO/AEO technical baseline: canonical metadata, Open Graph/Twitter, Organization/WebSite JSON-LD, robots policy, curated sitemap, placeholder noindex, production APP_URL validation; merged as `ccd7233` and CI-verified.
 
 ### Not implemented / not verified
-- [ ] Production PostgreSQL provisioned; provider selected; backup/restore and recovery drills completed.
+- [ ] Single-instance production hosting and persistent disk selected; encrypted SQLite backup/restore and recovery drills completed.
 - [x] Server-only public DAL for published article/project summaries, explicit minimal DTOs, locale and pagination validation, and source URL validation.
 - [ ] Public route integration, write-side versioned rich-content validation, secure admin session verification/authentication/RBAC, CMS and editorial workflows.
 - [ ] Real published articles/projects, author/reviewer profiles and verified organizational details.
@@ -312,33 +312,27 @@ Add folders only when real code needs them. Do not create planning documents unl
 - English first, Persian later.
 - Dark Premium visual language.
 - Custom CMS is part of MVP.
-- Separate PostgreSQL database for website.
+- Separate SQLite file for website MVP; never share bot storage.
 - Public performance data requires explicit review/approval.
 
 ### Open — do not silently assume
-- Managed PostgreSQL provider and hosting provider. See the provisional comparison below; no account or production resource has been created.
+- Single-instance Node.js hosting provider and persistent-disk location. No account or production resource has been created.
 - Official domain and verified contact address.
 - Whether to enable GPTBot access for potential model training; currently disallowed while OAI-SearchBot remains allowed.
 - Actual editorial owners/authors and publication categories.
 - Exact bot-side public data fields and event lifecycle.
 - Performance calculation policy: fees, leverage, partial exits, stop changes, cancellations, open positions, benchmark.
 
-### Infrastructure shortlist — researched 2026-12-03 (provisional)
+### SQLite MVP deployment decision — 2026-12-03
 
-**Preferred candidate for technical evaluation: Vercel Pro + Neon Launch**
-- Run Next.js functions in Frankfurt (`fra1`); configure this explicitly because Vercel defaults new functions to `iad1`. Place Neon Postgres in Frankfurt (`eu-central-1`) to keep application compute close to its database.
-- Vercel Pro currently starts at $20/month and includes $20 of usage credit. Neon Launch has usage-based billing with no monthly minimum: $0.106/CU-hour, $0.35/GB-month storage, 500 GB/project monthly egress allowance, and up to 7 days of Instant Restore billed by retained change-history volume.
-- Neon scale-to-zero defaults to 5 minutes on Launch and can be disabled. Model the cost/latency trade-off before deciding whether production should remain warm. Use the pooled endpoint for application traffic and the direct endpoint for migrations and backup tools.
-- Before provisioning, verify exact Frankfurt availability for the chosen Neon project, account billing limits, DPA/data-processing terms, region placement of logs/observability, Vercel region configuration and a restore/export procedure. EU-region placement alone is not a blanket data-residency or compliance guarantee.
+**Decision for MVP:** keep the application on one Node.js instance with one website-owned SQLite file. Prisma 7 uses `@prisma/adapter-better-sqlite3`. Production must set an absolute `DATABASE_URL` beneath persistent storage, for example `file:/var/data/memeland.db`; relative paths are development-only.
 
-**Alternative: Render Web Service + Render Postgres in Frankfurt**
-- One platform can host both services in the same region with private networking. Current entry prices list a 512 MB web service from $7/month and a 256 MB Postgres instance from $6/month; these are low-end starting resources, not an endorsed production sizing.
-- Paid Postgres PITR is 3 days on Hobby workspace plans and 7 days on Pro-or-higher workspaces. Render does not currently move an existing service/database between regions; relocation requires new resources and a data migration.
+- The application enables WAL, foreign keys and a 5-second busy timeout during readiness.
+- Run a single application instance; SQLite file writes serialize. Do not point multiple application replicas at the same file or deploy the database on an ephemeral/serverless filesystem.
+- Backup with SQLite's online backup API (or stop the service before copying); encrypt backups, store them off-instance and test restoration.
+- A future move to Turso/libSQL or PostgreSQL is a separate, reviewed migration triggered by measured capacity/availability requirements.
 
-**Alternative when bundled backend features are useful: Supabase Pro**
-- Starts at $25/month and includes a dedicated Postgres project, 8 GB disk and daily backups retained for 7 days. PITR is a separate $100/month per 7-day retention add-on. It is less compelling if MEMELAND only needs PostgreSQL and continues with its own server-side admin/session layer.
-
-**Provisional recommendation:** evaluate Vercel + Neon first for the existing Next.js/Prisma architecture; keep Render as the simpler single-platform fallback. Do not select or buy either until the expected steady-state compute, storage, backup retention, traffic, support needs and monthly spend ceiling are agreed.
+**Hosting provider remains open.** Evaluate a single-instance Node.js host with a paid persistent disk, backup/export capability and EU region. Do not choose a serverless host with ephemeral function storage for a local SQLite file.
 
 ## 9. MVP delivery roadmap
 
@@ -376,23 +370,23 @@ Acceptance:
 **Goal:** establish safe extension boundaries and the correct domain before building CMS screens.
 
 Scope:
-1. [x] Upgrade the unsupported Prisma 6 toolchain to maintained Prisma 7.10.1; follow the official migration guide for ESM, Prisma config, generator output, and PostgreSQL driver adapter. Do not adopt Prisma 8 release candidates for production.
+1. [x] Upgrade the unsupported Prisma 6 toolchain to maintained Prisma 7.10.1; use the official SQLite driver adapter, Prisma config and ESM generated client. Do not adopt Prisma 8 release candidates for production.
 2. [x] Complete the initial configuration, route, data-access, health-check and client/server boundary audit; record remaining implementation gaps above.
 3. [x] Define feature-first module ownership, dependency rules and the security baseline before adding real capabilities.
 4. [x] Define the logical entities and ownership: AdminUser/Session, stable Article and Project identities with locale-specific translations, immutable revisions, category/source references, ProjectUpdate history, PerformanceRecord/evidence/approval, and append-only AuditEvent.
 5. [x] Define editorial and performance state machines, independent review/publication decisions, approval/revocation attribution, and public visibility rules.
 6. [x] Define stable content identity, per-locale slug uniqueness, BCP 47 locale values, revision numbering/schema versions, timestamps, author/reviewer attribution, source provenance, and publication metadata.
 7. [x] Audit and implement `prisma/schema.prisma`; add reviewed constraints, indexes, restrictive deletion behavior, and ownership boundaries.
-8. Choose PostgreSQL and hosting only after comparing current official provider documentation, pricing, region, backups, pooling, limits, and operational needs.
-9. [x] Create and review the first PostgreSQL migration; verify clean replay and schema drift against a disposable PostgreSQL 17 database in CI. A production seed strategy remains pending.
-10. [x] Document local PostgreSQL Compose setup, migration commands, persistent-volume behavior and safe local teardown. Production backup/restore policy and restore drill remain pending.
+8. Use a single-instance SQLite file for MVP. Select Node.js hosting only after verifying persistent disk, EU region, backup/export and recovery support.
+9. Create and review the SQLite baseline migration; verify clean replay and schema drift against a new SQLite file in CI. A production seed strategy remains pending.
+10. [x] Document local SQLite file, migration commands, ignored DB/WAL/SHM files and safe local reset. Production backup/restore policy and restore drill remain pending.
 11. [x] Implement and verify the foundational SEO/GEO/AEO contract: canonical origin validation, crawl/index policy, sitemap, truthful site structured data, and noindex for empty placeholder routes.
 
 Acceptance:
 - Domain rules are documented and reflected in schema constraints.
 - Migration is committed and reproducible from an empty database.
 - No production schema push; no bot database access.
-- Database connection and migration behavior are verified against a real PostgreSQL instance before claiming DB readiness.
+- Database connection and migration behavior are verified against a real SQLite file before claiming DB readiness.
 
 **Exit artifact:** reviewed domain model, migrations, and verified database workflow.
 
@@ -427,7 +421,7 @@ Scope:
 6. Remove mock editorial data; show honest empty states until real approved content exists.
 
 Acceptance:
-- Public pages read from PostgreSQL, not hardcoded/mock arrays.
+- Public pages read approved content through the server-only DAL from SQLite, not hardcoded/mock arrays.
 - Draft, review, archived, and revoked content never leaks through public routes or metadata.
 - Slugs, pagination/filtering, invalid input, and missing content behave predictably.
 - Content remains readable and responsive on mobile.
@@ -518,7 +512,7 @@ Acceptance:
 **Goal:** launch safely and prove the system can be operated and recovered.
 
 Scope:
-1. Select and configure hosting, PostgreSQL, domain, TLS, environment secrets, and media storage.
+1. Select and configure single-instance Node.js hosting with persistent SQLite storage, domain, TLS, environment secrets and media storage.
 2. Set production migrations and release/rollback procedure.
 3. Configure security headers/CSP, rate limits, CSRF defenses where applicable, logging, monitoring, and alerting.
 4. Configure automated backups and perform a restore drill.
@@ -540,9 +534,9 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 
 **Explicitly post-MVP:** Persian content launch (architecture readiness is required now), public user accounts, subscriptions/payments, live market feeds, exchange/trading features, and all bot synchronization. Bot work requires a separate approval and security/data-contract review.
 
-**Current execution position:** Phase 1. Phase 0 and the logical data model, 21-model schema, two PostgreSQL migrations, CI database gates, local Postgres Compose/runbook, Unicode slug validation and published-only server DAL are implemented. PR #9 (`acf2b75`) added NFC-normalized locale-aware Zod contracts and explicit public DTO queries; PR CI run `47191164687` passed all checks. Public routes are deliberately not connected yet because no approved content or rich-text renderer exists. No hosting provider or production database is selected.
+**Current execution position:** Phase 1. The SQLite MVP branch replaces the PostgreSQL provider and migration chain with a local file using Prisma 7 `better-sqlite3`. The server singleton enables WAL, foreign keys and busy timeout; local DB/WAL/SHM files are ignored. SQLite enum, locale, lifecycle, JSON, slug and append-only triggers supplement the Prisma schema. CI migration generation/replay and lockfile bootstrap are being verified in PR review. The published-only server DAL is implemented, but public routes remain disconnected until write-side content validation, rich-text rendering and approved content exist. The earlier PostgreSQL volume is retained and is not imported or deleted.
 
-**Next task:** resolve hosting/database choice against monthly spend, availability, restore requirements and EU data-processing terms; define encrypted backup/export, restore rehearsal and rollback runbooks before provisioning. In parallel, choose a versioned rich-text format and add write-side Zod schemas, then implement the secure admin session lifecycle and RBAC with a maintained authentication approach. Only after these gates pass should public routes use the DAL. No draft or unapproved data may become public.
+**Next task:** complete SQLite CI and commit the generated migration/package lock. Then implement versioned rich-text write validation, secure admin sessions/RBAC and a SQLite backup/restore procedure. Select a single-instance Node.js host with persistent EU storage before production; do not use ephemeral/serverless filesystem for this database. No draft or unapproved data may become public.
 
 ## 10. Protocol for every future AI session
 

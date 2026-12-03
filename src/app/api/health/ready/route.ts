@@ -1,4 +1,4 @@
-import { getPrismaClient } from "@/lib/prisma";
+import { prepareDatabase } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -10,7 +10,7 @@ const headers = {
 
 export async function GET(): Promise<Response> {
   try {
-    await getPrismaClient().$queryRaw`SELECT 1`;
+    await prepareDatabase();
 
     return Response.json(
       { status: "ready", service: "memeland-website" },

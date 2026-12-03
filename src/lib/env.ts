@@ -9,13 +9,11 @@ const optionalUrl = z.preprocess(
 
 const schema = z
   .object({
-    DATABASE_URL: optionalUrl,
-    DIRECT_URL: optionalUrl,
+    DATABASE_URL: z
+      .string()
+      .regex(/^file:.+$/, "DATABASE_URL must be a SQLite file URL.")
+      .default("file:./prisma/memeland.db"),
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-    DATABASE_POOL_MAX: z.preprocess(
-      (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
-      z.coerce.number().int().min(1).max(10).default(5),
-    ),
     AUTH_SECRET: z.preprocess(
       (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
       z.string().min(32).optional(),
@@ -53,9 +51,15 @@ const schema = z
       });
     }
 
-    const appUrl = URL.canParse(value.APP_URL)
-      ? new URL(value.APP_URL)
-      : undefined;
+    if (value.NODE_ENV === "production" && !value.DATABASE_URL.startsWith("file:/")) {
+      context.addIssue({
+        code: "custom",
+        path: ["DATABASE_URL"],
+        message: "Production SQLite must use an absolute file path on persistent storage.",
+      });
+    }
+
+    const appUrl = URL.canParse(value.APP_URL) ? new URL(value.APP_URL) : undefined;
     if (
       value.NODE_ENV === "production" &&
       appUrl &&
