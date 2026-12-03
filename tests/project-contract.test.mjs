@@ -35,5 +35,5 @@ test("public application contains no placeholder contact or sample content", asy
 test("project control file exists", async () => {
   const project = await readFile(join(root, "PROJECT.md"), "utf8");
   assert.match(project, /Single source of truth/);
-  assert.match(project, /Ordered roadmap/);
+  assert.match(project, /MVP delivery roadmap/);
 });

@@ -359,7 +359,7 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 
 **Explicitly post-MVP:** Persian content launch (architecture readiness is required now), public user accounts, subscriptions/payments, live market feeds, exchange/trading features, and all bot synchronization. Bot work requires a separate approval and security/data-contract review.
 
-**Current execution position:** Phase 0. Next mission: produce a genuine lockfile and move CI to deterministic `npm ci`; do not begin database/CMS implementation until this gate passes.
+**Current execution position:** Phase 0. CI run `47113120115` on roadmap commit `d1d6635` exposed a stale contract-test assertion that still expected the old roadmap heading; the assertion is being aligned with the new canonical heading. The local execution container has Node `22.16.0` and npm `10.9.2` but cannot resolve external hosts, so lockfile resolution must run on the GitHub-hosted CI runner. A temporary one-run artifact export is used to retrieve the genuine generated lockfile; it will be removed once the lockfile is committed. Do not begin database/CMS implementation until deterministic install and full CI pass.
 
 ## 10. Protocol for every future AI session
 
