@@ -24,6 +24,19 @@ export const contentSlugSchema = z
       ),
   );
 
+export const publicSourceUrlSchema = z
+  .string()
+  .max(2048)
+  .url()
+  .refine((value) => {
+    const url = new URL(value);
+    return (
+      (url.protocol === "https:" || url.protocol === "http:") &&
+      !url.username &&
+      !url.password
+    );
+  }, "Source URLs must be public HTTP(S) URLs without embedded credentials.");
+
 export const publicContentListQuerySchema = z
   .object({
     locale: contentLocaleSchema.default(DEFAULT_LOCALE),
