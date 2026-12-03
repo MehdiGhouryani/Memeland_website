@@ -6,7 +6,7 @@
 **Default branch:** main  
 **Product:** Independent, English-first digital-asset research website  
 **Current phase:** Phase 1 — architecture, data model and discoverability foundation  
-**Verified status:** Architecture/security contract and server-only configuration boundary are merged. Main commit `9ee853f` passed CI run `47118889498` (install, full dependency audit, Prisma validation/generation, typecheck, lint, tests and production build). SEO/GEO/AEO foundation is in review on `seo/geo-aeo-foundation`. No production deployment, live database, admin authentication, or bot integration exists.
+**Verified status:** Architecture/security, server-only configuration and foundational SEO/GEO/AEO contracts are merged. SEO PR #4 merged as `ccd7233`; main CI run `47122432250` passed dependency audit, Prisma validation/generation, typecheck, lint, 14 tests and production build. No production deployment, live database, admin authentication, or bot integration exists.
 
 ## 1. Product outcome
 
@@ -251,7 +251,7 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Feature-first modular-monolith and OWASP ASVS 5.0 Level 2 security contracts documented.
 - [x] Server-only environment validation; canonical site origin comes from validated `APP_URL`.
 - [x] Initial repository/schema audit recorded; no production migration or database provisioning.
-- [ ] SEO/GEO/AEO technical baseline is being implemented in branch `seo/geo-aeo-foundation`; not yet merged or CI-verified.
+- [x] SEO/GEO/AEO technical baseline: canonical metadata, Open Graph/Twitter, Organization/WebSite JSON-LD, robots policy, curated sitemap, placeholder noindex, production APP_URL validation; merged as `ccd7233` and CI-verified.
 
 ### Not implemented / not verified
 - [ ] PostgreSQL provisioned; reviewed migrations and domain integration tests.
@@ -327,7 +327,7 @@ Scope:
 8. Choose PostgreSQL and hosting only after comparing current official provider documentation, pricing, region, backups, pooling, limits, and operational needs.
 9. Create the first reviewed Prisma migration and a safe seed strategy containing no fake public claims.
 10. Document backup/restore expectations and local development setup.
-11. Implement and verify the foundational SEO/GEO/AEO contract: canonical origin validation, crawl/index policy, sitemap, truthful site structured data, and noindex for empty placeholder routes.
+11. [x] Implement and verify the foundational SEO/GEO/AEO contract: canonical origin validation, crawl/index policy, sitemap, truthful site structured data, and noindex for empty placeholder routes.
 
 Acceptance:
 - Domain rules are documented and reflected in schema constraints.
@@ -481,7 +481,7 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 
 **Explicitly post-MVP:** Persian content launch (architecture readiness is required now), public user accounts, subscriptions/payments, live market feeds, exchange/trading features, and all bot synchronization. Bot work requires a separate approval and security/data-contract review.
 
-**Current execution position:** Phase 1. Architecture/security and server-only configuration boundaries are merged. Main commit `9ee853f` passed CI run `47118889498`. A focused SEO/GEO/AEO baseline is being added now; it must pass its own CI before merge. No production database or migration exists; schema risks must be resolved before provisioning.
+**Current execution position:** Phase 1. Architecture/security, server-only configuration and SEO/GEO/AEO foundations are merged. Main commit `ccd7233` passed CI run `47122432250`; all 14 contract tests and the production build passed. No production database or migration exists; schema risks must be resolved before provisioning.
 
 ## 10. Protocol for every future AI session
 
@@ -494,4 +494,4 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** finish and verify the SEO/GEO/AEO foundation. Then complete the domain-model design for article/project revisions, editorial review/publication, admin sessions, performance provenance/approval/revocation and audit events. Do not provision PostgreSQL or create migrations until the model and its tests are reviewed. Preserve the i18n/RTL contract.
+**Next task:** complete the domain-model design for article/project revisions, editorial review/publication, admin sessions, performance provenance/approval/revocation and audit events. Keep dynamic Article/Report schema, publication-aware sitemap updates and IndexNow tied to the future CMS lifecycle. Do not provision PostgreSQL or create migrations until the model and its tests are reviewed. Preserve the i18n/RTL contract.
