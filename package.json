@@ -11,12 +11,11 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "test": "node --test"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
-    "clsx": "^2.1.1",
-    "lucide-react": "^0.468.0",
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -32,5 +31,8 @@
     "prisma": "^6.19.0",
     "tailwindcss": "^4.1.17",
     "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22 <23"
   }
 }
