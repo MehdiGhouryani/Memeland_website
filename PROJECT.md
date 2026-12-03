@@ -134,13 +134,16 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Health endpoint and environment example.
 - [x] Baseline security headers.
 - [x] GitHub Actions runs dependency install, Prisma generate, typecheck, lint, contract tests, production build; run 47111999220 passed on `accc4e8`.
-- [x] Latest CI passed for 1fdd161 (2026-12-03).
+- [x] Latest baseline CI passed for 1fdd161 (2026-12-03).
+- [x] Genuine npm lockfile v3 generated on GitHub Actions (Node 22.23.5 / npm 10.9.9) and committed as `a7a53f5`; lockfile root dependencies and devDependencies match `package.json`.
+- [x] `npm ci` passed with the committed lockfile in full CI run `47113831395` (407 packages installed; 414 audited).
 
 ### Not implemented / not verified
-- [ ] Lockfile committed and CI switched to deterministic npm ci.
+- [x] Lockfile committed; CI now uses deterministic `npm ci`.
 - [ ] Real PostgreSQL provisioned; migrations generated, reviewed, and applied.
 - [ ] Expand automated tests from repository contracts to domain behavior, data-access rules, publication visibility, and authorization (current three Node-native contract tests pass in CI).
 - [ ] Production-ready error handling, logging, CSP, rate limiting, CSRF.
+- [ ] Dependency audit clean at high severity; initial lockfile resolution reported four high-severity findings, now gated by `npm audit --audit-level=high` pending triage.
 - [ ] Real CMS and secure admin authentication/RBAC.
 - [ ] Real database-backed content; remove all mock editorial content.
 - [ ] Track-record methodology and audited import/approval pipeline.
@@ -359,7 +362,7 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 
 **Explicitly post-MVP:** Persian content launch (architecture readiness is required now), public user accounts, subscriptions/payments, live market feeds, exchange/trading features, and all bot synchronization. Bot work requires a separate approval and security/data-contract review.
 
-**Current execution position:** Phase 0. CI run `47113120115` on roadmap commit `d1d6635` exposed a stale contract-test assertion that still expected the old roadmap heading; the assertion is being aligned with the new canonical heading. The local execution container has Node `22.16.0` and npm `10.9.2` but cannot resolve external hosts, so lockfile resolution must run on the GitHub-hosted CI runner. A temporary one-run artifact export is used to retrieve the genuine generated lockfile; it will be removed once the lockfile is committed. Do not begin database/CMS implementation until deterministic install and full CI pass.
+**Current execution position:** Phase 0. The stale roadmap-heading test was corrected. A genuine v3 lockfile is committed (`a7a53f5`); CI now uses `npm ci`. GitHub Actions resolved Node `22.23.5` / npm `10.9.9`; `.nvmrc` remains on the Node 22 LTS line and `engines` permits Node 22 only. The initial dependency audit reported four high-severity findings, so the new CI gate runs `npm audit --audit-level=high`; dependency triage and a clean audit are the remaining Phase 0 security gate. Do not begin database/CMS implementation until the final CI run passes.
 
 ## 10. Protocol for every future AI session
 
