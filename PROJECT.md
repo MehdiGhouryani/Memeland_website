@@ -1,7 +1,7 @@
 # MEMELAND — Project Control File
 > Single source of truth for every AI model, developer, and future chat. Read this file before changing code. Update it with every meaningful implementation task. Keep it concise, factual, and current.
 
-**Last updated:** 2026-12-03  
+**Last updated:** 2026-12-04  
 **Repository:** https://github.com/MehdiGhouryani/Memeland_website  
 **Default branch:** main  
 **Product:** Independent, English-first digital-asset research website  
@@ -245,7 +245,8 @@ Dedicated authenticated, versioned HTTPS API; allowlisted read-only fields; expl
 - Performance records are private by default; approval is explicit and revocable.
 - Sanitize rich content before rendering.
 - Keep secrets out of Git and browser bundles. No secret uses a NEXT_PUBLIC_ name.
-- Before production: CSP, rate limits, CSRF defenses, backups/restore tests, dependency review, monitoring.
+- Before production: CSP, rate limits, CSRF defenses, off-instance backup scheduling, provider-level restore drills, dependency review, monitoring.
+- SQLite exports use the Online Backup API, AES-256-GCM authentication/encryption, a separately stored 32-byte key, no-overwrite publication, and restore-to-new-file verification. The local utility does not itself schedule or upload off-instance backups.
 - Security verification baseline: OWASP ASVS 5.0 — https://asvs.owasp.org/
 
 ### Security engineering baseline
@@ -295,7 +296,8 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] SEO/GEO/AEO technical baseline: canonical metadata, Open Graph/Twitter, Organization/WebSite JSON-LD, robots policy, curated sitemap, placeholder noindex, production APP_URL validation; merged as `ccd7233` and CI-verified.
 
 ### Not implemented / not verified
-- [ ] Single-instance production hosting and persistent disk selected; encrypted SQLite backup/restore and recovery drills completed.
+- [x] Encrypted SQLite backup/export and non-destructive restore-to-new-file utilities; restore, integrity, foreign-key and authentication-failure tests run in CI.
+- [ ] Single-instance production hosting and persistent disk selected; off-instance backup scheduling and a provider-level recovery drill remain pending.
 - [x] Server-only public DAL for published article/project summaries, explicit minimal DTOs, locale and pagination validation, and source URL validation.
 - [ ] Public route integration, write-side versioned rich-content validation, secure admin session verification/authentication/RBAC, CMS and editorial workflows.
 - [ ] Real published articles/projects, author/reviewer profiles and verified organizational details.
@@ -329,7 +331,7 @@ Add folders only when real code needs them. Do not create planning documents unl
 
 - The application enables WAL, foreign keys and a 5-second busy timeout during readiness.
 - Run a single application instance; SQLite file writes serialize. Do not point multiple application replicas at the same file or deploy the database on an ephemeral/serverless filesystem.
-- Backup with SQLite's online backup API (or stop the service before copying); encrypt backups, store them off-instance and test restoration.
+- Use the committed Online Backup API utility and AES-256-GCM format; keep the 32-byte key separate from database/backups, store artifacts off-instance, and perform provider-level restore drills.
 - A future move to Turso/libSQL or PostgreSQL is a separate, reviewed migration triggered by measured capacity/availability requirements.
 
 **Hosting provider remains open.** Evaluate a single-instance Node.js host with a paid persistent disk, backup/export capability and EU region. Do not choose a serverless host with ephemeral function storage for a local SQLite file.
@@ -534,9 +536,9 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 
 **Explicitly post-MVP:** Persian content launch (architecture readiness is required now), public user accounts, subscriptions/payments, live market feeds, exchange/trading features, and all bot synchronization. Bot work requires a separate approval and security/data-contract review.
 
-**Current execution position:** Phase 1. PR #15 (`5f4271b`) has merged the SQLite MVP runtime and committed migration/package lock. Final PR CI `47196457267` passed clean `npm ci`, audit, committed migration replay, zero Prisma-visible drift, TypeScript, lint, 23 tests and production build. The active app uses one SQLite file with WAL, foreign keys, busy timeout and supplemental integrity triggers. The previous PostgreSQL migration SQL is no longer active; no old database or bot SQLite storage was imported or deleted. No production host or persistent disk is provisioned. The published-only server DAL is implemented, but public routes remain disconnected until write-side content validation, rich-text rendering and approved content exist.
+**Current execution position:** Phase 1. PR #15 (`5f4271b`) merged the SQLite MVP runtime. The follow-up backup/restore mission adds AES-256-GCM encrypted exports using SQLite's Online Backup API and restore-to-new-file validation; CI covers successful restore, schema/integrity checks, overwrite rejection, wrong-key and tamper failures. No production host or persistent disk is provisioned, and off-instance scheduling/storage plus a production recovery drill remain pending. The previous PostgreSQL migration SQL is no longer active; no old database or bot SQLite storage was imported or deleted. The published-only server DAL is implemented, but public routes remain disconnected until write-side content validation, rich-text rendering and approved content exist.
 
-**Next task:** choose a single-instance Node.js host with persistent EU storage and implement encrypted SQLite backup/export plus a tested restore procedure. Next add versioned rich-text write validation, secure admin sessions/RBAC and the CMS workflows. Do not use ephemeral/serverless filesystem for this database or share the bot database. No draft or unapproved data may become public.
+**Next task:** implement versioned rich-text write validation and safe rendering contracts, then secure admin authentication/session lifecycle/RBAC before CMS workflows. In parallel, choose a single-instance Node.js host with persistent EU storage so encrypted backups can be scheduled off-instance and a provider-level recovery drill can be run. Do not use ephemeral/serverless filesystem for this database or share the bot database. No draft or unapproved data may become public.
 
 ## 10. Protocol for every future AI session
 
@@ -549,4 +551,4 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** implement the SQLite backup/export and restore runbook, then versioned rich-text write validation, secure admin authentication/session lifecycle/RBAC and the CMS. Connect public routes to the published-only DAL only after these gates pass. Keep publication-aware sitemap/metadata/IndexNow tied to the approved CMS lifecycle. Preserve the i18n/RTL contract and never expose drafts or unapproved records.
+**Next task:** implement versioned rich-text write validation and safe rendering contracts, then secure admin authentication/session lifecycle/RBAC before CMS workflows. Select the persistent EU host before adding an off-instance backup schedule and production restore drill. Connect public routes to the published-only DAL only after validation, rendering and publication gates pass. Keep publication-aware sitemap/metadata/IndexNow tied to the approved CMS lifecycle. Preserve the i18n/RTL contract and never expose drafts or unapproved records.
