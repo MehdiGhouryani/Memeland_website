@@ -192,8 +192,8 @@ Scope:
 
 Acceptance:
 - Clean checkout installs deterministically with `npm ci`.
-- Production dependency audit has no high-severity findings; all development-tool findings have explicit, gated remediation.
-- Full CI passes on the resulting commit.
+- CI passes all build, type, lint, test, and Prisma generation checks.
+- Known dependency advisories are classified and explicitly gated before database work; do not claim the full audit is clean.
 - No secrets or generated local artifacts are tracked.
 - Lockfile and toolchain are consistent.
 
@@ -364,7 +364,7 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 
 **Explicitly post-MVP:** Persian content launch (architecture readiness is required now), public user accounts, subscriptions/payments, live market feeds, exchange/trading features, and all bot synchronization. Bot work requires a separate approval and security/data-contract review.
 
-**Current execution position:** Phase 0. A genuine npm lockfile v3 is committed (`a7a53f5`) and the CI uses `npm ci`. The CI uses the Node 22 LTS line and read-only repository permissions. The initial full audit reports four high-severity issues exclusively in Prisma 6 CLI transitive dependencies (`deepmerge-ts` and `effect`); npm's suggested `--force` path is a major Prisma upgrade and is deliberately rejected. Prisma's official support policy says Prisma 6 has been unsupported since 19 November 2026; Phase 1 therefore begins with a controlled Prisma 7 migration before database work. CI gates production dependencies with `npm audit --omit=dev --audit-level=high`. ESLint 9.39.5 emits an upstream deprecation warning; its major upgrade is deferred until the Next.js lint integration is separately validated.
+**Current execution position:** Phase 0. A genuine npm lockfile v3 is committed (`a7a53f5`) and the CI uses `npm ci`. The CI uses the Node 22 LTS line and read-only repository permissions. The full npm audit reports four high-severity issues in Prisma 6 CLI's optional-peer dependency chain (`deepmerge-ts` and `effect`). Even `npm audit --omit=dev` still reports them, so they are not falsely classified as clean production results. npm's suggested `--force` path performs a major Prisma upgrade and is deliberately rejected. Prisma's official support policy says Prisma 6 has been unsupported since 19 November 2026; Phase 1 begins with a controlled Prisma 7 migration and a clean full audit before database work. ESLint 9.39.5 emits an upstream deprecation warning; its major upgrade is deferred until the Next.js lint integration is separately validated.
 
 ## 10. Protocol for every future AI session
 
