@@ -108,7 +108,7 @@ Add folders only when real code needs them. Do not create planning documents unl
 ### Not implemented / not verified
 - [ ] Lockfile committed and CI switched to deterministic npm ci.
 - [ ] Real PostgreSQL provisioned; migrations generated, reviewed, and applied.
-- [ ] Automated unit, integration, and authorization tests.
+- [ ] Automated unit, integration, and authorization tests (initial Node-native contract tests added; CI verification pending).
 - [ ] Production-ready error handling, logging, CSP, rate limiting, CSRF.
 - [ ] Real CMS and secure admin authentication/RBAC.
 - [ ] Real database-backed content; remove all mock editorial content.
@@ -138,10 +138,10 @@ Add folders only when real code needs them. Do not create planning documents unl
 ## 9. Ordered roadmap
 
 **P0 — Stabilize foundation (current)**
-1. Consolidate governance here and remove duplicate planning docs.
-2. Remove fake/demo content and placeholder contact details from public UI.
-3. Remove unused dependencies; commit lockfile and use deterministic CI.
-4. Add minimal automated test baseline and quality gates.
+1. [x] Consolidate governance here and remove duplicate planning docs.
+2. [x] Remove fictional research cards and unverified contact details from public UI.
+3. [x] Remove unused dependencies. [ ] Generate/commit lockfile and switch CI to npm ci.
+4. [x] Add Node-native project contract tests and include them in CI; execution pending.
 5. Validate database schema and introduce first reviewed migration when DB workflow is ready.
 
 **P1 — Public research product**
@@ -180,4 +180,4 @@ Security review, accessibility, performance, backups/restore, monitoring, deploy
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** P0.2–P0.4 — remove misleading homepage/contact placeholders, remove unused dependencies, establish deterministic dependency installation, and add a minimal automated test baseline.
+**Next task:** verify the new CI run; fix any failures; then generate and commit package-lock.json so CI can use npm ci. Do not start CMS/database features before the foundation gate is green.
