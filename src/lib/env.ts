@@ -1,0 +1,4 @@
+import { z } from "zod";
+const schema=z.object({DATABASE_URL:z.string().url().optional(),DIRECT_URL:z.string().url().optional(),AUTH_SECRET:z.string().min(32).optional(),APP_URL:z.string().url().default("http://localhost:3000"),BOT_INTEGRATION_ENABLED:z.enum(["true","false"]).default("false"),BOT_INTEGRATION_BASE_URL:z.string().url().optional(),BOT_INTEGRATION_TOKEN:z.string().min(32).optional()});
+export const env=schema.parse({DATABASE_URL:process.env.DATABASE_URL||undefined,DIRECT_URL:process.env.DIRECT_URL||undefined,AUTH_SECRET:process.env.AUTH_SECRET||undefined,APP_URL:process.env.APP_URL,BOT_INTEGRATION_ENABLED:process.env.BOT_INTEGRATION_ENABLED,BOT_INTEGRATION_BASE_URL:process.env.BOT_INTEGRATION_BASE_URL||undefined,BOT_INTEGRATION_TOKEN:process.env.BOT_INTEGRATION_TOKEN||undefined});
+if(env.BOT_INTEGRATION_ENABLED==="true"&&(!env.BOT_INTEGRATION_BASE_URL||!env.BOT_INTEGRATION_TOKEN))throw new Error("Bot integration requires base URL and token.");
