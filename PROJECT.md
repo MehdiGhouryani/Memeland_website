@@ -6,7 +6,7 @@
 **Default branch:** main  
 **Product:** Independent, English-first digital-asset research website  
 **Current phase:** Foundation hardening  
-**Verified status:** Initial Next.js app and public page shells exist. GitHub Actions passed for commit 1fdd161. No production deployment, live database, admin authentication, or bot integration exists.
+**Verified status:** Initial Next.js app and public page shells exist. GitHub Actions run 47111999220 passed on commit `accc4e8` (install, Prisma generate, typecheck, lint, tests, production build). No production deployment, live database, admin authentication, or bot integration exists.
 
 ## 1. Product outcome
 
@@ -31,6 +31,12 @@ Build a credible research publication and content platform for MEMELAND. Earn tr
 10. Database changes use committed, reviewed migrations; never use schema push in production.
 11. Bot isolation: website never reads bot SQLite, mounts bot storage, or shares bot credentials.
 12. No premature complexity: start as a modular monolith; add queues/services only for measured needs.
+13. Prefer explicit, boring, well-supported patterns over clever abstractions; every abstraction must remove real duplication or enforce a rule.
+14. Keep dependencies minimal, pinned by a committed lockfile, and justify every new runtime dependency.
+15. CI is the quality gate: deterministic install, formatting/lint, typecheck, unit/integration tests, production build, and security/dependency checks as appropriate.
+16. Test behavior and trust boundaries, not implementation details; critical authorization and publication rules require negative tests.
+17. Fail safely: validate configuration and external input at boundaries, return non-sensitive errors, and never leak secrets or internal stack traces.
+18. Measure before optimizing; avoid speculative caching, premature services, and unnecessary client-side JavaScript.
 
 ## 3. Product and design direction
 
@@ -44,6 +50,16 @@ Build a credible research publication and content platform for MEMELAND. Earn tr
 - Next.js / Vercel: performance, accessibility, security, observability and release discipline. https://nextjs.org/docs/app/guides/production-checklist and https://vercel.com/docs/production-checklist
 
 Adapt the principles; keep MEMELAND's own identity. Do not copy layouts, text, assets, or proprietary systems.
+
+### UX quality contract
+- Quiet hierarchy: one clear page purpose, concise copy, one dominant action, and only supporting secondary actions.
+- Progressive disclosure: show essential context first; move detail behind clear links or expandable sections only when it genuinely reduces cognitive load.
+- Consistency: shared navigation, spacing, typography, controls, content widths, and feedback patterns across routes.
+- Responsive by default: mobile navigation and layouts must be deliberately designed, never merely squeezed desktop layouts.
+- Accessible by default: semantic HTML, keyboard operation, visible focus, meaningful labels, sufficient contrast, reduced-motion support, and WCAG 2.2 AA as the target.
+- Every route needs intentional loading, empty, error, and success states; no fake data or dead controls.
+- Keep client JavaScript and visual effects minimal; motion and decoration must never compete with reading or comprehension.
+- Validate UX with real viewport checks and keyboard/screen-reader-oriented review before calling a page complete.
 
 ### Content integrity
 Every research item needs author/reviewer, publication/update date, source references, scope, and risk/limitation language. Track-record reporting must define methodology before showing aggregate results and state rules for open, closed, cancelled, losing, and revised records.
@@ -102,13 +118,13 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Initial Prisma domain schema.
 - [x] Health endpoint and environment example.
 - [x] Baseline security headers.
-- [x] GitHub Actions runs dependency install, Prisma generate, typecheck, lint, production build.
+- [x] GitHub Actions runs dependency install, Prisma generate, typecheck, lint, contract tests, production build; run 47111999220 passed on `accc4e8`.
 - [x] Latest CI passed for 1fdd161 (2026-12-03).
 
 ### Not implemented / not verified
 - [ ] Lockfile committed and CI switched to deterministic npm ci.
 - [ ] Real PostgreSQL provisioned; migrations generated, reviewed, and applied.
-- [ ] Automated unit, integration, and authorization tests (initial Node-native contract tests added; CI verification pending).
+- [ ] Expand automated tests from repository contracts to domain behavior, data-access rules, publication visibility, and authorization (current three Node-native contract tests pass in CI).
 - [ ] Production-ready error handling, logging, CSP, rate limiting, CSRF.
 - [ ] Real CMS and secure admin authentication/RBAC.
 - [ ] Real database-backed content; remove all mock editorial content.
@@ -141,8 +157,9 @@ Add folders only when real code needs them. Do not create planning documents unl
 1. [x] Consolidate governance here and remove duplicate planning docs.
 2. [x] Remove fictional research cards and unverified contact details from public UI.
 3. [x] Remove unused dependencies. [ ] Generate/commit lockfile and switch CI to npm ci.
-4. [x] Add Node-native project contract tests and include them in CI; execution pending.
-5. Validate database schema and introduce first reviewed migration when DB workflow is ready.
+4. [x] Confirm contract tests and full CI pass on `accc4e8` (run 47111999220).
+5. [x] Add Node-native project contract tests and include them in CI; verified passing in run 47111999220.
+6. Validate database schema and introduce first reviewed migration when DB workflow is ready.
 
 **P1 — Public research product**
 1. Finalize design tokens, navigation, responsive shell, typography, accessible primitives.
@@ -180,4 +197,4 @@ Security review, accessibility, performance, backups/restore, monitoring, deploy
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** verify the new CI run; fix any failures; then generate and commit package-lock.json so CI can use npm ci. Do not start CMS/database features before the foundation gate is green.
+**Next task:** generate and commit a genuine `package-lock.json`, switch CI to `npm ci`, then verify a clean full CI run. Do not start CMS/database features before deterministic dependency installation is established.
