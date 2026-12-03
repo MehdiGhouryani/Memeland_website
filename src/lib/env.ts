@@ -15,7 +15,21 @@ const schema = z
       (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
       z.string().min(32).optional(),
     ),
-    APP_URL: z.string().url().default("http://localhost:3000"),
+    APP_URL: z
+      .string()
+      .url()
+      .refine((value) => {
+        if (!URL.canParse(value)) return false;
+        const url = new URL(value);
+        return (
+          url.pathname === "/" &&
+          !url.search &&
+          !url.hash &&
+          !url.username &&
+          !url.password
+        );
+      }, "APP_URL must be an origin without credentials, path, query, or fragment")
+      .default("http://localhost:3000"),
     BOT_INTEGRATION_ENABLED: z.enum(["true", "false"]).default("false"),
     BOT_INTEGRATION_BASE_URL: optionalUrl,
     BOT_INTEGRATION_TOKEN: z.preprocess(
@@ -31,6 +45,22 @@ const schema = z
       context.addIssue({
         code: "custom",
         message: "Bot integration requires a valid base URL and a token of at least 32 characters.",
+      });
+    }
+
+    const appUrl = URL.canParse(value.APP_URL)
+      ? new URL(value.APP_URL)
+      : undefined;
+    if (
+      process.env.NODE_ENV === "production" &&
+      appUrl &&
+      (appUrl.protocol !== "https:" ||
+        ["localhost", "127.0.0.1", "::1", "[::1]"].includes(appUrl.hostname))
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["APP_URL"],
+        message: "Production APP_URL must use HTTPS and a public hostname.",
       });
     }
   });

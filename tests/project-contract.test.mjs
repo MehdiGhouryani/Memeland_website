@@ -92,8 +92,69 @@ test("runtime environment access is isolated behind the server-only config bound
 test("site metadata uses the validated canonical application URL", async () => {
   const layout = await readFile(join(root, "src", "app", "layout.tsx"), "utf8");
   const example = await readFile(join(root, ".env.example"), "utf8");
+  const env = await readFile(join(root, "src", "lib", "env.ts"), "utf8");
   assert.match(layout, /metadataBase:\s*new URL\(env\.APP_URL\)/);
   assert.doesNotMatch(layout, /process\.env/);
   assert.match(example, /^APP_URL=/m);
   assert.doesNotMatch(example, /^NEXT_PUBLIC_SITE_URL=/m);
+  assert.match(env, /APP_URL must be an origin/);
+  assert.match(env, /Production APP_URL must use HTTPS/);
+  assert.match(env, /process\.env\.NODE_ENV === "production"/);
+});
+
+
+test("public SEO metadata has a canonical origin and safe organization identity", async () => {
+  const layout = await readFile(join(root, "src", "app", "layout.tsx"), "utf8");
+  const home = await readFile(join(root, "src", "app", "page.tsx"), "utf8");
+  const metadata = await readFile(join(root, "src", "lib", "metadata.ts"), "utf8");
+  const jsonLd = await readFile(join(root, "src", "components", "json-ld.tsx"), "utf8");
+  assert.ok(layout.includes("metadataBase: new URL(env.APP_URL)"));
+  assert.ok(layout.includes("openGraph:"));
+  assert.ok(layout.includes("twitter:"));
+  assert.ok(layout.includes('"@type": "Organization"'));
+  assert.ok(layout.includes('"@type": "WebSite"'));
+  assert.ok(layout.includes("publisher:"));
+  assert.ok(home.includes('path: "/"'));
+  assert.ok(metadata.includes("alternates: { canonical: path }"));
+  assert.ok(metadata.includes("openGraph:"));
+  assert.ok(metadata.includes("twitter:"));
+  assert.ok(!layout.includes("alternates:"));
+  assert.ok(jsonLd.includes("replace(/</g,"));
+});
+
+test("robots policy allows search discovery while keeping AI training policy separate", async () => {
+  const robots = await readFile(join(root, "src", "app", "robots.ts"), "utf8");
+  assert.ok(robots.includes('userAgent: "*"'));
+  assert.ok(robots.includes('userAgent: "OAI-SearchBot"'));
+  assert.ok(robots.includes('userAgent: "GPTBot",\n        disallow: "/",'));
+  assert.ok(robots.includes('sitemap: new URL("/sitemap.xml", env.APP_URL)'));
+});
+
+test("sitemap contains only intentionally indexable public pages", async () => {
+  const sitemap = await readFile(join(root, "src", "app", "sitemap.ts"), "utf8");
+  assert.ok(sitemap.includes('const indexablePaths = ["/", "/about"]'));
+  assert.ok(sitemap.includes("new URL(path, env.APP_URL)"));
+});
+
+test("empty public content sections are not indexed until substantive content exists", async () => {
+  for (const route of ["contact", "projects", "research", "track-record"]) {
+    const page = await readFile(join(root, "src", "app", route, "page.tsx"), "utf8");
+    assert.ok(page.includes("indexable: false"), route);
+    assert.ok(page.includes("createPageMetadata"), route);
+  }
+  const about = await readFile(join(root, "src", "app", "about", "page.tsx"), "utf8");
+  const notFound = await readFile(join(root, "src", "app", "not-found.tsx"), "utf8");
+  assert.ok(!about.includes("index: false"));
+  assert.ok(notFound.includes("robots: { index: false, follow: false }"));
+});
+
+test("project control file requires evidence-led SEO, GEO and AEO foundations", async () => {
+  const project = await readFile(join(root, "PROJECT.md"), "utf8");
+  assert.ok(project.includes("SEO, GEO and AEO contract"));
+  assert.ok(project.includes("OAI-SearchBot"));
+  assert.ok(project.includes("IndexNow"));
+  assert.ok(project.includes("visible content"));
+  assert.ok(project.includes("No ranking or citation guarantees"));
+  const workflow = await readFile(join(root, ".github", "workflows", "ci.yml"), "utf8");
+  assert.ok(workflow.includes("APP_URL: https://memeland.test"));
 });
