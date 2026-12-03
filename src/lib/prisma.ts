@@ -1,26 +1,17 @@
 import "server-only";
 
-import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../generated/prisma/client";
 import { env } from "./env";
 
 const globalForPrisma = globalThis as typeof globalThis & {
   memelandPrisma?: PrismaClient;
+  memelandSqliteReady?: Promise<void>;
 };
 
 export function getPrismaClient(): PrismaClient {
-  if (!env.DATABASE_URL) {
-    throw new Error("DATABASE_URL is required for database access.");
-  }
-
   if (!globalForPrisma.memelandPrisma) {
-    const adapter = new PrismaPg({
-      connectionString: env.DATABASE_URL,
-      max: env.DATABASE_POOL_MAX,
-      connectionTimeoutMillis: 5_000,
-      idleTimeoutMillis: 10_000,
-    });
-
+    const adapter = new PrismaBetterSqlite3({ url: env.DATABASE_URL });
     globalForPrisma.memelandPrisma = new PrismaClient({
       adapter,
       log: env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
@@ -28,4 +19,23 @@ export function getPrismaClient(): PrismaClient {
   }
 
   return globalForPrisma.memelandPrisma;
+}
+
+export async function prepareDatabase(): Promise<PrismaClient> {
+  const client = getPrismaClient();
+
+  if (!globalForPrisma.memelandSqliteReady) {
+    globalForPrisma.memelandSqliteReady = (async () => {
+      await client.$queryRawUnsafe("PRAGMA journal_mode = WAL");
+      await client.$queryRawUnsafe("PRAGMA foreign_keys = ON");
+      await client.$queryRawUnsafe("PRAGMA busy_timeout = 5000");
+      await client.$queryRaw`SELECT 1`;
+    })().catch((error: unknown) => {
+      globalForPrisma.memelandSqliteReady = undefined;
+      throw error;
+    });
+  }
+
+  await globalForPrisma.memelandSqliteReady;
+  return client;
 }
