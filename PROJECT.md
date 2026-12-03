@@ -6,7 +6,7 @@
 **Default branch:** main  
 **Product:** Independent, English-first digital-asset research website  
 **Current phase:** Phase 1 — architecture, data model and discoverability foundation  
-**Verified status:** Phase 0 is complete. Architecture/security, server-only configuration and foundational SEO/GEO/AEO contracts are merged. The Phase 1 domain-model contract was merged in PR #5 as `881553a`; post-merge CI run `47184693895` passed deterministic `npm ci`, `npm audit`, Prisma validation/generation, typecheck, lint, 14 tests and production build. Phase 1 domain-model design is now recorded; the Prisma schema is still a draft, with no migration, live database, runtime Prisma client, DAL, admin authentication, production deployment, or bot integration.
+**Verified status:** Phase 0 is complete. Architecture/security, server-only configuration and foundational SEO/GEO/AEO contracts are merged. PR #5 recorded the domain contract (`881553a`). PR #6 implemented the 21-model Prisma schema, initial PostgreSQL migration, server-only Prisma runtime, readiness probe and real database CI gates, merged as `220d964`. Main push CI run `47187278103` passed deterministic install/audit, Prisma validation/generation, migration replay on fresh PostgreSQL 17, zero Prisma-visible schema drift, TypeScript, lint, tests and production build. No production database, DAL, admin authentication, CMS, deployment or bot integration exists.
 
 ## 1. Product outcome
 
@@ -175,13 +175,13 @@ Treat discoverability as a product and architecture concern from the first route
 
 **Verified implementation facts (not assumptions):**
 - The runtime environment parser previously allowed optional values but was not marked server-only; the root layout independently read `NEXT_PUBLIC_SITE_URL`. The current change centralizes site metadata on validated `APP_URL`, marks the config module server-only, and adds a regression test against direct `process.env` reads in `src/`.
-- The Prisma schema is a proposal only. The repository has no migration history, Prisma client factory, DAL, admin session implementation, or real database connection path in application code. Do not generate or apply a production migration yet.
-- Only one API route exists: a static liveness response. It does not check database/dependency readiness and must not be presented as readiness.
+- PR #6 replaced the provisional schema with 21 models and a committed initial migration. CI applies it to an empty PostgreSQL 17 service and runs a Prisma schema-to-database drift check. A server-only PrismaPg client boundary and separate database-aware readiness endpoint now exist. No production database has been provisioned; the DAL, session verification, authentication and domain use cases remain unimplemented.
+- `/api/health` is dependency-independent liveness. `/api/health/ready` performs a bounded database query and returns 503 when database access is unavailable; neither endpoint exposes internal errors.
 - Public routes are editorial shells; research, project and track-record content is intentionally empty. The home page is a large single component and should receive a later focused UX refactor, not be mixed into this data/security task.
 
 ### Phase 1 domain-model decisions — 2026-12-03
 
-The logical model is defined before schema implementation. The existing `prisma/schema.prisma` is a proposal and must not be treated as production-ready.
+The logical model is implemented in `prisma/schema.prisma` and the initial SQL migration. CI has verified schema validity, migration replay on a fresh PostgreSQL 17 instance and zero Prisma-visible drift. This does not imply production provisioning or application-level workflow enforcement.
 
 **Content identity and localization**
 - `Article` and `Project` are stable, language-neutral identities. `ArticleTranslation`, `ProjectTranslation`, and `ProjectUpdateTranslation` own locale-specific copy, slug, SEO metadata, review/publication state, and timestamps.
@@ -209,16 +209,26 @@ The logical model is defined before schema implementation. The existing `prisma/
 - Index only actual public/admin query paths (for example status + publication time, locale + slug, and parent + creation time); review query plans after real query shapes exist.
 - Generate migrations as reviewable SQL, test replay from an empty PostgreSQL database, and run `prisma migrate deploy` in CI. Never use `db push` as a production migration strategy.
 
-### Current schema gaps against the decisions above:
-1. `ProjectUpdate` uses `onDelete: Cascade` and has no editor attribution or immutable revision trail; deleting a project can erase its update history.
-2. `PerformanceRecord.isPublicApproved` is a boolean without approver, approval/revocation timestamps, reason, correction history, or source provenance. Direction, timeframe and outcome are unconstrained strings; methodology is only a free-form version label.
-3. `Article` has author attribution but no reviewer/publication actor, publication event history, or explicit structured source references. `ContentRevision` covers articles only; JSON snapshots/body lack a schema version.
-4. `Project` has no author/reviewer attribution or project-level revision history. Its risk/catalyst JSON shapes are not validated by the database or application yet.
-5. `AdminUser` has no session relation/lifecycle model. Email normalization/case-insensitive uniqueness and account recovery policy remain undecided.
-6. `AdminAuditLog` uses free-form action/target strings and nullable actor with `SetNull`; event taxonomy, correlation ID, retention, tamper-resistance and anonymous/system actor policy are undefined.
-7. Content lifecycle invariants (e.g. published status requiring publication metadata) are not enforced yet. Indexes and delete behavior need query/use-case review, not speculative additions.
+### Verified Phase 1 implementation — 2026-12-03
 
-**Priority before database provisioning:** translate these decisions into the Prisma schema, review the generated SQL (including PostgreSQL CHECK constraints and referential actions), and add migration replay plus negative invariant tests against real PostgreSQL in CI. Provider selection and production provisioning remain separate operational decisions.
+- Stable `Article`/`Project` identities have locale-specific translations; category labels/slugs are localized independently. The centralized supported-locale list contains `en` and `fa`; Persian routes/content are not launched.
+- Article, project, project-update and performance revisions have schema versions and sequential revision numbers. PostgreSQL triggers reject UPDATE/DELETE on revision history and audit events.
+- Editorial states separate draft, review, approval, publication and archival. Reviewer/publisher identities and timestamps are modeled; database CHECK constraints reject incomplete approval/publication states.
+- Performance outcome is separate from review status. Records are private by default, approval/revocation metadata is explicit, source references are traceable, and raw observations are stored separately with payload hashes.
+- Admin sessions store a SHA-256 token hash, expiry and revocation timestamps. Email is required to be lowercase/trimmed by a database CHECK.
+- Migration `20261203200000_domain_foundation` is committed. CI applies it to an empty PostgreSQL 17 service and runs `prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script --exit-code`; zero Prisma-visible drift is required.
+- `src/lib/prisma.ts` creates a server-only PrismaPg client with bounded pool size and explicit connection/idle timeouts. Liveness and readiness are separate.
+
+### Remaining boundaries — schema is not completed product behavior
+
+1. No application DAL/use cases yet: no code currently guarantees that every content edit creates a revision or that only an authorized reviewer can transition states. Those rules must be enforced in the application layer and tested through direct server-action/DAL calls.
+2. Hashed session storage exists in the schema, but login, token generation/verification, secure cookies, rotation, expiry enforcement, revocation workflows and RBAC are not implemented.
+3. Rich-content, risks/catalysts and observation payloads still require versioned Zod validators at write boundaries.
+4. Database triggers protect against ordinary UPDATE/DELETE statements; they are not a substitute for restricted database roles, backups, retention policy or privileged-access controls.
+5. No production PostgreSQL provider, production migration, seed strategy, backup/restore drill or deployment target has been selected.
+6. No editorial UI/CMS, approved public content, performance calculation policy, media storage or publication-triggered IndexNow workflow exists.
+
+**Next priority:** compare managed PostgreSQL and hosting options against the intended deployment region, pooled/direct connection needs, cost, backups/restore, limits and operational burden. Document local development and recovery procedures before provisioning a production database. Keep DAL, authentication and publishing UI as separately tested implementation missions.
 
 ### Ownership boundary
 Website PostgreSQL owns website admins, articles, projects, revisions, approval state, and audit events. Existing bot SQLite owns bot operational, Telegram, VIP, and subscription data. The systems remain independent. Bot integration is disabled until a separately reviewed adapter and contract exist.
@@ -280,12 +290,12 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Full dependency audit, typecheck, lint, tests and production build passed on main commit `9ee853f` (CI run `47118889498`).
 - [x] Feature-first modular-monolith and OWASP ASVS 5.0 Level 2 security contracts documented.
 - [x] Server-only environment validation; canonical site origin comes from validated `APP_URL`.
-- [x] Initial repository/schema audit recorded; no production migration or database provisioning.
+- [x] Domain schema and initial PostgreSQL migration implemented; migration replay and zero Prisma-visible drift verified against fresh PostgreSQL 17 in CI.
 - [x] SEO/GEO/AEO technical baseline: canonical metadata, Open Graph/Twitter, Organization/WebSite JSON-LD, robots policy, curated sitemap, placeholder noindex, production APP_URL validation; merged as `ccd7233` and CI-verified.
 
 ### Not implemented / not verified
-- [ ] PostgreSQL provisioned; reviewed migrations and domain integration tests.
-- [ ] DAL, secure admin authentication/RBAC, CMS and editorial workflows.
+- [ ] Production PostgreSQL provisioned; provider selected; backup/restore and recovery drills completed.
+- [ ] DAL/application use cases, secure admin authentication/RBAC, CMS and editorial workflows.
 - [ ] Real published articles/projects, author/reviewer profiles and verified organizational details.
 - [ ] Performance provenance, methodology, approval/correction/revocation pipeline.
 - [ ] Dynamic article/project metadata and structured data, media/OG assets, publication-triggered IndexNow.
@@ -353,9 +363,9 @@ Scope:
 4. [x] Define the logical entities and ownership: AdminUser/Session, stable Article and Project identities with locale-specific translations, immutable revisions, category/source references, ProjectUpdate history, PerformanceRecord/evidence/approval, and append-only AuditEvent.
 5. [x] Define editorial and performance state machines, independent review/publication decisions, approval/revocation attribution, and public visibility rules.
 6. [x] Define stable content identity, per-locale slug uniqueness, BCP 47 locale values, revision numbering/schema versions, timestamps, author/reviewer attribution, source provenance, and publication metadata.
-7. Audit `prisma/schema.prisma`; add constraints, indexes, deletion behavior, and ownership boundaries.
+7. [x] Audit and implement `prisma/schema.prisma`; add reviewed constraints, indexes, restrictive deletion behavior, and ownership boundaries.
 8. Choose PostgreSQL and hosting only after comparing current official provider documentation, pricing, region, backups, pooling, limits, and operational needs.
-9. Create the first reviewed Prisma migration and a safe seed strategy containing no fake public claims.
+9. [x] Create and review the first PostgreSQL migration; verify clean replay and schema drift against a disposable PostgreSQL 17 database in CI. A production seed strategy remains pending.
 10. Document backup/restore expectations and local development setup.
 11. [x] Implement and verify the foundational SEO/GEO/AEO contract: canonical origin validation, crawl/index policy, sitemap, truthful site structured data, and noindex for empty placeholder routes.
 
@@ -511,9 +521,9 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 
 **Explicitly post-MVP:** Persian content launch (architecture readiness is required now), public user accounts, subscriptions/payments, live market feeds, exchange/trading features, and all bot synchronization. Bot work requires a separate approval and security/data-contract review.
 
-**Current execution position:** Phase 1. Phase 0 is complete. Architecture/security, server-only configuration and SEO/GEO/AEO foundations are merged. The domain-model contract PR #5 was merged as `881553a`; post-merge CI run `47184693895` passed every step. The logical Phase 1 model is documented, but the current Prisma schema does not yet implement it. The Phase 1 logical data model and lifecycle contracts are now defined, but the current Prisma schema does not yet implement them. There is still no migration history, PostgreSQL runtime connection, DAL, or production database.
+**Current execution position:** Phase 1. Phase 0 is complete. PR #5 domain contracts and PR #6 database foundation are merged. PR #6 main commit `220d964` passed CI run `47187278103`: fresh PostgreSQL 17 migration replay, zero Prisma-visible drift, database invariant/immutability tests, TypeScript, lint, tests and production build. The 21-model schema, initial migration and server-side Prisma boundary now exist. No production database, DAL, authentication or CMS exists yet.
 
-**Next task:** implement the approved domain model in Prisma, add database-enforced invariants and immutable revision/evidence structures, then create and review the first migration. Add an ephemeral PostgreSQL service to CI and prove clean migration replay plus essential constraint behavior before declaring database readiness. Do not provision production data or use `db push`; choose the managed provider and region only after deployment-host alignment, cost, backups/restore, connection pooling and operational requirements are compared.
+**Next task:** complete provider/hosting evaluation and local/recovery runbooks, then decide when to provision a non-production managed database. Keep production credentials and data out of CI. Do not use `db push`; all deployed schema changes must use reviewed SQL migrations. The application DAL, authentication, editorial workflows and public publishing remain later implementation gates.
 
 ## 10. Protocol for every future AI session
 
