@@ -6,7 +6,7 @@
 **Default branch:** main  
 **Product:** Independent, English-first digital-asset research website  
 **Current phase:** Phase 1 — architecture, data model and discoverability foundation  
-**Verified status:** Phase 0 is complete. Architecture/security, server-only configuration and foundational SEO/GEO/AEO contracts are merged. Latest `main` commit `30817b5` passed CI run `47122816558` (deterministic `npm ci`, `npm audit`, Prisma validation/generation, typecheck, lint, 14 tests and production build). Phase 1 domain-model design is now recorded; the Prisma schema is still a draft, with no migration, live database, runtime Prisma client, DAL, admin authentication, production deployment, or bot integration.
+**Verified status:** Phase 0 is complete. Architecture/security, server-only configuration and foundational SEO/GEO/AEO contracts are merged. The Phase 1 domain-model contract was merged in PR #5 as `881553a`; post-merge CI run `47184693895` passed deterministic `npm ci`, `npm audit`, Prisma validation/generation, typecheck, lint, 14 tests and production build. Phase 1 domain-model design is now recorded; the Prisma schema is still a draft, with no migration, live database, runtime Prisma client, DAL, admin authentication, production deployment, or bot integration.
 
 ## 1. Product outcome
 
@@ -511,7 +511,7 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 
 **Explicitly post-MVP:** Persian content launch (architecture readiness is required now), public user accounts, subscriptions/payments, live market feeds, exchange/trading features, and all bot synchronization. Bot work requires a separate approval and security/data-contract review.
 
-**Current execution position:** Phase 1. Phase 0 is complete. Architecture/security, server-only configuration and SEO/GEO/AEO foundations are merged. Latest `main` commit `30817b5` passed CI run `47122816558`; all CI steps completed successfully. The Phase 1 logical data model and lifecycle contracts are now defined, but the current Prisma schema does not yet implement them. There is still no migration history, PostgreSQL runtime connection, DAL, or production database.
+**Current execution position:** Phase 1. Phase 0 is complete. Architecture/security, server-only configuration and SEO/GEO/AEO foundations are merged. The domain-model contract PR #5 was merged as `881553a`; post-merge CI run `47184693895` passed every step. The logical Phase 1 model is documented, but the current Prisma schema does not yet implement it. The Phase 1 logical data model and lifecycle contracts are now defined, but the current Prisma schema does not yet implement them. There is still no migration history, PostgreSQL runtime connection, DAL, or production database.
 
 **Next task:** implement the approved domain model in Prisma, add database-enforced invariants and immutable revision/evidence structures, then create and review the first migration. Add an ephemeral PostgreSQL service to CI and prove clean migration replay plus essential constraint behavior before declaring database readiness. Do not provision production data or use `db push`; choose the managed provider and region only after deployment-host alignment, cost, backups/restore, connection pooling and operational requirements are compared.
 
