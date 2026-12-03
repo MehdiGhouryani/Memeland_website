@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { AdminSignOutButton } from "./sign-out-button";
@@ -17,7 +18,7 @@ export default async function AdminHomePage() {
     <main className="min-h-screen">
       <header className="border-b border-[var(--line)]">
         <nav className="container flex h-[78px] items-center justify-between">
-          <a href="/" className="text-sm font-semibold tracking-[.25em]">MEMELAND</a>
+          <Link href="/" className="text-sm font-semibold tracking-[.25em]">MEMELAND</Link>
           <div className="flex items-center gap-5">
             <span className="muted hidden text-xs sm:inline">{adminUser.displayName} · {adminUser.role}</span>
             <AdminSignOutButton />

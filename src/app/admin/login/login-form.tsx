@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { createAuthClient } from "better-auth/react";
 
 const authClient = createAuthClient();
 
 export function AdminLoginForm() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +30,8 @@ export function AdminLoginForm() {
         return;
       }
 
-      window.location.assign("/admin");
+      router.replace("/admin");
+      router.refresh();
     } catch {
       setError("Unable to sign in. Please try again.");
     } finally {
