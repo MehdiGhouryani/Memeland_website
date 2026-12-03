@@ -135,9 +135,6 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Baseline security headers.
 - [x] Genuine npm lockfile v3 generated on GitHub Actions and committed as `a7a53f5`; lockfile root dependencies and devDependencies match `package.json`.
 - [x] CI uses deterministic `npm ci`; lockfile/manifest consistency is covered by a Node-native contract test.
-- [x] GitHub Actions runs dependency install, Prisma generate, typecheck, lint, contract tests, production build; run 47111999220 passed on `accc4e8`.
-- [x] Latest baseline CI passed for 1fdd161 (2026-12-03).
-- [x] Genuine npm lockfile v3 generated on GitHub Actions (Node 22.23.5 / npm 10.9.9) and committed as `a7a53f5`; lockfile root dependencies and devDependencies match `package.json`.
 - [x] Final deterministic CI passed on `fa05d75` (run `47114934986`): `npm ci`, Prisma generate, typecheck, lint, 4 contract tests, and production build. Node `22.23.5` / npm `10.9.9`; 407 packages installed and 414 audited.
 
 ### Not implemented / not verified
@@ -183,13 +180,13 @@ The MVP is complete only when a real visitor can discover trustworthy research a
 - Bot integration remains excluded from MVP and requires a separately approved project.
 
 ### Phase 0 — Deterministic engineering foundation
-<badge>COMPLETE — CI run 47114934986 passed</badge>
+**Status: COMPLETE — final CI run `47114934986` passed.**
 
 **Goal:** make every later change reproducible and verifiable.
 
 Scope:
 1. Generate a genuine `package-lock.json` using the declared Node/npm toolchain; commit it.
-2. Switch CI to `npm ci`; verify clean install, production dependency audit, Prisma generation, lint, typecheck, tests, and production build.
+2. Switch CI to `npm ci`; verify clean install, Prisma generation, lint, typecheck, tests, and production build; classify and gate any known dependency advisories.
 3. Review Node/npm versions, `.npmrc`, environment validation, scripts, ignore rules, and CI permissions.
 4. Add only high-value repository checks; avoid dependency churn and speculative tooling.
 
