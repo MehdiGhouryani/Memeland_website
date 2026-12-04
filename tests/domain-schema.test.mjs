@@ -31,7 +31,7 @@ test("performance price and return fields use exact text storage, not SQLite DEC
     assert.match(block, new RegExp("^\\s*" + field + "\\s+String\\??$", "m"), field);
     assert.doesNotMatch(block, new RegExp("^\\s*" + field + "\\s+Decimal\\??$", "m"), field);
   }
-  assert.match(extras, /PerformanceRecord_values_insert[\\s\\S]*length\(NEW\."entry"\)>96/);
+  assert.match(extras, /PerformanceRecord_values_insert[\s\S]*length\(NEW\."entry"\)>96/);
   assert.doesNotMatch(extras, /NEW\."entry"\s*<=\s*0/);
   assert.doesNotMatch(extras, /NEW\."feesPct"\s*<\s*0/);
 });
