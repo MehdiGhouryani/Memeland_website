@@ -137,19 +137,26 @@ There is no assumed universal benchmark for every asset or strategy. Until a str
 
 ## 7. Exact decimal storage proposal for SQLite
 
-The existing Prisma fields Decimal map to SQLite DECIMAL. SQLite assigns NUMERIC affinity to DECIMAL; numeric-looking text can be converted to INTEGER or REAL. SQLite documents that text-to-REAL conversion preserves only about 15.95 significant decimal digits, and binary64 floating-point values are approximate. Wrapping a value in a JavaScript decimal class after reading cannot recover precision already lost in storage.
+The original Prisma fields used `Decimal`, which mapped to SQLite `DECIMAL` and therefore SQLite `NUMERIC` affinity. Numeric-looking strings could be coerced to INTEGER or REAL; SQLite's documented text-to-REAL conversion preserves only about 15.95 significant decimal digits, and binary64 values are approximate. A decimal library cannot recover precision that was already lost by storage.
 
-**Proposed storage decision:**
+**Storage foundation implemented on `main`:**
 
-1. Persist all prices, quantities, fees, rates, P&L and return values as canonical decimal strings in SQLite TEXT columns (String in Prisma), never as Float/REAL and never in SQLite DECIMAL/NUMERIC columns.
-2. Validate input with a strict canonical decimal-string contract: no exponent notation, no whitespace, no leading plus, no unnecessary leading zeros, bounded length/scale, and explicit sign rules per field.
-3. Parse and calculate on the server with an arbitrary-precision base-10 decimal library using string inputs. Never pass through JavaScript number.
-4. Serialize outputs back to canonical decimal strings. Round only at a named display/reporting boundary using an explicit rounding mode; preserve the unrounded calculation result and calculation version.
-5. Do not use SQLite numeric operators or lexical TEXT comparisons for monetary/price arithmetic. Perform exact arithmetic in the server calculation layer.
-6. Add migration and integration tests proving that values with more than 16 significant digits survive write/read byte-for-byte, that invalid strings and negative/zero values are rejected by the write contract, and that public DTOs never coerce them to JavaScript number.
-7. Migrate the current five PerformanceRecord numeric fields (entry, exit, grossReturnPct, netReturnPct, feesPct) before accepting performance data. Review the migration's impact on any existing local database and back it up before applying it. No production database has been deployed according to the current project handoff; confirm actual environment state before assuming that no data needs conversion.
+- The five existing `PerformanceRecord` fields (`entry`, `exit`, `grossReturnPct`, `netReturnPct`, `feesPct`) now use Prisma `String`, which maps to SQLite `TEXT`.
+- Migration `20261204210000_performance_decimal_text` rebuilds the parent table, copies the current stored values as text, recreates indexes and validation/lifecycle triggers, and preserves dependent revision and observation rows.
+- The integration test checks the dependent rows, a clean foreign-key check, TEXT storage types, and byte-for-byte write/read preservation of a value with more than 16 significant digits.
+- CI run `47369389106` passed this migration with `db:deploy`, zero Prisma-visible drift, typecheck, lint, test suite and production build.
 
-The existing feesPct field is not sufficient as the long-term source of truth. Preserve fee amount, fee currency, fee type, and conversion evidence as ledger events; any percentage is a derived display value with an explicit denominator.
+This migration preserves the value SQLite currently stores. It **cannot restore precision already lost** when an earlier DECIMAL/NUMERIC value was coerced to REAL. The repository handoff says there has been no production deployment; before applying this migration to any non-CI database, confirm whether it contains records and take a verified backup.
+
+**Remaining exact-decimal requirements before performance ingestion:**
+
+1. Validate input with a strict canonical decimal-string contract: no exponent notation, no whitespace, no leading plus, no unnecessary leading zeros, bounded length/scale, and explicit sign/range rules per field.
+2. Parse and calculate on the server with an arbitrary-precision base-10 decimal library using string inputs. Never pass through JavaScript `number`.
+3. Serialize outputs back to canonical decimal strings. Round only at a named display/reporting boundary using an explicit rounding mode; preserve the unrounded calculation result and calculation version.
+4. Do not use SQLite numeric operators or lexical TEXT comparisons for monetary/price arithmetic. Perform exact arithmetic in the server calculation layer.
+5. Add contract tests for malformed strings, sign/range/scale boundaries and public DTOs never coercing decimals to JavaScript `number`.
+
+The existing `feesPct` field is not sufficient as the long-term source of truth. Preserve fee amount, fee currency, fee type, and conversion evidence as ledger events; any percentage is a derived display value with an explicit denominator.
 
 ## 8. Legal/standards boundary
 
@@ -181,7 +188,7 @@ Until these decisions are recorded, implementation may proceed only on non-polic
 
 ## 10. Acceptance gates for the implementation phase
 
-- Exact decimal storage migration and tests pass on a fresh SQLite database and on a copy of any existing local database.
+- Exact decimal TEXT storage migration has passed fresh-SQLite CI replay, foreign-key/dependent-row checks and a >16-significant-digit round-trip test. Any non-CI database still requires a verified pre-migration backup and explicit data-preservation check.
 - No use of JavaScript number, SQLite REAL, or SQLite numeric affinity occurs in the calculation path.
 - Actual, paper, and backtest populations cannot be merged by query or UI.
 - Fills, partial closes, fees, funding, amendments, and cancellations are represented as immutable evidence-backed events.
