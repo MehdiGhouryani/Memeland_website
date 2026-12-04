@@ -1,0 +1,75 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { AdminHeader } from "@/components/admin-header";
+import { getCurrentAdmin } from "@/lib/admin-session";
+import { RichTextRenderer } from "@/modules/content/rich-text-renderer";
+import { getAdminProjectUpdate } from "@/modules/content/project-service";
+import { ProjectWorkflowActions } from "@/modules/content/project-workflow-actions";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Project update review | MEMELAND Admin",
+  robots: { index: false, follow: false },
+};
+
+type PageProps = { params: Promise<{ translationId: string }> };
+
+export default async function AdminProjectUpdatePage({ params }: PageProps) {
+  const adminUser = await getCurrentAdmin();
+  if (!adminUser) redirect("/admin/login");
+  const { translationId } = await params;
+  let update;
+  try {
+    update = await getAdminProjectUpdate(translationId);
+  } catch {
+    notFound();
+  }
+  const canEdit = update.status === "DRAFT" && (adminUser.role === "OWNER" || adminUser.id === update.author.id);
+
+  return (
+    <main className="min-h-screen">
+      <AdminHeader displayName={adminUser.displayName} role={adminUser.role} />
+      <section className="container py-12">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <Link href={update.project ? `/admin/projects/${update.project.id}` : "/admin/projects"} className="text-xs text-[var(--accent)]">← PROJECT</Link>
+          {canEdit ? <Link href={`/admin/project-updates/${update.id}/edit`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">EDIT DRAFT</Link> : null}
+        </div>
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="min-w-0">
+            <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{update.status.replaceAll("_", " ")}</span>
+            <p className="eyebrow mb-3 mt-7">PROJECT UPDATE</p>
+            <h1 className="section-title">{update.title}</h1>
+            <div className="mt-6 flex flex-wrap gap-5 border-y border-[var(--line)] py-4 text-xs text-[var(--muted)]">
+              <span>Author: {update.author.displayName}</span>
+              <span>Reviewer: {update.reviewer?.displayName ?? "Not reviewed"}</span>
+              <span>{update.revisions.length} recent revisions shown</span>
+            </div>
+            <RichTextRenderer document={update.body} className="article-copy mt-10 space-y-6 text-sm leading-8" />
+            <section className="mt-10 border-t border-[var(--line)] pt-6">
+              <h2 className="text-sm font-semibold">Revision history</h2>
+              <ol className="mt-4 space-y-3">
+                {update.revisions.map((revision) => (
+                  <li key={revision.revisionNumber} className="flex items-center justify-between gap-4 text-xs">
+                    <span>Revision {revision.revisionNumber} · editor {revision.editorId}</span>
+                    <time className="muted" dateTime={revision.createdAt}>{new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(new Date(revision.createdAt))}</time>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </div>
+          <aside className="space-y-5">
+            <ProjectWorkflowActions contentId={update.id} contentType="project-update" status={update.status} authorId={update.author.id} actorId={adminUser.id} role={adminUser.role} />
+            <div className="panel space-y-3 p-5 text-xs">
+              <p className="eyebrow">EDITORIAL TIMELINE</p>
+              <p className="muted">Submitted: {update.submittedAt ? new Date(update.submittedAt).toLocaleString("en") : "—"}</p>
+              <p className="muted">Approved: {update.approvedAt ? new Date(update.approvedAt).toLocaleString("en") : "—"}</p>
+              <p className="muted">Published: {update.publishedAt ? new Date(update.publishedAt).toLocaleString("en") : "—"}</p>
+              <p className="muted">Archived: {update.archivedAt ? new Date(update.archivedAt).toLocaleString("en") : "—"}</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  );
+}
