@@ -130,6 +130,21 @@ WHEN NEW."expiresAt"<=NEW."createdAt" OR (NEW."revokedAt" IS NOT NULL AND NEW."r
 BEGIN SELECT RAISE(ABORT,'Invalid session timestamps'); END;
 
 -- Session revocation must be audited even when Better Auth uses a bulk delete path.
+
+
+-- Record session creation at the database boundary so every creation path is covered.
+CREATE TRIGGER "AdminSession_create_audit"
+AFTER INSERT ON "AdminSession"
+BEGIN
+  INSERT INTO "AuditEvent" (
+    "id", "actorType", "actorAdminId", "action", "targetType", "targetId",
+    "schemaVersion", "occurredAt"
+  ) VALUES (
+    lower(hex(randomblob(16))), 'ADMIN', NEW."adminUserId",
+    'ADMIN_SESSION_CREATED', 'AdminSession', NEW."id", 1, CURRENT_TIMESTAMP
+  );
+END;
+
 CREATE TRIGGER "AdminSession_delete_audit"
 AFTER DELETE ON "AdminSession"
 BEGIN
