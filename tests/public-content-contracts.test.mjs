@@ -35,9 +35,11 @@ test("public sitemap uses published article slugs rather than all database recor
 test("admin content UI uses protected API routes and contains no direct database writes", async () => {
   const editor = await readFile(join(root, "src/modules/content/article-editor.tsx"), "utf8");
   const sourcePage = await readFile(join(root, "src/app/admin/sources/page.tsx"), "utf8");
+  const sourceForm = await readFile(join(root, "src/app/admin/sources/source-form.tsx"), "utf8");
   const categoriesPage = await readFile(join(root, "src/app/admin/articles/categories/page.tsx"), "utf8");
   assert.ok(editor.includes("/api/admin/articles"));
-  assert.ok(editor.includes("/api/admin/sources"));
+  assert.ok(editor.includes("/admin/sources"));
+  assert.ok(sourceForm.includes("/api/admin/sources"));
   assert.ok(sourcePage.includes("listAdminSourceReferences"));
   assert.ok(categoriesPage.includes("adminUser.role !== \"OWNER\""));
   assert.doesNotMatch(editor, /process\.env|better-sqlite3|PrismaClient/);
