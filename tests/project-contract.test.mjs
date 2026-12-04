@@ -145,11 +145,14 @@ test("sitemap contains only intentionally indexable public pages", async () => {
 });
 
 test("empty public content sections are not indexed until substantive content exists", async () => {
-  for (const route of ["contact", "projects", "track-record"]) {
+  for (const route of ["contact", "track-record"]) {
     const page = await readFile(join(root, "src", "app", route, "page.tsx"), "utf8");
     assert.ok(page.includes("indexable: false"), route);
     assert.ok(page.includes("createPageMetadata"), route);
   }
+  const projects = await readFile(join(root, "src", "app", "projects", "page.tsx"), "utf8");
+  assert.ok(projects.includes("getPublishedProjectSummaries"));
+  assert.ok(projects.includes("indexable: pageNumber === 1 && projects.items.length > 0"));
   const research = await readFile(join(root, "src", "app", "research", "page.tsx"), "utf8");
   assert.ok(research.includes("getPublishedArticleSummaries"));
   assert.ok(research.includes("indexable: pageNumber === 1 && page.items.length > 0"));
