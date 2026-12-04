@@ -1,0 +1,148 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { AdminHeader } from "@/components/admin-header";
+import { getCurrentAdmin } from "@/lib/admin-session";
+import { listAdminProjectUpdates, getAdminProject } from "@/modules/content/project-service";
+import { ProjectWorkflowActions } from "@/modules/content/project-workflow-actions";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Project review | MEMELAND Admin",
+  robots: { index: false, follow: false },
+};
+
+type PageProps = { params: Promise<{ translationId: string }> };
+
+function disclosureLines(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+}
+
+export default async function AdminProjectDetailPage({ params }: PageProps) {
+  const adminUser = await getCurrentAdmin();
+  if (!adminUser) redirect("/admin/login");
+  const { translationId } = await params;
+  let project;
+  try {
+    project = await getAdminProject(translationId);
+  } catch {
+    notFound();
+  }
+  const [updates] = await Promise.all([
+    listAdminProjectUpdates({ projectId: project.projectId, locale: project.locale, page: 1, pageSize: 30 }),
+  ]);
+  const canEdit = project.status === "DRAFT" &&
+    (adminUser.role === "OWNER" || adminUser.id === project.author.id);
+  const risks = disclosureLines(project.risks);
+  const catalysts = disclosureLines(project.catalysts);
+
+  return (
+    <main className="min-h-screen">
+      <AdminHeader displayName={adminUser.displayName} role={adminUser.role} />
+      <section className="container py-12">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <Link href="/admin/projects" className="text-xs text-[var(--accent)]">← PROJECTS</Link>
+          <div className="flex flex-wrap gap-3">
+            {project.status !== "ARCHIVED" && project.projectStatus !== "ARCHIVED" ? (
+              <Link href={\`/admin/projects/\${project.id}/updates/new\`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">NEW UPDATE</Link>
+            ) : null}
+            {canEdit ? <Link href={\`/admin/projects/\${project.id}/edit\`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">EDIT DRAFT</Link> : null}
+          </div>
+        </div>
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="min-w-0">
+            <div className="mb-7 flex flex-wrap items-center gap-3">
+              <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{project.status.replaceAll("_", " ")}</span>
+              <span className="muted text-xs">{project.locale.toUpperCase()} · {project.slug} · {project.projectStatus}</span>
+            </div>
+            <p className="eyebrow mb-3">PROJECT RESEARCH</p>
+            <h1 className="section-title">{project.name}</h1>
+            <p className="muted mt-5 text-sm leading-7">{project.summary}</p>
+            <div className="mt-8 flex flex-wrap gap-5 border-y border-[var(--line)] py-4 text-xs text-[var(--muted)]">
+              <span>Author: {project.author.displayName}</span>
+              <span>Reviewer: {project.reviewer?.displayName ?? "Not reviewed"}</span>
+              <span>{project.revisions.length} recent revisions shown</span>
+            </div>
+            <section className="mt-9">
+              <h2 className="text-sm font-semibold">Research thesis</h2>
+              <p className="muted mt-3 whitespace-pre-wrap text-sm leading-7">{project.thesis}</p>
+            </section>
+            <div className="mt-8 grid gap-5 md:grid-cols-2">
+              <section className="panel p-6">
+                <h2 className="text-sm font-semibold">Material risks</h2>
+                <ul className="muted mt-4 list-disc space-y-2 pl-5 text-sm leading-6">
+                  {risks.map((risk, index) => <li key={index}>{risk}</li>)}
+                </ul>
+              </section>
+              <section className="panel p-6">
+                <h2 className="text-sm font-semibold">Potential catalysts</h2>
+                {catalysts.length > 0 ? (
+                  <ul className="muted mt-4 list-disc space-y-2 pl-5 text-sm leading-6">
+                    {catalysts.map((item, index) => <li key={index}>{item}</li>)}
+                  </ul>
+                ) : <p className="muted mt-4 text-sm">No catalysts recorded.</p>}
+              </section>
+            </div>
+            {project.sources.length > 0 ? (
+              <section className="mt-10 border-t border-[var(--line)] pt-6">
+                <h2 className="text-sm font-semibold">Linked sources</h2>
+                <ul className="mt-4 space-y-3">
+                  {project.sources.map((source) => (
+                    <li key={source.id}>
+                      <a href={source.canonicalUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-[var(--accent)] hover:underline">{source.title}</a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+            <section className="mt-10 border-t border-[var(--line)] pt-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-sm font-semibold">Project update history</h2>
+                {updates.items.length > 0 ? <span className="muted text-xs">{updates.items.length} update(s)</span> : null}
+              </div>
+              {updates.items.length === 0 ? (
+                <p className="muted mt-4 text-sm">No updates have been drafted for this project.</p>
+              ) : (
+                <ol className="mt-4 divide-y divide-[var(--line)]">
+                  {updates.items.map((update) => (
+                    <li key={update.id}>
+                      <Link href={\`/admin/project-updates/\${update.id}\`} className="flex flex-wrap items-center justify-between gap-3 py-4 hover:text-[var(--accent)]">
+                        <span>
+                          <span className="block text-sm font-medium">{update.title}</span>
+                          <span className="muted mt-1 block text-xs">{update.author.displayName} · {update.locale.toUpperCase()}</span>
+                        </span>
+                        <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px]">{update.status.replaceAll("_", " ")}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {updates.hasMore ? <p className="muted mt-3 text-xs">Showing the first 30 updates.</p> : null}
+            </section>
+            <section className="mt-10 border-t border-[var(--line)] pt-6">
+              <h2 className="text-sm font-semibold">Revision history</h2>
+              <ol className="mt-4 space-y-3">
+                {project.revisions.map((revision) => (
+                  <li key={revision.revisionNumber} className="flex items-center justify-between gap-4 text-xs">
+                    <span>Revision {revision.revisionNumber} · editor {revision.editorId}</span>
+                    <time className="muted" dateTime={revision.createdAt}>{new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(new Date(revision.createdAt))}</time>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </div>
+          <aside className="space-y-5">
+            <ProjectWorkflowActions contentId={project.id} contentType="project" status={project.status} authorId={project.author.id} actorId={adminUser.id} role={adminUser.role} />
+            <div className="panel space-y-3 p-5 text-xs">
+              <p className="eyebrow">EDITORIAL TIMELINE</p>
+              <p className="muted">Submitted: {project.submittedAt ? new Date(project.submittedAt).toLocaleString("en") : "—"}</p>
+              <p className="muted">Approved: {project.approvedAt ? new Date(project.approvedAt).toLocaleString("en") : "—"}</p>
+              <p className="muted">Published: {project.publishedAt ? new Date(project.publishedAt).toLocaleString("en") : "—"}</p>
+              <p className="muted">Archived: {project.archivedAt ? new Date(project.archivedAt).toLocaleString("en") : "—"}</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  );
+}
