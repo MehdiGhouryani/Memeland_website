@@ -1,0 +1,199 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile, writeFile, unlink } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { randomUUID } from "node:crypto";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import ts from "typescript";
+
+const root = process.cwd();
+const validBody = {
+  schemaVersion: 1,
+  blocks: [
+    { type: "paragraph", content: [{ type: "text", text: "The project update contains documented evidence and limitations." }] },
+  ],
+};
+
+async function loadProjectContracts() {
+  const baseSourcePath = join(root, "src/modules/content/contracts.ts");
+  const sourcePath = join(root, "src/modules/content/project-contracts.ts");
+  const baseTemp = join(dirname(fileURLToPath(import.meta.url)), ".base-contracts-" + randomUUID() + ".mjs");
+  const projectTemp = join(dirname(fileURLToPath(import.meta.url)), ".project-contracts-" + randomUUID() + ".mjs");
+  const baseSource = (await readFile(baseSourcePath, "utf8")).replace(
+    'import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@/lib/i18n/locales";',
+    'const SUPPORTED_LOCALES = ["en", "fa"] as const; const DEFAULT_LOCALE = "en" as const;',
+  );
+  const baseJs = ts.transpileModule(baseSource, {
+    compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  await writeFile(baseTemp, baseJs, { flag: "wx" });
+
+  const projectSource = (await readFile(sourcePath, "utf8")).replace(
+    'from "./contracts";',
+    \`from "\${pathToFileURL(baseTemp).href}";\`,
+  );
+  const projectJs = ts.transpileModule(projectSource, {
+    compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  await writeFile(projectTemp, projectJs, { flag: "wx" });
+  const contracts = await import(pathToFileURL(projectTemp).href);
+  return {
+    contracts,
+    cleanup: async () => Promise.all([
+      unlink(baseTemp).catch(() => undefined),
+      unlink(projectTemp).catch(() => undefined),
+    ]),
+  };
+}
+
+function validProject() {
+  return {
+    locale: "en",
+    slug: "memeland-research-project",
+    name: "MEMELAND research coverage example",
+    summary: "A carefully scoped project profile that explains its purpose, evidence, and material limitations.",
+    thesis: "This research thesis describes the project design, its intended utility, observable adoption, and the uncertainties that could invalidate the analysis.",
+    risks: ["Adoption may remain limited relative to competing protocols.", "Execution milestones may be delayed or fail to deliver."],
+    catalysts: ["A verified product release may improve observable usage."],
+    seoTitle: "Project research | MEMELAND",
+    seoDescription: "A documented research profile with sources and explicit project risks.",
+    sourceReferenceIds: ["source_project_001"],
+  };
+}
+
+test("project draft contract accepts the complete reviewed-research shape", async () => {
+  const { contracts, cleanup } = await loadProjectContracts();
+  try {
+    const parsed = contracts.projectDraftCreateSchema.parse(validProject());
+    assert.equal(parsed.locale, "en");
+    assert.equal(parsed.risks.length, 2);
+    assert.deepEqual(parsed.sourceReferenceIds, ["source_project_001"]);
+  } finally {
+    await cleanup();
+  }
+});
+
+test("project draft contract rejects lifecycle, ownership injection, weak risks and duplicate sources", async () => {
+  const { contracts, cleanup } = await loadProjectContracts();
+  try {
+    const valid = validProject();
+    for (const invalid of [
+      { ...valid, status: "PUBLISHED" },
+      { ...valid, authorId: "attacker" },
+      { ...valid, reviewerId: "attacker" },
+      { ...valid, publisherId: "attacker" },
+      { ...valid, risks: [] },
+      { ...valid, risks: ["short"] },
+      { ...valid, sourceReferenceIds: ["source_project_001", "source_project_001"] },
+      { ...valid, slug: "../admin" },
+      { ...valid, seoTitle: "x".repeat(71) },
+    ]) {
+      assert.equal(contracts.projectDraftCreateSchema.safeParse(invalid).success, false);
+    }
+  } finally {
+    await cleanup();
+  }
+});
+
+test("project draft updates are allow-listed and must change at least one field", async () => {
+  const { contracts, cleanup } = await loadProjectContracts();
+  try {
+    assert.equal(
+      contracts.projectDraftUpdateSchema.safeParse({ name: "Updated project research name" }).success,
+      true,
+    );
+    for (const invalid of [{}, { status: "PUBLISHED" }, { authorId: "attacker" }, { locale: "fa" }]) {
+      assert.equal(contracts.projectDraftUpdateSchema.safeParse(invalid).success, false);
+    }
+  } finally {
+    await cleanup();
+  }
+});
+
+test("project update contracts validate V1 rich text and prevent changing its parent", async () => {
+  const { contracts, cleanup } = await loadProjectContracts();
+  try {
+    const valid = {
+      projectTranslationId: "project_translation_001",
+      title: "Verified project milestone and research update",
+      body: validBody,
+    };
+    assert.equal(contracts.projectUpdateDraftCreateSchema.safeParse(valid).success, true);
+    assert.equal(contracts.projectUpdateDraftCreateSchema.safeParse({ ...valid, status: "PUBLISHED" }).success, false);
+    assert.equal(contracts.projectUpdateDraftCreateSchema.safeParse({ ...valid, body: { schemaVersion: 1, blocks: [{ type: "html", html: "<script>" }] } }).success, false);
+    assert.equal(contracts.projectUpdateDraftUpdateSchema.safeParse({}).success, false);
+    assert.equal(contracts.projectUpdateDraftUpdateSchema.safeParse({ projectTranslationId: "other_project" }).success, false);
+  } finally {
+    await cleanup();
+  }
+});
+
+test("project workflow service enforces permission, transaction, independent review, revisions and audit", async () => {
+  const service = await readFile(join(root, "src/modules/content/project-service.ts"), "utf8");
+  for (const name of [
+    "createProjectDraft", "updateProjectDraft", "submitProjectForReview",
+    "requestProjectChanges", "approveProject", "publishProject", "archiveProject",
+    "createProjectUpdateDraft", "updateProjectUpdateDraft", "submitProjectUpdateForReview",
+    "requestProjectUpdateChanges", "approveProjectUpdate", "publishProjectUpdate", "archiveProjectUpdate",
+  ]) {
+    assert.ok(service.includes("export async function " + name), name);
+  }
+  assert.ok(service.includes('requireAdminPermission("projects", "approve")'));
+  assert.ok(service.includes("current.reviewerId === current.authorId"));
+  assert.ok(service.includes("writeProjectRevision"));
+  assert.ok(service.includes("writeProjectUpdateRevision"));
+  assert.ok(service.includes("tx.auditEvent.create"));
+  assert.ok(service.includes('parent.status !== "PUBLISHED"'));
+  assert.ok(service.includes("assertAuthorAccess(actor, current.authorId)"));
+});
+
+test("project admin endpoints use the common authenticated API error boundary", async () => {
+  const routes = [
+    "src/app/api/admin/projects/route.ts",
+    "src/app/api/admin/projects/[translationId]/route.ts",
+    "src/app/api/admin/projects/[translationId]/submit/route.ts",
+    "src/app/api/admin/projects/[translationId]/approve/route.ts",
+    "src/app/api/admin/projects/[translationId]/request-changes/route.ts",
+    "src/app/api/admin/projects/[translationId]/publish/route.ts",
+    "src/app/api/admin/projects/[translationId]/archive/route.ts",
+    "src/app/api/admin/project-updates/route.ts",
+    "src/app/api/admin/project-updates/[translationId]/route.ts",
+    "src/app/api/admin/project-updates/[translationId]/submit/route.ts",
+    "src/app/api/admin/project-updates/[translationId]/approve/route.ts",
+    "src/app/api/admin/project-updates/[translationId]/request-changes/route.ts",
+    "src/app/api/admin/project-updates/[translationId]/publish/route.ts",
+    "src/app/api/admin/project-updates/[translationId]/archive/route.ts",
+  ];
+  for (const path of routes) {
+    const route = await readFile(join(root, path), "utf8");
+    assert.ok(route.includes("runAdminApi"), path);
+    assert.ok(route.includes('export const runtime = "nodejs"'), path);
+  }
+});
+
+test("public project pages and DAL expose published records only and fail closed on invalid disclosures", async () => {
+  const dal = await readFile(join(root, "src/modules/content/public-dal.ts"), "utf8");
+  const directory = await readFile(join(root, "src/app/projects/page.tsx"), "utf8");
+  const detail = await readFile(join(root, "src/app/projects/[slug]/page.tsx"), "utf8");
+  const sitemap = await readFile(join(root, "src/app/sitemap.ts"), "utf8");
+  assert.ok(dal.includes('export async function getPublishedProjectSummaries'));
+  assert.ok(dal.includes('export async function getPublishedProjectDetail'));
+  assert.ok(dal.includes('projectRisksSchema.safeParse(row.risks)'));
+  assert.ok(dal.includes('richTextDocumentSchema.safeParse(translation.body)'));
+  assert.ok(directory.includes("indexable: pageNumber === 1 && projects.items.length > 0"));
+  assert.ok(detail.includes("if (!project) notFound()"));
+  assert.ok(detail.includes("<JsonLd data={structuredData} />"));
+  assert.ok(sitemap.includes("getPublishedProjectSummaries"));
+  assert.ok(sitemap.includes("project.publishedAt"));
+});
+
+test("project authoring UI writes only through the protected project API", async () => {
+  const editor = await readFile(join(root, "src/modules/content/project-editor.tsx"), "utf8");
+  const workflows = await readFile(join(root, "src/modules/content/project-workflow-actions.tsx"), "utf8");
+  const adminHeader = await readFile(join(root, "src/components/admin-header.tsx"), "utf8");
+  assert.ok(editor.includes("/api/admin/projects"));
+  assert.ok(editor.includes("/api/admin/project-updates"));
+  assert.ok(workflows.includes("/api/admin/project-updates"));
+  assert.ok(adminHeader.includes('href="/admin/projects"'));
+  assert.doesNotMatch(editor, /process\.env|better-sqlite3|PrismaClient/);
+});
