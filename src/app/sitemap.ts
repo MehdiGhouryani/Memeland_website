@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { env } from "@/lib/env";
-import { getPublishedArticleSummaries } from "@/modules/content/public-dal";
+import { getPublishedArticleSummaries, getPublishedProjectSummaries } from "@/modules/content/public-dal";
 
 export const dynamic = "force-dynamic";
 
@@ -41,5 +41,35 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page += 1;
   }
 
-  return [...staticEntries, ...articleEntries];
+  const projectEntries: MetadataRoute.Sitemap = [];
+  page = 1;
+
+  while (page <= 10_000) {
+    const result = await getPublishedProjectSummaries({
+      locale: "en",
+      page,
+      pageSize: 30,
+    });
+
+    if (result.items.length > 0) {
+      if (page === 1) {
+        projectEntries.push({
+          url: new URL("/projects", env.APP_URL).toString(),
+          lastModified: new Date(Math.max(...result.items.map((item) => Date.parse(item.publishedAt)))),
+        });
+      }
+
+      projectEntries.push(
+        ...result.items.map((project) => ({
+          url: new URL(`/projects/${project.slug}`, env.APP_URL).toString(),
+          lastModified: new Date(project.publishedAt),
+        })),
+      );
+    }
+
+    if (!result.hasMore) break;
+    page += 1;
+  }
+
+  return [...staticEntries, ...articleEntries, ...projectEntries];
 }
