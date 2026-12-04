@@ -30,7 +30,7 @@ export function ProjectWorkflowActions({
     setPending(true);
     setError(null);
     try {
-      const response = await fetch(\`\${basePath}/\${contentId}/\${action}\`, {
+      const response = await fetch(`${basePath}/${contentId}/${action}`, {
         method: "POST",
         ...(body === undefined ? {} : {
           headers: { "Content-Type": "application/json" },
@@ -39,7 +39,7 @@ export function ProjectWorkflowActions({
       });
       const result = await response.json().catch(() => null);
       if (!response.ok) {
-        setError(result?.message ?? \`The \${label} workflow action could not be completed.\`);
+        setError(result?.message ?? `The ${label} workflow action could not be completed.`);
         return;
       }
       router.refresh();
@@ -85,15 +85,15 @@ export function ProjectWorkflowActions({
         <div>
           <p className="muted mb-4 text-sm">Independent review passed. Publishing makes this {label} public.</p>
           <button type="button" disabled={pending} onClick={() => run("publish")} className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713] disabled:opacity-50">
-            {pending ? "PUBLISHING…" : \`PUBLISH \${contentType === "project" ? "PROJECT" : "UPDATE"}\`}
+            {pending ? "PUBLISHING…" : `PUBLISH ${contentType === "project" ? "PROJECT" : "UPDATE"}`}
           </button>
         </div>
       ) : null}
       {status === "PUBLISHED" && isOwner ? (
         <div>
           <p className="muted mb-4 text-sm">Archiving removes this {label} from public pages.</p>
-          <button type="button" disabled={pending} onClick={() => { if (window.confirm(\`Archive this \${label}?\`)) void run("archive"); }} className="rounded-full border border-[var(--line)] px-6 py-3 text-xs font-semibold disabled:opacity-50">
-            {pending ? "ARCHIVING…" : \`ARCHIVE \${contentType === "project" ? "PROJECT" : "UPDATE"}\`}
+          <button type="button" disabled={pending} onClick={() => { if (window.confirm(`Archive this ${label}?`)) void run("archive"); }} className="rounded-full border border-[var(--line)] px-6 py-3 text-xs font-semibold disabled:opacity-50">
+            {pending ? "ARCHIVING…" : `ARCHIVE ${contentType === "project" ? "PROJECT" : "UPDATE"}`}
           </button>
         </div>
       ) : null}
