@@ -30,7 +30,7 @@ async function loadProjectContracts() {
 
   const projectSource = (await readFile(sourcePath, "utf8")).replace(
     'from "./contracts";',
-    \`from "\${pathToFileURL(baseTemp).href}";\`,
+    `from "${pathToFileURL(baseTemp).href}";`,
   );
   const projectJs = ts.transpileModule(projectSource, {
     compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 },
