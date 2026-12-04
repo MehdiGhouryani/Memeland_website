@@ -10,6 +10,7 @@ import {
   richTextDocumentSchema,
   type RichTextDocument,
 } from "./contracts";
+import { projectCatalystsSchema, projectRisksSchema } from "./project-contracts";
 
 export type PublicSourceSummary = {
   title: string;
@@ -51,6 +52,23 @@ export type PublicContentPage<T> = {
   page: number;
   pageSize: number;
   hasMore: boolean;
+};
+
+export type PublicProjectUpdate = {
+  title: string;
+  body: RichTextDocument;
+  publishedAt: string;
+  author: { displayName: string };
+};
+
+export type PublicProjectDetail = PublicProjectSummary & {
+  thesis: string;
+  risks: string[];
+  catalysts: string[];
+  seoTitle: string | null;
+  seoDescription: string | null;
+  author: { displayName: string };
+  updates: PublicProjectUpdate[];
 };
 
 type SourceRecord = {
@@ -324,4 +342,111 @@ export async function getPublishedArticleDetail(
 ): Promise<PublicArticleDetail | null> {
   const query = publicContentSlugQuerySchema.parse(input);
   return loadPublishedArticleDetail(query.locale, query.slug);
+}
+
+
+const loadPublishedProjectDetail = cache(
+  async (locale: SupportedLocale, slug: string): Promise<PublicProjectDetail | null> => {
+    const prisma = await prepareDatabase();
+    const row = await prisma.projectTranslation.findFirst({
+      where: {
+        locale,
+        slug,
+        status: "PUBLISHED",
+        publishedAt: { not: null },
+        project: { is: { status: { not: "ARCHIVED" } } },
+      },
+      select: {
+        slug: true,
+        locale: true,
+        name: true,
+        summary: true,
+        thesis: true,
+        risks: true,
+        catalysts: true,
+        seoTitle: true,
+        seoDescription: true,
+        publishedAt: true,
+        author: { select: { displayName: true } },
+        sources: {
+          select: {
+            sourceReference: {
+              select: {
+                title: true,
+                publisher: true,
+                canonicalUrl: true,
+                publishedAt: true,
+                retrievedAt: true,
+              },
+            },
+          },
+        },
+        project: {
+          select: {
+            updates: {
+              where: {
+                translations: {
+                  some: { locale, status: "PUBLISHED", publishedAt: { not: null } },
+                },
+              },
+              orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+              select: {
+                translations: {
+                  where: { locale, status: "PUBLISHED", publishedAt: { not: null } },
+                  select: {
+                    title: true,
+                    body: true,
+                    publishedAt: true,
+                    author: { select: { displayName: true } },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!row?.publishedAt) return null;
+    const risks = projectRisksSchema.safeParse(row.risks);
+    const catalysts = projectCatalystsSchema.safeParse(row.catalysts ?? []);
+    if (!risks.success || !catalysts.success) return null;
+
+    const updates = row.project.updates.flatMap((update) =>
+      update.translations.flatMap((translation) => {
+        if (!translation.publishedAt) return [];
+        const body = richTextDocumentSchema.safeParse(translation.body);
+        if (!body.success) return [];
+        return [{
+          title: translation.title,
+          body: body.data,
+          publishedAt: translation.publishedAt.toISOString(),
+          author: translation.author,
+        }];
+      }),
+    );
+
+    return {
+      slug: row.slug,
+      locale: row.locale as SupportedLocale,
+      name: row.name,
+      summary: row.summary,
+      publishedAt: row.publishedAt.toISOString(),
+      sources: toPublicSources(row.sources, locale),
+      thesis: row.thesis,
+      risks: risks.data,
+      catalysts: catalysts.data,
+      seoTitle: row.seoTitle,
+      seoDescription: row.seoDescription,
+      author: row.author,
+      updates,
+    };
+  },
+);
+
+export async function getPublishedProjectDetail(
+  input: unknown,
+): Promise<PublicProjectDetail | null> {
+  const query = publicContentSlugQuerySchema.parse(input);
+  return loadPublishedProjectDetail(query.locale, query.slug);
 }
