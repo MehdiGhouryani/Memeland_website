@@ -10,6 +10,11 @@ import {
   articleReviewReasonSchema,
 } from "./contracts";
 
+type AdminActor = {
+  id: string;
+  role: "OWNER" | "EDITOR" | "ANALYST";
+};
+
 export class ArticleWorkflowError extends Error {
   readonly statusCode: number;
   readonly code: string;
