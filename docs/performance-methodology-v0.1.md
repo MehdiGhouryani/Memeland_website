@@ -148,13 +148,17 @@ The original Prisma fields used `Decimal`, which mapped to SQLite `DECIMAL` and 
 
 This migration preserves the value SQLite currently stores. It **cannot restore precision already lost** when an earlier DECIMAL/NUMERIC value was coerced to REAL. The repository handoff says there has been no production deployment; before applying this migration to any non-CI database, confirm whether it contains records and take a verified backup.
 
+**Input-validation foundation implemented, but not connected to a performance write API:**
+
+`src/modules/content/performance-contracts.ts` now exports canonical, positive, and non-negative decimal-string schemas. The canonical schema rejects exponent notation, whitespace, leading plus signs, redundant leading/trailing zeros, negative zero, and non-decimal strings. Technical safety ceilings are 96 characters total and 64 fractional digits; these are parser limits, not investment-methodology or instrument precision decisions. Unit tests cover malformed values and exact string preservation, including values with more than 16 significant digits.
+
 **Remaining exact-decimal requirements before performance ingestion:**
 
-1. Validate input with a strict canonical decimal-string contract: no exponent notation, no whitespace, no leading plus, no unnecessary leading zeros, bounded length/scale, and explicit sign/range rules per field.
+1. Add field-specific write contracts that apply positive/non-negative/signed validation to the correct fields and validate instrument/contract-specific precision only after supported markets and instruments are approved. The shared primitive is not yet wired to any API.
 2. Parse and calculate on the server with an arbitrary-precision base-10 decimal library using string inputs. Never pass through JavaScript `number`.
 3. Serialize outputs back to canonical decimal strings. Round only at a named display/reporting boundary using an explicit rounding mode; preserve the unrounded calculation result and calculation version.
 4. Do not use SQLite numeric operators or lexical TEXT comparisons for monetary/price arithmetic. Perform exact arithmetic in the server calculation layer.
-5. Add contract tests for malformed strings, sign/range/scale boundaries and public DTOs never coercing decimals to JavaScript `number`.
+5. Add integration tests for field-specific sign/range rules, duplicate ingestion, approval boundaries, and public DTOs never coercing decimals to JavaScript `number`.
 
 The existing `feesPct` field is not sufficient as the long-term source of truth. Preserve fee amount, fee currency, fee type, and conversion evidence as ledger events; any percentage is a derived display value with an explicit denominator.
 
@@ -188,7 +192,7 @@ Until these decisions are recorded, implementation may proceed only on non-polic
 
 ## 10. Acceptance gates for the implementation phase
 
-- Exact decimal TEXT storage migration has passed fresh-SQLite CI replay, foreign-key/dependent-row checks and a >16-significant-digit round-trip test. Any non-CI database still requires a verified pre-migration backup and explicit data-preservation check.
+- Exact decimal TEXT storage migration has passed fresh-SQLite CI replay, foreign-key/dependent-row checks and a >16-significant-digit round-trip test. Shared canonical decimal-string validators and malformed-input tests pass; field-specific API wiring and calculation remain pending. Any non-CI database still requires a verified pre-migration backup and explicit data-preservation check.
 - No use of JavaScript number, SQLite REAL, or SQLite numeric affinity occurs in the calculation path.
 - Actual, paper, and backtest populations cannot be merged by query or UI.
 - Fills, partial closes, fees, funding, amendments, and cancellations are represented as immutable evidence-backed events.
