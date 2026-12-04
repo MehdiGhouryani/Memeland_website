@@ -1,0 +1,854 @@
+import "server-only";
+
+import type { Prisma } from "@/generated/prisma/client";
+import { prepareDatabase } from "@/lib/prisma";
+import { requireAdminPermission } from "@/lib/admin-session";
+import {
+  adminProjectListQuerySchema,
+  adminProjectUpdateListQuerySchema,
+  projectDraftCreateSchema,
+  projectDraftUpdateSchema,
+  projectReviewReasonSchema,
+  projectUpdateDraftCreateSchema,
+  projectUpdateDraftUpdateSchema,
+} from "./project-contracts";
+
+type AdminActor = {
+  id: string;
+  role: "OWNER" | "EDITOR" | "ANALYST";
+};
+
+export class ProjectWorkflowError extends Error {
+  readonly statusCode: number;
+  readonly code: string;
+
+  constructor(statusCode: number, code: string, message: string) {
+    super(message);
+    this.name = "ProjectWorkflowError";
+    this.statusCode = statusCode;
+    this.code = code;
+    Object.setPrototypeOf(this, new.target.prototype);
+  }
+}
+
+function notFound(): never {
+  throw new ProjectWorkflowError(404, "PROJECT_NOT_FOUND", "Project content was not found.");
+}
+
+function conflict(message: string): never {
+  throw new ProjectWorkflowError(409, "PROJECT_WORKFLOW_CONFLICT", message);
+}
+
+function invalidReference(message: string): never {
+  throw new ProjectWorkflowError(422, "INVALID_PROJECT_REFERENCE", message);
+}
+
+function assertAuthorAccess(actor: AdminActor, authorId: string): void {
+  if (actor.role !== "OWNER" && actor.id !== authorId) notFound();
+}
+
+function snapshotJson(value: unknown): Prisma.InputJsonValue {
+  return JSON.parse(JSON.stringify(value)) as Prisma.InputJsonValue;
+}
+
+const projectAdminInclude = {
+  author: { select: { id: true, displayName: true, email: true } },
+  reviewer: { select: { id: true, displayName: true, email: true } },
+  publisher: { select: { id: true, displayName: true, email: true } },
+  project: { select: { id: true, status: true, createdById: true } },
+  sources: {
+    select: {
+      sourceReference: {
+        select: { id: true, title: true, publisher: true, canonicalUrl: true },
+      },
+    },
+  },
+  revisions: {
+    orderBy: { revisionNumber: "desc" as const },
+    take: 20,
+    select: { revisionNumber: true, editorId: true, createdAt: true },
+  },
+} satisfies Prisma.ProjectTranslationInclude;
+
+const projectUpdateAdminInclude = {
+  author: { select: { id: true, displayName: true, email: true } },
+  reviewer: { select: { id: true, displayName: true, email: true } },
+  publisher: { select: { id: true, displayName: true, email: true } },
+  projectUpdate: {
+    select: {
+      id: true,
+      projectId: true,
+      project: {
+        select: {
+          translations: {
+            select: { id: true, locale: true, name: true, slug: true, status: true },
+          },
+        },
+      },
+    },
+  },
+  revisions: {
+    orderBy: { revisionNumber: "desc" as const },
+    take: 20,
+    select: { revisionNumber: true, editorId: true, createdAt: true },
+  },
+} satisfies Prisma.ProjectUpdateTranslationInclude;
+
+async function assertSources(
+  tx: Prisma.TransactionClient,
+  sourceReferenceIds: string[],
+): Promise<void> {
+  if (sourceReferenceIds.length === 0) return;
+  const count = await tx.sourceReference.count({
+    where: { id: { in: sourceReferenceIds } },
+  });
+  if (count !== sourceReferenceIds.length) {
+    invalidReference("One or more selected source references do not exist.");
+  }
+}
+
+async function assertProjectParentAccess(
+  tx: Prisma.TransactionClient,
+  projectTranslationId: string,
+  actor: AdminActor,
+) {
+  const parent = await tx.projectTranslation.findUnique({
+    where: { id: projectTranslationId },
+    select: {
+      id: true,
+      projectId: true,
+      locale: true,
+      authorId: true,
+      status: true,
+      project: { select: { status: true } },
+    },
+  });
+  if (!parent || parent.status === "ARCHIVED" || parent.project.status === "ARCHIVED") notFound();
+  assertAuthorAccess(actor, parent.authorId);
+  return parent;
+}
+
+async function writeProjectRevision(
+  tx: Prisma.TransactionClient,
+  translationId: string,
+  editorId: string,
+  snapshot: Prisma.InputJsonValue,
+): Promise<number> {
+  const latest = await tx.projectTranslationRevision.findFirst({
+    where: { translationId },
+    orderBy: { revisionNumber: "desc" },
+    select: { revisionNumber: true },
+  });
+  const revisionNumber = (latest?.revisionNumber ?? 0) + 1;
+  await tx.projectTranslationRevision.create({
+    data: {
+      translation: { connect: { id: translationId } },
+      editor: { connect: { id: editorId } },
+      revisionNumber,
+      schemaVersion: 1,
+      snapshot,
+    },
+  });
+  return revisionNumber;
+}
+
+async function writeProjectUpdateRevision(
+  tx: Prisma.TransactionClient,
+  translationId: string,
+  editorId: string,
+  snapshot: Prisma.InputJsonValue,
+): Promise<number> {
+  const latest = await tx.projectUpdateTranslationRevision.findFirst({
+    where: { translationId },
+    orderBy: { revisionNumber: "desc" },
+    select: { revisionNumber: true },
+  });
+  const revisionNumber = (latest?.revisionNumber ?? 0) + 1;
+  await tx.projectUpdateTranslationRevision.create({
+    data: {
+      translation: { connect: { id: translationId } },
+      editor: { connect: { id: editorId } },
+      revisionNumber,
+      schemaVersion: 1,
+      snapshot,
+    },
+  });
+  return revisionNumber;
+}
+
+async function auditProjectAction(
+  tx: Prisma.TransactionClient,
+  actorId: string,
+  action: string,
+  targetType: "ProjectTranslation" | "ProjectUpdateTranslation",
+  targetId: string,
+  metadata: Record<string, string | number | boolean | null> = {},
+): Promise<void> {
+  await tx.auditEvent.create({
+    data: {
+      actorType: "ADMIN",
+      actorAdminId: actorId,
+      action,
+      targetType,
+      targetId,
+      metadata: snapshotJson(metadata),
+    },
+  });
+}
+
+function projectSnapshot(value: {
+  locale: string;
+  slug: string;
+  name: string;
+  summary: string;
+  thesis: string;
+  risks: unknown;
+  catalysts: unknown;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  sourceReferenceIds: string[];
+}): Prisma.InputJsonValue {
+  return snapshotJson({
+    schemaVersion: 1,
+    ...value,
+    sourceReferenceIds: [...value.sourceReferenceIds].sort(),
+  });
+}
+
+function projectUpdateSnapshot(value: {
+  locale: string;
+  title: string;
+  body: unknown;
+}): Prisma.InputJsonValue {
+  return snapshotJson({ schemaVersion: 1, ...value });
+}
+
+function toProjectDto(
+  row: Prisma.ProjectTranslationGetPayload<{ include: typeof projectAdminInclude }>,
+) {
+  return {
+    id: row.id,
+    projectId: row.projectId,
+    locale: row.locale,
+    slug: row.slug,
+    name: row.name,
+    summary: row.summary,
+    thesis: row.thesis,
+    risks: row.risks,
+    catalysts: row.catalysts,
+    seoTitle: row.seoTitle,
+    seoDescription: row.seoDescription,
+    status: row.status,
+    projectStatus: row.project.status,
+    author: row.author,
+    reviewer: row.reviewer,
+    publisher: row.publisher,
+    submittedAt: row.submittedAt?.toISOString() ?? null,
+    approvedAt: row.approvedAt?.toISOString() ?? null,
+    publishedAt: row.publishedAt?.toISOString() ?? null,
+    archivedAt: row.archivedAt?.toISOString() ?? null,
+    sources: row.sources.map(({ sourceReference }) => sourceReference),
+    revisions: row.revisions.map((revision) => ({
+      revisionNumber: revision.revisionNumber,
+      editorId: revision.editorId,
+      createdAt: revision.createdAt.toISOString(),
+    })),
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+function toProjectUpdateDto(
+  row: Prisma.ProjectUpdateTranslationGetPayload<{ include: typeof projectUpdateAdminInclude }>,
+) {
+  const parent = row.projectUpdate.project.translations.find(
+    (translation) => translation.locale === row.locale,
+  ) ?? null;
+  return {
+    id: row.id,
+    projectUpdateId: row.projectUpdateId,
+    projectId: row.projectUpdate.projectId,
+    project: parent ? { id: parent.id, name: parent.name, slug: parent.slug, status: parent.status } : null,
+    locale: row.locale,
+    title: row.title,
+    body: row.body,
+    status: row.status,
+    author: row.author,
+    reviewer: row.reviewer,
+    publisher: row.publisher,
+    submittedAt: row.submittedAt?.toISOString() ?? null,
+    approvedAt: row.approvedAt?.toISOString() ?? null,
+    publishedAt: row.publishedAt?.toISOString() ?? null,
+    archivedAt: row.archivedAt?.toISOString() ?? null,
+    revisions: row.revisions.map((revision) => ({
+      revisionNumber: revision.revisionNumber,
+      editorId: revision.editorId,
+      createdAt: revision.createdAt.toISOString(),
+    })),
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+export async function listAdminProjects(input: unknown = {}) {
+  const actor = await requireAdminPermission("projects", "readPrivate");
+  const query = adminProjectListQuerySchema.parse(input);
+  const prisma = await prepareDatabase();
+  const where: Prisma.ProjectTranslationWhereInput = {
+    ...(query.locale ? { locale: query.locale } : {}),
+    ...(query.status ? { status: query.status } : {}),
+    ...(actor.role === "OWNER" ? {} : { authorId: actor.id }),
+  };
+  const rows = await prisma.projectTranslation.findMany({
+    where,
+    select: {
+      id: true,
+      projectId: true,
+      locale: true,
+      slug: true,
+      name: true,
+      summary: true,
+      status: true,
+      updatedAt: true,
+      publishedAt: true,
+      author: { select: { id: true, displayName: true } },
+      project: { select: { status: true } },
+      _count: { select: { sources: true, revisions: true, project: false } },
+    },
+    orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+    skip: (query.page - 1) * query.pageSize,
+    take: query.pageSize + 1,
+  });
+  const hasMore = rows.length > query.pageSize;
+  return {
+    items: rows.slice(0, query.pageSize).map((row) => ({
+      id: row.id,
+      projectId: row.projectId,
+      locale: row.locale,
+      slug: row.slug,
+      name: row.name,
+      summary: row.summary,
+      status: row.status,
+      projectStatus: row.project.status,
+      author: row.author,
+      publishedAt: row.publishedAt?.toISOString() ?? null,
+      sourceCount: row._count.sources,
+      revisionCount: row._count.revisions,
+      updatedAt: row.updatedAt.toISOString(),
+    })),
+    page: query.page,
+    pageSize: query.pageSize,
+    hasMore,
+  };
+}
+
+export async function getAdminProject(translationId: string) {
+  const actor = await requireAdminPermission("projects", "readPrivate");
+  const prisma = await prepareDatabase();
+  const row = await prisma.projectTranslation.findUnique({
+    where: { id: translationId },
+    include: projectAdminInclude,
+  });
+  if (!row) notFound();
+  assertAuthorAccess(actor, row.authorId);
+  return toProjectDto(row);
+}
+
+export async function createProjectDraft(input: unknown) {
+  const actor = await requireAdminPermission("projects", "create");
+  const parsed = projectDraftCreateSchema.parse(input);
+  const prisma = await prepareDatabase();
+  const translationId = await prisma.$transaction(async (tx) => {
+    await assertSources(tx, parsed.sourceReferenceIds);
+    const project = await tx.project.create({
+      data: {
+        status: "RESEARCHING",
+        createdBy: { connect: { id: actor.id } },
+      },
+      select: { id: true },
+    });
+    const translation = await tx.projectTranslation.create({
+      data: {
+        project: { connect: { id: project.id } },
+        locale: parsed.locale,
+        slug: parsed.slug,
+        name: parsed.name,
+        summary: parsed.summary,
+        thesis: parsed.thesis,
+        risks: parsed.risks as Prisma.InputJsonValue,
+        catalysts: parsed.catalysts === null ? Prisma.JsonNull : parsed.catalysts as Prisma.InputJsonValue,
+        seoTitle: parsed.seoTitle ?? null,
+        seoDescription: parsed.seoDescription ?? null,
+        status: "DRAFT",
+        author: { connect: { id: actor.id } },
+      },
+      select: { id: true, projectId: true },
+    });
+    if (parsed.sourceReferenceIds.length > 0) {
+      await tx.projectTranslationSource.createMany({
+        data: parsed.sourceReferenceIds.map((sourceReferenceId) => ({
+          translationId: translation.id,
+          sourceReferenceId,
+        })),
+      });
+    }
+    const revisionNumber = await writeProjectRevision(
+      tx,
+      translation.id,
+      actor.id,
+      projectSnapshot({
+        locale: parsed.locale,
+        slug: parsed.slug,
+        name: parsed.name,
+        summary: parsed.summary,
+        thesis: parsed.thesis,
+        risks: parsed.risks,
+        catalysts: parsed.catalysts ?? null,
+        seoTitle: parsed.seoTitle ?? null,
+        seoDescription: parsed.seoDescription ?? null,
+        sourceReferenceIds: parsed.sourceReferenceIds,
+      }),
+    );
+    await auditProjectAction(tx, actor.id, "PROJECT_DRAFT_CREATED", "ProjectTranslation", translation.id, {
+      projectId: translation.projectId,
+      locale: parsed.locale,
+      revisionNumber,
+    });
+    return translation.id;
+  });
+  return getAdminProject(translationId);
+}
+
+export async function updateProjectDraft(translationId: string, input: unknown) {
+  const actor = await requireAdminPermission("projects", "update");
+  const parsed = projectDraftUpdateSchema.parse(input);
+  const prisma = await prepareDatabase();
+  await prisma.$transaction(async (tx) => {
+    const current = await tx.projectTranslation.findUnique({
+      where: { id: translationId },
+      include: { sources: { select: { sourceReferenceId: true } } },
+    });
+    if (!current) notFound();
+    assertAuthorAccess(actor, current.authorId);
+    if (current.status !== "DRAFT") conflict("Only draft projects can be edited. Request changes before editing an in-review project.");
+    const sourceReferenceIds = parsed.sourceReferenceIds ?? current.sources.map((source) => source.sourceReferenceId);
+    await assertSources(tx, sourceReferenceIds);
+    await tx.projectTranslation.update({
+      where: { id: translationId },
+      data: {
+        ...(parsed.slug !== undefined ? { slug: parsed.slug } : {}),
+        ...(parsed.name !== undefined ? { name: parsed.name } : {}),
+        ...(parsed.summary !== undefined ? { summary: parsed.summary } : {}),
+        ...(parsed.thesis !== undefined ? { thesis: parsed.thesis } : {}),
+        ...(parsed.risks !== undefined ? { risks: parsed.risks as Prisma.InputJsonValue } : {}),
+        ...(parsed.catalysts !== undefined
+          ? { catalysts: parsed.catalysts === null ? Prisma.JsonNull : parsed.catalysts as Prisma.InputJsonValue }
+          : {}),
+        ...(parsed.seoTitle !== undefined ? { seoTitle: parsed.seoTitle } : {}),
+        ...(parsed.seoDescription !== undefined ? { seoDescription: parsed.seoDescription } : {}),
+      },
+    });
+    if (parsed.sourceReferenceIds !== undefined) {
+      await tx.projectTranslationSource.deleteMany({ where: { translationId } });
+      if (sourceReferenceIds.length > 0) {
+        await tx.projectTranslationSource.createMany({
+          data: sourceReferenceIds.map((sourceReferenceId) => ({ translationId, sourceReferenceId })),
+        });
+      }
+    }
+    const updated = await tx.projectTranslation.findUniqueOrThrow({
+      where: { id: translationId },
+      select: {
+        locale: true, slug: true, name: true, summary: true, thesis: true,
+        risks: true, catalysts: true, seoTitle: true, seoDescription: true,
+      },
+    });
+    const revisionNumber = await writeProjectRevision(
+      tx,
+      translationId,
+      actor.id,
+      projectSnapshot({
+        ...updated,
+        risks: updated.risks,
+        catalysts: updated.catalysts,
+        sourceReferenceIds,
+      }),
+    );
+    await auditProjectAction(tx, actor.id, "PROJECT_DRAFT_UPDATED", "ProjectTranslation", translationId, {
+      revisionNumber,
+      changedFields: Object.keys(parsed).sort().join(","),
+    });
+  });
+  return getAdminProject(translationId);
+}
+
+export async function submitProjectForReview(translationId: string) {
+  const actor = await requireAdminPermission("projects", "submitForReview");
+  const prisma = await prepareDatabase();
+  await prisma.$transaction(async (tx) => {
+    const current = await tx.projectTranslation.findUnique({
+      where: { id: translationId },
+      select: { authorId: true, status: true },
+    });
+    if (!current) notFound();
+    assertAuthorAccess(actor, current.authorId);
+    if (current.status !== "DRAFT") conflict("Only draft projects can be submitted for review.");
+    await tx.projectTranslation.update({
+      where: { id: translationId },
+      data: { status: "IN_REVIEW", submittedAt: new Date() },
+    });
+    await auditProjectAction(tx, actor.id, "PROJECT_SUBMITTED_FOR_REVIEW", "ProjectTranslation", translationId);
+  });
+  return getAdminProject(translationId);
+}
+
+export async function requestProjectChanges(translationId: string, input: unknown) {
+  const actor = await requireAdminPermission("projects", "requestChanges");
+  const parsed = projectReviewReasonSchema.parse(input);
+  const prisma = await prepareDatabase();
+  await prisma.$transaction(async (tx) => {
+    const current = await tx.projectTranslation.findUnique({
+      where: { id: translationId },
+      select: { status: true },
+    });
+    if (!current) notFound();
+    if (current.status !== "IN_REVIEW") conflict("Only projects in review can be returned for changes.");
+    await tx.projectTranslation.update({
+      where: { id: translationId },
+      data: {
+        status: "DRAFT", submittedAt: null, reviewerId: null, approvedAt: null,
+        publisherId: null, publishedAt: null, archivedAt: null,
+      },
+    });
+    await auditProjectAction(tx, actor.id, "PROJECT_CHANGES_REQUESTED", "ProjectTranslation", translationId, {
+      reason: parsed.reason,
+    });
+  });
+  return getAdminProject(translationId);
+}
+
+export async function approveProject(translationId: string) {
+  const actor = await requireAdminPermission("projects", "approve");
+  const prisma = await prepareDatabase();
+  await prisma.$transaction(async (tx) => {
+    const current = await tx.projectTranslation.findUnique({
+      where: { id: translationId },
+      select: { authorId: true, status: true },
+    });
+    if (!current) notFound();
+    if (current.status !== "IN_REVIEW") conflict("Only projects in review can be approved.");
+    if (current.authorId === actor.id) conflict("Authors cannot approve their own projects. A different OWNER must review this draft.");
+    const now = new Date();
+    await tx.projectTranslation.update({
+      where: { id: translationId },
+      data: { status: "APPROVED", reviewer: { connect: { id: actor.id } }, approvedAt: now },
+    });
+    await auditProjectAction(tx, actor.id, "PROJECT_APPROVED", "ProjectTranslation", translationId);
+  });
+  return getAdminProject(translationId);
+}
+
+export async function publishProject(translationId: string) {
+  const actor = await requireAdminPermission("projects", "publish");
+  const prisma = await prepareDatabase();
+  await prisma.$transaction(async (tx) => {
+    const current = await tx.projectTranslation.findUnique({
+      where: { id: translationId },
+      select: { authorId: true, reviewerId: true, approvedAt: true, status: true, projectId: true },
+    });
+    if (!current) notFound();
+    if (current.status !== "APPROVED" || !current.approvedAt || !current.reviewerId) {
+      conflict("Only independently approved projects can be published.");
+    }
+    if (current.reviewerId === current.authorId) conflict("A project cannot be published without an independent reviewer.");
+    const now = new Date();
+    await tx.projectTranslation.update({
+      where: { id: translationId },
+      data: { status: "PUBLISHED", publisher: { connect: { id: actor.id } }, publishedAt: now, archivedAt: null },
+    });
+    await tx.project.update({
+      where: { id: current.projectId },
+      data: { status: "COVERED" },
+    });
+    await auditProjectAction(tx, actor.id, "PROJECT_PUBLISHED", "ProjectTranslation", translationId);
+  });
+  return getAdminProject(translationId);
+}
+
+export async function archiveProject(translationId: string) {
+  const actor = await requireAdminPermission("projects", "archive");
+  const prisma = await prepareDatabase();
+  await prisma.$transaction(async (tx) => {
+    const current = await tx.projectTranslation.findUnique({ where: { id: translationId }, select: { status: true } });
+    if (!current) notFound();
+    if (current.status !== "PUBLISHED") conflict("Only published projects can be archived.");
+    await tx.projectTranslation.update({
+      where: { id: translationId },
+      data: { status: "ARCHIVED", archivedAt: new Date() },
+    });
+    await auditProjectAction(tx, actor.id, "PROJECT_ARCHIVED", "ProjectTranslation", translationId);
+  });
+  return getAdminProject(translationId);
+}
+
+export async function listAdminProjectUpdates(input: unknown = {}) {
+  const actor = await requireAdminPermission("projects", "readPrivate");
+  const query = adminProjectUpdateListQuerySchema.parse(input);
+  const prisma = await prepareDatabase();
+  const rows = await prisma.projectUpdateTranslation.findMany({
+    where: {
+      ...(query.locale ? { locale: query.locale } : {}),
+      ...(query.status ? { status: query.status } : {}),
+      ...(query.projectId ? { projectUpdate: { projectId: query.projectId } } : {}),
+      ...(actor.role === "OWNER" ? {} : { authorId: actor.id }),
+    },
+    select: {
+      id: true, projectUpdateId: true, locale: true, title: true, status: true,
+      updatedAt: true, publishedAt: true,
+      author: { select: { id: true, displayName: true } },
+      projectUpdate: {
+        select: {
+          projectId: true,
+          project: {
+            select: { translations: { where: { locale: query.locale ?? "en" }, select: { name: true, slug: true } } },
+          },
+        },
+      },
+      _count: { select: { revisions: true } },
+    },
+    orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+    skip: (query.page - 1) * query.pageSize,
+    take: query.pageSize + 1,
+  });
+  const hasMore = rows.length > query.pageSize;
+  return {
+    items: rows.slice(0, query.pageSize).map((row) => ({
+      id: row.id,
+      projectUpdateId: row.projectUpdateId,
+      projectId: row.projectUpdate.projectId,
+      project: row.projectUpdate.project.translations[0] ?? null,
+      locale: row.locale,
+      title: row.title,
+      status: row.status,
+      author: row.author,
+      publishedAt: row.publishedAt?.toISOString() ?? null,
+      revisionCount: row._count.revisions,
+      updatedAt: row.updatedAt.toISOString(),
+    })),
+    page: query.page,
+    pageSize: query.pageSize,
+    hasMore,
+  };
+}
+
+export async function getAdminProjectUpdate(translationId: string) {
+  const actor = await requireAdminPermission("projects", "readPrivate");
+  const prisma = await prepareDatabase();
+  const row = await prisma.projectUpdateTranslation.findUnique({
+    where: { id: translationId },
+    include: projectUpdateAdminInclude,
+  });
+  if (!row) notFound();
+  assertAuthorAccess(actor, row.authorId);
+  return toProjectUpdateDto(row);
+}
+
+export async function createProjectUpdateDraft(input: unknown) {
+  const actor = await requireAdminPermission("projects", "create");
+  const parsed = projectUpdateDraftCreateSchema.parse(input);
+  const prisma = await prepareDatabase();
+  const translationId = await prisma.$transaction(async (tx) => {
+    const parent = await assertProjectParentAccess(tx, parsed.projectTranslationId, actor);
+    const update = await tx.projectUpdate.create({
+      data: {
+        project: { connect: { id: parent.projectId } },
+        author: { connect: { id: actor.id } },
+      },
+      select: { id: true },
+    });
+    const translation = await tx.projectUpdateTranslation.create({
+      data: {
+        projectUpdate: { connect: { id: update.id } },
+        locale: parent.locale,
+        title: parsed.title,
+        body: parsed.body as Prisma.InputJsonValue,
+        status: "DRAFT",
+        author: { connect: { id: actor.id } },
+      },
+      select: { id: true },
+    });
+    const revisionNumber = await writeProjectUpdateRevision(
+      tx,
+      translation.id,
+      actor.id,
+      projectUpdateSnapshot({ locale: parent.locale, title: parsed.title, body: parsed.body }),
+    );
+    await auditProjectAction(tx, actor.id, "PROJECT_UPDATE_DRAFT_CREATED", "ProjectUpdateTranslation", translation.id, {
+      projectId: parent.projectId,
+      projectTranslationId: parent.id,
+      revisionNumber,
+    });
+    return translation.id;
+  });
+  return getAdminProjectUpdate(translationId);
+}
+
+export async function updateProjectUpdateDraft(translationId: string, input: unknown) {
+  const actor = await requireAdminPermission("projects", "update");
+  const parsed = projectUpdateDraftUpdateSchema.parse(input);
+  const prisma = await prepareDatabase();
+  await prisma.$transaction(async (tx) => {
+    const current = await tx.projectUpdateTranslation.findUnique({
+      where: { id: translationId },
+      include: {
+        projectUpdate: { select: { projectId: true } },
+      },
+    });
+    if (!current) notFound();
+    assertAuthorAccess(actor, current.authorId);
+    if (current.status !== "DRAFT") conflict("Only draft project updates can be edited.");
+    const parentTranslation = await tx.projectTranslation.findFirst({
+      where: { projectId: current.projectUpdate.projectId, locale: current.locale },
+      select: { id: true },
+    });
+    if (!parentTranslation) notFound();
+    await assertProjectParentAccess(tx, parentTranslation.id, actor);
+    await tx.projectUpdateTranslation.update({
+      where: { id: translationId },
+      data: {
+        ...(parsed.title !== undefined ? { title: parsed.title } : {}),
+        ...(parsed.body !== undefined ? { body: parsed.body as Prisma.InputJsonValue } : {}),
+      },
+    });
+    const updated = await tx.projectUpdateTranslation.findUniqueOrThrow({
+      where: { id: translationId },
+      select: { locale: true, title: true, body: true },
+    });
+    const revisionNumber = await writeProjectUpdateRevision(
+      tx,
+      translationId,
+      actor.id,
+      projectUpdateSnapshot(updated),
+    );
+    await auditProjectAction(tx, actor.id, "PROJECT_UPDATE_DRAFT_UPDATED", "ProjectUpdateTranslation", translationId, {
+      revisionNumber,
+      changedFields: Object.keys(parsed).sort().join(","),
+    });
+  });
+  return getAdminProjectUpdate(translationId);
+}
+
+export async function submitProjectUpdateForReview(translationId: string) {
+  const actor = await requireAdminPermission("projects", "submitForReview");
+  const prisma = await prepareDatabase();
+  await prisma.$transaction(async (tx) => {
+    const current = await tx.projectUpdateTranslation.findUnique({
+      where: { id: translationId },
+      select: { authorId: true, status: true },
+    });
+    if (!current) notFound();
+    assertAuthorAccess(actor, current.authorId);
+    if (current.status !== "DRAFT") conflict("Only draft project updates can be submitted for review.");
+    await tx.projectUpdateTranslation.update({
+      where: { id: translationId },
+      data: { status: "IN_REVIEW", submittedAt: new Date() },
+    });
+    await auditProjectAction(tx, actor.id, "PROJECT_UPDATE_SUBMITTED_FOR_REVIEW", "ProjectUpdateTranslation", translationId);
+  });
+  return getAdminProjectUpdate(translationId);
+}
+
+export async function requestProjectUpdateChanges(translationId: string, input: unknown) {
+  const actor = await requireAdminPermission("projects", "requestChanges");
+  const parsed = projectReviewReasonSchema.parse(input);
+  const prisma = await prepareDatabase();
+  await prisma.$transaction(async (tx) => {
+    const current = await tx.projectUpdateTranslation.findUnique({
+      where: { id: translationId },
+      select: { status: true },
+    });
+    if (!current) notFound();
+    if (current.status !== "IN_REVIEW") conflict("Only project updates in review can be returned for changes.");
+    await tx.projectUpdateTranslation.update({
+      where: { id: translationId },
+      data: {
+        status: "DRAFT", submittedAt: null, reviewerId: null, approvedAt: null,
+        publisherId: null, publishedAt: null, archivedAt: null,
+      },
+    });
+    await auditProjectAction(tx, actor.id, "PROJECT_UPDATE_CHANGES_REQUESTED", "ProjectUpdateTranslation", translationId, {
+      reason: parsed.reason,
+    });
+  });
+  return getAdminProjectUpdate(translationId);
+}
+
+export async function approveProjectUpdate(translationId: string) {
+  const actor = await requireAdminPermission("projects", "approve");
+  const prisma = await prepareDatabase();
+  await prisma.$transaction(async (tx) => {
+    const current = await tx.projectUpdateTranslation.findUnique({
+      where: { id: translationId },
+      select: { authorId: true, status: true },
+    });
+    if (!current) notFound();
+    if (current.status !== "IN_REVIEW") conflict("Only project updates in review can be approved.");
+    if (current.authorId === actor.id) conflict("Authors cannot approve their own project updates. A different OWNER must review this draft.");
+    await tx.projectUpdateTranslation.update({
+      where: { id: translationId },
+      data: { status: "APPROVED", reviewer: { connect: { id: actor.id } }, approvedAt: new Date() },
+    });
+    await auditProjectAction(tx, actor.id, "PROJECT_UPDATE_APPROVED", "ProjectUpdateTranslation", translationId);
+  });
+  return getAdminProjectUpdate(translationId);
+}
+
+export async function publishProjectUpdate(translationId: string) {
+  const actor = await requireAdminPermission("projects", "publish");
+  const prisma = await prepareDatabase();
+  await prisma.$transaction(async (tx) => {
+    const current = await tx.projectUpdateTranslation.findUnique({
+      where: { id: translationId },
+      select: {
+        authorId: true, reviewerId: true, approvedAt: true, status: true, locale: true,
+        projectUpdate: { select: { projectId: true } },
+      },
+    });
+    if (!current) notFound();
+    if (current.status !== "APPROVED" || !current.approvedAt || !current.reviewerId) {
+      conflict("Only independently approved project updates can be published.");
+    }
+    if (current.reviewerId === current.authorId) {
+      conflict("A project update cannot be published without an independent reviewer.");
+    }
+    const parent = await tx.projectTranslation.findFirst({
+      where: { projectId: current.projectUpdate.projectId, locale: current.locale },
+      select: { status: true, project: { select: { status: true } } },
+    });
+    if (!parent || parent.status !== "PUBLISHED" || parent.project.status === "ARCHIVED") {
+      conflict("A project update can only be published after its project is published.");
+    }
+    await tx.projectUpdateTranslation.update({
+      where: { id: translationId },
+      data: { status: "PUBLISHED", publisher: { connect: { id: actor.id } }, publishedAt: new Date(), archivedAt: null },
+    });
+    await auditProjectAction(tx, actor.id, "PROJECT_UPDATE_PUBLISHED", "ProjectUpdateTranslation", translationId);
+  });
+  return getAdminProjectUpdate(translationId);
+}
+
+export async function archiveProjectUpdate(translationId: string) {
+  const actor = await requireAdminPermission("projects", "archive");
+  const prisma = await prepareDatabase();
+  await prisma.$transaction(async (tx) => {
+    const current = await tx.projectUpdateTranslation.findUnique({ where: { id: translationId }, select: { status: true } });
+    if (!current) notFound();
+    if (current.status !== "PUBLISHED") conflict("Only published project updates can be archived.");
+    await tx.projectUpdateTranslation.update({
+      where: { id: translationId },
+      data: { status: "ARCHIVED", archivedAt: new Date() },
+    });
+    await auditProjectAction(tx, actor.id, "PROJECT_UPDATE_ARCHIVED", "ProjectUpdateTranslation", translationId);
+  });
+  return getAdminProjectUpdate(translationId);
+}
