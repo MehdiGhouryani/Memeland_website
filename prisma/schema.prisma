@@ -356,12 +356,12 @@ model PerformanceRecord {
   instrument         String
   direction          PerformanceDirection
   timeframe          String
-  entry              Decimal
-  exit               Decimal?
+  entry              String
+  exit               String?
   outcome            PerformanceOutcome          @default(OPEN)
-  grossReturnPct     Decimal?
-  netReturnPct       Decimal?
-  feesPct            Decimal?
+  grossReturnPct     String?
+  netReturnPct       String?
+  feesPct            String?
   openedAt           DateTime
   closedAt           DateTime?
   methodologyVersion String
