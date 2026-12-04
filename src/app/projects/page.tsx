@@ -64,12 +64,12 @@ export default async function ProjectsPage({ searchParams }: PageProps) {
                   {project.sources.length} cited sources
                 </p>
                 <h2 className="mt-6 text-2xl leading-tight">
-                  <Link href={\`/projects/\${project.slug}\`} className="transition-colors hover:text-[var(--accent)]">
+                  <Link href={`/projects/${project.slug}`} className="transition-colors hover:text-[var(--accent)]">
                     {project.name}
                   </Link>
                 </h2>
                 <p className="muted mt-4 flex-1 text-sm leading-7">{project.summary}</p>
-                <Link href={\`/projects/\${project.slug}\`} className="mt-8 border-t border-[var(--line)] pt-5 text-xs font-semibold text-[var(--accent)]">
+                <Link href={`/projects/${project.slug}`} className="mt-8 border-t border-[var(--line)] pt-5 text-xs font-semibold text-[var(--accent)]">
                   EXPLORE PROJECT RESEARCH ↗
                 </Link>
               </article>
@@ -77,11 +77,11 @@ export default async function ProjectsPage({ searchParams }: PageProps) {
           </div>
           <nav aria-label="Project pagination" className="mt-10 flex items-center justify-between border-t border-[var(--line)] pt-6">
             {pageNumber > 1 ? (
-              <Link href={pageNumber === 2 ? "/projects" : \`/projects?page=\${pageNumber - 1}\`} className="text-xs text-[var(--accent)]">← NEWER PROJECTS</Link>
+              <Link href={pageNumber === 2 ? "/projects" : `/projects?page=${pageNumber - 1}`} className="text-xs text-[var(--accent)]">← NEWER PROJECTS</Link>
             ) : <span />}
             <span className="muted text-xs">Page {pageNumber}</span>
             {projects.hasMore ? (
-              <Link href={\`/projects?page=\${pageNumber + 1}\`} className="text-xs text-[var(--accent)]">OLDER PROJECTS →</Link>
+              <Link href={`/projects?page=${pageNumber + 1}`} className="text-xs text-[var(--accent)]">OLDER PROJECTS →</Link>
             ) : <span />}
           </nav>
         </>
