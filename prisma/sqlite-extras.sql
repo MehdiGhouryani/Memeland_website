@@ -155,9 +155,15 @@ WHEN json_valid(NEW."payload")=0 BEGIN SELECT RAISE(ABORT,'Observation payload m
 CREATE TRIGGER "PerformanceObservation_payload_json_update" BEFORE UPDATE OF "payload" ON "PerformanceObservation"
 WHEN json_valid(NEW."payload")=0 BEGIN SELECT RAISE(ABORT,'Observation payload must be valid JSON'); END;
 
+-- Price and return values are stored as canonical decimal TEXT. Numeric syntax,
+-- bounds and sign are validated in the server write contract; SQLite must not
+-- coerce these strings to REAL or compare them using NUMERIC affinity.
 CREATE TRIGGER "PerformanceRecord_values_insert" BEFORE INSERT ON "PerformanceRecord"
-WHEN NEW."entry"<=0 OR (NEW."exit" IS NOT NULL AND NEW."exit"<=0)
- OR (NEW."feesPct" IS NOT NULL AND NEW."feesPct"<0)
+WHEN trim(NEW."entry")='' OR length(NEW."entry")>96
+ OR (NEW."exit" IS NOT NULL AND (trim(NEW."exit")='' OR length(NEW."exit")>96))
+ OR (NEW."grossReturnPct" IS NOT NULL AND (trim(NEW."grossReturnPct")='' OR length(NEW."grossReturnPct")>96))
+ OR (NEW."netReturnPct" IS NOT NULL AND (trim(NEW."netReturnPct")='' OR length(NEW."netReturnPct")>96))
+ OR (NEW."feesPct" IS NOT NULL AND (trim(NEW."feesPct")='' OR length(NEW."feesPct")>96))
  OR (NEW."closedAt" IS NOT NULL AND NEW."closedAt"<NEW."openedAt")
  OR (NEW."outcome"='OPEN' AND (NEW."exit" IS NOT NULL OR NEW."closedAt" IS NOT NULL))
  OR (NEW."outcome" IN ('WIN','LOSS','BREAKEVEN') AND (NEW."exit" IS NULL OR NEW."closedAt" IS NULL))
@@ -166,8 +172,11 @@ WHEN NEW."entry"<=0 OR (NEW."exit" IS NOT NULL AND NEW."exit"<=0)
  OR (NEW."status"='REVOKED' AND (NEW."revokedById" IS NULL OR NEW."revokedAt" IS NULL OR trim(coalesce(NEW."revocationReason",''))=''))
 BEGIN SELECT RAISE(ABORT,'Invalid performance record values or lifecycle'); END;
 CREATE TRIGGER "PerformanceRecord_values_update" BEFORE UPDATE ON "PerformanceRecord"
-WHEN NEW."entry"<=0 OR (NEW."exit" IS NOT NULL AND NEW."exit"<=0)
- OR (NEW."feesPct" IS NOT NULL AND NEW."feesPct"<0)
+WHEN trim(NEW."entry")='' OR length(NEW."entry")>96
+ OR (NEW."exit" IS NOT NULL AND (trim(NEW."exit")='' OR length(NEW."exit")>96))
+ OR (NEW."grossReturnPct" IS NOT NULL AND (trim(NEW."grossReturnPct")='' OR length(NEW."grossReturnPct")>96))
+ OR (NEW."netReturnPct" IS NOT NULL AND (trim(NEW."netReturnPct")='' OR length(NEW."netReturnPct")>96))
+ OR (NEW."feesPct" IS NOT NULL AND (trim(NEW."feesPct")='' OR length(NEW."feesPct")>96))
  OR (NEW."closedAt" IS NOT NULL AND NEW."closedAt"<NEW."openedAt")
  OR (NEW."outcome"='OPEN' AND (NEW."exit" IS NOT NULL OR NEW."closedAt" IS NOT NULL))
  OR (NEW."outcome" IN ('WIN','LOSS','BREAKEVEN') AND (NEW."exit" IS NULL OR NEW."closedAt" IS NULL))
