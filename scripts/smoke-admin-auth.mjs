@@ -289,12 +289,13 @@ try {
     body: JSON.stringify(draftPayload),
     redirect: "manual",
   });
+  const createDraftResponseText = await createDraftResponse.text();
   assert.equal(
     createDraftResponse.status,
     201,
-    `OWNER should create article draft: ${(await createDraftResponse.text()).slice(0, 1000)}`,
+    `OWNER should create article draft: ${createDraftResponseText.slice(0, 1000)}`,
   );
-  const createdDraft = await createDraftResponse.json();
+  const createdDraft = JSON.parse(createDraftResponseText);
   assert.equal(createdDraft.status, "DRAFT");
   assert.equal(createdDraft.author.id, provisionedOwnerId);
   assert.equal(createdDraft.revisions.length, 1);
