@@ -17,7 +17,9 @@
     "test:db": "node --test tests/database.integration.test.mjs",
     "db:check-drift": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script --exit-code",
     "db:backup": "node scripts/sqlite-backup.mjs",
-    "db:restore": "node scripts/sqlite-restore.mjs"
+    "db:restore": "node scripts/sqlite-restore.mjs",
+    "auth:cli": "node scripts/auth-cli.mjs",
+    "test:admin-auth": "node scripts/smoke-admin-auth.mjs"
   },
   "dependencies": {
     "@prisma/client": "7.10.1",
@@ -26,7 +28,8 @@
     "react-dom": "^19.3.1",
     "zod": "^4.1.12",
     "@prisma/adapter-better-sqlite3": "7.10.1",
-    "better-sqlite3": "13.2.0"
+    "better-sqlite3": "13.2.0",
+    "better-auth": "1.7.29"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.17",

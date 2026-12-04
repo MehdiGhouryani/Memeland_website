@@ -16,6 +16,7 @@ jobs:
       DATABASE_URL: file:${{ github.workspace }}/prisma/ci.db
       DATABASE_INTEGRATION_TESTS: "true"
       APP_URL: https://memeland.test
+      AUTH_SECRET: ci-only-secret-not-for-production-000000000000
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,12 +30,18 @@ jobs:
       - run: npm run db:validate
       - run: npm run db:generate
       - run: test -s prisma/migrations/20261203220000_sqlite_mvp/migration.sql
+      - run: test -s prisma/migrations/20261204200000_admin_auth/migration.sql
       - run: grep -Fq 'CREATE TABLE "ArticleTranslation"' prisma/migrations/20261203220000_sqlite_mvp/migration.sql
       - run: grep -Fq 'CREATE TRIGGER "ArticleTranslation_slug_insert"' prisma/migrations/20261203220000_sqlite_mvp/migration.sql
       - run: grep -Fq 'CREATE TRIGGER "AuditEvent_no_delete"' prisma/migrations/20261203220000_sqlite_mvp/migration.sql
+      - run: grep -Fq 'DELETE FROM "AdminSession"' prisma/migrations/20261204200000_admin_auth/migration.sql
+      - run: grep -Fq 'CREATE TRIGGER "AdminSession_token_insert"' prisma/migrations/20261204200000_admin_auth/migration.sql
+      - run: grep -Fq 'CREATE TRIGGER "AdminSession_create_audit"' prisma/migrations/20261204200000_admin_auth/migration.sql
+      - run: grep -Fq 'CREATE TRIGGER "AdminSession_delete_audit"' prisma/migrations/20261204200000_admin_auth/migration.sql
       - run: npm run db:deploy
       - run: npm run db:check-drift
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npm run test:admin-auth

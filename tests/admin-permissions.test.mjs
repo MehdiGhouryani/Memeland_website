@@ -2,7 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, writeFile, unlink } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
-import { join } from "node:path";
 import ts from "typescript";
 import { pathToFileURL } from "node:url";
 
@@ -137,7 +136,7 @@ test("the server guard throws a non-sensitive 403 for denied actions", async () 
 });
 
 test("policy explicitly remains a coarse-grained gate, not a workflow/object ownership check", async () => {
-  const { policy, cleanup } = await loadPolicy();
+  const { cleanup } = await loadPolicy();
   try {
     assert.match(
       (await readFile(sourcePath, "utf8")),

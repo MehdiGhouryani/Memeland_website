@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -55,107 +56,124 @@ enum AuditActorType {
 }
 
 model AdminUser {
-  id String @id @default(cuid())
-  email String @unique
-  passwordHash String
-  displayName String
-  role AdminRole @default(EDITOR)
-  isActive Boolean @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  sessions AdminSession[]
-  articleAuthor ArticleTranslation[] @relation("ArticleAuthor")
-  articleReviewer ArticleTranslation[] @relation("ArticleReviewer")
-  articlePublisher ArticleTranslation[] @relation("ArticlePublisher")
-  articleRevisions ArticleTranslationRevision[]
-  projectCreator Project[]
-  projectAuthor ProjectTranslation[] @relation("ProjectAuthor")
-  projectReviewer ProjectTranslation[] @relation("ProjectReviewer")
-  projectPublisher ProjectTranslation[] @relation("ProjectPublisher")
-  projectRevisions ProjectTranslationRevision[]
-  updateAuthor ProjectUpdate[]
-  updateTranslationAuthor ProjectUpdateTranslation[] @relation("UpdateTranslationAuthor")
-  updateTranslationReviewer ProjectUpdateTranslation[] @relation("UpdateTranslationReviewer")
-  updateTranslationPublisher ProjectUpdateTranslation[] @relation("UpdateTranslationPublisher")
-  updateRevisions ProjectUpdateTranslationRevision[]
-  addedSources SourceReference[]
-  performanceCreator PerformanceRecord[] @relation("PerformanceCreator")
-  performanceReviewer PerformanceRecord[] @relation("PerformanceReviewer")
-  performanceRevoker PerformanceRecord[] @relation("PerformanceRevoker")
-  performanceRevisions PerformanceRecordRevision[]
+  id                         String                             @id @default(cuid())
+  email                      String                             @unique
+  passwordHash               String?
+  displayName                String
+  role                       AdminRole                          @default(ANALYST)
+  isActive                   Boolean                            @default(true)
+  createdAt                  DateTime                           @default(now())
+  updatedAt                  DateTime                           @updatedAt
+  sessions                   AdminSession[]
+  articleAuthor              ArticleTranslation[]               @relation("ArticleAuthor")
+  articleReviewer            ArticleTranslation[]               @relation("ArticleReviewer")
+  articlePublisher           ArticleTranslation[]               @relation("ArticlePublisher")
+  articleRevisions           ArticleTranslationRevision[]
+  projectCreator             Project[]
+  projectAuthor              ProjectTranslation[]               @relation("ProjectAuthor")
+  projectReviewer            ProjectTranslation[]               @relation("ProjectReviewer")
+  projectPublisher           ProjectTranslation[]               @relation("ProjectPublisher")
+  projectRevisions           ProjectTranslationRevision[]
+  updateAuthor               ProjectUpdate[]
+  updateTranslationAuthor    ProjectUpdateTranslation[]         @relation("UpdateTranslationAuthor")
+  updateTranslationReviewer  ProjectUpdateTranslation[]         @relation("UpdateTranslationReviewer")
+  updateTranslationPublisher ProjectUpdateTranslation[]         @relation("UpdateTranslationPublisher")
+  updateRevisions            ProjectUpdateTranslationRevision[]
+  addedSources               SourceReference[]
+  performanceCreator         PerformanceRecord[]                @relation("PerformanceCreator")
+  performanceReviewer        PerformanceRecord[]                @relation("PerformanceReviewer")
+  performanceRevoker         PerformanceRecord[]                @relation("PerformanceRevoker")
+  performanceRevisions       PerformanceRecordRevision[]
+  emailVerified              Boolean                            @default(false)
+  image                      String?
+  banned                     Boolean                            @default(false)
+  banReason                  String?
+  banExpires                 DateTime?
+  accounts                   AdminAccount[]
+
+  @@map("AdminUser")
 }
 
 model AdminSession {
-  id String @id @default(cuid())
+  id          String    @id @default(cuid())
   adminUserId String
-  tokenHash String @unique
-  expiresAt DateTime
-  lastSeenAt DateTime?
-  revokedAt DateTime?
-  createdAt DateTime @default(now())
-  adminUser AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  expiresAt   DateTime
+  lastSeenAt  DateTime?
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  adminUser   AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+
+  token          String   @unique
+  updatedAt      DateTime @default(now()) @updatedAt
+  ipAddress      String?
+  userAgent      String?
+  impersonatedBy String?
+
   @@index([adminUserId, expiresAt])
   @@index([expiresAt])
+  @@map("AdminSession")
 }
 
 model ArticleCategory {
-  id String @id @default(cuid())
-  key String @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String                       @id @default(cuid())
+  key          String                       @unique
+  createdAt    DateTime                     @default(now())
+  updatedAt    DateTime                     @updatedAt
   translations ArticleCategoryTranslation[]
-  articles ArticleTranslation[]
+  articles     ArticleTranslation[]
 }
 
 model ArticleCategoryTranslation {
-  id String @id @default(cuid())
+  id         String          @id @default(cuid())
   categoryId String
-  locale String
-  label String
-  slug String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  category ArticleCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  locale     String
+  label      String
+  slug       String
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  category   ArticleCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
   @@unique([categoryId, locale])
   @@unique([locale, slug])
 }
 
 model Article {
-  id String @id @default(cuid())
-  featured Boolean @default(false)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String               @id @default(cuid())
+  featured     Boolean              @default(false)
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
   translations ArticleTranslation[]
 }
 
 model ArticleTranslation {
-  id String @id @default(cuid())
-  articleId String
-  categoryId String
-  locale String
-  slug String
-  title String
-  excerpt String
-  body Json
-  seoTitle String?
+  id             String                       @id @default(cuid())
+  articleId      String
+  categoryId     String
+  locale         String
+  slug           String
+  title          String
+  excerpt        String
+  body           Json
+  seoTitle       String?
   seoDescription String?
-  status ContentStatus @default(DRAFT)
-  authorId String
-  reviewerId String?
-  publisherId String?
-  submittedAt DateTime?
-  approvedAt DateTime?
-  publishedAt DateTime?
-  archivedAt DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  article Article @relation(fields: [articleId], references: [id], onDelete: Restrict)
-  category ArticleCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  author AdminUser @relation("ArticleAuthor", fields: [authorId], references: [id], onDelete: Restrict)
-  reviewer AdminUser? @relation("ArticleReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
-  publisher AdminUser? @relation("ArticlePublisher", fields: [publisherId], references: [id], onDelete: Restrict)
-  revisions ArticleTranslationRevision[]
-  sources ArticleTranslationSource[]
+  status         ContentStatus                @default(DRAFT)
+  authorId       String
+  reviewerId     String?
+  publisherId    String?
+  submittedAt    DateTime?
+  approvedAt     DateTime?
+  publishedAt    DateTime?
+  archivedAt     DateTime?
+  createdAt      DateTime                     @default(now())
+  updatedAt      DateTime                     @updatedAt
+  article        Article                      @relation(fields: [articleId], references: [id], onDelete: Restrict)
+  category       ArticleCategory              @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  author         AdminUser                    @relation("ArticleAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  reviewer       AdminUser?                   @relation("ArticleReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
+  publisher      AdminUser?                   @relation("ArticlePublisher", fields: [publisherId], references: [id], onDelete: Restrict)
+  revisions      ArticleTranslationRevision[]
+  sources        ArticleTranslationSource[]
+
   @@unique([articleId, locale])
   @@unique([locale, slug])
   @@index([status, publishedAt])
@@ -164,58 +182,60 @@ model ArticleTranslation {
 }
 
 model ArticleTranslationRevision {
-  id String @id @default(cuid())
-  translationId String
-  editorId String
+  id             String             @id @default(cuid())
+  translationId  String
+  editorId       String
   revisionNumber Int
-  schemaVersion Int @default(1)
-  snapshot Json
-  createdAt DateTime @default(now())
-  translation ArticleTranslation @relation(fields: [translationId], references: [id], onDelete: Restrict)
-  editor AdminUser @relation(fields: [editorId], references: [id], onDelete: Restrict)
+  schemaVersion  Int                @default(1)
+  snapshot       Json
+  createdAt      DateTime           @default(now())
+  translation    ArticleTranslation @relation(fields: [translationId], references: [id], onDelete: Restrict)
+  editor         AdminUser          @relation(fields: [editorId], references: [id], onDelete: Restrict)
+
   @@unique([translationId, revisionNumber])
   @@index([translationId, createdAt])
 }
 
 model Project {
-  id String @id @default(cuid())
-  status ProjectStatus @default(RESEARCHING)
-  createdById String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  createdBy AdminUser @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  id           String               @id @default(cuid())
+  status       ProjectStatus        @default(RESEARCHING)
+  createdById  String
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  createdBy    AdminUser            @relation(fields: [createdById], references: [id], onDelete: Restrict)
   translations ProjectTranslation[]
-  updates ProjectUpdate[]
+  updates      ProjectUpdate[]
 }
 
 model ProjectTranslation {
-  id String @id @default(cuid())
-  projectId String
-  locale String
-  slug String
-  name String
-  summary String
-  thesis String
-  risks Json
-  catalysts Json?
-  seoTitle String?
+  id             String                       @id @default(cuid())
+  projectId      String
+  locale         String
+  slug           String
+  name           String
+  summary        String
+  thesis         String
+  risks          Json
+  catalysts      Json?
+  seoTitle       String?
   seoDescription String?
-  status ContentStatus @default(DRAFT)
-  authorId String
-  reviewerId String?
-  publisherId String?
-  submittedAt DateTime?
-  approvedAt DateTime?
-  publishedAt DateTime?
-  archivedAt DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
-  author AdminUser @relation("ProjectAuthor", fields: [authorId], references: [id], onDelete: Restrict)
-  reviewer AdminUser? @relation("ProjectReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
-  publisher AdminUser? @relation("ProjectPublisher", fields: [publisherId], references: [id], onDelete: Restrict)
-  revisions ProjectTranslationRevision[]
-  sources ProjectTranslationSource[]
+  status         ContentStatus                @default(DRAFT)
+  authorId       String
+  reviewerId     String?
+  publisherId    String?
+  submittedAt    DateTime?
+  approvedAt     DateTime?
+  publishedAt    DateTime?
+  archivedAt     DateTime?
+  createdAt      DateTime                     @default(now())
+  updatedAt      DateTime                     @updatedAt
+  project        Project                      @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  author         AdminUser                    @relation("ProjectAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  reviewer       AdminUser?                   @relation("ProjectReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
+  publisher      AdminUser?                   @relation("ProjectPublisher", fields: [publisherId], references: [id], onDelete: Restrict)
+  revisions      ProjectTranslationRevision[]
+  sources        ProjectTranslationSource[]
+
   @@unique([projectId, locale])
   @@unique([locale, slug])
   @@index([status, publishedAt])
@@ -223,168 +243,178 @@ model ProjectTranslation {
 }
 
 model ProjectTranslationRevision {
-  id String @id @default(cuid())
-  translationId String
-  editorId String
+  id             String             @id @default(cuid())
+  translationId  String
+  editorId       String
   revisionNumber Int
-  schemaVersion Int @default(1)
-  snapshot Json
-  createdAt DateTime @default(now())
-  translation ProjectTranslation @relation(fields: [translationId], references: [id], onDelete: Restrict)
-  editor AdminUser @relation(fields: [editorId], references: [id], onDelete: Restrict)
+  schemaVersion  Int                @default(1)
+  snapshot       Json
+  createdAt      DateTime           @default(now())
+  translation    ProjectTranslation @relation(fields: [translationId], references: [id], onDelete: Restrict)
+  editor         AdminUser          @relation(fields: [editorId], references: [id], onDelete: Restrict)
+
   @@unique([translationId, revisionNumber])
   @@index([translationId, createdAt])
 }
 
 model ProjectUpdate {
-  id String @id @default(cuid())
-  projectId String
-  authorId String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
-  author AdminUser @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  id           String                     @id @default(cuid())
+  projectId    String
+  authorId     String
+  createdAt    DateTime                   @default(now())
+  updatedAt    DateTime                   @updatedAt
+  project      Project                    @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  author       AdminUser                  @relation(fields: [authorId], references: [id], onDelete: Restrict)
   translations ProjectUpdateTranslation[]
+
   @@index([projectId, createdAt])
 }
 
 model ProjectUpdateTranslation {
-  id String @id @default(cuid())
+  id              String                             @id @default(cuid())
   projectUpdateId String
-  locale String
-  title String
-  body Json
-  status ContentStatus @default(DRAFT)
-  authorId String
-  reviewerId String?
-  publisherId String?
-  submittedAt DateTime?
-  approvedAt DateTime?
-  publishedAt DateTime?
-  archivedAt DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  projectUpdate ProjectUpdate @relation(fields: [projectUpdateId], references: [id], onDelete: Restrict)
-  author AdminUser @relation("UpdateTranslationAuthor", fields: [authorId], references: [id], onDelete: Restrict)
-  reviewer AdminUser? @relation("UpdateTranslationReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
-  publisher AdminUser? @relation("UpdateTranslationPublisher", fields: [publisherId], references: [id], onDelete: Restrict)
-  revisions ProjectUpdateTranslationRevision[]
+  locale          String
+  title           String
+  body            Json
+  status          ContentStatus                      @default(DRAFT)
+  authorId        String
+  reviewerId      String?
+  publisherId     String?
+  submittedAt     DateTime?
+  approvedAt      DateTime?
+  publishedAt     DateTime?
+  archivedAt      DateTime?
+  createdAt       DateTime                           @default(now())
+  updatedAt       DateTime                           @updatedAt
+  projectUpdate   ProjectUpdate                      @relation(fields: [projectUpdateId], references: [id], onDelete: Restrict)
+  author          AdminUser                          @relation("UpdateTranslationAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  reviewer        AdminUser?                         @relation("UpdateTranslationReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
+  publisher       AdminUser?                         @relation("UpdateTranslationPublisher", fields: [publisherId], references: [id], onDelete: Restrict)
+  revisions       ProjectUpdateTranslationRevision[]
+
   @@unique([projectUpdateId, locale])
   @@index([status, publishedAt])
   @@index([projectUpdateId, createdAt])
 }
 
 model ProjectUpdateTranslationRevision {
-  id String @id @default(cuid())
-  translationId String
-  editorId String
+  id             String                   @id @default(cuid())
+  translationId  String
+  editorId       String
   revisionNumber Int
-  schemaVersion Int @default(1)
-  snapshot Json
-  createdAt DateTime @default(now())
-  translation ProjectUpdateTranslation @relation(fields: [translationId], references: [id], onDelete: Restrict)
-  editor AdminUser @relation(fields: [editorId], references: [id], onDelete: Restrict)
+  schemaVersion  Int                      @default(1)
+  snapshot       Json
+  createdAt      DateTime                 @default(now())
+  translation    ProjectUpdateTranslation @relation(fields: [translationId], references: [id], onDelete: Restrict)
+  editor         AdminUser                @relation(fields: [editorId], references: [id], onDelete: Restrict)
+
   @@unique([translationId, revisionNumber])
   @@index([translationId, createdAt])
 }
 
 model SourceReference {
-  id String @id @default(cuid())
-  canonicalUrl String @unique
-  title String
-  publisher String?
-  publishedAt DateTime?
-  retrievedAt DateTime @default(now())
-  addedById String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  addedBy AdminUser? @relation(fields: [addedById], references: [id], onDelete: SetNull)
-  articles ArticleTranslationSource[]
-  projects ProjectTranslationSource[]
+  id                 String                     @id @default(cuid())
+  canonicalUrl       String                     @unique
+  title              String
+  publisher          String?
+  publishedAt        DateTime?
+  retrievedAt        DateTime                   @default(now())
+  addedById          String?
+  createdAt          DateTime                   @default(now())
+  updatedAt          DateTime                   @updatedAt
+  addedBy            AdminUser?                 @relation(fields: [addedById], references: [id], onDelete: SetNull)
+  articles           ArticleTranslationSource[]
+  projects           ProjectTranslationSource[]
   performanceRecords PerformanceRecordSource[]
+
   @@index([publisher, publishedAt])
 }
 
 model ArticleTranslationSource {
-  translationId String
+  translationId     String
   sourceReferenceId String
-  translation ArticleTranslation @relation(fields: [translationId], references: [id], onDelete: Restrict)
-  sourceReference SourceReference @relation(fields: [sourceReferenceId], references: [id], onDelete: Restrict)
+  translation       ArticleTranslation @relation(fields: [translationId], references: [id], onDelete: Restrict)
+  sourceReference   SourceReference    @relation(fields: [sourceReferenceId], references: [id], onDelete: Restrict)
+
   @@id([translationId, sourceReferenceId])
   @@index([sourceReferenceId])
 }
 
 model ProjectTranslationSource {
-  translationId String
+  translationId     String
   sourceReferenceId String
-  translation ProjectTranslation @relation(fields: [translationId], references: [id], onDelete: Restrict)
-  sourceReference SourceReference @relation(fields: [sourceReferenceId], references: [id], onDelete: Restrict)
+  translation       ProjectTranslation @relation(fields: [translationId], references: [id], onDelete: Restrict)
+  sourceReference   SourceReference    @relation(fields: [sourceReferenceId], references: [id], onDelete: Restrict)
+
   @@id([translationId, sourceReferenceId])
   @@index([sourceReferenceId])
 }
 
 model PerformanceRecord {
-  id String @id @default(cuid())
-  externalReference String? @unique
-  instrument String
-  direction PerformanceDirection
-  timeframe String
-  entry Decimal
-  exit Decimal?
-  outcome PerformanceOutcome @default(OPEN)
-  grossReturnPct Decimal?
-  netReturnPct Decimal?
-  feesPct Decimal?
-  openedAt DateTime
-  closedAt DateTime?
+  id                 String                      @id @default(cuid())
+  externalReference  String?                     @unique
+  instrument         String
+  direction          PerformanceDirection
+  timeframe          String
+  entry              Decimal
+  exit               Decimal?
+  outcome            PerformanceOutcome          @default(OPEN)
+  grossReturnPct     Decimal?
+  netReturnPct       Decimal?
+  feesPct            Decimal?
+  openedAt           DateTime
+  closedAt           DateTime?
   methodologyVersion String
-  status PerformanceStatus @default(DRAFT)
-  createdById String
-  reviewerId String?
-  revokedById String?
-  submittedAt DateTime?
-  approvedAt DateTime?
-  revokedAt DateTime?
-  revocationReason String?
-  sourceUpdatedAt DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  createdBy AdminUser @relation("PerformanceCreator", fields: [createdById], references: [id], onDelete: Restrict)
-  reviewer AdminUser? @relation("PerformanceReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
-  revokedBy AdminUser? @relation("PerformanceRevoker", fields: [revokedById], references: [id], onDelete: Restrict)
-  revisions PerformanceRecordRevision[]
-  observations PerformanceObservation[]
-  sources PerformanceRecordSource[]
+  status             PerformanceStatus           @default(DRAFT)
+  createdById        String
+  reviewerId         String?
+  revokedById        String?
+  submittedAt        DateTime?
+  approvedAt         DateTime?
+  revokedAt          DateTime?
+  revocationReason   String?
+  sourceUpdatedAt    DateTime?
+  createdAt          DateTime                    @default(now())
+  updatedAt          DateTime                    @updatedAt
+  createdBy          AdminUser                   @relation("PerformanceCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  reviewer           AdminUser?                  @relation("PerformanceReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
+  revokedBy          AdminUser?                  @relation("PerformanceRevoker", fields: [revokedById], references: [id], onDelete: Restrict)
+  revisions          PerformanceRecordRevision[]
+  observations       PerformanceObservation[]
+  sources            PerformanceRecordSource[]
+
   @@index([status, openedAt])
   @@index([outcome, openedAt])
   @@index([createdById, createdAt])
 }
 
 model PerformanceRecordRevision {
-  id String @id @default(cuid())
+  id                  String            @id @default(cuid())
   performanceRecordId String
-  editorId String
-  revisionNumber Int
-  schemaVersion Int @default(1)
-  snapshot Json
-  createdAt DateTime @default(now())
-  performanceRecord PerformanceRecord @relation(fields: [performanceRecordId], references: [id], onDelete: Restrict)
-  editor AdminUser @relation(fields: [editorId], references: [id], onDelete: Restrict)
+  editorId            String
+  revisionNumber      Int
+  schemaVersion       Int               @default(1)
+  snapshot            Json
+  createdAt           DateTime          @default(now())
+  performanceRecord   PerformanceRecord @relation(fields: [performanceRecordId], references: [id], onDelete: Restrict)
+  editor              AdminUser         @relation(fields: [editorId], references: [id], onDelete: Restrict)
+
   @@unique([performanceRecordId, revisionNumber])
   @@index([performanceRecordId, createdAt])
 }
 
 model PerformanceObservation {
-  id String @id @default(cuid())
-  sourceSystem String
-  externalReference String
-  payload Json
-  payloadSchemaVersion Int @default(1)
-  payloadSha256 String
-  observedAt DateTime
-  performanceRecordId String?
-  createdAt DateTime @default(now())
-  performanceRecord PerformanceRecord? @relation(fields: [performanceRecordId], references: [id], onDelete: SetNull)
+  id                   String             @id @default(cuid())
+  sourceSystem         String
+  externalReference    String
+  payload              Json
+  payloadSchemaVersion Int                @default(1)
+  payloadSha256        String
+  observedAt           DateTime
+  performanceRecordId  String?
+  createdAt            DateTime           @default(now())
+  performanceRecord    PerformanceRecord? @relation(fields: [performanceRecordId], references: [id], onDelete: SetNull)
+
   @@unique([sourceSystem, externalReference, payloadSha256])
   @@index([sourceSystem, externalReference, observedAt])
   @@index([performanceRecordId])
@@ -392,26 +422,70 @@ model PerformanceObservation {
 
 model PerformanceRecordSource {
   performanceRecordId String
-  sourceReferenceId String
-  performanceRecord PerformanceRecord @relation(fields: [performanceRecordId], references: [id], onDelete: Restrict)
-  sourceReference SourceReference @relation(fields: [sourceReferenceId], references: [id], onDelete: Restrict)
+  sourceReferenceId   String
+  performanceRecord   PerformanceRecord @relation(fields: [performanceRecordId], references: [id], onDelete: Restrict)
+  sourceReference     SourceReference   @relation(fields: [sourceReferenceId], references: [id], onDelete: Restrict)
+
   @@id([performanceRecordId, sourceReferenceId])
   @@index([sourceReferenceId])
 }
 
 model AuditEvent {
-  id String @id @default(cuid())
-  actorType AuditActorType @default(SYSTEM)
-  actorAdminId String?
-  action String
-  targetType String?
-  targetId String?
+  id            String         @id @default(cuid())
+  actorType     AuditActorType @default(SYSTEM)
+  actorAdminId  String?
+  action        String
+  targetType    String?
+  targetId      String?
   correlationId String?
-  metadata Json?
-  schemaVersion Int @default(1)
-  ipHash String?
-  occurredAt DateTime @default(now())
+  metadata      Json?
+  schemaVersion Int            @default(1)
+  ipHash        String?
+  occurredAt    DateTime       @default(now())
+
   @@index([actorAdminId, occurredAt])
   @@index([targetType, targetId, occurredAt])
   @@index([correlationId])
+}
+
+model AdminAccount {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  adminuser             AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("AdminAccount")
+}
+
+model AdminVerification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("AdminVerification")
+}
+
+model RateLimit {
+  id          String @id
+  key         String
+  count       Int
+  lastRequest BigInt
+
+  @@unique([key])
+  @@map("rateLimit")
 }
