@@ -53,7 +53,7 @@ The admin article workbench is available after sign-in:
 - `/admin/articles/categories` — OWNER-only English category setup.
 - `/admin/sources` — shared source-reference library for authorized team members.
 
-The initial CMS is intentionally focused on English article and project operations. Persian article/category workflows and tags remain follow-on work. Performance-record ingestion, calculation, and public reporting are not implemented; do not enter or publish performance figures until the methodology proposal in [docs/performance-methodology-v0.1.md](./docs/performance-methodology-v0.1.md) is approved and the exact-decimal storage migration is complete.
+The initial CMS is intentionally focused on English article and project operations. Persian article/category workflows and tags remain follow-on work. Performance-record ingestion, calculation, and public reporting are not implemented. The exact-decimal TEXT storage migration is in place, but no performance records should be ingested or published until the methodology proposal in [docs/performance-methodology-v0.1.md](./docs/performance-methodology-v0.1.md) is approved and canonical decimal-string validation plus the evidence-backed workflow are implemented.
 
 Project routes:
 - `/admin/projects` — list private project drafts, review items, published and archived project profiles.
