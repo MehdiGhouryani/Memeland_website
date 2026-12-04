@@ -77,7 +77,7 @@ export function ProjectEditor({
 
     try {
       const response = await fetch(
-        initial ? \`/api/admin/projects/\${initial.id}\` : "/api/admin/projects",
+        initial ? `/api/admin/projects/${initial.id}` : "/api/admin/projects",
         {
           method: initial ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
@@ -89,7 +89,7 @@ export function ProjectEditor({
         setError(result?.message ?? "The project could not be saved.");
         return;
       }
-      router.replace(\`/admin/projects/\${result.id}\`);
+      router.replace(`/admin/projects/${result.id}`);
       router.refresh();
     } catch {
       setError("Network error. Please try again.");
@@ -199,7 +199,7 @@ export function ProjectUpdateEditor({
     setPending(true);
     try {
       const response = await fetch(
-        initial ? \`/api/admin/project-updates/\${initial.id}\` : "/api/admin/project-updates",
+        initial ? `/api/admin/project-updates/${initial.id}` : "/api/admin/project-updates",
         {
           method: initial ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
@@ -215,7 +215,7 @@ export function ProjectUpdateEditor({
         setError(result?.message ?? "The project update could not be saved.");
         return;
       }
-      router.replace(\`/admin/project-updates/\${result.id}\`);
+      router.replace(`/admin/project-updates/${result.id}`);
       router.refresh();
     } catch {
       setError("Network error. Please try again.");
