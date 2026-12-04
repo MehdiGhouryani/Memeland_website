@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { prepareDatabase } from "@/lib/prisma";
 import { requireAdminPermission } from "@/lib/admin-session";
 import {
