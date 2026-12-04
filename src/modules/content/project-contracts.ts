@@ -11,8 +11,8 @@ const sourceReferenceIdsSchema = z
 const projectNameSchema = z.string().trim().min(3).max(140);
 const projectSummarySchema = z.string().trim().min(30).max(600);
 const projectThesisSchema = z.string().trim().min(80).max(12_000);
-const projectRisksSchema = z.array(projectBulletSchema).min(1).max(30);
-const projectCatalystsSchema = z.array(projectBulletSchema).max(30);
+export const projectRisksSchema = z.array(projectBulletSchema).min(1).max(30);
+export const projectCatalystsSchema = z.array(projectBulletSchema).max(30);
 
 export const projectDraftCreateSchema = z.object({
   locale: contentLocaleSchema,
