@@ -109,7 +109,7 @@ export function toAdminApiErrorResponse(error: unknown): NextResponse {
     error.code === "P2002"
   ) {
     return NextResponse.json(
-      { error: "CONTENT_CONFLICT", message: "A record with the same unique locale/slug already exists." },
+      { error: "CONTENT_CONFLICT", message: "A record with the same unique value already exists." },
       { status: 409, headers: { "Cache-Control": "no-store" } },
     );
   }

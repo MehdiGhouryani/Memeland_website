@@ -265,3 +265,37 @@ export const adminArticleListQuerySchema = z
     pageSize: z.coerce.number().int().min(1).max(50).default(20),
   })
   .strict();
+
+
+export const sourceReferenceCreateSchema = z
+  .object({
+    canonicalUrl: publicSourceUrlSchema,
+    title: z.string().trim().min(2).max(180),
+    publisher: z.string().trim().min(1).max(120).nullable().optional(),
+    publishedAt: z.string().datetime().nullable().optional(),
+  })
+  .strict();
+
+export const sourceReferenceListQuerySchema = z
+  .object({
+    page: z.coerce.number().int().min(1).max(10_000).default(1),
+    pageSize: z.coerce.number().int().min(1).max(50).default(30),
+  })
+  .strict();
+
+
+const articleCategoryKeySchema = z
+  .string()
+  .trim()
+  .min(2)
+  .max(60)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase ASCII letters, numbers and single hyphens.");
+
+export const articleCategoryCreateSchema = z
+  .object({
+    key: articleCategoryKeySchema,
+    locale: contentLocaleSchema,
+    label: z.string().trim().min(2).max(80),
+    slug: contentSlugSchema,
+  })
+  .strict();
