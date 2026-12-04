@@ -313,7 +313,7 @@ export async function listAdminProjects(input: unknown = {}) {
       publishedAt: true,
       author: { select: { id: true, displayName: true } },
       project: { select: { status: true } },
-      _count: { select: { sources: true, revisions: true, project: false } },
+      _count: { select: { sources: true, revisions: true } },
     },
     orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
     skip: (query.page - 1) * query.pageSize,
