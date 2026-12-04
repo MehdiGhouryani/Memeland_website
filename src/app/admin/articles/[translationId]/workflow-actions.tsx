@@ -1,0 +1,96 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+type Props = {
+  articleId: string;
+  status: string;
+  authorId: string;
+  actorId: string;
+  role: string;
+};
+
+export function ArticleWorkflowActions({ articleId, status, authorId, actorId, role }: Props) {
+  const router = useRouter();
+  const [reason, setReason] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const isOwner = role === "OWNER";
+
+  async function run(action: string, body?: unknown) {
+    setPending(true);
+    setError(null);
+    try {
+      const response = await fetch(`/api/admin/articles/${articleId}/${action}`, {
+        method: "POST",
+        ...(body === undefined ? {} : {
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) {
+        setError(result?.message ?? "The workflow action could not be completed.");
+        return;
+      }
+      router.refresh();
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="panel space-y-4 p-6">
+      <p className="eyebrow">WORKFLOW ACTIONS</p>
+      {status === "DRAFT" ? (
+        <div>
+          <p className="muted mb-4 text-sm">Private draft. It is not visible on public pages.</p>
+          <button type="button" disabled={pending} onClick={() => run("submit")} className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713] disabled:opacity-50">
+            {pending ? "SUBMITTING…" : "SUBMIT FOR REVIEW"}
+          </button>
+        </div>
+      ) : null}
+      {status === "IN_REVIEW" ? (
+        <div className="space-y-4">
+          {isOwner && actorId !== authorId ? (
+            <button type="button" disabled={pending} onClick={() => run("approve")} className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713] disabled:opacity-50">
+              {pending ? "PROCESSING…" : "APPROVE"}
+            </button>
+          ) : (
+            <p className="muted text-sm">{isOwner ? "A different OWNER must approve the author's work." : "Awaiting independent OWNER review."}</p>
+          )}
+          {isOwner ? (
+            <div>
+              <label htmlFor="review-reason" className="eyebrow block">REQUEST CHANGES</label>
+              <textarea id="review-reason" rows={3} minLength={10} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm leading-6" placeholder="Explain the correction needed…" />
+              <button type="button" disabled={pending || reason.trim().length < 10} onClick={() => run("request-changes", { reason })} className="mt-3 rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold disabled:opacity-40">
+                RETURN TO AUTHOR
+              </button>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+      {status === "APPROVED" && isOwner ? (
+        <div>
+          <p className="muted mb-4 text-sm">Independent review passed. Publishing makes this article public.</p>
+          <button type="button" disabled={pending} onClick={() => run("publish")} className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713] disabled:opacity-50">
+            {pending ? "PUBLISHING…" : "PUBLISH ARTICLE"}
+          </button>
+        </div>
+      ) : null}
+      {status === "PUBLISHED" && isOwner ? (
+        <div>
+          <p className="muted mb-4 text-sm">Archiving removes this article from public lists and detail routes.</p>
+          <button type="button" disabled={pending} onClick={() => { if (window.confirm("Archive this article?")) void run("archive"); }} className="rounded-full border border-[var(--line)] px-6 py-3 text-xs font-semibold disabled:opacity-50">
+            {pending ? "ARCHIVING…" : "ARCHIVE ARTICLE"}
+          </button>
+        </div>
+      ) : null}
+      {status === "ARCHIVED" ? <p className="muted text-sm">Archived and no longer public.</p> : null}
+      {error ? <p role="alert" className="text-sm text-red-300">{error}</p> : null}
+    </div>
+  );
+}

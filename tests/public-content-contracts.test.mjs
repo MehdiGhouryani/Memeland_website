@@ -1,0 +1,46 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
+const root = process.cwd();
+
+test("public article list and detail DAL are strictly publication-gated", async () => {
+  const dal = await readFile(join(root, "src/modules/content/public-dal.ts"), "utf8");
+  assert.ok((dal.match(/status: "PUBLISHED"/g) ?? []).length >= 3);
+  assert.ok((dal.match(/publishedAt: \{ not: null \}/g) ?? []).length >= 3);
+  assert.ok(dal.includes("richTextDocumentSchema.safeParse(row.body)"));
+  assert.ok(dal.includes("export async function getPublishedArticleDetail"));
+  assert.ok(dal.includes("publicContentSlugQuerySchema.parse(input)"));
+});
+
+test("public detail routes return not-found for missing, archived or invalid-body articles", async () => {
+  const page = await readFile(join(root, "src/app/research/[slug]/page.tsx"), "utf8");
+  assert.ok(page.includes("getPublishedArticleDetail"));
+  assert.ok(page.includes("if (!article) notFound()"));
+  assert.ok(page.includes("RichTextRenderer"));
+  assert.ok(page.includes("type: \"article\"") || page.includes('type: "article"'));
+  assert.ok(page.includes('"@type": "Article"'));
+  assert.ok(page.includes("<JsonLd data={structuredData} />"));
+});
+
+test("public sitemap uses published article slugs rather than all database records", async () => {
+  const sitemap = await readFile(join(root, "src/app/sitemap.ts"), "utf8");
+  assert.ok(sitemap.includes("getPublishedArticleSummaries"));
+  assert.ok(sitemap.includes('new URL(`/research/${article.slug}`, env.APP_URL)'));
+  assert.ok(sitemap.includes("article.publishedAt"));
+  assert.ok(sitemap.includes('export const dynamic = "force-dynamic"'));
+});
+
+test("admin content UI uses protected API routes and contains no direct database writes", async () => {
+  const editor = await readFile(join(root, "src/modules/content/article-editor.tsx"), "utf8");
+  const sourcePage = await readFile(join(root, "src/app/admin/sources/page.tsx"), "utf8");
+  const sourceForm = await readFile(join(root, "src/app/admin/sources/source-form.tsx"), "utf8");
+  const categoriesPage = await readFile(join(root, "src/app/admin/articles/categories/page.tsx"), "utf8");
+  assert.ok(editor.includes("/api/admin/articles"));
+  assert.ok(editor.includes("/admin/sources"));
+  assert.ok(sourceForm.includes("/api/admin/sources"));
+  assert.ok(sourcePage.includes("listAdminSourceReferences"));
+  assert.ok(categoriesPage.includes("adminUser.role !== \"OWNER\""));
+  assert.doesNotMatch(editor, /process\.env|better-sqlite3|PrismaClient/);
+});

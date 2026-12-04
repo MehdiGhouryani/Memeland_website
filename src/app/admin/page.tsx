@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AdminHeader } from "@/components/admin-header";
 import { getCurrentAdmin } from "@/lib/admin-session";
-import { AdminSignOutButton } from "./sign-out-button";
+import { listAdminArticles } from "@/modules/content/article-service";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -14,26 +15,39 @@ export default async function AdminHomePage() {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
 
+  const articles = await listAdminArticles({ page: 1, pageSize: 50 });
+  const counts = articles.items.reduce<Record<string, number>>((accumulator, article) => {
+    accumulator[article.status] = (accumulator[article.status] ?? 0) + 1;
+    return accumulator;
+  }, {});
+
   return (
     <main className="min-h-screen">
-      <header className="border-b border-[var(--line)]">
-        <nav className="container flex h-[78px] items-center justify-between">
-          <Link href="/" className="text-sm font-semibold tracking-[.25em]">MEMELAND</Link>
-          <div className="flex items-center gap-5">
-            <span className="muted hidden text-xs sm:inline">{adminUser.displayName} · {adminUser.role}</span>
-            <AdminSignOutButton />
-          </div>
-        </nav>
-      </header>
-      <section className="container py-20">
+      <AdminHeader displayName={adminUser.displayName} role={adminUser.role} />
+      <section className="container py-14">
         <p className="eyebrow mb-4">EDITORIAL WORKSPACE</p>
         <h1 className="display max-w-3xl">Welcome, {adminUser.displayName}.</h1>
-        <div className="panel mt-12 max-w-2xl p-8">
-          <h2 className="text-xl">Workspace foundation is ready.</h2>
-          <p className="muted mt-3 text-sm leading-7">
-            Authentication and role-aware access are enabled. Editorial tools remain unavailable until each workflow is connected to its server-side permission, ownership, review and audit checks.
-          </p>
+        <p className="muted mt-5 max-w-xl text-sm leading-7">
+          Manage private research drafts, independent review and approved publication. Public pages only receive content after the review and publication gates pass.
+        </p>
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            ["Drafts", counts.DRAFT ?? 0],
+            ["In review", counts.IN_REVIEW ?? 0],
+            ["Published", counts.PUBLISHED ?? 0],
+            ["Archived", counts.ARCHIVED ?? 0],
+          ].map(([label, count]) => (
+            <div key={label} className="panel p-6">
+              <p className="muted text-xs">{label}</p>
+              <p className="display mt-3 text-4xl">{count}</p>
+            </div>
+          ))}
         </div>
+        <div className="mt-10 flex flex-wrap gap-3">
+          <Link href="/admin/articles" className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713]">OPEN ARTICLES</Link>
+          <Link href="/admin/articles/new" className="rounded-full border border-[var(--line)] px-6 py-3 text-xs font-semibold">CREATE DRAFT</Link>
+        </div>
+        <p className="muted mt-5 text-xs">Counts show the first 50 items visible to your account.</p>
       </section>
     </main>
   );

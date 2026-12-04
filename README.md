@@ -45,7 +45,15 @@ npm run auth:cli -- create-admin --email owner@example.com --name "MEMELAND Owne
 
 The CLI prompts for the password; do not put it in shell history or CI logs. Replace the example email with a verified address you control. Run this once for the first owner; do not use `--force` or `--yes` as a routine shortcut. The Better Auth admin plugin is restricted to OWNER accounts and public registration remains disabled.
 
-The admin workspace shell is available at `/admin`. The first protected article workflow API is being added incrementally; it is not a full CMS UI yet.
+The admin article workbench is available after sign-in:
+- `/admin/articles` — list private drafts, review items, published and archived articles.
+- `/admin/articles/new` — create a validated V1 Rich Text draft.
+- `/admin/articles/:id` — preview content, inspect revisions and perform permitted workflow actions.
+- `/admin/articles/:id/edit` — edit a DRAFT and create a new immutable revision.
+- `/admin/articles/categories` — OWNER-only English category setup.
+- `/admin/sources` — shared source-reference library for authorized team members.
+
+The initial UI is intentionally focused on English article operations. Persian article/category workflows, tags, project management and performance records are separate follow-on work.
 
 Article endpoints (authenticated, server-enforced role and ownership checks):
 - `GET /api/admin/articles` — paginated private article summaries. Non-OWNER users see only their own content.
@@ -58,7 +66,14 @@ Article endpoints (authenticated, server-enforced role and ownership checks):
 - `POST /api/admin/articles/:translationId/publish` — OWNER publishes only independently reviewed, approved content.
 - `POST /api/admin/articles/:translationId/archive` — OWNER archives a published article.
 
-Workflow status, author/reviewer/publisher identity, and revision history are never accepted from client payloads. These endpoints do not yet provide an authoring UI or public article detail pages; public routes continue to expose only content selected by the published-only DAL.
+Workflow status, author/reviewer/publisher identity, and revision history are never accepted from client payloads. Source references are stored separately and attached to drafts by ID. Every draft update creates an immutable revision; approval is OWNER-only and authors cannot approve their own work.
+
+Public research routes:
+- `GET /research` — paginated English publication list; only PUBLISHED records are queried.
+- `GET /research/:slug` — published article detail, safe V1 renderer, source list, canonical metadata and Article JSON-LD.
+- `/sitemap.xml` — includes published article URLs and publication timestamps only; the Research index remains noindex while empty.
+
+Archived, draft, in-review, malformed Rich Text and unknown slugs resolve as not found. The public DAL independently enforces the PUBLISHED state; hiding links in the UI is not a publication boundary.
 
 The sign-in rate limiter uses client IP information. Before production, configure the trusted reverse proxy to overwrite forwarded-IP headers and do not accept client-supplied forwarding headers directly. The deployment must also use HTTPS and a single Node.js instance with persistent SQLite storage.
 

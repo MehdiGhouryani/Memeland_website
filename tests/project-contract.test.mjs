@@ -139,14 +139,21 @@ test("sitemap contains only intentionally indexable public pages", async () => {
   const sitemap = await readFile(join(root, "src", "app", "sitemap.ts"), "utf8");
   assert.ok(sitemap.includes('const indexablePaths = ["/", "/about"]'));
   assert.ok(sitemap.includes("new URL(path, env.APP_URL)"));
+  assert.ok(sitemap.includes("getPublishedArticleSummaries"));
+  assert.ok(sitemap.includes('new URL(`/research/${article.slug}`, env.APP_URL)'));
+  assert.ok(sitemap.includes("article.publishedAt"));
 });
 
 test("empty public content sections are not indexed until substantive content exists", async () => {
-  for (const route of ["contact", "projects", "research", "track-record"]) {
+  for (const route of ["contact", "projects", "track-record"]) {
     const page = await readFile(join(root, "src", "app", route, "page.tsx"), "utf8");
     assert.ok(page.includes("indexable: false"), route);
     assert.ok(page.includes("createPageMetadata"), route);
   }
+  const research = await readFile(join(root, "src", "app", "research", "page.tsx"), "utf8");
+  assert.ok(research.includes("getPublishedArticleSummaries"));
+  assert.ok(research.includes("indexable: pageNumber === 1 && page.items.length > 0"));
+  assert.ok(research.includes("No research has been published yet"));
   const about = await readFile(join(root, "src", "app", "about", "page.tsx"), "utf8");
   const notFound = await readFile(join(root, "src", "app", "not-found.tsx"), "utf8");
   assert.ok(!about.includes("index: false"));

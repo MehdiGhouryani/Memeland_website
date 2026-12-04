@@ -5,9 +5,12 @@ import { prepareDatabase } from "@/lib/prisma";
 import { requireAdminPermission } from "@/lib/admin-session";
 import {
   adminArticleListQuerySchema,
+  articleCategoryCreateSchema,
   articleDraftCreateSchema,
   articleDraftUpdateSchema,
   articleReviewReasonSchema,
+  sourceReferenceCreateSchema,
+  sourceReferenceListQuerySchema,
 } from "./contracts";
 
 type AdminActor = {
@@ -622,4 +625,188 @@ export async function archiveArticle(translationId: string) {
   });
 
   return getAdminArticle(translationId);
+}
+
+
+export async function listArticleCategories(locale = "en") {
+  await requireAdminPermission("articles", "readPrivate");
+  const prisma = await prepareDatabase();
+  const categories = await prisma.articleCategory.findMany({
+    orderBy: { key: "asc" },
+    select: {
+      id: true,
+      key: true,
+      translations: {
+        where: { locale },
+        select: { locale: true, label: true, slug: true },
+      },
+      _count: { select: { articles: true } },
+    },
+  });
+
+  return categories.flatMap((category) => {
+    const translation = category.translations[0];
+    if (!translation) return [];
+    return [{
+      id: category.id,
+      key: category.key,
+      locale: translation.locale,
+      label: translation.label,
+      slug: translation.slug,
+      articleCount: category._count.articles,
+    }];
+  });
+}
+
+export async function createArticleCategory(input: unknown) {
+  const actor = await requireAdminPermission("articles", "create");
+  if (actor.role !== "OWNER") {
+    throw new ArticleWorkflowError(403, "FORBIDDEN", "Only an OWNER can manage article categories.");
+  }
+
+  const parsed = articleCategoryCreateSchema.parse(input);
+  const prisma = await prepareDatabase();
+
+  const categoryId = await prisma.$transaction(async (tx) => {
+    const category = await tx.articleCategory.create({
+      data: {
+        key: parsed.key,
+        translations: {
+          create: {
+            locale: parsed.locale,
+            label: parsed.label,
+            slug: parsed.slug,
+          },
+        },
+      },
+      select: { id: true },
+    });
+
+    await tx.auditEvent.create({
+      data: {
+        actorType: "ADMIN",
+        actorAdminId: actor.id,
+        action: "ARTICLE_CATEGORY_CREATED",
+        targetType: "ArticleCategory",
+        targetId: category.id,
+        metadata: snapshotJson({
+          key: parsed.key,
+          locale: parsed.locale,
+          label: parsed.label,
+          slug: parsed.slug,
+        }),
+      },
+    });
+
+    return category.id;
+  });
+
+  const created = await prisma.articleCategory.findUniqueOrThrow({
+    where: { id: categoryId },
+    select: {
+      id: true,
+      key: true,
+      translations: {
+        where: { locale: parsed.locale },
+        select: { locale: true, label: true, slug: true },
+      },
+    },
+  });
+  const translation = created.translations[0];
+  return {
+    id: created.id,
+    key: created.key,
+    locale: translation.locale,
+    label: translation.label,
+    slug: translation.slug,
+  };
+}
+
+
+export async function listAdminSourceReferences(input: unknown = {}) {
+  await requireAdminPermission("articles", "readPrivate");
+  const query = sourceReferenceListQuerySchema.parse(input);
+  const prisma = await prepareDatabase();
+  const rows = await prisma.sourceReference.findMany({
+    select: {
+      id: true,
+      canonicalUrl: true,
+      title: true,
+      publisher: true,
+      publishedAt: true,
+      retrievedAt: true,
+      addedBy: { select: { id: true, displayName: true } },
+    },
+    orderBy: [{ retrievedAt: "desc" }, { id: "desc" }],
+    skip: (query.page - 1) * query.pageSize,
+    take: query.pageSize + 1,
+  });
+
+  const hasMore = rows.length > query.pageSize;
+  return {
+    items: rows.slice(0, query.pageSize).map((row) => ({
+      id: row.id,
+      canonicalUrl: row.canonicalUrl,
+      title: row.title,
+      publisher: row.publisher,
+      publishedAt: row.publishedAt?.toISOString() ?? null,
+      retrievedAt: row.retrievedAt.toISOString(),
+      addedBy: row.addedBy,
+    })),
+    page: query.page,
+    pageSize: query.pageSize,
+    hasMore,
+  };
+}
+
+export async function createSourceReference(input: unknown) {
+  const actor = await requireAdminPermission("articles", "create");
+  const parsed = sourceReferenceCreateSchema.parse(input);
+  const prisma = await prepareDatabase();
+
+  const source = await prisma.$transaction(async (tx) => {
+    const created = await tx.sourceReference.create({
+      data: {
+        canonicalUrl: parsed.canonicalUrl,
+        title: parsed.title,
+        publisher: parsed.publisher ?? null,
+        publishedAt: parsed.publishedAt ? new Date(parsed.publishedAt) : null,
+        addedBy: { connect: { id: actor.id } },
+      },
+      select: {
+        id: true,
+        canonicalUrl: true,
+        title: true,
+        publisher: true,
+        publishedAt: true,
+        retrievedAt: true,
+      },
+    });
+
+    await tx.auditEvent.create({
+      data: {
+        actorType: "ADMIN",
+        actorAdminId: actor.id,
+        action: "SOURCE_REFERENCE_CREATED",
+        targetType: "SourceReference",
+        targetId: created.id,
+        metadata: snapshotJson({
+          canonicalUrl: created.canonicalUrl,
+          title: created.title,
+          publisher: created.publisher,
+        }),
+      },
+    });
+
+    return created;
+  });
+
+  return {
+    id: source.id,
+    canonicalUrl: source.canonicalUrl,
+    title: source.title,
+    publisher: source.publisher,
+    publishedAt: source.publishedAt?.toISOString() ?? null,
+    retrievedAt: source.retrievedAt.toISOString(),
+  };
 }

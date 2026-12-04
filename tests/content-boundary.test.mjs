@@ -116,8 +116,8 @@ test("public content DAL is server-only and returns only explicit published DTO 
 
   assert.match(dal, /^import "server-only";/);
   assert.match(dal, /import \{ cache \} from "react";/);
-  assert.equal((dal.match(/status: "PUBLISHED"/g) ?? []).length, 2);
-  assert.equal((dal.match(/publishedAt: \{ not: null \}/g) ?? []).length, 2);
+  assert.equal((dal.match(/status: "PUBLISHED"/g) ?? []).length, 3);
+  assert.equal((dal.match(/publishedAt: \{ not: null \}/g) ?? []).length, 3);
   assert.match(dal, /translations: \{ some: \{ locale \} \}/);
   assert.match(dal, /status: \{ not: "ARCHIVED" \}/);
   assert.match(dal, /take: pageSize \+ 1/);
@@ -125,10 +125,14 @@ test("public content DAL is server-only and returns only explicit published DTO 
   assert.match(dal, /sources: \{/);
   assert.match(dal, /publicSourceUrlSchema\.safeParse/);
 
+  const summaryStart = dal.indexOf("const loadPublishedArticleSummaries");
+  const summaryEnd = dal.indexOf("const loadPublishedProjectSummaries");
+  const summaryDal = dal.slice(summaryStart, summaryEnd);
+  const detailDal = dal.slice(dal.indexOf("const loadPublishedArticleDetail"));
+
   for (const privateField of [
     "passwordHash",
     "tokenHash",
-    "body:",
     "thesis:",
     "risks:",
     "metadata:",
@@ -136,4 +140,8 @@ test("public content DAL is server-only and returns only explicit published DTO 
   ]) {
     assert.ok(!dal.includes(privateField), `Public DTO must not expose ${privateField}`);
   }
+
+  assert.doesNotMatch(summaryDal, /body:/, "published listing DTO must not include full article bodies");
+  assert.match(detailDal, /body: true/, "published detail may include the validated Rich Text body");
+  assert.match(detailDal, /richTextDocumentSchema\.safeParse\(row\.body\)/, "detail body must pass V1 validation before it is returned");
 });

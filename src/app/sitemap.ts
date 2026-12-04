@@ -1,10 +1,45 @@
 import type { MetadataRoute } from "next";
 import { env } from "@/lib/env";
+import { getPublishedArticleSummaries } from "@/modules/content/public-dal";
+
+export const dynamic = "force-dynamic";
 
 const indexablePaths = ["/", "/about"] as const;
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return indexablePaths.map((path) => ({
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const staticEntries: MetadataRoute.Sitemap = indexablePaths.map((path) => ({
     url: new URL(path, env.APP_URL).toString(),
   }));
+
+  const articleEntries: MetadataRoute.Sitemap = [];
+  let page = 1;
+
+  while (page <= 10_000) {
+    const result = await getPublishedArticleSummaries({
+      locale: "en",
+      page,
+      pageSize: 30,
+    });
+
+    if (result.items.length > 0) {
+      if (page === 1) {
+        articleEntries.push({
+          url: new URL("/research", env.APP_URL).toString(),
+          lastModified: new Date(Math.max(...result.items.map((item) => Date.parse(item.publishedAt)))),
+        });
+      }
+
+      articleEntries.push(
+        ...result.items.map((article) => ({
+          url: new URL(`/research/${article.slug}`, env.APP_URL).toString(),
+          lastModified: new Date(article.publishedAt),
+        })),
+      );
+    }
+
+    if (!result.hasMore) break;
+    page += 1;
+  }
+
+  return [...staticEntries, ...articleEntries];
 }
