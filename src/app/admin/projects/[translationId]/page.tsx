@@ -44,9 +44,9 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
           <Link href="/admin/projects" className="text-xs text-[var(--accent)]">← PROJECTS</Link>
           <div className="flex flex-wrap gap-3">
             {project.status !== "ARCHIVED" && project.projectStatus !== "ARCHIVED" ? (
-              <Link href={\`/admin/projects/\${project.id}/updates/new\`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">NEW UPDATE</Link>
+              <Link href={`/admin/projects/${project.id}/updates/new`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">NEW UPDATE</Link>
             ) : null}
-            {canEdit ? <Link href={\`/admin/projects/\${project.id}/edit\`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">EDIT DRAFT</Link> : null}
+            {canEdit ? <Link href={`/admin/projects/${project.id}/edit`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">EDIT DRAFT</Link> : null}
           </div>
         </div>
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -106,7 +106,7 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
                 <ol className="mt-4 divide-y divide-[var(--line)]">
                   {updates.items.map((update) => (
                     <li key={update.id}>
-                      <Link href={\`/admin/project-updates/\${update.id}\`} className="flex flex-wrap items-center justify-between gap-3 py-4 hover:text-[var(--accent)]">
+                      <Link href={`/admin/project-updates/${update.id}`} className="flex flex-wrap items-center justify-between gap-3 py-4 hover:text-[var(--accent)]">
                         <span>
                           <span className="block text-sm font-medium">{update.title}</span>
                           <span className="muted mt-1 block text-xs">{update.author.displayName} · {update.locale.toUpperCase()}</span>
