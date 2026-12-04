@@ -53,7 +53,18 @@ The admin article workbench is available after sign-in:
 - `/admin/articles/categories` — OWNER-only English category setup.
 - `/admin/sources` — shared source-reference library for authorized team members.
 
-The initial UI is intentionally focused on English article operations. Persian article/category workflows, tags, project management and performance records are separate follow-on work.
+The initial CMS is intentionally focused on English article and project operations. Persian article/category workflows and tags remain follow-on work. Performance-record ingestion, calculation, and public reporting are not implemented; do not enter or publish performance figures until the methodology proposal in [docs/performance-methodology-v0.1.md](./docs/performance-methodology-v0.1.md) is approved and the exact-decimal storage migration is complete.
+
+Project routes:
+- `/admin/projects` — list private project drafts, review items, published and archived project profiles.
+- `/admin/projects/new` — create an English project draft with thesis, risk/catalyst disclosures and source references.
+- `/admin/projects/:id` — inspect a project, its revisions and its project-update history; perform permitted review/publication actions.
+- `/admin/projects/:id/edit` — edit a DRAFT project and create an immutable revision.
+- `/admin/projects/:id/updates/new` — draft a project update under the selected project.
+- `/admin/project-updates/:id` and `/admin/project-updates/:id/edit` — inspect or edit an update draft and manage its independent review lifecycle.
+- `/projects` and `/projects/:slug` — public directory and published-only project research detail.
+
+Project API endpoints under `/api/admin/projects` and `/api/admin/project-updates` enforce server-side role, author ownership and workflow checks. A project update cannot be published before its parent project. Public routes and sitemap include only approved/published project content.
 
 Article endpoints (authenticated, server-enforced role and ownership checks):
 - `GET /api/admin/articles` — paginated private article summaries. Non-OWNER users see only their own content.
