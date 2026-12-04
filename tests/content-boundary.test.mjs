@@ -125,7 +125,9 @@ test("public content DAL is server-only and returns only explicit published DTO 
   assert.match(dal, /sources: \{/);
   assert.match(dal, /publicSourceUrlSchema\.safeParse/);
 
-  const summaryDal = dal.slice(0, dal.indexOf("const loadPublishedArticleDetail"));
+  const summaryStart = dal.indexOf("const loadPublishedArticleSummaries");
+  const summaryEnd = dal.indexOf("const loadPublishedProjectSummaries");
+  const summaryDal = dal.slice(summaryStart, summaryEnd);
   const detailDal = dal.slice(dal.indexOf("const loadPublishedArticleDetail"));
 
   for (const privateField of [
