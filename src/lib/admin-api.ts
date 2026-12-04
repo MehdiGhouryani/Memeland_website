@@ -5,6 +5,7 @@ import { ZodError } from "zod";
 import { AdminAuthenticationError } from "@/lib/admin-session";
 import { AdminAuthorizationError } from "@/modules/identity/permissions";
 import { ArticleWorkflowError } from "@/modules/content/article-service";
+import { ProjectWorkflowError } from "@/modules/content/project-service";
 
 export class AdminApiInputError extends Error {
   readonly statusCode: number;
@@ -80,7 +81,7 @@ export function toAdminApiErrorResponse(error: unknown): NextResponse {
     );
   }
 
-  if (error instanceof ArticleWorkflowError || error instanceof AdminApiInputError) {
+  if (error instanceof ArticleWorkflowError || error instanceof ProjectWorkflowError || error instanceof AdminApiInputError) {
     return NextResponse.json(
       { error: error.code, message: error.message },
       { status: error.statusCode, headers: { "Cache-Control": "no-store" } },
