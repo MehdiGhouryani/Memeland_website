@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return createPageMetadata({
     title: project.seoTitle ?? project.name,
     description: project.seoDescription ?? project.summary,
-    path: \`/projects/\${project.slug}\`,
+    path: `/projects/${project.slug}`,
     indexable: true,
   });
 }
@@ -41,11 +41,11 @@ export default async function ProjectDetailPage({ params }: PageProps) {
   const project = await loadProject(slug);
   if (!project) notFound();
 
-  const canonicalUrl = new URL(\`/projects/\${project.slug}\`, env.APP_URL).toString();
+  const canonicalUrl = new URL(`/projects/${project.slug}`, env.APP_URL).toString();
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Report",
-    "@id": \`\${canonicalUrl}#report\`,
+    "@id": `${canonicalUrl}#report`,
     headline: project.name,
     description: project.seoDescription ?? project.summary,
     datePublished: project.publishedAt,
@@ -106,7 +106,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               <h2 className="section-title text-3xl">Project updates</h2>
               <div className="mt-8 space-y-8">
                 {project.updates.map((update, index) => (
-                  <section key={\`\${update.publishedAt}-\${index}\`} className="border-l border-[var(--accent)]/40 pl-6">
+                  <section key={`${update.publishedAt}-${index}`} className="border-l border-[var(--accent)]/40 pl-6">
                     <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--muted)]">
                       <time dateTime={update.publishedAt}>
                         {new Intl.DateTimeFormat("en", { dateStyle: "long" }).format(new Date(update.publishedAt))}
