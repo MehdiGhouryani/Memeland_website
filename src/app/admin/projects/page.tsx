@@ -1,0 +1,73 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { AdminHeader } from "@/components/admin-header";
+import { getCurrentAdmin } from "@/lib/admin-session";
+import { listAdminProjects } from "@/modules/content/project-service";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Projects | MEMELAND Admin",
+  robots: { index: false, follow: false },
+};
+
+const statusLabel: Record<string, string> = {
+  DRAFT: "Draft",
+  IN_REVIEW: "In review",
+  APPROVED: "Approved",
+  PUBLISHED: "Published",
+  ARCHIVED: "Archived",
+};
+
+export default async function AdminProjectsPage() {
+  const adminUser = await getCurrentAdmin();
+  if (!adminUser) redirect("/admin/login");
+  const result = await listAdminProjects({ page: 1, pageSize: 50 });
+
+  return (
+    <main className="min-h-screen">
+      <AdminHeader displayName={adminUser.displayName} role={adminUser.role} />
+      <section className="container py-14">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <p className="eyebrow mb-3">RESEARCH WORKSPACE</p>
+            <h1 className="section-title">Projects</h1>
+            <p className="muted mt-3 text-sm">Private project research, independent review and approved coverage.</p>
+          </div>
+          <Link href="/admin/projects/new" className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713]">NEW PROJECT</Link>
+        </div>
+        {result.items.length === 0 ? (
+          <div className="panel p-8 md:p-12">
+            <p className="eyebrow">NO PROJECTS YET</p>
+            <h2 className="mt-5 text-2xl">Start with a research draft.</h2>
+            <p className="muted mt-3 max-w-xl text-sm leading-7">Create the project thesis and required risk disclosures, attach source evidence, and submit it for independent OWNER review.</p>
+            <Link href="/admin/projects/new" className="mt-7 inline-flex rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713]">CREATE FIRST PROJECT</Link>
+          </div>
+        ) : (
+          <div className="overflow-hidden rounded-2xl border border-[var(--line)]">
+            <div className="hidden grid-cols-[minmax(0,1.8fr)_130px_160px_120px] gap-4 border-b border-[var(--line)] bg-[#101720] px-6 py-4 text-[10px] tracking-wider text-[var(--muted)] md:grid">
+              <span>PROJECT</span><span>STATUS</span><span>AUTHOR</span><span>UPDATED</span>
+            </div>
+            <div className="divide-y divide-[var(--line)]">
+              {result.items.map((project) => (
+                <Link key={project.id} href={`/admin/projects/${project.id}`} className="grid gap-3 px-5 py-5 transition-colors hover:bg-white/[.025] md:grid-cols-[minmax(0,1.8fr)_130px_160px_120px] md:items-center md:gap-4 md:px-6">
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold">{project.name}</p>
+                    <p className="muted mt-1 truncate text-xs">/projects/{project.slug} · {project.locale.toUpperCase()}</p>
+                  </div>
+                  <span className="w-fit rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wide">{statusLabel[project.status] ?? project.status}</span>
+                  <span className="muted text-xs">{project.author.displayName}</span>
+                  <time className="muted text-xs" dateTime={project.updatedAt}>{new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(project.updatedAt))}</time>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+        {result.hasMore ? <p className="muted mt-4 text-xs">Showing the first 50 projects. Pagination is available through the API.</p> : null}
+        <div className="mt-10 flex flex-wrap gap-3">
+          <Link href="/admin/articles" className="text-xs text-[var(--accent)]">← Articles</Link>
+        </div>
+      </section>
+    </main>
+  );
+}
