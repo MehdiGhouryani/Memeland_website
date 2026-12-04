@@ -22,6 +22,20 @@ test("SQLite schema keeps stable content identity and locale-specific translatio
   assert.ok(schema.includes("@@unique([locale, slug])"));
 });
 
+test("performance price and return fields use exact text storage, not SQLite DECIMAL/REAL", () => {
+  const block = schema.slice(
+    schema.indexOf("model PerformanceRecord {"),
+    schema.indexOf("\n}\n", schema.indexOf("model PerformanceRecord {")),
+  );
+  for (const field of ["entry", "exit", "grossReturnPct", "netReturnPct", "feesPct"]) {
+    assert.match(block, new RegExp("^\\s*" + field + "\\s+String\\??$", "m"), field);
+    assert.doesNotMatch(block, new RegExp("^\\s*" + field + "\\s+Decimal\\??$", "m"), field);
+  }
+  assert.match(extras, /PerformanceRecord_values_insert[\\s\\S]*length\(NEW\."entry"\)>96/);
+  assert.doesNotMatch(extras, /NEW\."entry"\s*<=\s*0/);
+  assert.doesNotMatch(extras, /NEW\."feesPct"\s*<\s*0/);
+});
+
 test("SQLite triggers preserve enums, content lifecycle and append-only history", () => {
   for (const token of [
     "AdminUser_role_insert", "ArticleTranslation_status_insert", "Project_status_insert",
