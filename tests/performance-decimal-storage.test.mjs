@@ -86,7 +86,7 @@ test("performance decimal migration preserves dependent evidence and stores futu
     const precise = "0.00000000000000000012345678901234567890123456789";
     const preciseRecordId = "performance_exact_" + randomUUID().replaceAll("-", "");
     database.prepare(
-      'INSERT INTO "PerformanceRecord" ("id","instrument","direction","timeframe","entry","exit","outcome","grossReturnPct","netReturnPct","feesPct","openedAt","closedAt","methodologyVersion","status","createdById","createdAt","updatedAt") VALUES (?, ?, ?, ?, ?, NULL, 'OPEN', ?, ?, ?, ?, NULL, ?, 'DRAFT', ?, ?, ?)',
+      "INSERT INTO \"PerformanceRecord\" (\"id\",\"instrument\",\"direction\",\"timeframe\",\"entry\",\"exit\",\"outcome\",\"grossReturnPct\",\"netReturnPct\",\"feesPct\",\"openedAt\",\"closedAt\",\"methodologyVersion\",\"status\",\"createdById\",\"createdAt\",\"updatedAt\") VALUES (?, ?, ?, ?, ?, NULL, 'OPEN', ?, ?, ?, ?, NULL, ?, 'DRAFT', ?, ?, ?)",
     ).run(
       preciseRecordId,
       "ALT/USDT",
