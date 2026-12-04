@@ -313,16 +313,18 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Local SQLite file, ignored database/WAL/SHM files, WAL mode, foreign-key enforcement, busy timeout and single-file local runbook configured.
 - [x] SEO/GEO/AEO technical baseline: canonical metadata, Open Graph/Twitter, Organization/WebSite JSON-LD, robots policy, curated sitemap, placeholder noindex, production APP_URL validation; merged as `ccd7233` and CI-verified.
 
-### Not implemented / not verified
-- [x] Encrypted SQLite backup/export and non-destructive restore-to-new-file utilities, with migration-backed restore and failure tests added to CI.
-- [ ] Single-instance production hosting and persistent disk selected; off-instance backup scheduling and a provider-level recovery drill remain pending.
+### Remaining implementation / verification
+- [x] Encrypted SQLite backup/export and non-destructive restore-to-new-file utilities, with migration-backed restore and failure tests added to CI. Off-instance scheduling and provider-level recovery drills remain pending.
 - [x] Server-only public DAL for published article/project summaries, explicit minimal DTOs, locale and pagination validation, and source URL validation.
-- [ ] Public article/project detail routes and write-endpoint integration for the V1 rich-text contract; secure admin session verification/authentication/RBAC, CMS and editorial workflows.
-- [ ] Real published articles/projects, author/reviewer profiles and verified organizational details.
-- [ ] Application-level performance workflows: source ingestion/validation, methodology calculation, reviewer authorization, correction/revocation operations and public reporting.
-- [ ] Dynamic article/project metadata and structured data, media/OG assets, publication-triggered IndexNow.
+- [x] Admin authentication foundation: restricted Better Auth sign-in, disabled public registration, database-backed sessions, login throttling, inactive/ban checks, trusted OWNER provisioning and audit coverage.
+- [x] Deny-by-default OWNER/EDITOR/ANALYST permission policy and authenticated article workflow with immutable revisions, independent OWNER review, publish/archive transitions and audit events.
+- [x] Article CMS workbench: article list/create/edit/review UI, OWNER category setup, source-reference management, published-only research list/detail routes, Article JSON-LD and publication-aware sitemap.
+- [ ] Project and project-update application workflows, admin authoring/review UI, published-only public list/detail routes, immutable revisions and audit coverage.
+- [ ] Performance-record ingestion, exact Decimal storage, methodology calculation, reviewer authorization, correction/revocation operations and public reporting. Keep publication blocked until methodology and numeric representation are approved.
+- [ ] Dynamic project metadata/structured data, verified author/reviewer profiles, media/OG assets and publication-triggered IndexNow.
 - [ ] Full accessibility, responsive, Core Web Vitals and search-console validation.
-- [ ] Production hosting/domain, security operations, backups/restore, monitoring and legal review.
+- [ ] Single-instance production hosting/domain with persistent disk, off-instance encrypted backup scheduling, monitoring and provider-level restore/rollback drill.
+- [ ] Real approved editorial content, verified organizational/contact details and legal review.
 - [ ] Bot integration; requires separate explicit approval.
 
 ## 8. Decisions and open questions
@@ -556,7 +558,7 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 
 **Current execution position:** Phase 5 identity foundation and the first Phase 6 article backend are merged. PR #15 (`5f4271b`) established the SQLite runtime; PR #16 (`621e881`) added AES-256-GCM Online Backup API export and safe restore-to-new-file; PR #17 (`9b0d3e9`) added V1 Rich Text validation and a fail-closed renderer; PR #18 (`7d95c40`) added deny-by-default OWNER/EDITOR/ANALYST permissions; PR #19 (`861575d`) added Better Auth 1.7.29, restricted admin sign-in, disabled public registration, eight-hour database-backed sessions, login throttling, inactive/ban checks, audit triggers, and trusted OWNER provisioning. PR #20 (`6f2b82b`) adds authenticated article drafting, immutable revisions, independent OWNER review, request-changes, publish/archive transitions and article audit. Its CI passed migration/drift, TypeScript, lint, all 41 tests, production build and the real two-OWNER HTTP workflow smoke test. The current unmerged `feature/article-cms-ui-public-pages` slice adds article list/create/edit/review UI, OWNER category setup, source-reference management, published-only public research list/detail routes, Article JSON-LD and publication-aware sitemap; its full CI including category/source API and public publish/archive visibility tests is pending. Projects/project updates and performance workflows remain pending. Production hosting/persistent disk, off-instance backup scheduling and a provider-level recovery drill remain pending. No PostgreSQL or bot data was imported.
 
-**Next task:** finish and merge the article CMS UI/public route slice after CI verifies authenticated category/source management, article authoring, review actions and publish/archive visibility. Then extend the tested audit/revision/workflow architecture to project and project-update authoring and public routes. Keep performance publishing blocked until exact Decimal storage and methodology are resolved. Separately select single-instance Node.js hosting with persistent EU storage, then schedule off-instance encrypted backups and run a provider-level recovery drill. Complete localization/category translation workflows before enabling Persian article publication. Never expose drafts or unapproved records.
+**Next task:** extend the verified article workflow architecture to project and project-update authoring: validated write contracts, authenticated role/ownership checks, immutable revisions, independent review, publish/archive transitions and append-only audit events. Then add published-only public project list/detail routes and publication-aware metadata/sitemap. Keep performance publishing blocked until exact Decimal storage and methodology are resolved. Separately select single-instance Node.js hosting with persistent EU storage, then schedule off-instance encrypted backups and run a provider-level recovery drill. Complete localization/category translation workflows before enabling Persian publication. Never expose drafts or unapproved records.
 
 ## 10. Protocol for every future AI session
 
