@@ -30,11 +30,11 @@ test("performance decimal migration preserves dependent evidence and stores futu
     const now = "2026-12-04T12:00:00.000Z";
 
     database.prepare(
-      'INSERT INTO "AdminUser" ("id","email","passwordHash","displayName","role","isActive","createdAt","updatedAt") VALUES (?, ?, ?, ?, "OWNER", 1, ?, ?)',
+      'INSERT INTO "AdminUser" ("id","email","passwordHash","displayName","role","isActive","createdAt","updatedAt") VALUES (?, ?, ?, ?, 'OWNER', 1, ?, ?)',
     ).run(adminId, adminId + "@example.test", "hash", "Decimal Test Owner", now, now);
 
     database.prepare(
-      'INSERT INTO "PerformanceRecord" ("id","instrument","direction","timeframe","entry","outcome","openedAt","methodologyVersion","status","createdById","createdAt","updatedAt") VALUES (?, ?, ?, ?, ?, "OPEN", ?, ?, "DRAFT", ?, ?, ?)',
+      'INSERT INTO "PerformanceRecord" ("id","instrument","direction","timeframe","entry","outcome","openedAt","methodologyVersion","status","createdById","createdAt","updatedAt") VALUES (?, ?, ?, ?, ?, 'OPEN', ?, ?, 'DRAFT', ?, ?, ?)',
     ).run(recordId, "BTC/USDT", "LONG", "1h", "12345.6789", now, "draft-v0", adminId, now, now);
 
     database.prepare(
@@ -86,7 +86,7 @@ test("performance decimal migration preserves dependent evidence and stores futu
     const precise = "0.00000000000000000012345678901234567890123456789";
     const preciseRecordId = "performance_exact_" + randomUUID().replaceAll("-", "");
     database.prepare(
-      'INSERT INTO "PerformanceRecord" ("id","instrument","direction","timeframe","entry","exit","outcome","grossReturnPct","netReturnPct","feesPct","openedAt","closedAt","methodologyVersion","status","createdById","createdAt","updatedAt") VALUES (?, ?, ?, ?, ?, NULL, "OPEN", ?, ?, ?, ?, NULL, ?, "DRAFT", ?, ?, ?)',
+      'INSERT INTO "PerformanceRecord" ("id","instrument","direction","timeframe","entry","exit","outcome","grossReturnPct","netReturnPct","feesPct","openedAt","closedAt","methodologyVersion","status","createdById","createdAt","updatedAt") VALUES (?, ?, ?, ?, ?, NULL, 'OPEN', ?, ?, ?, ?, NULL, ?, 'DRAFT', ?, ?, ?)',
     ).run(
       preciseRecordId,
       "ALT/USDT",
