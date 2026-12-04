@@ -410,6 +410,290 @@ try {
     articleAudit.close();
   }
 
+  const anonymousProjects = await fetch(localOrigin + "/api/admin/projects", {
+    headers: requestHeaders(),
+    redirect: "manual",
+  });
+  assert.equal(anonymousProjects.status, 401, "private project APIs must require a session");
+
+  const projectPayload = {
+    locale: "en",
+    slug: "ci-project-workflow-coverage",
+    name: "CI Project Workflow Coverage",
+    summary: "A project profile created by CI to verify trusted review, public disclosure and archival behavior.",
+    thesis: "This research thesis documents the project's stated purpose, evidence requirements, adoption assumptions, and the limitations that could invalidate the analysis.",
+    risks: [
+      "Adoption may remain limited compared with established alternatives.",
+      "Delivery milestones may be delayed or fail to produce verifiable usage.",
+    ],
+    catalysts: ["A documented product release may provide evidence of increased utility."],
+    seoTitle: "CI project workflow verification",
+    seoDescription: "A test-only project used to verify editorial publication controls.",
+    sourceReferenceIds: [],
+  };
+
+  const createProjectResponse = await fetch(localOrigin + "/api/admin/projects", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify(projectPayload),
+  });
+  const createProjectText = await createProjectResponse.text();
+  assert.equal(
+    createProjectResponse.status,
+    201,
+    "OWNER should create project draft: " + createProjectText.slice(0, 1000),
+  );
+  const createdProject = JSON.parse(createProjectText);
+  assert.equal(createdProject.status, "DRAFT");
+  assert.equal(createdProject.author.id, provisionedOwnerId);
+  assert.equal(createdProject.revisions.length, 1);
+
+  const draftProjectPublicResponse = await fetch(localOrigin + "/projects/" + createdProject.slug, {
+    headers: requestHeaders(),
+    redirect: "manual",
+  });
+  assert.equal(draftProjectPublicResponse.status, 404, "draft projects must not be publicly accessible");
+
+  const projectStatusInjection = await fetch(localOrigin + "/api/admin/projects/" + createdProject.id, {
+    method: "PATCH",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({ status: "PUBLISHED" }),
+  });
+  assert.equal(projectStatusInjection.status, 400, "project lifecycle fields must not be client writable");
+
+  const projectUpdatePayload = {
+    projectTranslationId: createdProject.id,
+    title: "CI verified milestone update before project publication",
+    body: {
+      schemaVersion: 1,
+      blocks: [
+        { type: "paragraph", content: [{ type: "text", text: "This update exists to verify review gates and must remain private until its parent project is published." }] },
+      ],
+    },
+  };
+  const createProjectUpdateResponse = await fetch(localOrigin + "/api/admin/project-updates", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify(projectUpdatePayload),
+  });
+  const createProjectUpdateText = await createProjectUpdateResponse.text();
+  assert.equal(
+    createProjectUpdateResponse.status,
+    201,
+    "project author should create update draft: " + createProjectUpdateText.slice(0, 1000),
+  );
+  const createdProjectUpdate = JSON.parse(createProjectUpdateText);
+  assert.equal(createdProjectUpdate.status, "DRAFT");
+  assert.equal(createdProjectUpdate.author.id, provisionedOwnerId);
+  assert.equal(createdProjectUpdate.revisions.length, 1);
+
+  const submitProjectUpdate = await fetch(localOrigin + "/api/admin/project-updates/" + createdProjectUpdate.id + "/submit", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader }),
+  });
+  assert.equal(submitProjectUpdate.status, 200);
+  assert.equal((await submitProjectUpdate.json()).status, "IN_REVIEW");
+
+  const projectUpdateChanges = await fetch(localOrigin + "/api/admin/project-updates/" + createdProjectUpdate.id + "/request-changes", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: reviewerCookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({ reason: "Please add one verifiable milestone and clarify the evidence boundary." }),
+  });
+  assert.equal(projectUpdateChanges.status, 200);
+  assert.equal((await projectUpdateChanges.json()).status, "DRAFT");
+
+  const reviseProjectUpdate = await fetch(localOrigin + "/api/admin/project-updates/" + createdProjectUpdate.id, {
+    method: "PATCH",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({
+      title: "CI verified milestone update with evidence boundary",
+      body: {
+        schemaVersion: 1,
+        blocks: [
+          { type: "paragraph", content: [{ type: "text", text: "The revised update records a specific milestone and clearly states that the evidence is limited to this test environment." }] },
+        ],
+      },
+    }),
+  });
+  assert.equal(reviseProjectUpdate.status, 200);
+  const revisedProjectUpdate = await reviseProjectUpdate.json();
+  assert.equal(revisedProjectUpdate.revisions.length, 2);
+
+  const resubmitProjectUpdate = await fetch(localOrigin + "/api/admin/project-updates/" + createdProjectUpdate.id + "/submit", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader }),
+  });
+  assert.equal(resubmitProjectUpdate.status, 200);
+
+  const selfApproveProjectUpdate = await fetch(localOrigin + "/api/admin/project-updates/" + createdProjectUpdate.id + "/approve", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader }),
+  });
+  assert.equal(selfApproveProjectUpdate.status, 409, "project update authors must not approve their own work");
+
+  const approveProjectUpdate = await fetch(localOrigin + "/api/admin/project-updates/" + createdProjectUpdate.id + "/approve", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: reviewerCookieHeader }),
+  });
+  assert.equal(approveProjectUpdate.status, 200);
+  assert.equal((await approveProjectUpdate.json()).status, "APPROVED");
+
+  const prematurePublishUpdate = await fetch(localOrigin + "/api/admin/project-updates/" + createdProjectUpdate.id + "/publish", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: reviewerCookieHeader }),
+  });
+  assert.equal(prematurePublishUpdate.status, 409, "updates must not publish before their parent project");
+
+  const submitProject = await fetch(localOrigin + "/api/admin/projects/" + createdProject.id + "/submit", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader }),
+  });
+  assert.equal(submitProject.status, 200);
+  assert.equal((await submitProject.json()).status, "IN_REVIEW");
+
+  const projectChanges = await fetch(localOrigin + "/api/admin/projects/" + createdProject.id + "/request-changes", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: reviewerCookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({ reason: "Clarify the main risk and narrow the thesis to the cited evidence." }),
+  });
+  assert.equal(projectChanges.status, 200);
+  assert.equal((await projectChanges.json()).status, "DRAFT");
+
+  const reviseProject = await fetch(localOrigin + "/api/admin/projects/" + createdProject.id, {
+    method: "PATCH",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({
+      thesis: "The revised research thesis documents the project's purpose, evidence requirements, adoption assumptions, and explicit limitations that could invalidate the analysis.",
+      risks: [
+        "Adoption may remain limited compared with established alternatives.",
+        "Delivery milestones may be delayed or fail to produce verifiable usage.",
+        "A regulatory change may materially alter the project's operating environment.",
+      ],
+    }),
+  });
+  assert.equal(reviseProject.status, 200);
+  assert.equal((await reviseProject.json()).revisions.length, 2);
+
+  const resubmitProject = await fetch(localOrigin + "/api/admin/projects/" + createdProject.id + "/submit", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader }),
+  });
+  assert.equal(resubmitProject.status, 200);
+
+  const selfApproveProject = await fetch(localOrigin + "/api/admin/projects/" + createdProject.id + "/approve", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader }),
+  });
+  assert.equal(selfApproveProject.status, 409, "project authors must not approve their own work");
+
+  const approveProjectResponse = await fetch(localOrigin + "/api/admin/projects/" + createdProject.id + "/approve", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: reviewerCookieHeader }),
+  });
+  assert.equal(approveProjectResponse.status, 200);
+  assert.equal((await approveProjectResponse.json()).status, "APPROVED");
+
+  const publishProjectResponse = await fetch(localOrigin + "/api/admin/projects/" + createdProject.id + "/publish", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: reviewerCookieHeader }),
+  });
+  assert.equal(publishProjectResponse.status, 200);
+  assert.equal((await publishProjectResponse.json()).status, "PUBLISHED");
+
+  const publicProjectResponse = await fetch(localOrigin + "/projects/" + createdProject.slug, {
+    headers: requestHeaders(),
+    redirect: "manual",
+  });
+  assert.equal(publicProjectResponse.status, 200, "published project should become publicly available");
+  const publicProjectHtml = await publicProjectResponse.text();
+  assert.match(publicProjectHtml, /CI Project Workflow Coverage/);
+
+  const publishProjectUpdateResponse = await fetch(localOrigin + "/api/admin/project-updates/" + createdProjectUpdate.id + "/publish", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: reviewerCookieHeader }),
+  });
+  assert.equal(publishProjectUpdateResponse.status, 200);
+  assert.equal((await publishProjectUpdateResponse.json()).status, "PUBLISHED");
+
+  const publicProjectWithUpdate = await fetch(localOrigin + "/projects/" + createdProject.slug, {
+    headers: requestHeaders(),
+  });
+  assert.equal(publicProjectWithUpdate.status, 200);
+  const publicProjectWithUpdateHtml = await publicProjectWithUpdate.text();
+  assert.match(publicProjectWithUpdateHtml, /CI verified milestone update with evidence boundary/);
+  assert.match(publicProjectWithUpdateHtml, /revised update records a specific milestone/);
+
+  const archiveProjectUpdateResponse = await fetch(localOrigin + "/api/admin/project-updates/" + createdProjectUpdate.id + "/archive", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: reviewerCookieHeader }),
+  });
+  assert.equal(archiveProjectUpdateResponse.status, 200);
+  assert.equal((await archiveProjectUpdateResponse.json()).status, "ARCHIVED");
+
+  const publicProjectWithoutArchivedUpdate = await fetch(localOrigin + "/projects/" + createdProject.slug, {
+    headers: requestHeaders(),
+  });
+  const publicProjectWithoutArchivedUpdateHtml = await publicProjectWithoutArchivedUpdate.text();
+  assert.equal(publicProjectWithoutArchivedUpdate.status, 200);
+  assert.doesNotMatch(publicProjectWithoutArchivedUpdateHtml, /CI verified milestone update with evidence boundary/);
+
+  const archiveProjectResponse = await fetch(localOrigin + "/api/admin/projects/" + createdProject.id + "/archive", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: reviewerCookieHeader }),
+  });
+  assert.equal(archiveProjectResponse.status, 200);
+  assert.equal((await archiveProjectResponse.json()).status, "ARCHIVED");
+
+  const archivedProjectPublicResponse = await fetch(localOrigin + "/projects/" + createdProject.slug, {
+    headers: requestHeaders(),
+    redirect: "manual",
+  });
+  assert.equal(archivedProjectPublicResponse.status, 404, "archived projects must disappear from public detail routes");
+
+  const projectAudit = openDatabase();
+  try {
+    const projectEvents = projectAudit.prepare(
+      'SELECT "action" FROM "AuditEvent" WHERE "targetType"=? AND "targetId"=?',
+    ).all("ProjectTranslation", createdProject.id).map((event) => event.action);
+    for (const action of [
+      "PROJECT_DRAFT_CREATED",
+      "PROJECT_SUBMITTED_FOR_REVIEW",
+      "PROJECT_CHANGES_REQUESTED",
+      "PROJECT_DRAFT_UPDATED",
+      "PROJECT_APPROVED",
+      "PROJECT_PUBLISHED",
+      "PROJECT_ARCHIVED",
+    ]) {
+      assert.ok(projectEvents.includes(action), "missing project audit event " + action + ": " + JSON.stringify(projectEvents));
+    }
+
+    const updateEvents = projectAudit.prepare(
+      'SELECT "action" FROM "AuditEvent" WHERE "targetType"=? AND "targetId"=?',
+    ).all("ProjectUpdateTranslation", createdProjectUpdate.id).map((event) => event.action);
+    for (const action of [
+      "PROJECT_UPDATE_DRAFT_CREATED",
+      "PROJECT_UPDATE_SUBMITTED_FOR_REVIEW",
+      "PROJECT_UPDATE_CHANGES_REQUESTED",
+      "PROJECT_UPDATE_DRAFT_UPDATED",
+      "PROJECT_UPDATE_APPROVED",
+      "PROJECT_UPDATE_PUBLISHED",
+      "PROJECT_UPDATE_ARCHIVED",
+    ]) {
+      assert.ok(updateEvents.includes(action), "missing project update audit event " + action + ": " + JSON.stringify(updateEvents));
+    }
+
+    assert.equal(
+      projectAudit.prepare('SELECT COUNT(*) AS count FROM "ProjectTranslationRevision" WHERE "translationId"=?').get(createdProject.id).count,
+      2,
+    );
+    assert.equal(
+      projectAudit.prepare('SELECT COUNT(*) AS count FROM "ProjectUpdateTranslationRevision" WHERE "translationId"=?').get(createdProjectUpdate.id).count,
+      2,
+    );
+  } finally {
+    projectAudit.close();
+  }
+
   const reviewerSignOutResponse = await fetch(`${localOrigin}/api/auth/sign-out`, {
     method: "POST",
     headers: requestHeaders({ Cookie: reviewerCookieHeader, "Content-Type": "application/json" }),
@@ -466,7 +750,7 @@ try {
   });
   assert.notEqual(inactiveLogin.status, 200, "inactive admins must not be able to start a new session");
 
-  console.log("Admin/Auth + Article workflow smoke tests passed: secure OWNER login, no public signup, protected APIs, independent review, self-approval denial, reviewer change request, versioned revisions, approval, publication, archive, article audit trail, session revocation and inactive-account denial.");
+  console.log("Admin/Auth + Article + Project workflow smoke tests passed: secure OWNER login, no public signup, role/ownership guards, independent review, reviewer change requests, immutable revisions, publication gating, published-only public pages, archive visibility, append-only audit trails, session revocation and inactive-account denial.");
 } catch (error) {
   throw new Error(
     `Admin auth smoke test failed: ${error instanceof Error ? error.message : String(error)}. Next.js output: ${serverOutput.slice(-6000)}`,
