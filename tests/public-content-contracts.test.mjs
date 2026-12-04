@@ -11,6 +11,8 @@ test("public article list and detail DAL are strictly publication-gated", async 
   assert.ok((dal.match(/publishedAt: \{ not: null \}/g) ?? []).length >= 3);
   assert.ok(dal.includes("richTextDocumentSchema.safeParse(row.body)"));
   assert.ok(dal.includes("export async function getPublishedArticleDetail"));
+  assert.ok(dal.includes("export async function getPublishedProjectDetail"));
+  assert.ok(dal.includes("projectRisksSchema.safeParse(row.risks)"));
   assert.ok(dal.includes("publicContentSlugQuerySchema.parse(input)"));
 });
 
@@ -29,6 +31,9 @@ test("public sitemap uses published article slugs rather than all database recor
   assert.ok(sitemap.includes("getPublishedArticleSummaries"));
   assert.ok(sitemap.includes('new URL(`/research/${article.slug}`, env.APP_URL)'));
   assert.ok(sitemap.includes("article.publishedAt"));
+  assert.ok(sitemap.includes("getPublishedProjectSummaries"));
+  assert.ok(sitemap.includes('new URL(`/projects/${project.slug}`, env.APP_URL)'));
+  assert.ok(sitemap.includes("project.publishedAt"));
   assert.ok(sitemap.includes('export const dynamic = "force-dynamic"'));
 });
 
