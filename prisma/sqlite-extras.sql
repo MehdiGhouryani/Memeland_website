@@ -86,11 +86,11 @@ CREATE TRIGGER "AdminUser_email_update" BEFORE UPDATE OF "email" ON "AdminUser"
 WHEN NEW."email"!=lower(trim(NEW."email")) BEGIN SELECT RAISE(ABORT,'Admin email must be normalized'); END;
 
 CREATE TRIGGER "AdminSession_token_insert" BEFORE INSERT ON "AdminSession"
-WHEN length(NEW."tokenHash")!=64 OR NEW."tokenHash" GLOB '*[^0-9a-f]*'
-BEGIN SELECT RAISE(ABORT,'Invalid session token hash'); END;
-CREATE TRIGGER "AdminSession_token_update" BEFORE UPDATE OF "tokenHash" ON "AdminSession"
-WHEN length(NEW."tokenHash")!=64 OR NEW."tokenHash" GLOB '*[^0-9a-f]*'
-BEGIN SELECT RAISE(ABORT,'Invalid session token hash'); END;
+WHEN length(NEW."token")<32 OR length(NEW."token")>256 OR NEW."token" GLOB '*[^!-~]*'
+BEGIN SELECT RAISE(ABORT,'Invalid session token'); END;
+CREATE TRIGGER "AdminSession_token_update" BEFORE UPDATE OF "token" ON "AdminSession"
+WHEN length(NEW."token")<32 OR length(NEW."token")>256 OR NEW."token" GLOB '*[^!-~]*'
+BEGIN SELECT RAISE(ABORT,'Invalid session token'); END;
 CREATE TRIGGER "AdminSession_dates_insert" BEFORE INSERT ON "AdminSession"
 WHEN NEW."expiresAt"<=NEW."createdAt" OR (NEW."revokedAt" IS NOT NULL AND NEW."revokedAt"<NEW."createdAt")
 BEGIN SELECT RAISE(ABORT,'Invalid session timestamps'); END;
@@ -210,3 +210,29 @@ CREATE TRIGGER "AuditEvent_no_update" BEFORE UPDATE ON "AuditEvent"
 BEGIN SELECT RAISE(ABORT,'Audit events are append-only'); END;
 CREATE TRIGGER "AuditEvent_no_delete" BEFORE DELETE ON "AuditEvent"
 BEGIN SELECT RAISE(ABORT,'Audit events are append-only'); END;
+
+
+-- Session lifecycle audit is enforced by SQLite so bulk deletes and all insert paths are covered.
+CREATE TRIGGER "AdminSession_create_audit"
+AFTER INSERT ON "AdminSession"
+BEGIN
+  INSERT INTO "AuditEvent" (
+    "id", "actorType", "actorAdminId", "action", "targetType", "targetId",
+    "schemaVersion", "occurredAt"
+  ) VALUES (
+    lower(hex(randomblob(16))), 'ADMIN', NEW."adminUserId",
+    'ADMIN_SESSION_CREATED', 'AdminSession', NEW."id", 1, CURRENT_TIMESTAMP
+  );
+END;
+
+CREATE TRIGGER "AdminSession_delete_audit"
+AFTER DELETE ON "AdminSession"
+BEGIN
+  INSERT INTO "AuditEvent" (
+    "id", "actorType", "actorAdminId", "action", "targetType", "targetId",
+    "schemaVersion", "occurredAt"
+  ) VALUES (
+    lower(hex(randomblob(16))), 'ADMIN', OLD."adminUserId",
+    'ADMIN_SESSION_REVOKED', 'AdminSession', OLD."id", 1, CURRENT_TIMESTAMP
+  );
+END;

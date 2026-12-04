@@ -37,8 +37,8 @@ test("OWNER has the complete configured permission set", async () => {
       for (const action of policy.ADMIN_ACTIONS) {
         const ownerHasPermission = policy.hasAdminPermission("OWNER", resource, action);
         const permitted = {
-          articles: ["readPrivate", "create", "update", "submitForReview", "approve", "publish", "archive"],
-          projects: ["readPrivate", "create", "update", "submitForReview", "approve", "publish", "archive"],
+          articles: ["readPrivate", "create", "update", "submitForReview", "requestChanges", "approve", "publish", "archive"],
+          projects: ["readPrivate", "create", "update", "submitForReview", "requestChanges", "approve", "publish", "archive"],
           performance: ["readPrivate", "create", "update", "submitForReview", "approve", "publish", "revoke"],
           admins: ["create", "read", "updateRole", "deactivate", "listSessions", "revokeSessions"],
           audit: ["read"],
@@ -63,7 +63,7 @@ test("EDITOR can draft and submit editorial content but cannot approve, publish 
       for (const action of ["readPrivate", "create", "update", "submitForReview"]) {
         assert.equal(policy.hasAdminPermission("EDITOR", resource, action), true);
       }
-      for (const action of ["approve", "publish", "archive", "revoke"]) {
+      for (const action of ["requestChanges", "approve", "publish", "archive", "revoke"]) {
         assert.equal(policy.hasAdminPermission("EDITOR", resource, action), false);
       }
     }
@@ -85,7 +85,7 @@ test("ANALYST can prepare research and performance records but cannot approve or
       for (const action of ["readPrivate", "create", "update", "submitForReview"]) {
         assert.equal(policy.hasAdminPermission("ANALYST", resource, action), true);
       }
-      for (const action of ["approve", "publish", "archive", "revoke"]) {
+      for (const action of ["requestChanges", "approve", "publish", "archive", "revoke"]) {
         assert.equal(policy.hasAdminPermission("ANALYST", resource, action), false);
       }
     }

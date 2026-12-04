@@ -45,7 +45,20 @@ npm run auth:cli -- create-admin --email owner@example.com --name "MEMELAND Owne
 
 The CLI prompts for the password; do not put it in shell history or CI logs. Replace the example email with a verified address you control. Run this once for the first owner; do not use `--force` or `--yes` as a routine shortcut. The Better Auth admin plugin is restricted to OWNER accounts and public registration remains disabled.
 
-The current admin page is only the secure workspace shell. CMS write, review, approval, role-management screens and public publishing flows are not enabled yet. Do not treat the presence of a sign-in page as completion of the CMS.
+The admin workspace shell is available at `/admin`. The first protected article workflow API is being added incrementally; it is not a full CMS UI yet.
+
+Article endpoints (authenticated, server-enforced role and ownership checks):
+- `GET /api/admin/articles` — paginated private article summaries. Non-OWNER users see only their own content.
+- `POST /api/admin/articles` — create a DRAFT with V1 Rich Text and optional existing source references.
+- `GET /api/admin/articles/:translationId` — load one private article, sources and revision metadata.
+- `PATCH /api/admin/articles/:translationId` — update only DRAFT fields; the server creates an immutable revision.
+- `POST /api/admin/articles/:translationId/submit` — submit a draft for review.
+- `POST /api/admin/articles/:translationId/request-changes` — OWNER returns an in-review article to DRAFT with a required reason.
+- `POST /api/admin/articles/:translationId/approve` — OWNER approval; authors cannot approve their own articles.
+- `POST /api/admin/articles/:translationId/publish` — OWNER publishes only independently reviewed, approved content.
+- `POST /api/admin/articles/:translationId/archive` — OWNER archives a published article.
+
+Workflow status, author/reviewer/publisher identity, and revision history are never accepted from client payloads. These endpoints do not yet provide an authoring UI or public article detail pages; public routes continue to expose only content selected by the published-only DAL.
 
 The sign-in rate limiter uses client IP information. Before production, configure the trusted reverse proxy to overwrite forwarded-IP headers and do not accept client-supplied forwarding headers directly. The deployment must also use HTTPS and a single Node.js instance with persistent SQLite storage.
 

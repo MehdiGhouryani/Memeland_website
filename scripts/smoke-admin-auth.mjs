@@ -11,10 +11,13 @@ const localOrigin = `http://127.0.0.1:${port}`;
 const adminEmail = "ci-owner@memeland.test";
 const adminName = "CI Test Owner";
 const adminPassword = `${randomBytes(32).toString("base64url")}A1!`;
+const reviewerEmail = "ci-reviewer@memeland.test";
+const reviewerName = "CI Independent Reviewer";
+const reviewerPassword = `${randomBytes(32).toString("base64url")}B2!`;
 const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
 const nextCommand = resolve("node_modules/next/dist/bin/next");
 
-function runOwnerProvisioning() {
+function runAdminProvisioning(email, name, role, password) {
   const result = spawnSync(
     npmCommand,
     [
@@ -23,13 +26,13 @@ function runOwnerProvisioning() {
       "--",
       "create-admin",
       "--email",
-      adminEmail,
+      email,
       "--name",
-      adminName,
+      name,
       "--role",
-      "OWNER",
+      role,
       "--password",
-      adminPassword,
+      password,
       "--yes",
     ],
     {
@@ -42,7 +45,7 @@ function runOwnerProvisioning() {
 
   if (result.error || result.status !== 0) {
     throw new Error(
-      `Better Auth OWNER provisioning failed. ${result.stderr || result.stdout || result.error?.message || "Unknown error"}`,
+      `Better Auth ${role} provisioning failed. ${result.stderr || result.stdout || result.error?.message || "Unknown error"}`,
     );
   }
 }
@@ -96,7 +99,7 @@ function openDatabase() {
   return new Database(databasePath, { timeout: 5000 });
 }
 
-runOwnerProvisioning();
+runAdminProvisioning(adminEmail, adminName, "OWNER", adminPassword);
 
 const child = spawn(
   process.execPath,
@@ -168,6 +171,22 @@ try {
   const cookieHeader = cookies.map((cookie) => cookie.split(";")[0]).join("; ");
   assert.ok(cookieHeader.length > 0);
 
+  runAdminProvisioning(reviewerEmail, reviewerName, "OWNER", reviewerPassword);
+  const reviewerSignInResponse = await fetch(`${localOrigin}/api/auth/sign-in/email`, {
+    method: "POST",
+    headers: requestHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({
+      email: reviewerEmail,
+      password: reviewerPassword,
+      callbackURL: "/admin",
+    }),
+    redirect: "manual",
+  });
+  assert.equal(reviewerSignInResponse.status, 200, "independent OWNER account must sign in");
+  const reviewerCookies = reviewerSignInResponse.headers.getSetCookie();
+  assert.ok(reviewerCookies.length > 0);
+  const reviewerCookieHeader = reviewerCookies.map((cookie) => cookie.split(";")[0]).join("; ");
+
   const authenticatedAdminPage = await fetch(`${localOrigin}/admin`, {
     headers: requestHeaders({ Cookie: cookieHeader }),
     redirect: "manual",
@@ -178,11 +197,15 @@ try {
   assert.match(adminHtml, /CI Test Owner/);
 
   const database = openDatabase();
+  let provisionedOwnerId = "";
+  let articleCategoryId = "";
+  let articleSourceId = "";
   try {
     const owner = database.prepare(
       'SELECT "id", "role", "isActive", "passwordHash" FROM "AdminUser" WHERE "email"=?',
     ).get(adminEmail);
     assert.ok(owner, "provisioned OWNER row was not found");
+    provisionedOwnerId = owner.id;
     assert.equal(owner.role, "OWNER");
     assert.equal(owner.isActive, 1);
     assert.equal(owner.passwordHash, null, "Better Auth credential hashes must not be stored in the legacy passwordHash field");
@@ -200,51 +223,235 @@ try {
     assert.ok(session.token.length >= 32, "persisted session token is shorter than 32 characters");
     const lifetime = new Date(session.expiresAt).getTime() - new Date(session.createdAt).getTime();
     assert.ok(Math.abs(lifetime - 8 * 60 * 60 * 1000) < 5000, `expected eight-hour session; actual lifetime was ${lifetime}ms`);
+
+    articleCategoryId = `category_${randomBytes(12).toString("hex")}`;
+    articleSourceId = `source_${randomBytes(12).toString("hex")}`;
+    const now = new Date().toISOString();
+    database.prepare(`INSERT INTO "ArticleCategory" ("id","key","createdAt","updatedAt") VALUES (?,?,?,?)`)
+      .run(articleCategoryId, `ci-category-${randomBytes(5).toString("hex")}`, now, now);
+    database.prepare(`INSERT INTO "ArticleCategoryTranslation"
+      ("id","categoryId","locale","label","slug","createdAt","updatedAt")
+      VALUES (?,?,?,?,?,?,?)`).run(
+        `category_translation_${randomBytes(8).toString("hex")}`,
+        articleCategoryId,
+        "en",
+        "Research",
+        "research",
+        now,
+        now,
+      );
+    database.prepare(`INSERT INTO "SourceReference"
+      ("id","canonicalUrl","title","publisher","retrievedAt","createdAt","updatedAt","addedById")
+      VALUES (?,?,?,?,?,?,?,?)`).run(
+        articleSourceId,
+        `https://research.example.org/${randomBytes(6).toString("hex")}`,
+        "Independent primary source",
+        "Research Institute",
+        now,
+        now,
+        now,
+        owner.id,
+      );
     database.close();
 
-    const signOutResponse = await fetch(`${localOrigin}/api/auth/sign-out`, {
-      method: "POST",
-      headers: requestHeaders({
-        Cookie: cookieHeader,
-        "Content-Type": "application/json",
-      }),
-      body: "{}",
-      redirect: "manual",
-    });
-    assert.equal(signOutResponse.status, 200);
-
-    const staleAdminPage = await fetch(`${localOrigin}/admin`, {
-      headers: requestHeaders({ Cookie: cookieHeader }),
-      redirect: "manual",
-    });
-    assert.equal(staleAdminPage.status, 307);
-
-    const afterLogout = openDatabase();
-    try {
-      assert.equal(
-        afterLogout.prepare('SELECT COUNT(*) AS count FROM "AdminSession" WHERE "adminUserId"=?').get(owner.id).count,
-        0,
-      );
-      const auditEvents = afterLogout.prepare(
-        'SELECT "action", "targetType", "targetId" FROM "AuditEvent" WHERE "actorAdminId"=? ORDER BY "occurredAt" ASC',
-      ).all(owner.id);
-      const createdEvents = auditEvents.filter((event) => event.action === "ADMIN_SESSION_CREATED");
-      const revokedEvents = auditEvents.filter((event) => event.action === "ADMIN_SESSION_REVOKED");
-      assert.ok(
-        createdEvents.length >= 1,
-        `expected ADMIN_SESSION_CREATED audit event; observed: ${JSON.stringify(auditEvents)}`,
-      );
-      assert.ok(
-        revokedEvents.length >= 1,
-        `expected ADMIN_SESSION_REVOKED audit event; observed: ${JSON.stringify(auditEvents)}`,
-      );
-      afterLogout.prepare('UPDATE "AdminUser" SET "isActive"=0 WHERE "id"=?').run(owner.id);
-    } finally {
-      afterLogout.close();
-    }
   } catch (error) {
     if (database.open) database.close();
     throw error;
+  }
+
+  const anonymousArticleList = await fetch(`${localOrigin}/api/admin/articles`, {
+    headers: requestHeaders(),
+    redirect: "manual",
+  });
+  assert.equal(anonymousArticleList.status, 401, "private article APIs must require a session");
+
+  const draftPayload = {
+    locale: "en",
+    slug: "ci-evidence-led-research-note",
+    categoryId: articleCategoryId,
+    title: "A carefully sourced digital asset research note",
+    excerpt: "An evidence-led summary that identifies its scope, sources, uncertainty and material limitations.",
+    body: {
+      schemaVersion: 1,
+      blocks: [
+        { type: "heading", level: 2, content: [{ type: "text", text: "Research context", marks: ["bold"] }] },
+        { type: "paragraph", content: [{ type: "text", text: "Claims are limited to the evidence supplied with this draft." }] },
+      ],
+    },
+    seoTitle: "Evidence-led digital asset research",
+    seoDescription: "A source-backed research note with transparent scope and limitations.",
+    sourceReferenceIds: [articleSourceId],
+  };
+
+  const createDraftResponse = await fetch(`${localOrigin}/api/admin/articles`, {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify(draftPayload),
+    redirect: "manual",
+  });
+  assert.equal(
+    createDraftResponse.status,
+    201,
+    `OWNER should create article draft: ${(await createDraftResponse.text()).slice(0, 1000)}`,
+  );
+  const createdDraft = await createDraftResponse.json();
+  assert.equal(createdDraft.status, "DRAFT");
+  assert.equal(createdDraft.author.id, provisionedOwnerId);
+  assert.equal(createdDraft.revisions.length, 1);
+  assert.equal(createdDraft.sources.length, 1);
+
+  const injectedStatusResponse = await fetch(`${localOrigin}/api/admin/articles/${createdDraft.id}`, {
+    method: "PATCH",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({ status: "PUBLISHED" }),
+  });
+  assert.equal(injectedStatusResponse.status, 400, "clients must not set workflow status directly");
+
+  const submitResponse = await fetch(`${localOrigin}/api/admin/articles/${createdDraft.id}/submit`, {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader }),
+  });
+  assert.equal(submitResponse.status, 200);
+  assert.equal((await submitResponse.json()).status, "IN_REVIEW");
+
+  const blockedSelfApproval = await fetch(`${localOrigin}/api/admin/articles/${createdDraft.id}/approve`, {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader }),
+  });
+  assert.equal(blockedSelfApproval.status, 409, "authors must not approve their own articles");
+
+  const blockedReviewEdit = await fetch(`${localOrigin}/api/admin/articles/${createdDraft.id}`, {
+    method: "PATCH",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({ title: "Attempt to edit content while review is pending" }),
+  });
+  assert.equal(blockedReviewEdit.status, 409, "in-review articles must be locked for editing");
+
+  const changeRequestResponse = await fetch(`${localOrigin}/api/admin/articles/${createdDraft.id}/request-changes`, {
+    method: "POST",
+    headers: requestHeaders({ Cookie: reviewerCookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({ reason: "Please substantiate the main market claim with another primary source." }),
+  });
+  assert.equal(changeRequestResponse.status, 200);
+  const returnedDraft = await changeRequestResponse.json();
+  assert.equal(returnedDraft.status, "DRAFT");
+  assert.equal(returnedDraft.reviewer, null);
+  assert.equal(returnedDraft.submittedAt, null);
+
+  const updateDraftResponse = await fetch(`${localOrigin}/api/admin/articles/${createdDraft.id}`, {
+    method: "PATCH",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({
+      title: "A carefully sourced and independently reviewed digital asset note",
+      body: {
+        schemaVersion: 1,
+        blocks: [
+          { type: "heading", level: 2, content: [{ type: "text", text: "Updated research context", marks: ["bold"] }] },
+          { type: "paragraph", content: [{ type: "text", text: "The updated draft responds to reviewer feedback and retains source provenance." }] },
+        ],
+      },
+    }),
+  });
+  assert.equal(updateDraftResponse.status, 200);
+  const updatedDraft = await updateDraftResponse.json();
+  assert.equal(updatedDraft.status, "DRAFT");
+  assert.equal(updatedDraft.revisions.length, 2);
+
+  const resubmitResponse = await fetch(`${localOrigin}/api/admin/articles/${createdDraft.id}/submit`, {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader }),
+  });
+  assert.equal(resubmitResponse.status, 200);
+
+  const approveResponse = await fetch(`${localOrigin}/api/admin/articles/${createdDraft.id}/approve`, {
+    method: "POST",
+    headers: requestHeaders({ Cookie: reviewerCookieHeader }),
+  });
+  assert.equal(approveResponse.status, 200);
+  assert.equal((await approveResponse.json()).status, "APPROVED");
+
+  const publishResponse = await fetch(`${localOrigin}/api/admin/articles/${createdDraft.id}/publish`, {
+    method: "POST",
+    headers: requestHeaders({ Cookie: reviewerCookieHeader }),
+  });
+  assert.equal(publishResponse.status, 200);
+  assert.equal((await publishResponse.json()).status, "PUBLISHED");
+
+  const archiveResponse = await fetch(`${localOrigin}/api/admin/articles/${createdDraft.id}/archive`, {
+    method: "POST",
+    headers: requestHeaders({ Cookie: reviewerCookieHeader }),
+  });
+  assert.equal(archiveResponse.status, 200);
+  assert.equal((await archiveResponse.json()).status, "ARCHIVED");
+
+  const articleAudit = openDatabase();
+  try {
+    const events = articleAudit.prepare(
+      'SELECT "action" FROM "AuditEvent" WHERE "targetType"=? AND "targetId"=?',
+    ).all("ArticleTranslation", createdDraft.id).map((event) => event.action);
+    for (const action of [
+      "ARTICLE_DRAFT_CREATED",
+      "ARTICLE_SUBMITTED_FOR_REVIEW",
+      "ARTICLE_CHANGES_REQUESTED",
+      "ARTICLE_DRAFT_UPDATED",
+      "ARTICLE_APPROVED",
+      "ARTICLE_PUBLISHED",
+      "ARTICLE_ARCHIVED",
+    ]) {
+      assert.ok(events.includes(action), `missing audit event ${action}: ${JSON.stringify(events)}`);
+    }
+    assert.equal(
+      articleAudit.prepare('SELECT COUNT(*) AS count FROM "ArticleTranslationRevision" WHERE "translationId"=?')
+        .get(createdDraft.id).count,
+      2,
+    );
+  } finally {
+    articleAudit.close();
+  }
+
+  const reviewerSignOutResponse = await fetch(`${localOrigin}/api/auth/sign-out`, {
+    method: "POST",
+    headers: requestHeaders({ Cookie: reviewerCookieHeader, "Content-Type": "application/json" }),
+    body: "{}",
+  });
+  assert.equal(reviewerSignOutResponse.status, 200);
+
+  const signOutResponse = await fetch(`${localOrigin}/api/auth/sign-out`, {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: "{}",
+    redirect: "manual",
+  });
+  assert.equal(signOutResponse.status, 200);
+
+  const staleAdminPage = await fetch(`${localOrigin}/admin`, {
+    headers: requestHeaders({ Cookie: cookieHeader }),
+    redirect: "manual",
+  });
+  assert.equal(staleAdminPage.status, 307);
+
+  const afterLogout = openDatabase();
+  try {
+    assert.equal(
+      afterLogout.prepare('SELECT COUNT(*) AS count FROM "AdminSession" WHERE "adminUserId"=?').get(provisionedOwnerId).count,
+      0,
+    );
+    const auditEvents = afterLogout.prepare(
+      'SELECT "action", "targetType", "targetId" FROM "AuditEvent" WHERE "actorAdminId"=? ORDER BY "occurredAt" ASC',
+    ).all(provisionedOwnerId);
+    const createdEvents = auditEvents.filter((event) => event.action === "ADMIN_SESSION_CREATED");
+    const revokedEvents = auditEvents.filter((event) => event.action === "ADMIN_SESSION_REVOKED");
+    assert.ok(
+      createdEvents.length >= 1,
+      `expected ADMIN_SESSION_CREATED audit event; observed: ${JSON.stringify(auditEvents)}`,
+    );
+    assert.ok(
+      revokedEvents.length >= 1,
+      `expected ADMIN_SESSION_REVOKED audit event; observed: ${JSON.stringify(auditEvents)}`,
+    );
+    afterLogout.prepare('UPDATE "AdminUser" SET "isActive"=0 WHERE "id"=?').run(provisionedOwnerId);
+  } finally {
+    afterLogout.close();
   }
 
   const inactiveLogin = await fetch(`${localOrigin}/api/auth/sign-in/email`, {
@@ -258,7 +465,7 @@ try {
   });
   assert.notEqual(inactiveLogin.status, 200, "inactive admins must not be able to start a new session");
 
-  console.log("Admin auth smoke tests passed: anonymous redirect, no public signup, OWNER login, secure 8-hour cookie, protected workspace, sign-out/revocation, audit events and inactive-account denial.");
+  console.log("Admin/Auth + Article workflow smoke tests passed: secure OWNER login, no public signup, protected APIs, independent review, self-approval denial, reviewer change request, versioned revisions, approval, publication, archive, article audit trail, session revocation and inactive-account denial.");
 } catch (error) {
   throw new Error(
     `Admin auth smoke test failed: ${error instanceof Error ? error.message : String(error)}. Next.js output: ${serverOutput.slice(-6000)}`,

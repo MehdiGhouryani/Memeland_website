@@ -211,3 +211,57 @@ export const richTextDocumentSchema = z.preprocess((value, context) => {
 export type RichTextDocument = z.infer<typeof richTextDocumentSchema>;
 export type RichTextBlock = z.infer<typeof richTextBlockSchema>;
 export type RichTextInlineNode = z.infer<typeof richTextInlineNodeSchema>;
+
+
+export const articleDraftCreateSchema = z
+  .object({
+    locale: contentLocaleSchema,
+    slug: contentSlugSchema,
+    categoryId: z.string().trim().min(1).max(128),
+    title: z.string().trim().min(8).max(180),
+    excerpt: z.string().trim().min(20).max(500),
+    body: richTextDocumentSchema,
+    seoTitle: z.string().trim().min(1).max(70).nullable().optional(),
+    seoDescription: z.string().trim().min(1).max(160).nullable().optional(),
+    sourceReferenceIds: z.array(z.string().trim().min(1).max(128)).max(20).default([]),
+  })
+  .strict()
+  .refine(
+    (value) => new Set(value.sourceReferenceIds).size === value.sourceReferenceIds.length,
+    "Source references must be unique.",
+  );
+
+export const articleDraftUpdateSchema = z
+  .object({
+    slug: contentSlugSchema.optional(),
+    categoryId: z.string().trim().min(1).max(128).optional(),
+    title: z.string().trim().min(8).max(180).optional(),
+    excerpt: z.string().trim().min(20).max(500).optional(),
+    body: richTextDocumentSchema.optional(),
+    seoTitle: z.string().trim().min(1).max(70).nullable().optional(),
+    seoDescription: z.string().trim().min(1).max(160).nullable().optional(),
+    sourceReferenceIds: z.array(z.string().trim().min(1).max(128)).max(20).optional(),
+  })
+  .strict()
+  .refine((value) => Object.keys(value).length > 0, "Provide at least one field to update.")
+  .refine(
+    (value) =>
+      value.sourceReferenceIds === undefined ||
+      new Set(value.sourceReferenceIds).size === value.sourceReferenceIds.length,
+    "Source references must be unique.",
+  );
+
+export const articleReviewReasonSchema = z
+  .object({
+    reason: z.string().trim().min(10).max(500),
+  })
+  .strict();
+
+export const adminArticleListQuerySchema = z
+  .object({
+    locale: contentLocaleSchema.optional(),
+    status: z.enum(["DRAFT", "IN_REVIEW", "APPROVED", "PUBLISHED", "ARCHIVED"]).optional(),
+    page: z.coerce.number().int().min(1).max(10_000).default(1),
+    pageSize: z.coerce.number().int().min(1).max(50).default(20),
+  })
+  .strict();

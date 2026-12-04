@@ -18,6 +18,7 @@ export const ADMIN_ACTIONS = [
   "create",
   "update",
   "submitForReview",
+  "requestChanges",
   "approve",
   "publish",
   "archive",
@@ -35,10 +36,10 @@ type RolePolicy = Partial<Record<AdminResource, readonly AdminAction[]>>;
 
 const ownerPermissions = Object.freeze({
   articles: Object.freeze([
-    "readPrivate", "create", "update", "submitForReview", "approve", "publish", "archive",
+    "readPrivate", "create", "update", "submitForReview", "requestChanges", "approve", "publish", "archive",
   ]),
   projects: Object.freeze([
-    "readPrivate", "create", "update", "submitForReview", "approve", "publish", "archive",
+    "readPrivate", "create", "update", "submitForReview", "requestChanges", "approve", "publish", "archive",
   ]),
   performance: Object.freeze([
     "readPrivate", "create", "update", "submitForReview", "approve", "publish", "revoke",
