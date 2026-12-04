@@ -1,0 +1,153 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/json-ld";
+import { PageFrame } from "@/components/page-frame";
+import { env } from "@/lib/env";
+import { createPageMetadata } from "@/lib/metadata";
+import { getPublishedProjectDetail } from "@/modules/content/public-dal";
+import { RichTextRenderer } from "@/modules/content/rich-text-renderer";
+
+export const dynamic = "force-dynamic";
+
+type PageProps = {
+  params: Promise<{ slug: string }>;
+};
+
+async function loadProject(slug: string) {
+  return getPublishedProjectDetail({ locale: "en", slug });
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const project = await loadProject(slug);
+
+  if (!project) {
+    return {
+      title: "Project not found | MEMELAND",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  return createPageMetadata({
+    title: project.seoTitle ?? project.name,
+    description: project.seoDescription ?? project.summary,
+    path: \`/projects/\${project.slug}\`,
+    indexable: true,
+  });
+}
+
+export default async function ProjectDetailPage({ params }: PageProps) {
+  const { slug } = await params;
+  const project = await loadProject(slug);
+  if (!project) notFound();
+
+  const canonicalUrl = new URL(\`/projects/\${project.slug}\`, env.APP_URL).toString();
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Report",
+    "@id": \`\${canonicalUrl}#report\`,
+    headline: project.name,
+    description: project.seoDescription ?? project.summary,
+    datePublished: project.publishedAt,
+    dateModified: project.publishedAt,
+    mainEntityOfPage: canonicalUrl,
+    author: { "@type": "Person", name: project.author.displayName },
+    publisher: { "@type": "Organization", name: "MEMELAND", url: env.APP_URL },
+    inLanguage: "en",
+    citation: project.sources.map((source) => ({
+      "@type": "CreativeWork",
+      name: source.title,
+      url: source.canonicalUrl,
+    })),
+  };
+
+  return (
+    <>
+      <JsonLd data={structuredData} />
+      <PageFrame eyebrow="PROJECT INTELLIGENCE" title={project.name} description={project.summary}>
+        <article className="mx-auto max-w-4xl">
+          <div className="mb-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-[var(--line)] py-5 text-xs text-[var(--muted)]">
+            <time dateTime={project.publishedAt}>
+              Published {new Intl.DateTimeFormat("en", { dateStyle: "long" }).format(new Date(project.publishedAt))}
+            </time>
+            <span>Research by {project.author.displayName}</span>
+            <span>{project.sources.length} cited sources</span>
+          </div>
+
+          <section>
+            <p className="eyebrow mb-4">RESEARCH THESIS</p>
+            <p className="text-base leading-8 text-[var(--text)] whitespace-pre-wrap">{project.thesis}</p>
+          </section>
+
+          <div className="mt-14 grid gap-5 md:grid-cols-2">
+            <section className="panel p-7">
+              <p className="eyebrow">MATERIAL RISKS</p>
+              <h2 className="mt-4 text-xl">What could go wrong</h2>
+              <ul className="muted mt-5 list-disc space-y-3 pl-5 text-sm leading-7">
+                {project.risks.map((risk, index) => <li key={index}>{risk}</li>)}
+              </ul>
+            </section>
+            <section className="panel p-7">
+              <p className="eyebrow">POTENTIAL CATALYSTS</p>
+              <h2 className="mt-4 text-xl">What may change the thesis</h2>
+              {project.catalysts.length > 0 ? (
+                <ul className="muted mt-5 list-disc space-y-3 pl-5 text-sm leading-7">
+                  {project.catalysts.map((catalyst, index) => <li key={index}>{catalyst}</li>)}
+                </ul>
+              ) : (
+                <p className="muted mt-5 text-sm leading-7">No catalysts have been verified for publication.</p>
+              )}
+            </section>
+          </div>
+
+          {project.updates.length > 0 ? (
+            <section className="mt-16 border-t border-[var(--line)] pt-10">
+              <p className="eyebrow mb-3">RESEARCH HISTORY</p>
+              <h2 className="section-title text-3xl">Project updates</h2>
+              <div className="mt-8 space-y-8">
+                {project.updates.map((update, index) => (
+                  <section key={\`\${update.publishedAt}-\${index}\`} className="border-l border-[var(--accent)]/40 pl-6">
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--muted)]">
+                      <time dateTime={update.publishedAt}>
+                        {new Intl.DateTimeFormat("en", { dateStyle: "long" }).format(new Date(update.publishedAt))}
+                      </time>
+                      <span>By {update.author.displayName}</span>
+                    </div>
+                    <h3 className="mt-3 text-xl">{update.title}</h3>
+                    <RichTextRenderer document={update.body} className="article-copy mt-5 space-y-5 text-sm leading-7 text-[var(--text)]" />
+                  </section>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {project.sources.length > 0 ? (
+            <section className="mt-16 border-t border-[var(--line)] pt-8">
+              <h2 className="section-title text-2xl">Sources and further reading</h2>
+              <ol className="mt-6 space-y-4">
+                {project.sources.map((source, index) => (
+                  <li key={source.canonicalUrl} className="flex gap-4 text-sm">
+                    <span className="muted">{index + 1}.</span>
+                    <div className="min-w-0">
+                      <a href={source.canonicalUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-[var(--accent)] hover:underline">
+                        {source.title}
+                      </a>
+                      {source.publisher ? <p className="muted mt-1 text-xs">{source.publisher}</p> : null}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
+
+          <aside className="panel mt-16 p-6">
+            <p className="eyebrow">RESEARCH DISCLAIMER</p>
+            <p className="muted mt-3 text-xs leading-6">
+              This material is provided for informational and educational purposes only. It is not investment advice, an offer, or a recommendation to buy or sell any asset. Digital assets involve substantial risk; verify primary sources and consider the stated limitations independently.
+            </p>
+          </aside>
+        </article>
+      </PageFrame>
+    </>
+  );
+}
