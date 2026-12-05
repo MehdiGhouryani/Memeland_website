@@ -23,8 +23,8 @@ const focusAreas = [
     eyebrow: "SETUPS",
     title: "Calls & analysis",
     description: "A ticker is not a trade plan. MEMELAND's approach separates the idea from the setup: timing, entry logic, targets, invalidation and ongoing context.",
-    href: "/about",
-    link: "HOW WE APPROACH THE MARKET",
+    href: "/calls",
+    link: "EXPLORE CALLS & SETUPS",
   },
   {
     icon: "🧪",
