@@ -129,11 +129,7 @@ WHEN NEW."setupNumber"<=0
  OR (NEW."status" IN ('IN_REVIEW','APPROVED','PUBLISHED') AND NEW."submittedAt" IS NULL)
  OR (NEW."status" IN ('APPROVED','PUBLISHED') AND (NEW."reviewerId" IS NULL OR NEW."approvedAt" IS NULL))
  OR (NEW."status"='PUBLISHED' AND (NEW."publisherId" IS NULL OR NEW."publishedAt" IS NULL OR NEW."issuedAt" IS NULL))
- OR (NEW."status"='PUBLISHED' AND (
-      NEW."authorId"=NEW."reviewerId"
-      OR NEW."authorId"=NEW."publisherId"
-      OR NEW."reviewerId"=NEW."publisherId"
- ))
+ OR (NEW."status"='PUBLISHED' AND NEW."authorId"=NEW."reviewerId")
 BEGIN SELECT RAISE(ABORT,'Invalid Call identity, terms or lifecycle'); END;
 
 CREATE TRIGGER "OpportunityCall_status_transition"
