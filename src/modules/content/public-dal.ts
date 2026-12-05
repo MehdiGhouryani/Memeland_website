@@ -56,10 +56,21 @@ export type PublicContentPage<T> = {
 };
 
 export type PublicProjectUpdate = {
+  id: string;
   title: string;
   body: RichTextDocument;
   publishedAt: string;
   author: { displayName: string };
+};
+
+export type PublicProjectUpdateSummary = PublicProjectUpdate & {
+  project: {
+    slug: string;
+    name: string;
+    opportunityType: OpportunityType;
+    symbol: string | null;
+    chainId: string | null;
+  };
 };
 
 export type PublicProjectDetail = PublicProjectSummary & {
@@ -434,6 +445,7 @@ const loadPublishedProjectDetail = cache(
                 translations: {
                   where: { locale, status: "PUBLISHED", publishedAt: { not: null } },
                   select: {
+                    id: true,
                     title: true,
                     body: true,
                     publishedAt: true,
@@ -468,6 +480,7 @@ const loadPublishedProjectDetail = cache(
         const body = richTextDocumentSchema.safeParse(translation.body);
         if (!body.success) return [];
         return [{
+          id: translation.id,
           title: translation.title,
           body: body.data,
           publishedAt: translation.publishedAt.toISOString(),
@@ -501,4 +514,96 @@ export async function getPublishedProjectDetail(
 ): Promise<PublicProjectDetail | null> {
   const query = publicContentSlugQuerySchema.parse(input);
   return loadPublishedProjectDetail(query.locale, query.slug);
+}
+
+
+const loadPublishedProjectUpdateSummaries = cache(
+  async (
+    locale: SupportedLocale,
+    page: number,
+    pageSize: number,
+  ): Promise<PublicContentPage<PublicProjectUpdateSummary>> => {
+    const prisma = await prepareDatabase();
+    const rows = await prisma.projectUpdateTranslation.findMany({
+      where: {
+        locale,
+        status: "PUBLISHED",
+        publishedAt: { not: null },
+        projectUpdate: {
+          is: {
+            project: {
+              is: {
+                status: { not: "ARCHIVED" },
+                translations: {
+                  some: { locale, status: "PUBLISHED", publishedAt: { not: null } },
+                },
+              },
+            },
+          },
+        },
+      },
+      select: {
+        id: true,
+        title: true,
+        body: true,
+        publishedAt: true,
+        author: { select: { displayName: true } },
+        projectUpdate: {
+          select: {
+            project: {
+              select: {
+                opportunityType: true,
+                symbol: true,
+                chainId: true,
+                translations: {
+                  where: { locale, status: "PUBLISHED", publishedAt: { not: null } },
+                  select: { slug: true, name: true },
+                  take: 1,
+                },
+              },
+            },
+          },
+        },
+      },
+      orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+      skip: (page - 1) * pageSize,
+      take: pageSize + 1,
+    });
+
+    const hasMore = rows.length > pageSize;
+    const items = rows.slice(0, pageSize).flatMap((row) => {
+      if (!row.publishedAt) return [];
+      const body = richTextDocumentSchema.safeParse(row.body);
+      const projectTranslation = row.projectUpdate.project.translations[0] ?? null;
+      if (!body.success || !projectTranslation) return [];
+
+      return [{
+        id: row.id,
+        title: row.title,
+        body: body.data,
+        publishedAt: row.publishedAt.toISOString(),
+        author: row.author,
+        project: {
+          slug: projectTranslation.slug,
+          name: projectTranslation.name,
+          opportunityType: row.projectUpdate.project.opportunityType as OpportunityType,
+          symbol: row.projectUpdate.project.symbol,
+          chainId: row.projectUpdate.project.chainId,
+        },
+      }];
+    });
+
+    return { items, page, pageSize, hasMore };
+  },
+);
+
+export async function getPublishedProjectUpdateSummaries(
+  input: unknown = {},
+): Promise<PublicContentPage<PublicProjectUpdateSummary>> {
+  const query = publicContentListQuerySchema.parse(input);
+  return loadPublishedProjectUpdateSummaries(
+    query.locale,
+    query.page,
+    query.pageSize,
+  );
 }
