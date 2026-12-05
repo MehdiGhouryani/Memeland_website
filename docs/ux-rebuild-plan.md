@@ -64,39 +64,41 @@ Keep existing stable URLs and domain meaning. Improve their navigation and prese
 **Acceptance:** the plan identifies reusable patterns without transferring the competitor's brand or inventing membership functionality.
 
 ### Phase 1 — MEMELAND design system and public shell
-**Status: IN PROGRESS**
+**Status: IN PROGRESS — first shared-shell batch implemented; manual viewport, keyboard and admin-style QA remain**
 
-- [ ] Consolidate and document the existing MEMELAND colors, spacing, surfaces, borders, typography, button hierarchy, labels, and card primitives without rebranding.
-- [ ] Improve the shared public header and navigation hierarchy for desktop.
-- [ ] Add a purposeful mobile navigation model based only on real, live public routes.
-- [ ] Establish shared page-width, section spacing, responsive card layouts, and mobile bottom safe-area behavior.
+- [x] Add the first shared public styling layer using MEMELAND's existing near-black, dark-surface, mint and semantic accent tokens without rebranding.
+- [x] Improve the shared public header and desktop navigation hierarchy while preserving the M mark and wordmark.
+- [x] Add a five-destination mobile bottom navigation based only on real public routes, with active-route state.
+- [x] Establish the first responsive Home/Calls card layouts and mobile bottom safe-area spacing.
+- [ ] Consolidate remaining shared interaction, form, loading, empty, not-found and unavailable states across all public routes.
+- [ ] Check that admin screens do not inherit public-only navigation or styles accidentally.
 - [ ] Standardize loading, empty, not-found, and unavailable states where existing routes need them.
 - [ ] Check that admin screens do not inherit public-only navigation or styles accidentally.
 
 **Acceptance:** existing brand remains recognizable; public routes share a consistent responsive shell; every navigation item resolves to a real route; reduced-motion and focus states remain usable.
 
 ### Phase 2 — Home and first-visit journey
-**Status: NOT STARTED**
+**Status: IN PROGRESS — first-visit hierarchy and content destinations implemented; dynamic published-content sections remain**
 
-- [ ] Restore a distinct, product-specific Home hierarchy without adding fake live market elements.
-- [ ] Explain Opportunities, Calls, Research and the public/private distinction with concise existing brand language.
+- [x] Restore a distinct, product-specific Home hierarchy without adding fake live market elements.
+- [x] Explain Opportunities, Calls, Research and Performance with the existing MEMELAND positioning and concise copy.
 - [ ] Surface recent published Opportunities/Calls only when real records exist.
-- [ ] Use useful empty states instead of decorative empty cards or invented examples.
-- [ ] Keep one dominant primary action and a restrained secondary action.
+- [ ] Review empty/loading/unavailable states after the dynamic content sections are introduced.
+- [x] Keep two clear discovery actions, with one dominant primary action and a restrained secondary action.
 
 **Acceptance:** a new visitor understands MEMELAND's purpose and can reach the relevant public content in one or two actions.
 
 ### Phase 3 — Calls discovery and content UX
-**Status: NOT STARTED**
+**Status: IN PROGRESS — audience tabs, compact cards, UTC date grouping, server-side filters and pagination implemented; filter/viewport QA remains**
 
 - [x] Implement a clear Public / Alpha Plus segmented audience control; Alpha Plus currently displays only generic public-safe copy.
 - [x] Keep Public Calls results sourced only from the current public DAL.
 - [x] For Alpha Plus, show only a generic public-safe locked/access explanation until server-side member entitlements are implemented.
-- [ ] Improve compact Call cards using existing summary fields only.
-- [ ] Add date grouping only with a documented timezone rule.
-- [ ] Add collapsed filters for actual supported fields (for example symbol, horizon, risk) only after query schemas and DAL filtering are updated and tested.
-- [ ] Preserve complete Call detail context, exact decimal strings, quote symbols, original issue time, invalidation rule, sources and append-only event timeline.
-- [ ] Add pagination and empty/no-match states that preserve current filters.
+- [x] Improve compact Call cards using existing summary fields only.
+- [x] Group cards by their real issue date, explicitly formatted in UTC.
+- [x] Add collapsed filters for symbol, horizon and risk; validate them with Zod and apply them in the server-side public DAL.
+- [x] Preserve the existing Call detail context, exact decimal strings, quote symbols, original issue time, invalidation rule, sources and append-only event timeline.
+- [x] Add query-preserving pagination and filtered empty/no-match states.
 
 **Acceptance:** public queries never reveal private data; filters are real server-side filters; cards are scannable; details preserve all original trading and audit context.
 
@@ -161,3 +163,6 @@ After decisions:
 | Date | Phase | Change | Evidence |
 |---|---|---|---|
 | 2026-12-05 | 0 | Baseline and reference behavior reviewed; this implementation plan recorded | Repository main inspected; supplied screenshots reviewed |
+| 2026-12-05 | 1 | Added a focused Home hierarchy, responsive shared public shell, and real-route mobile bottom navigation while preserving MEMELAND's dark/mint identity | Commits `0c376eb5f4de29cad4a812aa43d30175c31d7702`; CI run `47543934348` passed |
+| 2026-12-05 | 3 | Added Public / Alpha Plus audience switch, public-safe generic Alpha Plus panel, compact public Call cards and UTC issue-date grouping | Commit `074e27d8d445c4b27a28ad09992efaf3c5eca90a`; follow-up fix commit `530a73693f93afdb2f1b18288856645192f5fd90`; CI run `47544228667` passed |
+| 2026-12-05 | 3 | Added validated server-side filters for symbol, horizon and risk plus query-preserving pagination and filtered empty state | Commits `7082cfd16802593d76969b905a8b2d83567b373c` and `8a6349cc8e823f908bf6c33b0053dc3313551ecd`; CI run `47544688156` passed |

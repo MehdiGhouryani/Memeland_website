@@ -5,8 +5,8 @@
 **Repository:** https://github.com/MehdiGhouryani/Memeland_website  
 **Default branch:** main  
 **Product:** MEMELAND — DEX opportunity intelligence and trading-community platform, with research and performance transparency.  
-**Current phase:** Phase 3 — Calls, setups and live updates.  
-**Verified status:** The existing backend foundation is preserved: Next.js App Router, SQLite/Prisma, restricted Better Auth, OWNER/EDITOR/ANALYST permissions, article/project workflows, immutable revisions, sources, published-only data access and exact-decimal TEXT storage. Structured Opportunity identity and a separate multi-setup Call/Signal domain are now implemented on `main`, including immutable revisions, append-only events, role-gated review/publish, quote-asset price units and explicit invalidation rules. Full CI passed at commit `5d4b3a96baf32b9d96e08c0be57960c449624382` (run `47539980494`): audit, Prisma validation/generation, all migrations, drift, TypeScript, ESLint, full tests, production build and admin-auth smoke test. Manual browser/viewport QA has not been performed. There is still no member-facing Alpha Plus entitlement system, live market-data integration or production deployment/persistent host. Performance methodology remains a draft; calculation, ingestion and public performance reporting remain blocked.
+**Current phase:** UX rebuild Phase 3 — Calls discovery and content UX (the original backend Calls Phase 3 core is implemented).  
+**Verified status:** The existing backend foundation is preserved: Next.js App Router, SQLite/Prisma, restricted Better Auth, OWNER/EDITOR/ANALYST permissions, article/project workflows, immutable revisions, sources, published-only data access and exact-decimal TEXT storage. Structured Opportunity identity and a separate multi-setup Call/Signal domain are now implemented on `main`, including immutable revisions, append-only events, role-gated review/publish, quote-asset price units and explicit invalidation rules. Full CI passed at commit `8a6349cc8e823f908bf6c33b0053dc3313551ecd` (run `47544688156`): dependency audit, Prisma validation/generation, all migrations, schema drift, TypeScript, ESLint, all 71 tests, production build and admin-auth smoke test. Manual browser/viewport QA has not been performed. There is still no member-facing Alpha Plus entitlement system, live market-data integration or production deployment/persistent host. Performance methodology remains a draft; calculation, ingestion and public performance reporting remain blocked.
 
 ## 1. Product outcome
 
@@ -219,7 +219,7 @@ Treat discoverability as a product and architecture concern from the first route
 
 - The application uses Next.js App Router, React, TypeScript, Tailwind CSS, Prisma 7.10.1 and a single-instance SQLite MVP via `better-sqlite3`. The current runtime is not PrismaPg.
 - Restricted Better Auth sign-in, OWNER/EDITOR/ANALYST authorization, admin session controls, article/project CMS workflows, immutable revisions, source references, server-side public DAL and published-only routes are implemented.
-- The brand-aligned public shell, responsive navigation, MEMELAND homepage, Research & Insights, Opportunities, Calls, Performance, About and Contact pages are present. Manual browser/viewport/keyboard QA has not yet been performed.
+- The brand-aligned public shell, responsive navigation, MEMELAND homepage, Research & Insights, Opportunities, Calls, Performance, About and Contact pages are present. The UX rebuild adds a real-route mobile bottom navigation, a focused Home hierarchy, Public / Alpha Plus Calls audience selection, compact public Call cards, UTC issue-date grouping, and validated server-side Call filters (symbol, horizon, risk) with query-preserving pagination. Manual browser/viewport/keyboard QA has not yet been performed.
 - **Opportunity identity is implemented additively on the legacy `Project` root.** `Project` carries `opportunityType` (UNCLASSIFIED/TOKEN/PROTOCOL/PRODUCT/NARRATIVE), optional ticker, chain ID, contract/mint address, DEX URL and official-link fields. A unique chain/address constraint and SQLite validation triggers enforce token identity. Existing Project/ProjectTranslation rows, revisions, source links and updates are preserved; legacy rows become UNCLASSIFIED rather than receiving guessed metadata. The Prisma root remains named `Project` for backward compatibility.
 - The admin opportunity editor, review/detail pages, public Opportunity directory/detail DAL and token identity display are connected. Public Call creation requires a verified TOKEN opportunity with an English-published profile.
 - **Calls/Signals are implemented as a separate domain.** `OpportunityCall` supports multiple numbered setups per opportunity; delivery type, trading horizon and audience visibility are independent dimensions. Entry ranges and targets use exact decimal strings, prices require a quote symbol, and each setup requires an explicit textual invalidation rule. Risk, sources, workflow timestamps and lifecycle are stored separately.
@@ -229,7 +229,7 @@ Treat discoverability as a product and architecture concern from the first route
 - Migration `20261205130000_opportunity_identity` adds structured Opportunity identity without rewriting existing editorial content. Migration `20261205140000_opportunity_calls` creates the Call, revision, event and source models. Migration `20261205150000_call_price_context` adds quote symbol and invalidation-rule requirements; older Call rows are retained with explicit review markers and remain hidden from public output until corrected.
 - Performance storage has exact-decimal TEXT foundations and shared decimal-string validators. The methodology proposal remains DRAFT; evidence-backed ingestion, execution/fill accounting, calculation, reviewer/correction/revocation workflows and public performance reporting are not implemented.
 - The official logo/mascot, typography, approved social destinations and Alpha Plus destination remain unverified. No production host or persistent SQLite deployment has been configured.
-- Full CI passed on commit `584cd7f86989208977efa73d84a5308372e2be82` (GitHub Actions run `47526626835`): dependency install/audit, Prisma validation/generation, all migrations, schema drift, TypeScript, ESLint, full tests, production build and admin-auth smoke test. This is CI evidence, not manual browser QA or production deployment evidence.
+- Full CI passed on commit `8a6349cc8e823f908bf6c33b0053dc3313551ecd` (GitHub Actions run `47544688156`): dependency install/audit, Prisma validation/generation, all migrations, schema drift, TypeScript, ESLint, 71 tests, production build and admin-auth smoke test. This is CI evidence, not manual browser QA or production deployment evidence.
 
 ### Product domain decisions — implemented boundaries and remaining approvals
 
@@ -361,13 +361,15 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Added quick Call creation from a published TOKEN Opportunity and shared published-token opportunity selection for authorized Call creators.
 - [x] Added tests for token identity, Call decimal precision, lifecycle, immutable revisions/events, legacy migration markers and public/private visibility.
 - [ ] Perform manual browser/viewport, keyboard and reduced-motion QA for the public and admin workflows; this has not been run from the available environment.
+- [x] Record and implement the first brand-preserving public UX batches: shared shell, Home hierarchy, five-destination mobile navigation, Public / Alpha Plus Calls tabs, compact cards, UTC grouping, server-side filters and pagination.
+- [x] Add/update public UX and filter contract tests; CI passes at commit `8a6349cc8e823f908bf6c33b0053dc3313551ecd` (run `47544688156`).
 
 ### Remaining product implementation / verification
 - [ ] Confirm and approve the official logo/mascot, typography, token/network asset sources and verified public/community URLs. The current M mark remains an interim glyph.
 - [ ] Define a real Alpha Plus member identity/entitlement model or verified external membership integration before serving paid-only content to members; current visibility is classification only.
 - [ ] Approve the performance methodology and implement evidence-backed ingestion, exact calculations, independent review, correction/revocation and public reporting. Keep all performance claims disabled until the full pipeline passes.
 - [ ] Select and review DEX/token metadata and price providers; no live market feed or automated price updates are currently connected.
-- [ ] Add useful persisted-field filters and operational views for Opportunities and Calls where they improve discovery; current API pagination/status query support exists, but the full filter UX is not complete.
+- [ ] Add useful persisted-field filters/search and operational views for Opportunities where they improve discovery; Calls now have server-side symbol, horizon and risk filters, while further operational views remain open.
 - [ ] Implement Persian/English public routing, translations and RTL/LTR QA; public content pages currently resolve English.
 - [ ] Complete accessibility, responsive, Core Web Vitals and search-console validation.
 - [ ] Add verified social preview assets, media handling and publication-triggered IndexNow if justified.
@@ -446,7 +448,7 @@ Acceptance:
 **Exit artifact:** approved product contract and sequenced implementation plan.
 
 ### Phase 1 — Brand visual system and public navigation
-**Status: IN PROGRESS — public shell and product language implemented; manual browser QA and approved official brand assets pending**
+**Status: IN PROGRESS — initial brand-preserving UX shell and mobile navigation implemented; manual browser QA and approved official brand assets pending**
 
 Scope:
 1. [x] Create the first MEMELAND design-system pass from the existing dark/mint foundation, adding restrained meme-culture tokens and consistent market-data styling.
