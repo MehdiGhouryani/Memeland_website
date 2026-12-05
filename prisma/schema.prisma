@@ -29,6 +29,14 @@ enum ProjectStatus {
   ARCHIVED
 }
 
+enum OpportunityType {
+  UNCLASSIFIED
+  TOKEN
+  PROTOCOL
+  PRODUCT
+  NARRATIVE
+}
+
 enum PerformanceStatus {
   DRAFT
   IN_REVIEW
@@ -197,14 +205,25 @@ model ArticleTranslationRevision {
 }
 
 model Project {
-  id           String               @id @default(cuid())
-  status       ProjectStatus        @default(RESEARCHING)
-  createdById  String
-  createdAt    DateTime             @default(now())
-  updatedAt    DateTime             @updatedAt
-  createdBy    AdminUser            @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  translations ProjectTranslation[]
-  updates      ProjectUpdate[]
+  id              String          @id @default(cuid())
+  status          ProjectStatus   @default(RESEARCHING)
+  opportunityType OpportunityType @default(UNCLASSIFIED)
+  symbol          String?
+  chainId         String?
+  contractAddress String?
+  dexUrl          String?
+  websiteUrl      String?
+  twitterUrl      String?
+  telegramUrl     String?
+  createdById     String
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  createdBy       AdminUser       @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  translations    ProjectTranslation[]
+  updates         ProjectUpdate[]
+
+  @@unique([chainId, contractAddress])
+  @@index([opportunityType, status])
 }
 
 model ProjectTranslation {
