@@ -144,7 +144,9 @@ test("public Updates archive exposes only published updates for published parent
   assert.ok(projectDetail.includes("update.sources.length > 0"));
   assert.ok(projectDetail.includes("project-update__sources"));
   assert.ok(sitemap.includes("getPublishedProjectUpdateSummaries"));
-  assert.ok(sitemap.includes('localizedEntry("/updates", locale'));
+  assert.ok(sitemap.includes("updateEntries.push(localizedEntry("));
+  assert.ok(sitemap.includes('"/updates",'));
+  assert.ok(sitemap.includes("updates.items.filter((item) => item.locale === locale)"));
   assert.ok(sitemap.includes("updates.items.filter((item) => item.locale === locale)"));
 });
 

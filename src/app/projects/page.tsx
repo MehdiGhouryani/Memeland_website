@@ -124,6 +124,11 @@ export default async function ProjectsPage({ searchParams }: PageProps) {
                       {project.opportunity.chainId ? <span>{project.opportunity.chainId}</span> : null}
                     </div>
                   ) : null}
+                  {project.locale !== locale ? (
+                    <p className="muted mt-2 text-[10px]">
+                      {project.locale === "en" ? getMessages(locale).language.contentEnglish : getMessages(locale).language.contentPersian}
+                    </p>
+                  ) : null}
                   <p className="opportunity-card__summary">{project.summary}</p>
                   <div className="opportunity-card__footer">
                     <span>{project.sources.length} {copy.citedSources}</span>
