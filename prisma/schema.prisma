@@ -382,10 +382,10 @@ model OpportunityCall {
   thesis             String
   entryMin           String
   entryMax           String?
-  quoteSymbol        String
+  quoteSymbol        String             @default("UNSPECIFIED")
   targetLevels       Json
   invalidationPrice  String?
-  invalidationRule   String
+  invalidationRule   String             @default("REVIEW REQUIRED: document the condition that invalidates this setup.")
   riskLevel          CallRiskLevel
   status             ContentStatus      @default(DRAFT)
   authorId           String
