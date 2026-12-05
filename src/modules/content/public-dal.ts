@@ -10,7 +10,7 @@ import {
   richTextDocumentSchema,
   type RichTextDocument,
 } from "./contracts";
-import { projectCatalystsSchema, projectRisksSchema } from "./project-contracts";
+import { projectCatalystsSchema, projectOpportunitySchema, projectRisksSchema, type ProjectOpportunity } from "./project-contracts";
 
 export type PublicSourceSummary = {
   title: string;
@@ -45,6 +45,7 @@ export type PublicProjectSummary = {
   summary: string;
   publishedAt: string;
   sources: PublicSourceSummary[];
+  opportunity: Pick<ProjectOpportunity, "opportunityType" | "symbol" | "chainId" | "contractAddress">;
 };
 
 export type PublicContentPage<T> = {
@@ -62,6 +63,7 @@ export type PublicProjectUpdate = {
 };
 
 export type PublicProjectDetail = PublicProjectSummary & {
+  opportunity: ProjectOpportunity;
   thesis: string;
   risks: string[];
   catalysts: string[];
@@ -198,6 +200,18 @@ const loadPublishedProjectSummaries = cache(
         name: true,
         summary: true,
         publishedAt: true,
+        project: {
+          select: {
+            opportunityType: true,
+            symbol: true,
+            chainId: true,
+            contractAddress: true,
+            dexUrl: true,
+            websiteUrl: true,
+            twitterUrl: true,
+            telegramUrl: true,
+          },
+        },
         sources: {
           select: {
             sourceReference: {
@@ -220,6 +234,8 @@ const loadPublishedProjectSummaries = cache(
     const hasMore = rows.length > pageSize;
     const items = rows.slice(0, pageSize).flatMap((row) => {
       if (!row.publishedAt) return [];
+      const opportunity = projectOpportunitySchema.safeParse(row.project);
+      if (!opportunity.success) return [];
 
       const sources = toPublicSources(row.sources, locale);
 
@@ -230,6 +246,12 @@ const loadPublishedProjectSummaries = cache(
         summary: row.summary,
         publishedAt: row.publishedAt.toISOString(),
         sources,
+        opportunity: {
+          opportunityType: opportunity.data.opportunityType,
+          symbol: opportunity.data.symbol,
+          chainId: opportunity.data.chainId,
+          contractAddress: opportunity.data.contractAddress,
+        },
       }];
     });
 
@@ -383,6 +405,14 @@ const loadPublishedProjectDetail = cache(
         },
         project: {
           select: {
+            opportunityType: true,
+            symbol: true,
+            chainId: true,
+            contractAddress: true,
+            dexUrl: true,
+            websiteUrl: true,
+            twitterUrl: true,
+            telegramUrl: true,
             updates: {
               where: {
                 translations: {
@@ -410,7 +440,17 @@ const loadPublishedProjectDetail = cache(
     if (!row?.publishedAt) return null;
     const risks = projectRisksSchema.safeParse(row.risks);
     const catalysts = projectCatalystsSchema.safeParse(row.catalysts ?? []);
-    if (!risks.success || !catalysts.success) return null;
+    const opportunity = projectOpportunitySchema.safeParse({
+      opportunityType: row.project.opportunityType,
+      symbol: row.project.symbol,
+      chainId: row.project.chainId,
+      contractAddress: row.project.contractAddress,
+      dexUrl: row.project.dexUrl,
+      websiteUrl: row.project.websiteUrl,
+      twitterUrl: row.project.twitterUrl,
+      telegramUrl: row.project.telegramUrl,
+    });
+    if (!risks.success || !catalysts.success || !opportunity.success) return null;
 
     const updates = row.project.updates.flatMap((update) =>
       update.translations.flatMap((translation) => {
@@ -433,6 +473,7 @@ const loadPublishedProjectDetail = cache(
       summary: row.summary,
       publishedAt: row.publishedAt.toISOString(),
       sources: toPublicSources(row.sources, locale),
+      opportunity: opportunity.data,
       thesis: row.thesis,
       risks: risks.data,
       catalysts: catalysts.data,
