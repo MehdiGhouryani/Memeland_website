@@ -68,6 +68,8 @@ test("project draft contract accepts the complete reviewed-research shape", asyn
     assert.equal(parsed.locale, "en");
     assert.equal(parsed.risks.length, 2);
     assert.deepEqual(parsed.sourceReferenceIds, ["source_project_001"]);
+    assert.equal(parsed.opportunity.opportunityType, "UNCLASSIFIED");
+    assert.equal(parsed.opportunity.symbol, null);
   } finally {
     await cleanup();
   }
@@ -90,6 +92,49 @@ test("project draft contract rejects lifecycle, ownership injection, weak risks 
     ]) {
       assert.equal(contracts.projectDraftCreateSchema.safeParse(invalid).success, false);
     }
+  } finally {
+    await cleanup();
+  }
+});
+
+test("Opportunity identity validates token ticker, chain, address and trusted reference URLs", async () => {
+  const { contracts, cleanup } = await loadProjectContracts();
+  try {
+    const valid = {
+      opportunityType: "TOKEN",
+      symbol: "MEME",
+      chainId: "eip155:1",
+      contractAddress: "0xAbCd1234",
+      dexUrl: "https://dexscreener.com/ethereum/0xAbCd1234",
+      websiteUrl: "https://memecoin.example",
+      twitterUrl: "https://x.com/memecoin",
+      telegramUrl: null,
+    };
+    assert.deepEqual(contracts.projectOpportunitySchema.parse(valid), valid);
+    assert.equal(contracts.projectOpportunitySchema.parse({}).opportunityType, "UNCLASSIFIED");
+    for (const invalid of [
+      { ...valid, symbol: "meme" },
+      { ...valid, symbol: "MEME TOKEN" },
+      { ...valid, chainId: "EIP155:1" },
+      { ...valid, chainId: "eip155 1" },
+      { ...valid, contractAddress: "0xAb Cd" },
+      { ...valid, contractAddress: "" },
+      { ...valid, opportunityType: "TOKEN", symbol: null },
+      { ...valid, opportunityType: "TOKEN", chainId: null },
+      { ...valid, opportunityType: "TOKEN", contractAddress: null },
+      { ...valid, websiteUrl: "javascript:alert(1)" },
+      { ...valid, dexUrl: "https://user:secret@example.com/pair" },
+    ]) {
+      assert.equal(contracts.projectOpportunitySchema.safeParse(invalid).success, false);
+    }
+    assert.equal(
+      contracts.projectOpportunityPatchSchema.safeParse({ websiteUrl: "https://example.com" }).success,
+      true,
+    );
+    assert.equal(
+      contracts.projectOpportunityPatchSchema.safeParse({ role: "OWNER" }).success,
+      false,
+    );
   } finally {
     await cleanup();
   }
@@ -141,6 +186,9 @@ test("project workflow service enforces permission, transaction, independent rev
   assert.ok(service.includes('requireAdminPermission("projects", "approve")'));
   assert.ok(service.includes("current.reviewerId === current.authorId"));
   assert.ok(service.includes("writeProjectRevision"));
+  assert.ok(service.includes("projectOpportunitySchema.parse"));
+  assert.ok(service.includes("Opportunity identity is locked after publication"));
+  assert.ok(service.includes("opportunity: parsed.opportunity"));
   assert.ok(service.includes("writeProjectUpdateRevision"));
   assert.ok(service.includes("tx.auditEvent.create"));
   assert.ok(service.includes('parent.status !== "PUBLISHED"'));
