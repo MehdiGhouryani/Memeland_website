@@ -10,11 +10,11 @@ import {
 import {
   callEventTypeSchema,
   callTargetLevelSchema,
-  positivePerformanceDecimalSchema,
   publicCallListQuerySchema,
   publicCallSlugQuerySchema,
   type CallTargetLevel,
 } from "./call-contracts";
+import { positivePerformanceDecimalSchema } from "./performance-contracts";
 
 export type PublicCallSource = {
   title: string;
@@ -234,11 +234,15 @@ const loadPublishedCallDetail = cache(async (slug: string): Promise<PublicCallDe
   const invalidation = row.invalidationPrice === null
     ? { success: true as const, data: null }
     : positivePerformanceDecimalSchema.safeParse(row.invalidationPrice);
-  const targets = Array.isArray(row.targetLevels)
-    ? row.targetLevels.map((target) => callTargetLevelSchema.safeParse(target))
-    : [];
-  if (!entryMin.success || !entryMax.success || !invalidation.success ||
-    targets.length === 0 || targets.some((target) => !target.success)) return null;
+  const targetLevels: CallTargetLevel[] = [];
+  if (Array.isArray(row.targetLevels)) {
+    for (const target of row.targetLevels) {
+      const parsedTarget = callTargetLevelSchema.safeParse(target);
+      if (!parsedTarget.success) return null;
+      targetLevels.push(parsedTarget.data);
+    }
+  }
+  if (!entryMin.success || !entryMax.success || !invalidation.success || targetLevels.length === 0) return null;
 
   const events = row.events.flatMap((event) => {
     const eventType = callEventTypeSchema.safeParse(event.eventType);
@@ -263,7 +267,7 @@ const loadPublishedCallDetail = cache(async (slug: string): Promise<PublicCallDe
     riskLevel: row.riskLevel,
     entryMin: entryMin.data,
     entryMax: entryMax.data,
-    targetLevels: targets.map((target) => target.success ? target.data : [] as never).flat(),
+    targetLevels,
     invalidationPrice: invalidation.data,
     publishedAt: row.publishedAt.toISOString(),
     issuedAt: row.issuedAt.toISOString(),
