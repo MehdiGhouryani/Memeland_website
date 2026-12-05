@@ -22,7 +22,7 @@ export function SiteFooter() {
           </nav>
         </div>
         <div className="site-footer__bottom">
-          <p>Independent thinking. Meme-native perspective. Risk-aware decisions.</p>
+          <p>DEX intelligence. Meme-native perspective. Risk-aware decisions.</p>
           <p>© {new Date().getFullYear()} MEMELAND. All rights reserved.</p>
         </div>
         <p className="site-footer__disclaimer">
