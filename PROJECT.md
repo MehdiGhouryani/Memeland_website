@@ -6,7 +6,7 @@
 **Default branch:** main  
 **Product:** MEMELAND — DEX opportunity intelligence and trading-community platform, with research and performance transparency.  
 **Current phase:** Phase 1 — brand visual system and public navigation.  
-**Verified status:** The existing backend foundation is preserved: Next.js App Router, SQLite/Prisma, restricted Better Auth, OWNER/EDITOR/ANALYST permissions, article/project workflows, immutable revisions, sources, published-only data access and exact-decimal TEXT storage. Brand-alignment documentation, shared public header/footer, a new DEX-intelligence homepage, a public Calls & Setups empty-state route, and initial Opportunities/Performance/About copy updates have been committed directly to `main`. Those UI commits are awaiting CI and browser/viewport QA. There is still no dedicated Opportunity/Token or Call/Signal domain model, member-facing Alpha Plus entitlement system, market-data integration or production deployment/persistent host. Performance methodology remains a draft; calculation, ingestion and public performance reporting remain blocked.
+**Verified status:** The existing backend foundation is preserved: Next.js App Router, SQLite/Prisma, restricted Better Auth, OWNER/EDITOR/ANALYST permissions, article/project workflows, immutable revisions, sources, published-only data access and exact-decimal TEXT storage. Brand-alignment documentation, shared public header/footer, a DEX-intelligence homepage, a public Calls & Setups empty-state route, Opportunities/Performance/About copy updates and admin terminology updates are committed directly to `main`. CI passed on commit `5d3eefe36d80566671545eb77c04f60dad338e28` (run `47522084747`): install, audit, Prisma validation/generation, SQLite migrations/drift, TypeScript, ESLint, full tests, production build and admin-auth smoke test. Manual browser/viewport QA has not been performed. There is still no dedicated Opportunity/Token or Call/Signal domain model, member-facing Alpha Plus entitlement system, market-data integration or production deployment/persistent host. Performance methodology remains a draft; calculation, ingestion and public performance reporting remain blocked.
 
 ## 1. Product outcome
 
@@ -329,13 +329,14 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Canonical metadata, Open Graph/Twitter metadata, Organization/WebSite, Article/Report JSON-LD and crawler policy foundation.
 - [x] Exact-decimal TEXT storage for the existing PerformanceRecord decimal fields and shared canonical decimal-string validation primitives.
 
-### Implemented on main — verification pending
+### Implemented on main — CI verified; visual QA pending
 - [x] Replaced the outdated product definition in PROJECT.md and README with the DEX opportunity-intelligence and trading-community model.
 - [x] Added a shared responsive public header/footer, controlled meme-culture accents and dark trading-oriented design tokens.
 - [x] Rebuilt the home page around discovery, trading setups, mid-term opportunities, process and performance integrity without fabricated market data.
 - [x] Added a truthful public Calls & Setups page that clearly states the signal archive is not yet implemented.
 - [x] Repositioned the existing project directory/detail as Opportunities, and updated Performance, About, Contact and admin navigation terminology.
-- [ ] Run CI and perform browser/viewport, keyboard and reduced-motion QA for the new public shell.
+- [x] Run full CI on `5d3eefe36d80566671545eb77c04f60dad338e28` (GitHub Actions run `47522084747`): audit, Prisma, migration/drift, typecheck, lint, test suite, production build and admin-auth smoke test passed.
+- [ ] Perform manual browser/viewport, keyboard and reduced-motion QA for the new public shell; this has not been run from the available environment.
 
 ### Remaining product implementation / verification
 - [ ] Define and implement a distinct Call/Signal model supporting multiple setups per opportunity, time-stamped entry plans, targets, invalidation, risk, visibility and immutable amendments.
@@ -420,7 +421,7 @@ Acceptance:
 **Exit artifact:** approved product contract and sequenced implementation plan.
 
 ### Phase 1 — Brand visual system and public navigation
-**Status: IN PROGRESS — initial public shell and homepage committed; CI/browser QA pending**
+**Status: IN PROGRESS — initial public shell, homepage and admin terminology committed; CI passed, manual browser QA pending**
 
 Scope:
 1. [x] Create the first MEMELAND design-system pass from the existing dark/mint foundation, adding restrained meme-culture tokens and consistent market-data styling.
@@ -434,7 +435,8 @@ Acceptance:
 - [x] Public page copy expresses DEX opportunity intelligence rather than generic research publishing.
 - [ ] Desktop, tablet and mobile navigation work; keyboard focus and reduced motion are verified through browser QA.
 - [x] No fake live tickers, token prices, calls or performance numbers appear.
-- [ ] Existing admin authentication and workflows remain unchanged after CI and smoke verification.
+- [x] Existing admin authentication smoke test passes after retaining the required admin workspace marker.
+- [ ] Manually inspect complete article/project workflows in the browser after the terminology changes.
 
 **Exit artifact:** coherent brand system, shared public shell and new homepage.
 
@@ -551,4 +553,4 @@ The MEMELAND MVP is accepted only when the brand identity is clear, visitors can
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** verify the current `main` changes with CI and browser/viewport QA. Fix any build, lint, type or accessibility regressions before expanding the UI. Then complete Phase 1 with refined opportunity/token cards and the approved brand assets. Before changing the content schema, map existing Project records and relations; keep performance publication blocked until the methodology is explicitly approved. Preserve admin security, editorial workflows, immutable revisions, source evidence and SQLite backup/restore boundaries.
+**Next task:** complete a manual desktop/mobile/keyboard QA pass for the new shared public shell. Then prepare Phase 2's schema migration map: inspect Project/ProjectTranslation, all foreign keys, revision snapshots, source links, public DAL, sitemap and admin workflows; define Opportunity/Token identity and Call/Signal separately before touching migrations. Keep performance publication blocked until the methodology is explicitly approved. Preserve admin security, editorial workflows, immutable revisions, source evidence and SQLite backup/restore boundaries.
