@@ -57,13 +57,13 @@ The admin article workbench is available after sign-in:
 
 The initial CMS is intentionally focused on English article and project operations. Persian article/category workflows and tags remain follow-on work. Performance-record ingestion, calculation, and public reporting are not implemented. The exact-decimal TEXT storage migration is in place, but no performance records should be ingested or published until the methodology proposal in [docs/performance-methodology-v0.1.md](./docs/performance-methodology-v0.1.md) is approved and canonical decimal-string validation plus the evidence-backed workflow are implemented.
 
-Project routes:
-- `/admin/projects` — list private project drafts, review items, published and archived project profiles.
-- `/admin/projects/new` — create an English project draft with thesis, risk/catalyst disclosures and source references.
-- `/admin/projects/:id` — inspect a project, its revisions and its project-update history; perform permitted review/publication actions.
-- `/admin/projects/:id/edit` — edit a DRAFT project and create an immutable revision.
-- `/admin/projects/:id/updates/new` — draft a project update under the selected project.
-- `/admin/project-updates/:id` and `/admin/project-updates/:id/edit` — inspect or edit an update draft and manage its independent review lifecycle.
+Opportunity management (implemented on the legacy Project data model):
+- `/admin/projects` — list private opportunity drafts, review items, published and archived profiles (the persistence model is still named Project).
+- `/admin/projects/new` — create an English opportunity draft with thesis, risk/catalyst disclosures and source references.
+- `/admin/projects/:id` — inspect an opportunity, its revisions and its update history; perform permitted review/publication actions.
+- `/admin/projects/:id/edit` — edit a DRAFT opportunity profile and create an immutable revision.
+- `/admin/projects/:id/updates/new` — draft an opportunity update under the selected profile.
+- `/admin/project-updates/:id` and `/admin/project-updates/:id/edit` — inspect or edit an opportunity-update draft and manage its independent review lifecycle.
 - `/projects` and `/projects/:slug` — public Opportunity directory/profile, currently backed by the existing published-only project content model until a dedicated Opportunity schema is migrated.
 - `/calls` — public Calls & Setups introduction; currently an honest no-public-calls state because the Call/Signal domain and CMS are not yet implemented.
 
