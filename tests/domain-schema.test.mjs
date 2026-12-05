@@ -14,12 +14,20 @@ test("SQLite schema keeps stable content identity and locale-specific translatio
     "Article", "ArticleTranslation", "ArticleTranslationRevision",
     "Project", "ProjectTranslation", "ProjectTranslationRevision",
     "ProjectUpdate", "ProjectUpdateTranslation", "ProjectUpdateTranslationRevision",
+    "OpportunityCall", "OpportunityCallRevision", "OpportunityCallEvent", "OpportunityCallSource",
   ]) {
     assert.match(schema, new RegExp("model " + model + " \\{"));
   }
   assert.ok(schema.includes("@@unique([articleId, locale])"));
   assert.ok(schema.includes("@@unique([projectId, locale])"));
   assert.ok(schema.includes("@@unique([locale, slug])"));
+  assert.ok(schema.includes("@@unique([projectId, setupNumber])"));
+  assert.ok(schema.includes("@@unique([callId, revisionNumber])"));
+  assert.match(schema, /enum CallDeliveryType/);
+  assert.match(schema, /enum CallHorizon/);
+  assert.match(schema, /enum CallVisibility/);
+  assert.match(schema, /enum CallRiskLevel/);
+  assert.match(schema, /enum CallEventType/);
 });
 
 test("performance price and return fields use exact text storage, not SQLite DECIMAL/REAL", () => {
