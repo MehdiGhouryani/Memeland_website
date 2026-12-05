@@ -7,7 +7,7 @@ import { listAdminProjects } from "@/modules/content/project-service";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Projects | MEMELAND Admin",
+  title: "Opportunities | MEMELAND Admin",
   robots: { index: false, follow: false },
 };
 
@@ -30,23 +30,23 @@ export default async function AdminProjectsPage() {
       <section className="container py-14">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
           <div>
-            <p className="eyebrow mb-3">RESEARCH WORKSPACE</p>
-            <h1 className="section-title">Projects</h1>
-            <p className="muted mt-3 text-sm">Private project research, independent review and approved coverage.</p>
+            <p className="eyebrow mb-3">OPPORTUNITY WORKSPACE</p>
+            <h1 className="section-title">Opportunities</h1>
+            <p className="muted mt-3 text-sm">Manage opportunity profiles, supporting research, independent review and approved coverage.</p>
           </div>
-          <Link href="/admin/projects/new" className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713]">NEW PROJECT</Link>
+          <Link href="/admin/projects/new" className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713]">NEW OPPORTUNITY</Link>
         </div>
         {result.items.length === 0 ? (
           <div className="panel p-8 md:p-12">
-            <p className="eyebrow">NO PROJECTS YET</p>
-            <h2 className="mt-5 text-2xl">Start with a research draft.</h2>
-            <p className="muted mt-3 max-w-xl text-sm leading-7">Create the project thesis and required risk disclosures, attach source evidence, and submit it for independent OWNER review.</p>
-            <Link href="/admin/projects/new" className="mt-7 inline-flex rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713]">CREATE FIRST PROJECT</Link>
+            <p className="eyebrow">NO OPPORTUNITIES YET</p>
+            <h2 className="mt-5 text-2xl">Start with an opportunity draft.</h2>
+            <p className="muted mt-3 max-w-xl text-sm leading-7">Create an opportunity profile and research thesis, document material risks, attach source evidence, and submit it for independent OWNER review.</p>
+            <Link href="/admin/projects/new" className="mt-7 inline-flex rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713]">CREATE FIRST OPPORTUNITY</Link>
           </div>
         ) : (
           <div className="overflow-hidden rounded-2xl border border-[var(--line)]">
             <div className="hidden grid-cols-[minmax(0,1.8fr)_130px_160px_120px] gap-4 border-b border-[var(--line)] bg-[#101720] px-6 py-4 text-[10px] tracking-wider text-[var(--muted)] md:grid">
-              <span>PROJECT</span><span>STATUS</span><span>AUTHOR</span><span>UPDATED</span>
+              <span>OPPORTUNITY</span><span>STATUS</span><span>AUTHOR</span><span>UPDATED</span>
             </div>
             <div className="divide-y divide-[var(--line)]">
               {result.items.map((project) => (
@@ -63,9 +63,9 @@ export default async function AdminProjectsPage() {
             </div>
           </div>
         )}
-        {result.hasMore ? <p className="muted mt-4 text-xs">Showing the first 50 projects. Pagination is available through the API.</p> : null}
+        {result.hasMore ? <p className="muted mt-4 text-xs">Showing the first 50 opportunities. Pagination is available through the API.</p> : null}
         <div className="mt-10 flex flex-wrap gap-3">
-          <Link href="/admin/articles" className="text-xs text-[var(--accent)]">← Articles</Link>
+          <Link href="/admin/articles" className="text-xs text-[var(--accent)]">← Research</Link>
         </div>
       </section>
     </main>
