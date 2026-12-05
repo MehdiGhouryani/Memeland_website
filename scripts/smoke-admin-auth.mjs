@@ -461,6 +461,23 @@ try {
   });
   assert.equal(projectStatusInjection.status, 400, "project lifecycle fields must not be client writable");
 
+  const createProjectUpdateSourceResponse = await fetch(localOrigin + "/api/admin/sources", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({
+      canonicalUrl: "https://example.com/ci-project-update-" + randomBytes(12).toString("hex"),
+      title: "CI Update Source Reference",
+      publisher: "MEMELAND CI",
+    }),
+  });
+  const createProjectUpdateSourceText = await createProjectUpdateSourceResponse.text();
+  assert.equal(
+    createProjectUpdateSourceResponse.status,
+    201,
+    "OWNER should register an Update evidence source: " + createProjectUpdateSourceText.slice(0, 1000),
+  );
+  const projectUpdateSource = JSON.parse(createProjectUpdateSourceText);
+
   const projectUpdatePayload = {
     projectTranslationId: createdProject.id,
     title: "CI verified milestone update before project publication",
@@ -486,6 +503,22 @@ try {
   assert.equal(createdProjectUpdate.status, "DRAFT");
   assert.equal(createdProjectUpdate.author.id, provisionedOwnerId);
   assert.equal(createdProjectUpdate.revisions.length, 1);
+
+  const submitWithoutEvidence = await fetch(localOrigin + "/api/admin/project-updates/" + createdProjectUpdate.id + "/submit", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader }),
+  });
+  assert.equal(submitWithoutEvidence.status, 409, "an Update without its own source must not enter review");
+
+  const attachUpdateEvidence = await fetch(localOrigin + "/api/admin/project-updates/" + createdProjectUpdate.id, {
+    method: "PATCH",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({ sourceReferenceIds: [projectUpdateSource.id] }),
+  });
+  assert.equal(attachUpdateEvidence.status, 200);
+  const evidenceAttachedUpdate = await attachUpdateEvidence.json();
+  assert.equal(evidenceAttachedUpdate.sourceReferenceIds.length, 1);
+  assert.equal(evidenceAttachedUpdate.sources[0].id, projectUpdateSource.id);
 
   const submitProjectUpdate = await fetch(localOrigin + "/api/admin/project-updates/" + createdProjectUpdate.id + "/submit", {
     method: "POST",
@@ -517,7 +550,7 @@ try {
   });
   assert.equal(reviseProjectUpdate.status, 200);
   const revisedProjectUpdate = await reviseProjectUpdate.json();
-  assert.equal(revisedProjectUpdate.revisions.length, 2);
+  assert.equal(revisedProjectUpdate.revisions.length, 3);
 
   const resubmitProjectUpdate = await fetch(localOrigin + "/api/admin/project-updates/" + createdProjectUpdate.id + "/submit", {
     method: "POST",
@@ -622,6 +655,7 @@ try {
   const publicProjectWithUpdateHtml = await publicProjectWithUpdate.text();
   assert.match(publicProjectWithUpdateHtml, /CI verified milestone update with evidence boundary/);
   assert.match(publicProjectWithUpdateHtml, /revised update records a specific milestone/);
+  assert.match(publicProjectWithUpdateHtml, /CI Update Source Reference/);
 
   const archiveProjectUpdateResponse = await fetch(localOrigin + "/api/admin/project-updates/" + createdProjectUpdate.id + "/archive", {
     method: "POST",
@@ -688,7 +722,11 @@ try {
     );
     assert.equal(
       projectAudit.prepare('SELECT COUNT(*) AS count FROM "ProjectUpdateTranslationRevision" WHERE "translationId"=?').get(createdProjectUpdate.id).count,
-      2,
+      3,
+    );
+    assert.equal(
+      projectAudit.prepare('SELECT COUNT(*) AS count FROM "ProjectUpdateTranslationSource" WHERE "translationId"=?').get(createdProjectUpdate.id).count,
+      1,
     );
   } finally {
     projectAudit.close();
