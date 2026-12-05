@@ -8,7 +8,7 @@ import { ProjectWorkflowActions } from "@/modules/content/project-workflow-actio
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Project review | MEMELAND Admin",
+  title: "Opportunity review | MEMELAND Admin",
   robots: { index: false, follow: false },
 };
 
@@ -41,7 +41,7 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
       <AdminHeader displayName={adminUser.displayName} role={adminUser.role} />
       <section className="container py-12">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <Link href="/admin/projects" className="text-xs text-[var(--accent)]">← PROJECTS</Link>
+          <Link href="/admin/projects" className="text-xs text-[var(--accent)]">← OPPORTUNITIES</Link>
           <div className="flex flex-wrap gap-3">
             {project.status !== "ARCHIVED" && project.projectStatus !== "ARCHIVED" ? (
               <Link href={`/admin/projects/${project.id}/updates/new`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">NEW UPDATE</Link>
@@ -55,7 +55,7 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
               <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{project.status.replaceAll("_", " ")}</span>
               <span className="muted text-xs">{project.locale.toUpperCase()} · {project.slug} · {project.projectStatus}</span>
             </div>
-            <p className="eyebrow mb-3">PROJECT RESEARCH</p>
+            <p className="eyebrow mb-3">OPPORTUNITY PROFILE</p>
             <h1 className="section-title">{project.name}</h1>
             <p className="muted mt-5 text-sm leading-7">{project.summary}</p>
             <div className="mt-8 flex flex-wrap gap-5 border-y border-[var(--line)] py-4 text-xs text-[var(--muted)]">
@@ -64,7 +64,7 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
               <span>{project.revisions.length} recent revisions shown</span>
             </div>
             <section className="mt-9">
-              <h2 className="text-sm font-semibold">Research thesis</h2>
+              <h2 className="text-sm font-semibold">Opportunity thesis</h2>
               <p className="muted mt-3 whitespace-pre-wrap text-sm leading-7">{project.thesis}</p>
             </section>
             <div className="mt-8 grid gap-5 md:grid-cols-2">
@@ -97,11 +97,11 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
             ) : null}
             <section className="mt-10 border-t border-[var(--line)] pt-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-sm font-semibold">Project update history</h2>
+                <h2 className="text-sm font-semibold">Opportunity update history</h2>
                 {updates.items.length > 0 ? <span className="muted text-xs">{updates.items.length} update(s)</span> : null}
               </div>
               {updates.items.length === 0 ? (
-                <p className="muted mt-4 text-sm">No updates have been drafted for this project.</p>
+                <p className="muted mt-4 text-sm">No updates have been drafted for this opportunity.</p>
               ) : (
                 <ol className="mt-4 divide-y divide-[var(--line)]">
                   {updates.items.map((update) => (
