@@ -2,68 +2,50 @@ import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { createPageMetadata } from "@/lib/metadata";
+import { getPublishedProjectUpdateSummaries } from "@/modules/content/public-dal";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = createPageMetadata({
-  title: "MEMELAND — DEX Market Insights",
-  description: "An introduction to MEMELAND and its perspective on DEX market opportunities, calls and research.",
+  title: "MEMELAND — Research and Updates",
+  description: "MEMELAND brings together public DEX opportunity research and reviewed updates across selected projects.",
   path: "/",
 });
 
-const sections = [
-  {
-    number: "01",
-    eyebrow: "DISCOVERY",
-    title: "Opportunities",
-    description: "Explore projects and narratives attracting attention across DEX markets.",
-    href: "/projects",
-    action: "Explore opportunities",
-  },
-  {
-    number: "02",
-    eyebrow: "SETUPS",
-    title: "Calls",
-    description: "Review published market calls and the thinking behind each setup.",
-    href: "/calls",
-    action: "Explore Calls",
-  },
-  {
-    number: "03",
-    eyebrow: "PERSPECTIVE",
-    title: "Research & Insights",
-    description: "Read market perspectives and context from the wider ecosystem.",
-    href: "/research",
-    action: "Read research",
-  },
-  {
-    number: "04",
-    eyebrow: "TRANSPARENCY",
-    title: "Performance",
-    description: "Understand how MEMELAND approaches the review of market ideas.",
-    href: "/track-record",
-    action: "Our approach",
-  },
-];
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat("en", {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  }).format(new Date(value));
+}
 
-export default function Home() {
+export default async function Home() {
+  const latestUpdates = await getPublishedProjectUpdateSummaries({
+    locale: "en",
+    page: 1,
+    pageSize: 3,
+  });
+
   return (
     <main className="min-h-screen">
       <SiteHeader />
 
-      <section className="container home-hero home-hero--focused">
+      <section className="container home-hero home-hero--focused home-hero--client">
         <div className="home-hero__copy">
           <p className="eyebrow mb-6">MEMELAND · DEX MARKET INSIGHTS</p>
           <h1 className="home-hero__title">
-            A closer look at the <span>DEX market.</span>
+            Research the opportunity.
+            <span> Follow what changes.</span>
           </h1>
           <p className="home-hero__description">
-            MEMELAND brings together selected opportunities, market calls and research — with a perspective shaped by meme culture and an awareness of risk.
+            Public project research, clear context and a running record of material updates across DEX markets.
           </p>
           <div className="home-hero__actions">
-            <Link href="/projects" className="button-primary">
-              Explore opportunities <span aria-hidden="true">↗</span>
+            <Link href="/research" className="button-primary">
+              Explore Research <span aria-hidden="true">↗</span>
             </Link>
-            <Link href="/calls" className="button-secondary">
-              Explore Calls
+            <Link href="/updates" className="button-secondary">
+              Latest updates
             </Link>
           </div>
         </div>
@@ -75,45 +57,63 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="container home-areas" aria-labelledby="home-areas-title">
-        <div className="home-areas__heading">
+      <section className="container home-latest-updates" aria-labelledby="home-updates-title">
+        <div className="home-latest-updates__heading">
           <div>
-            <p className="eyebrow mb-3">EXPLORE MEMELAND</p>
-            <h2 className="section-title" id="home-areas-title">The main areas.</h2>
+            <p className="eyebrow mb-3">WHAT'S CHANGING</p>
+            <h2 className="section-title" id="home-updates-title">Latest updates</h2>
           </div>
-          <p className="muted">
-            Explore opportunities, follow calls and understand the wider market context.
-          </p>
+          <Link href="/updates" className="home-latest-updates__all">
+            All updates <span aria-hidden="true">↗</span>
+          </Link>
         </div>
 
-        <div className="home-area-grid">
-          {sections.map((section) => (
-            <article key={section.href} className="home-area-card">
-              <div className="home-area-card__top">
-                <span>{section.eyebrow}</span>
-                <span>{section.number}</span>
-              </div>
-              <h3>{section.title}</h3>
-              <p>{section.description}</p>
-              <Link href={section.href}>
-                {section.action} <span aria-hidden="true">↗</span>
+        {latestUpdates.items.length > 0 ? (
+          <div className="home-update-list">
+            {latestUpdates.items.map((update) => (
+              <Link
+                key={update.id}
+                href={"/projects/" + update.project.slug + "#project-updates-" + update.id}
+                className="home-update-row"
+              >
+                <div className="home-update-row__meta">
+                  <span>{update.project.name}</span>
+                  <time dateTime={update.publishedAt}>{formatDate(update.publishedAt)}</time>
+                </div>
+                <h3>{update.title}</h3>
+                <span className="home-update-row__arrow" aria-hidden="true">↗</span>
               </Link>
-            </article>
-          ))}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className="home-updates-empty">
+            Reviewed project updates will appear here after publication.
+          </div>
+        )}
       </section>
 
-      <section className="container home-membership-hint">
-        <div className="home-membership-hint__copy">
-          <p className="eyebrow mb-3">MEMELAND</p>
-          <h2>Meme culture. Market curiosity. Risk awareness.</h2>
+      <section className="container home-research-entry" aria-labelledby="home-research-title">
+        <div className="home-research-entry__intro">
+          <p className="eyebrow mb-3">THE RESEARCH LIBRARY</p>
+          <h2 className="section-title" id="home-research-title">The work behind the market.</h2>
           <p className="muted">
-            Explore the public work and review every market idea in its original context.
+            Long-form analysis and public project profiles, gathered in one place.
           </p>
         </div>
-        <Link href="/calls" className="button-secondary">
-          Browse public Calls <span aria-hidden="true">↗</span>
-        </Link>
+        <div className="home-research-grid">
+          <Link href="/research" className="home-research-card">
+            <span className="home-research-card__eyebrow">01 / ARTICLES</span>
+            <span className="home-research-card__title">Research &amp; insights</span>
+            <span className="home-research-card__description">Read analysis, explainers and market perspectives.</span>
+            <span className="home-research-card__action">Browse articles ↗</span>
+          </Link>
+          <Link href="/projects" className="home-research-card">
+            <span className="home-research-card__eyebrow">02 / OPPORTUNITIES</span>
+            <span className="home-research-card__title">Project profiles</span>
+            <span className="home-research-card__description">Explore selected projects with their research context.</span>
+            <span className="home-research-card__action">Explore opportunities ↗</span>
+          </Link>
+        </div>
       </section>
 
       <SiteFooter />

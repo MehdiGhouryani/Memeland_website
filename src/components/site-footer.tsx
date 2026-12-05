@@ -13,10 +13,10 @@ export function SiteFooter() {
             <span className="brand-wordmark">MEMELAND</span>
           </Link>
           <nav className="site-footer__links" aria-label="Footer navigation">
+            <Link href="/research">Research</Link>
             <Link href="/projects">Opportunities</Link>
-            <Link href="/calls">Calls</Link>
-            <Link href="/research">Research &amp; Insights</Link>
-            <Link href="/track-record">Performance</Link>
+            <Link href="/updates">Updates</Link>
+            <Link href="/calls">Public Calls</Link>
             <Link href="/about">About</Link>
             <Link href="/contact">Contact</Link>
           </nav>

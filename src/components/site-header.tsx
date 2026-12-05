@@ -2,11 +2,8 @@ import Link from "next/link";
 import { MobileBottomNav } from "./mobile-bottom-nav";
 
 const navigation = [
-  { href: "/projects", label: "Opportunities" },
-  { href: "/calls", label: "Calls" },
-  { href: "/research", label: "Research & Insights" },
-  { href: "/track-record", label: "Performance" },
-  { href: "/about", label: "About" },
+  { href: "/research", label: "Research" },
+  { href: "/updates", label: "Updates" },
 ] as const;
 
 function BrandMark() {
@@ -35,10 +32,6 @@ export function SiteHeader() {
               </Link>
             ))}
           </div>
-          <Link href="/calls" className="site-nav__action" aria-label="Explore public Calls">
-            <span>Explore Calls</span>
-            <span aria-hidden="true">↗</span>
-          </Link>
         </nav>
       </header>
       <MobileBottomNav />

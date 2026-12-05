@@ -5,7 +5,7 @@ import "./globals.css";
 
 const siteUrl = new URL("/", env.APP_URL).toString();
 const siteDescription =
-  "MEMELAND is a simple introduction to DEX market opportunities, calls and research, shaped by meme culture and a risk-aware perspective.";
+  "MEMELAND brings together public DEX opportunity research and reviewed updates across selected projects.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.APP_URL),
