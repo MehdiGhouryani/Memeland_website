@@ -5,16 +5,33 @@ import { ResearchSectionNav } from "@/components/research-section-nav";
 import { createPageMetadata } from "@/lib/metadata";
 import { RichTextRenderer } from "@/modules/content/rich-text-renderer";
 import { getPublishedProjectUpdateSummaries } from "@/modules/content/public-dal";
+import { publicProjectUpdateListQuerySchema } from "@/modules/content/project-contracts";
 
 export const dynamic = "force-dynamic";
 
 type PageProps = {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; q?: string }>;
 };
 
-function requestedPage(value: string | undefined) {
-  const page = Number(value ?? "1");
-  return Number.isSafeInteger(page) && page >= 1 && page <= 10_000 ? page : 1;
+function parseUpdatesQuery(params: { page?: string; q?: string }) {
+  const parsed = publicProjectUpdateListQuerySchema.safeParse({
+    locale: "en",
+    page: params.page ?? "1",
+    pageSize: 24,
+    search: params.q,
+  });
+
+  return parsed.success
+    ? parsed.data
+    : publicProjectUpdateListQuerySchema.parse({ locale: "en", page: 1, pageSize: 24 });
+}
+
+function pageHref(query: ReturnType<typeof parseUpdatesQuery>, pageNumber: number) {
+  const params = new URLSearchParams();
+  if (pageNumber > 1) params.set("page", String(pageNumber));
+  if (query.search) params.set("q", query.search);
+  const search = params.toString();
+  return search ? "/updates?" + search : "/updates";
 }
 
 function formatUpdateDate(value: string, style: "medium" | "long" = "medium") {
@@ -37,29 +54,24 @@ function groupUpdatesByDay<T extends { publishedAt: string }>(updates: T[]) {
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const params = await searchParams;
-  const pageNumber = requestedPage(params.page);
-  const updates = await getPublishedProjectUpdateSummaries({
-    locale: "en",
-    page: pageNumber,
-    pageSize: 1,
-  });
+  const query = parseUpdatesQuery(params);
+  const updates = await getPublishedProjectUpdateSummaries({ ...query, pageSize: 1 });
+  const hasSearch = Boolean(query.search);
 
   return createPageMetadata({
     title: "Updates",
     description: "A chronological stream of reviewed, published updates to MEMELAND opportunity profiles.",
     path: "/updates",
-    indexable: pageNumber === 1 && updates.items.length > 0,
+    indexable: !hasSearch && query.page === 1 && updates.items.length > 0,
   });
 }
 
 export default async function UpdatesPage({ searchParams }: PageProps) {
   const params = await searchParams;
-  const pageNumber = requestedPage(params.page);
-  const updates = await getPublishedProjectUpdateSummaries({
-    locale: "en",
-    page: pageNumber,
-    pageSize: 24,
-  });
+  const query = parseUpdatesQuery(params);
+  const hasSearch = Boolean(query.search);
+  const updates = await getPublishedProjectUpdateSummaries(query);
+
 
   return (
     <PageFrame
@@ -74,18 +86,39 @@ export default async function UpdatesPage({ searchParams }: PageProps) {
           Public Calls <span aria-hidden="true">↗</span>
         </Link>
       </div>
+      <details className="updates-search" open={hasSearch}>
+        <summary>Find updates by project or token</summary>
+        <form action="/updates" method="get" className="updates-search__form">
+          <label htmlFor="updates-search-query">Project name or token symbol</label>
+          <div className="updates-search__controls">
+            <input
+              id="updates-search-query"
+              type="search"
+              name="q"
+              minLength={2}
+              maxLength={80}
+              placeholder="e.g. Ethereum or ETH"
+              defaultValue={query.search ?? ""}
+            />
+            <button type="submit" className="button-primary">Search</button>
+            {hasSearch ? <Link href="/updates" className="updates-search__clear">Clear</Link> : null}
+          </div>
+        </form>
+      </details>
 
       {updates.items.length === 0 ? (
         <div className="updates-empty panel">
           <p className="eyebrow">{pageNumber === 1 ? "UPDATE ARCHIVE" : "END OF ARCHIVE"}</p>
-          <h2>{pageNumber === 1 ? "No project updates have been published yet." : "No more updates on this page."}</h2>
+          <h2>{hasSearch ? "No updates match this search." : query.page === 1 ? "No project updates have been published yet." : "No more updates on this page."}</h2>
           <p>
-            {pageNumber === 1
-              ? "Reviewed updates will appear here when they are published against an Opportunity profile."
-              : "Return to the latest published updates."}
+            {hasSearch
+              ? "Try another project name or token symbol."
+              : query.page === 1
+                ? "Reviewed updates will appear here when they are published against an Opportunity profile."
+                : "Return to the latest published updates."}
           </p>
-          {pageNumber > 1 ? (
-            <Link href="/updates" className="button-secondary">Return to latest updates</Link>
+          {hasSearch || query.page > 1 ? (
+            <Link href="/updates" className="button-secondary">{hasSearch ? "Clear search" : "Return to latest updates"}</Link>
           ) : null}
         </div>
       ) : (
@@ -145,18 +178,14 @@ export default async function UpdatesPage({ searchParams }: PageProps) {
             ))}
           </div>
 
-          {(pageNumber > 1 || updates.hasMore) ? (
+          {(query.page > 1 || updates.hasMore) ? (
             <nav className="updates-pagination" aria-label="Updates pagination">
-              {pageNumber > 1 ? (
-                <Link href={pageNumber === 2 ? "/updates" : "/updates?page=" + (pageNumber - 1)}>
-                  ← Newer updates
-                </Link>
+              {query.page > 1 ? (
+                <Link href={pageHref(query, query.page - 1)}>← Newer updates</Link>
               ) : <span />}
-              <span>Page {pageNumber}</span>
+              <span>Page {query.page}</span>
               {updates.hasMore ? (
-                <Link href={"/updates?page=" + (pageNumber + 1)}>
-                  Older updates →
-                </Link>
+                <Link href={pageHref(query, query.page + 1)}>Older updates →</Link>
               ) : <span />}
             </nav>
           ) : null}
