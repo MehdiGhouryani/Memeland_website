@@ -19,6 +19,10 @@ export const callEventTypeSchema = z.enum([
   "NOTE",
 ]);
 
+export const callQuoteSymbolSchema = z.string().trim().min(2).max(24)
+  .regex(/^[A-Z0-9][A-Z0-9._-]*$/, "Use an uppercase quote-asset symbol.");
+export const callInvalidationRuleSchema = z.string().trim().min(20).max(2000);
+
 export const callTargetLevelSchema = z.object({
   label: z.string().trim().min(1).max(60),
   price: positivePerformanceDecimalSchema,
@@ -57,8 +61,10 @@ export const callDraftCreateSchema = z.object({
   thesis: z.string().trim().min(40).max(12_000),
   entryMin: positivePerformanceDecimalSchema,
   entryMax: positivePerformanceDecimalSchema.nullable().optional(),
+  quoteSymbol: callQuoteSymbolSchema,
   targetLevels: z.array(callTargetLevelSchema).min(1).max(12),
   invalidationPrice: positivePerformanceDecimalSchema.nullable().optional(),
+  invalidationRule: callInvalidationRuleSchema,
   riskLevel: callRiskLevelSchema,
   sourceReferenceIds: sourceReferenceIdsSchema.default([]),
 }).strict().superRefine((value, context) => {
@@ -88,8 +94,10 @@ export const callDraftUpdateSchema = z.object({
   thesis: z.string().trim().min(40).max(12_000).optional(),
   entryMin: positivePerformanceDecimalSchema.optional(),
   entryMax: positivePerformanceDecimalSchema.nullable().optional(),
+  quoteSymbol: callQuoteSymbolSchema.optional(),
   targetLevels: z.array(callTargetLevelSchema).min(1).max(12).optional(),
   invalidationPrice: positivePerformanceDecimalSchema.nullable().optional(),
+  invalidationRule: callInvalidationRuleSchema.optional(),
   riskLevel: callRiskLevelSchema.optional(),
   sourceReferenceIds: sourceReferenceIdsSchema.optional(),
 }).strict().refine(
