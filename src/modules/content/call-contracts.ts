@@ -88,7 +88,7 @@ export const callDraftUpdateSchema = z.object({
   thesis: z.string().trim().min(40).max(12_000).optional(),
   entryMin: positivePerformanceDecimalSchema.optional(),
   entryMax: positivePerformanceDecimalSchema.nullable().optional(),
-  targetLevels: z.array(targetLevelSchema).min(1).max(12).optional(),
+  targetLevels: z.array(callTargetLevelSchema).min(1).max(12).optional(),
   invalidationPrice: positivePerformanceDecimalSchema.nullable().optional(),
   riskLevel: callRiskLevelSchema.optional(),
   sourceReferenceIds: sourceReferenceIdsSchema.optional(),
