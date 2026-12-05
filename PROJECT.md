@@ -5,45 +5,43 @@
 **Repository:** https://github.com/MehdiGhouryani/Memeland_website  
 **Default branch:** main  
 **Product:** MEMELAND — DEX opportunity intelligence and trading-community platform, with research and performance transparency.  
-**Current phase:** UX rebuild Phase 4 — Opportunities and Research content UX (Opportunities filters/cards implemented; Research and manual UX QA remain).  
+**Current phase:** Client-led UX simplification — Research-first IA, compact Updates stream and reduced navigation.  
 **Verified status:** The existing backend foundation is preserved: Next.js App Router, SQLite/Prisma, restricted Better Auth, OWNER/EDITOR/ANALYST permissions, article/project workflows, immutable revisions, sources, published-only data access and exact-decimal TEXT storage. Structured Opportunity identity and a separate multi-setup Call/Signal domain are now implemented on `main`, including immutable revisions, append-only events, role-gated review/publish, quote-asset price units and explicit invalidation rules. Full CI passed at commit `9ebba23bbafaf34443bcb72314471fa19cf09469` (run `47545312869`): dependency audit, Prisma validation/generation, all migrations, schema drift, TypeScript, ESLint, all 73 tests, production build and admin-auth smoke test. Manual browser/viewport QA has not been performed. There is still no member-facing Alpha Plus entitlement system, live market-data integration or production deployment/persistent host. Performance methodology remains a draft; calculation, ingestion and public performance reporting remain blocked.
 
 ## 1. Product outcome
 
-Build MEMELAND as a distinctive **DEX opportunity-intelligence and trading-community platform**. The brand helps its audience discover early token opportunities, understand why a setup is being watched, follow time-stamped calls and analysis, and examine transparent performance records. Its personality combines disciplined market work with the humour and visual language of meme culture.
+Build MEMELAND as a distinctive **DEX opportunity-intelligence and trading-community platform** with a deliberately simple public experience. Visitors should immediately understand the two main paths: durable Research and frequent Updates. The site should feel professional, focused and uncluttered; the brand's meme-culture personality supports the product but does not compete with content clarity.
 
 ### Brand activity and product surfaces
 
-1. **Opportunities** — a durable profile for a token, protocol, product or narrative being researched. A profile holds identity and context: name, symbol/ticker, chain, contract address where applicable, category, narrative, verified links, risk notes and update history. Not every opportunity has to be a tradable token.
-2. **Calls & Signals** — a separate, time-stamped trading setup attached to an opportunity. A single token may have multiple distinct setups. Keep the *delivery type* (community call or personal analysis), *horizon* (short-term or mid-term), and *audience visibility* (public or Alpha Plus) as independent fields. Live-trade updates are append-only events on a Call, not a delivery type. Preserve the original entry thesis and every later amendment.
-3. **Performance** — a governed record of what happened to a published setup. Distinguish maximum subsequent price movement, rule-based paper-signal outcome and verified actual execution return. Never describe one as another, infer member profit from a token's high, or publish unverified/selected winners as a track record.
-4. **Research & Insights** — editorial articles, education, narrative analysis, market explainers and tool guides. Articles are not signals and must not be used as a workaround for signal records.
-5. **Community / Alpha Plus** — a membership and community service currently operated outside this website. The website may introduce it and link to verified official channels when supplied. Do not invent prices, URLs, membership status, access rules or payment support. Do not expose member-only material on public routes.
-6. **Live activity** — live-trade updates are attributed, timestamped events linked to a signal; they are not a claim that the website executes trades.
+1. **Research — the core content area.** Articles, market explainers, narrative analysis, educational content and public Opportunity profiles live under one clear Research entry point. Its two sub-sections are Articles (`/research`) and Opportunities (`/projects`). An Opportunity is a durable profile for a token, protocol, product or narrative being researched.
+2. **Updates — the secondary, high-frequency stream.** A chronological feed surfaces owner-approved, published updates tied to public Opportunities. Initially it reuses the existing `ProjectUpdateTranslation` CMS workflow; it is not a Telegram import or a generic channel-post archive.
+3. **Calls & Signals — contextual product functionality.** Calls remain a separate time-stamped trading-setup domain with public/Alpha Plus visibility and immutable issued terms. Keep their direct URLs and detail pages; link to them from relevant Research/Updates context rather than treating Calls as an equally weighted primary navigation destination.
+4. **Performance — deferred.** The methodology and evidence pipeline remain incomplete. Keep the existing route non-indexable and remove it from the public landing page and primary navigation until verified reporting is approved.
+5. **About / Contact / Risk disclosure — utility content.** Keep verified information discoverable through the footer; do not make these equal-weight primary destinations.
+6. **Community / Alpha Plus — deferred membership product.** Do not show pricing, checkout, member account controls or unsupported access claims until member identity, entitlement, benefits and payment decisions are approved.
 
 ### Public product scope
 
-- Home: brand introduction, latest public opportunities/calls, market narratives, explainers, carefully sourced performance summaries, and clear community paths.
-- Opportunities: searchable/filterable opportunity directory and detailed opportunity profiles.
-- Calls: public calls and setup history, with visibility labels and clear status/price timestamps.
-- Performance: methodology-led reporting with sample size and limitations; keep unavailable or unverified metrics hidden.
-- Research: educational/editorial library and article details.
-- About / Contact / Risk disclosure: real brand information and verified official channels only.
+- Home: a strong MEMELAND introduction, two clear routes (Research and Updates), a small preview of real published updates, and restrained Research links.
+- Research: a shared Articles / Opportunities sub-navigation, compact content cards, and readable detail pages.
+- Updates: newest-first, published-only Opportunity updates with an exact link to the related project context.
+- Calls: retained as a contextual, separately governed route; not a primary navigation pillar.
+- About / Contact / Risk disclosure: footer utility links only.
 
 ### Admin product scope
 
-- Manage opportunities and token identity separately from trading setups.
-- Create, review, publish, amend and close calls; record setup number, horizon, audience visibility, entry plan, targets, invalidation/stop logic, timestamps and evidence.
-- Add live-trade updates without overwriting the original signal.
-- Record outcomes and evidence through an independently reviewed performance workflow.
-- Retain the existing article/project editorial CMS, identity controls, role checks, immutable revisions, audit history and source library.
+- Manage Opportunities and their identity separately from trading setups.
+- Draft, independently review, publish and archive Opportunity updates through the existing CMS workflow.
+- Create, review, publish, amend and close Calls; retain exact decimal values, source evidence and append-only event history.
+- Retain the existing article CMS, identity controls, role checks, immutable revisions, audit history and source library.
 
 ### Product boundaries and non-goals
 
 - No wallet custody, order execution, exchange account connection or automated trade placement.
 - No live market-data claims until a provider, license/terms, update cadence, outage behavior and source attribution are approved.
-- No member-only data on public pages. Admin authentication is not a subscriber entitlement system; an Alpha Plus paywall requires a separate, reviewed identity/entitlement decision.
-- No invented token metadata, token images, contract addresses, prices, calls, authors, community links or performance numbers. Clearly label illustrative examples.
+- No member-only data on public pages. Admin authentication is not a subscriber entitlement system.
+- No invented token metadata, token images, contract addresses, prices, calls, authors, community links or performance numbers.
 - Keep the Telegram bot and its database isolated. Any future sync requires explicit approval, a documented contract, source provenance and least-privilege integration.
 
 ## 2. Non-negotiable engineering rules
@@ -219,7 +217,7 @@ Treat discoverability as a product and architecture concern from the first route
 
 - The application uses Next.js App Router, React, TypeScript, Tailwind CSS, Prisma 7.10.1 and a single-instance SQLite MVP via `better-sqlite3`. The current runtime is not PrismaPg.
 - Restricted Better Auth sign-in, OWNER/EDITOR/ANALYST authorization, admin session controls, article/project CMS workflows, immutable revisions, source references, server-side public DAL and published-only routes are implemented.
-- The brand-aligned public shell, responsive navigation, MEMELAND homepage, Research & Insights, Opportunities, Calls, Performance, About and Contact pages are present. The UX rebuild adds a real-route mobile bottom navigation, a focused Home hierarchy, Public / Alpha Plus Calls audience selection, compact public Call cards, UTC issue-date grouping, and validated server-side Call filters (symbol, horizon, risk) with query-preserving pagination. The Opportunity directory now has compact cards and server-side filters for opportunity type and token symbol, with query-preserving pagination and non-indexable filtered pages. Manual browser/viewport/keyboard QA has not yet been performed.
+- The public shell and stable routes are present. The next client-led iteration reduces the primary navigation to Research and Updates, groups Articles and Opportunities under Research, and exposes the existing published Opportunity-update workflow as a central Updates feed. Calls retain their direct routes but move out of primary navigation; Performance remains deferred and non-indexable. Existing Call/Opportunity filters and public-only DAL boundaries are preserved. Manual browser/viewport/keyboard QA has not yet been performed.
 - **Opportunity identity is implemented additively on the legacy `Project` root.** `Project` carries `opportunityType` (UNCLASSIFIED/TOKEN/PROTOCOL/PRODUCT/NARRATIVE), optional ticker, chain ID, contract/mint address, DEX URL and official-link fields. A unique chain/address constraint and SQLite validation triggers enforce token identity. Existing Project/ProjectTranslation rows, revisions, source links and updates are preserved; legacy rows become UNCLASSIFIED rather than receiving guessed metadata. The Prisma root remains named `Project` for backward compatibility.
 - The admin opportunity editor, review/detail pages, public Opportunity directory/detail DAL and token identity display are connected. Public Call creation requires a verified TOKEN opportunity with an English-published profile.
 - **Calls/Signals are implemented as a separate domain.** `OpportunityCall` supports multiple numbered setups per opportunity; delivery type, trading horizon and audience visibility are independent dimensions. Entry ranges and targets use exact decimal strings, prices require a quote symbol, and each setup requires an explicit textual invalidation rule. Risk, sources, workflow timestamps and lifecycle are stored separately.
@@ -581,4 +579,4 @@ The MEMELAND MVP is accepted only when the brand identity is clear, visitors can
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** improve the Research & Insights list/article reading experience using existing publication/category/source fields, then perform manual desktop/mobile/keyboard QA on Home, Opportunities, Calls, Research and Admin workflows. Decide the real Alpha Plus entitlement boundary, official community destination and payment authority before implementing subscription checkout; do not expose ALPHA_PLUS content to subscribers until server-side entitlement verification exists. Keep performance publication blocked until the owner explicitly approves `docs/performance-methodology-v0.1.md`. Preserve the legacy Project root, admin security, immutable revisions/events, source evidence and SQLite backup/restore boundaries.
+**Next task:** implement the client-approved simplified information architecture: Research as the core content area (Articles + Opportunities), a central published-only Updates feed built from existing ProjectUpdate records, a strong two-path homepage and reduced desktop/mobile navigation. Keep Calls accessible contextually, remove Performance and membership promotion from the public landing/navigation until their prerequisites are approved. Preserve stable routes, public/private security boundaries, the legacy Project root, admin security, immutable revisions/events, source evidence and SQLite backup/restore boundaries.
