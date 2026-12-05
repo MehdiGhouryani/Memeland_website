@@ -87,3 +87,20 @@ test("Call filters are validated and applied by the public server-side DAL", asy
   assert.ok(page.includes('action="/calls" method="get"'));
   assert.ok(page.includes("calls.hasMore"));
 });
+
+
+test("Opportunity filters are validated and applied by the published-only server DAL", async () => {
+  const contracts = await readFile(join(root, "src/modules/content/project-contracts.ts"), "utf8");
+  const dal = await readFile(join(root, "src/modules/content/public-dal.ts"), "utf8");
+  const page = await readFile(join(root, "src/app/projects/page.tsx"), "utf8");
+
+  assert.ok(contracts.includes("publicOpportunityListQuerySchema"));
+  assert.ok(dal.includes("publicOpportunityListQuerySchema.parse(input)"));
+  assert.ok(dal.includes("...(opportunityType ? { opportunityType } : {})"));
+  assert.ok(dal.includes("...(symbol ? { symbol } : {})"));
+  assert.ok(page.includes('name="type"'));
+  assert.ok(page.includes('name="symbol"'));
+  assert.ok(page.includes('action="/projects" method="get"'));
+  assert.ok(page.includes("indexable: !hasFilters && query.page === 1"));
+  assert.ok(page.includes("projects.hasMore"));
+});

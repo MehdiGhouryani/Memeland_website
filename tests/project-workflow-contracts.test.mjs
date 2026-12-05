@@ -245,3 +245,32 @@ test("project authoring UI writes only through the protected project API", async
   assert.ok(adminHeader.includes('href="/admin/projects"'));
   assert.doesNotMatch(editor, /process\.env|better-sqlite3|PrismaClient/);
 });
+
+
+test("public Opportunity list query validates type and normalizes symbol filters", async () => {
+  const { contracts, cleanup } = await loadProjectContracts();
+  try {
+    const parsed = contracts.publicOpportunityListQuerySchema.parse({
+      locale: "en",
+      page: "2",
+      pageSize: 24,
+      opportunityType: "TOKEN",
+      symbol: "eth",
+    });
+    assert.equal(parsed.page, 2);
+    assert.equal(parsed.opportunityType, "TOKEN");
+    assert.equal(parsed.symbol, "ETH");
+
+    for (const invalid of [
+      { opportunityType: "MEME" },
+      { symbol: "ETH/USDT" },
+      { symbol: "eth usdt" },
+      { pageSize: 51 },
+      { unknown: "field" },
+    ]) {
+      assert.equal(contracts.publicOpportunityListQuerySchema.safeParse(invalid).success, false);
+    }
+  } finally {
+    await cleanup();
+  }
+});

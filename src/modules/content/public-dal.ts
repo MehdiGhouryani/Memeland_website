@@ -10,7 +10,7 @@ import {
   richTextDocumentSchema,
   type RichTextDocument,
 } from "./contracts";
-import { projectCatalystsSchema, projectOpportunitySchema, projectRisksSchema, type ProjectOpportunity } from "./project-contracts";
+import { projectCatalystsSchema, projectOpportunitySchema, projectRisksSchema, publicOpportunityListQuerySchema, type OpportunityType, type ProjectOpportunity } from "./project-contracts";
 
 export type PublicSourceSummary = {
   title: string;
@@ -184,6 +184,8 @@ const loadPublishedProjectSummaries = cache(
     locale: SupportedLocale,
     page: number,
     pageSize: number,
+    opportunityType: OpportunityType | null,
+    symbol: string | null,
   ): Promise<PublicContentPage<PublicProjectSummary>> => {
     const prisma = await prepareDatabase();
     const rows = await prisma.projectTranslation.findMany({
@@ -192,7 +194,11 @@ const loadPublishedProjectSummaries = cache(
         status: "PUBLISHED",
         publishedAt: { not: null },
         project: {
-          is: { status: { not: "ARCHIVED" } },
+          is: {
+            status: { not: "ARCHIVED" },
+            ...(opportunityType ? { opportunityType } : {}),
+            ...(symbol ? { symbol } : {}),
+          },
         },
       },
       select: {
@@ -274,11 +280,13 @@ export async function getPublishedArticleSummaries(
 export async function getPublishedProjectSummaries(
   input: unknown = {},
 ): Promise<PublicContentPage<PublicProjectSummary>> {
-  const query = publicContentListQuerySchema.parse(input);
+  const query = publicOpportunityListQuerySchema.parse(input);
   return loadPublishedProjectSummaries(
     query.locale,
     query.page,
     query.pageSize,
+    query.opportunityType ?? null,
+    query.symbol ?? null,
   );
 }
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { contentLocaleSchema, contentSlugSchema, publicSourceUrlSchema, richTextDocumentSchema } from "./contracts";
+import { contentLocaleSchema, contentSlugSchema, publicContentListQuerySchema, publicSourceUrlSchema, richTextDocumentSchema } from "./contracts";
 
 const projectBulletSchema = z.string().trim().min(8).max(500);
 
@@ -21,6 +21,17 @@ export const opportunityTypeSchema = z.enum([
   "PRODUCT",
   "NARRATIVE",
 ]);
+
+export type OpportunityType = z.infer<typeof opportunityTypeSchema>;
+
+const opportunitySymbolFilterSchema = z.string().trim().min(1).max(24)
+  .regex(/^[A-Za-z0-9][A-Za-z0-9._-]*$/, "Use a ticker symbol without spaces or separators.")
+  .transform((value) => value.toUpperCase());
+
+export const publicOpportunityListQuerySchema = publicContentListQuerySchema.extend({
+  opportunityType: opportunityTypeSchema.optional(),
+  symbol: opportunitySymbolFilterSchema.optional(),
+}).strict();
 
 const opportunitySymbolSchema = z.string().trim().min(1).max(24)
   .regex(/^[A-Z0-9][A-Z0-9._-]*$/, "Use an uppercase ticker without spaces.");
