@@ -37,6 +37,39 @@ enum OpportunityType {
   NARRATIVE
 }
 
+enum CallDeliveryType {
+  COMMUNITY_CALL
+  PERSONAL_ANALYSIS
+}
+
+enum CallHorizon {
+  SHORT_TERM
+  MID_TERM
+}
+
+enum CallVisibility {
+  PUBLIC
+  ALPHA_PLUS
+}
+
+enum CallRiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  EXTREME
+}
+
+enum CallEventType {
+  COMMENTARY
+  ENTRY_FILLED
+  TARGET_REACHED
+  STOP_HIT
+  PARTIAL_EXIT
+  CLOSED
+  AMENDMENT
+  NOTE
+}
+
 enum PerformanceStatus {
   DRAFT
   IN_REVIEW
@@ -82,6 +115,11 @@ model AdminUser {
   projectReviewer            ProjectTranslation[]               @relation("ProjectReviewer")
   projectPublisher           ProjectTranslation[]               @relation("ProjectPublisher")
   projectRevisions           ProjectTranslationRevision[]
+  callAuthor                 OpportunityCall[]                 @relation("CallAuthor")
+  callReviewer               OpportunityCall[]                 @relation("CallReviewer")
+  callPublisher              OpportunityCall[]                 @relation("CallPublisher")
+  callRevisions              OpportunityCallRevision[]
+  callEventAuthor            OpportunityCallEvent[]             @relation("CallEventAuthor")
   updateAuthor               ProjectUpdate[]
   updateTranslationAuthor    ProjectUpdateTranslation[]         @relation("UpdateTranslationAuthor")
   updateTranslationReviewer  ProjectUpdateTranslation[]         @relation("UpdateTranslationReviewer")
@@ -221,6 +259,7 @@ model Project {
   createdBy       AdminUser       @relation(fields: [createdById], references: [id], onDelete: Restrict)
   translations    ProjectTranslation[]
   updates         ProjectUpdate[]
+  calls           OpportunityCall[]
 
   @@unique([chainId, contractAddress])
   @@index([opportunityType, status])
@@ -331,6 +370,86 @@ model ProjectUpdateTranslationRevision {
   @@index([translationId, createdAt])
 }
 
+model OpportunityCall {
+  id                 String             @id @default(cuid())
+  projectId          String
+  setupNumber        Int
+  slug               String             @unique
+  deliveryType       CallDeliveryType
+  horizon            CallHorizon
+  visibility         CallVisibility     @default(PUBLIC)
+  title              String
+  thesis             String
+  entryMin           String
+  entryMax           String?
+  targetLevels       Json
+  invalidationPrice  String?
+  riskLevel          CallRiskLevel
+  status             ContentStatus      @default(DRAFT)
+  authorId           String
+  reviewerId         String?
+  publisherId        String?
+  submittedAt        DateTime?
+  approvedAt         DateTime?
+  publishedAt        DateTime?
+  issuedAt           DateTime?
+  archivedAt         DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  project            Project            @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  author             AdminUser          @relation("CallAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  reviewer           AdminUser?         @relation("CallReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
+  publisher          AdminUser?         @relation("CallPublisher", fields: [publisherId], references: [id], onDelete: Restrict)
+  revisions          OpportunityCallRevision[]
+  events             OpportunityCallEvent[]
+  sources            OpportunityCallSource[]
+
+  @@unique([projectId, setupNumber])
+  @@index([status, visibility, publishedAt])
+  @@index([authorId, createdAt])
+  @@index([projectId, createdAt])
+}
+
+model OpportunityCallRevision {
+  id             String          @id @default(cuid())
+  callId         String
+  editorId       String
+  revisionNumber Int
+  schemaVersion  Int             @default(1)
+  snapshot       Json
+  createdAt      DateTime        @default(now())
+  call           OpportunityCall @relation(fields: [callId], references: [id], onDelete: Restrict)
+  editor         AdminUser       @relation(fields: [editorId], references: [id], onDelete: Restrict)
+
+  @@unique([callId, revisionNumber])
+  @@index([callId, createdAt])
+}
+
+model OpportunityCallEvent {
+  id          String          @id @default(cuid())
+  callId      String
+  eventType   CallEventType
+  body        Json
+  schemaVersion Int           @default(1)
+  authorId    String
+  occurredAt  DateTime        @default(now())
+  createdAt   DateTime        @default(now())
+  call        OpportunityCall @relation(fields: [callId], references: [id], onDelete: Restrict)
+  author      AdminUser       @relation("CallEventAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([callId, occurredAt])
+}
+
+model OpportunityCallSource {
+  callId            String
+  sourceReferenceId String
+  call              OpportunityCall @relation(fields: [callId], references: [id], onDelete: Restrict)
+  sourceReference   SourceReference @relation(fields: [sourceReferenceId], references: [id], onDelete: Restrict)
+
+  @@id([callId, sourceReferenceId])
+  @@index([sourceReferenceId])
+}
+
 model SourceReference {
   id                 String                     @id @default(cuid())
   canonicalUrl       String                     @unique
@@ -345,6 +464,7 @@ model SourceReference {
   articles           ArticleTranslationSource[]
   projects           ProjectTranslationSource[]
   performanceRecords PerformanceRecordSource[]
+  calls              OpportunityCallSource[]
 
   @@index([publisher, publishedAt])
 }
