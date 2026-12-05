@@ -32,7 +32,7 @@ const focusAreas = [
     title: "Mid-term watchlist",
     description: "Follow projects with a developing product, ecosystem or narrative. Track catalysts and risks instead of relying on a ticker or a headline alone.",
     href: "/projects",
-    link: "BROWSE PROJECT RESEARCH",
+    link: "BROWSE OPPORTUNITIES",
   },
 ];
 
