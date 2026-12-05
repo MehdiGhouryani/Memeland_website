@@ -20,8 +20,8 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   const pageNumber = requestedPage(params.page);
   const page = await getPublishedArticleSummaries({ locale: "en", page: pageNumber, pageSize: 1 });
   return createPageMetadata({
-    title: "Research",
-    description: "Independent digital-asset market research and editorial perspectives.",
+    title: "Research & Insights",
+    description: "MEMELAND explainers, DEX market perspectives, narrative analysis and educational research.",
     path: "/research",
     indexable: pageNumber === 1 && page.items.length > 0,
   });
@@ -34,7 +34,7 @@ export default async function ResearchPage({ searchParams }: PageProps) {
 
   return (
     <PageFrame
-      eyebrow="THE THINKING ROOM"
+      eyebrow="RESEARCH & INSIGHTS"
       title="Research without the noise."
       description="Long-form perspectives, market notes, and educational research. Every published piece identifies its date, scope, sources, and material limitations."
     >
