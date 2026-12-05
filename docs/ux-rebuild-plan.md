@@ -103,13 +103,13 @@ Keep existing stable URLs and domain meaning. Improve their navigation and prese
 **Acceptance:** public queries never reveal private data; filters are real server-side filters; cards are scannable; details preserve all original trading and audit context.
 
 ### Phase 4 — Opportunities and Research content UX
-**Status: NOT STARTED**
+**Status: IN PROGRESS — Opportunities compact cards and server-side filters implemented; Research UX remains**
 
-- [ ] Improve Opportunity list hierarchy, card scanning and pagination.
-- [ ] Add only real filters/search over existing persisted data.
-- [ ] Keep token identity, chain, contract, thesis, risks, catalysts, sources, updates and related public Calls on details.
+- [x] Improve Opportunity list hierarchy, card scanning and pagination.
+- [x] Add real persisted-field filters for opportunity type and token symbol; filters are Zod-validated and applied in the server-side published-only DAL.
+- [x] Keep token identity, chain, contract, thesis, risks, catalysts, sources, updates and related public Calls on details.
 - [ ] Improve Research list and article reading experience without changing editorial workflow or source provenance.
-- [ ] Review metadata/canonical links after any route or page-title change.
+- [x] Keep filtered and subsequent Opportunity pages out of indexing; canonical route remains stable.
 
 **Acceptance:** published-only boundaries and stable URLs remain intact; all source/context information remains available and legible.
 
@@ -166,3 +166,4 @@ After decisions:
 | 2026-12-05 | 1 | Added a focused Home hierarchy, responsive shared public shell, and real-route mobile bottom navigation while preserving MEMELAND's dark/mint identity | Commits `0c376eb5f4de29cad4a812aa43d30175c31d7702`; CI run `47543934348` passed |
 | 2026-12-05 | 3 | Added Public / Alpha Plus audience switch, public-safe generic Alpha Plus panel, compact public Call cards and UTC issue-date grouping | Commit `074e27d8d445c4b27a28ad09992efaf3c5eca90a`; follow-up fix commit `530a73693f93afdb2f1b18288856645192f5fd90`; CI run `47544228667` passed |
 | 2026-12-05 | 3 | Added validated server-side filters for symbol, horizon and risk plus query-preserving pagination and filtered empty state | Commits `7082cfd16802593d76969b905a8b2d83567b373c` and `8a6349cc8e823f908bf6c33b0053dc3313551ecd`; CI run `47544688156` passed |
+| 2026-12-05 | 4 | Reworked Opportunity cards and added server-side opportunity-type/symbol filters, query-preserving pagination and filtered empty states | Commits `46771e971fa64d61859c6108bf6f8cd79680522a` and `9ebba23bbafaf34443bcb72314471fa19cf09469`; CI run `47545312869` passed (73 tests) |
