@@ -10,58 +10,112 @@ export const metadata = createPageMetadata({
 });
 
 const sections = [
-  { title: "Opportunities", description: "An introduction to projects and narratives attracting attention across DEX markets.", href: "/projects" },
-  { title: "Calls", description: "Selected market calls and the thinking behind them.", href: "/calls" },
-  { title: "Research & Insights", description: "Notes and context to help make sense of the wider market.", href: "/research" },
-  { title: "Performance", description: "A clear and honest view of how market ideas are reviewed.", href: "/track-record" },
+  {
+    number: "01",
+    eyebrow: "DISCOVERY",
+    title: "Opportunities",
+    description: "Explore projects and narratives attracting attention across DEX markets.",
+    href: "/projects",
+    action: "Explore opportunities",
+  },
+  {
+    number: "02",
+    eyebrow: "SETUPS",
+    title: "Calls",
+    description: "Review published market calls and the thinking behind each setup.",
+    href: "/calls",
+    action: "Explore Calls",
+  },
+  {
+    number: "03",
+    eyebrow: "PERSPECTIVE",
+    title: "Research & Insights",
+    description: "Read market perspectives and context from the wider ecosystem.",
+    href: "/research",
+    action: "Read research",
+  },
+  {
+    number: "04",
+    eyebrow: "TRANSPARENCY",
+    title: "Performance",
+    description: "Understand how MEMELAND approaches the review of market ideas.",
+    href: "/track-record",
+    action: "Our approach",
+  },
 ];
 
 export default function Home() {
   return (
     <main className="min-h-screen">
       <SiteHeader />
-      <section className="container py-24 md:py-32">
-        <div className="max-w-3xl">
+
+      <section className="container home-hero home-hero--focused">
+        <div className="home-hero__copy">
           <p className="eyebrow mb-6">MEMELAND · DEX MARKET INSIGHTS</p>
-          <h1 className="text-5xl font-semibold leading-tight tracking-tight md:text-7xl">
-            A closer look at the <span className="text-[var(--accent)]">DEX market.</span>
+          <h1 className="home-hero__title">
+            A closer look at the <span>DEX market.</span>
           </h1>
-          <p className="muted mt-7 max-w-2xl text-base leading-8">
+          <p className="home-hero__description">
             MEMELAND brings together selected opportunities, market calls and research — with a perspective shaped by meme culture and an awareness of risk.
           </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <Link href="/projects" className="button-primary">EXPLORE OPPORTUNITIES ↗</Link>
-            <Link href="/about" className="button-secondary">ABOUT MEMELAND</Link>
+          <div className="home-hero__actions">
+            <Link href="/projects" className="button-primary">
+              Explore opportunities <span aria-hidden="true">↗</span>
+            </Link>
+            <Link href="/calls" className="button-secondary">
+              Explore Calls
+            </Link>
           </div>
+        </div>
+        <div className="home-hero__signature" aria-hidden="true">
+          <span className="home-hero__signature-orbit home-hero__signature-orbit--outer" />
+          <span className="home-hero__signature-orbit home-hero__signature-orbit--inner" />
+          <span className="home-hero__signature-core">M</span>
+          <span className="home-hero__signature-caption">MEMELAND / DEX INTELLIGENCE</span>
         </div>
       </section>
 
-      <section className="container pb-24">
-        <div className="mb-8">
-          <p className="eyebrow mb-3">EXPLORE MEMELAND</p>
-          <h2 className="section-title">The main areas.</h2>
+      <section className="container home-areas" aria-labelledby="home-areas-title">
+        <div className="home-areas__heading">
+          <div>
+            <p className="eyebrow mb-3">EXPLORE MEMELAND</p>
+            <h2 className="section-title" id="home-areas-title">The main areas.</h2>
+          </div>
+          <p className="muted">
+            Explore opportunities, follow calls and understand the wider market context.
+          </p>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+        <div className="home-area-grid">
           {sections.map((section) => (
-            <article key={section.href} className="panel flex flex-col p-6">
-              <h3 className="text-xl font-semibold">{section.title}</h3>
-              <p className="muted mt-3 flex-1 text-sm leading-7">{section.description}</p>
-              <Link href={section.href} className="mt-7 text-xs font-semibold text-[var(--accent)]">LEARN MORE ↗</Link>
+            <article key={section.href} className="home-area-card">
+              <div className="home-area-card__top">
+                <span>{section.eyebrow}</span>
+                <span>{section.number}</span>
+              </div>
+              <h3>{section.title}</h3>
+              <p>{section.description}</p>
+              <Link href={section.href}>
+                {section.action} <span aria-hidden="true">↗</span>
+              </Link>
             </article>
           ))}
         </div>
       </section>
 
-      <section className="container pb-24">
-        <div className="panel flex flex-col items-start justify-between gap-6 p-8 md:flex-row md:items-center md:p-10">
-          <div>
-            <p className="eyebrow mb-3">ABOUT MEMELAND</p>
-            <h2 className="text-2xl font-semibold">Meme culture. Market curiosity.</h2>
-            <p className="muted mt-3 text-sm">Get to know the idea behind MEMELAND.</p>
-          </div>
-          <Link href="/contact" className="button-secondary">CONTACT ↗</Link>
+      <section className="container home-membership-hint">
+        <div className="home-membership-hint__copy">
+          <p className="eyebrow mb-3">MEMELAND</p>
+          <h2>Meme culture. Market curiosity. Risk awareness.</h2>
+          <p className="muted">
+            Explore the public work and review every market idea in its original context.
+          </p>
         </div>
+        <Link href="/calls" className="button-secondary">
+          Browse public Calls <span aria-hidden="true">↗</span>
+        </Link>
       </section>
+
       <SiteFooter />
     </main>
   );

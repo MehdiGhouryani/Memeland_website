@@ -13,13 +13,15 @@ export function PageFrame({
   children: React.ReactNode;
 }) {
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen page-frame">
       <SiteHeader />
       <section className="container page-intro">
-        <p className="eyebrow mb-5">{eyebrow}</p>
-        <h1 className="display max-w-4xl">{title}</h1>
-        <p className="muted mt-7 max-w-2xl text-base leading-8">{description}</p>
-        <div className="mt-16">{children}</div>
+        <header className="page-intro__heading">
+          <p className="eyebrow mb-5">{eyebrow}</p>
+          <h1 className="display max-w-4xl">{title}</h1>
+          <p className="muted mt-7 max-w-2xl text-base leading-8">{description}</p>
+        </header>
+        <div className="page-intro__content mt-16">{children}</div>
       </section>
       <SiteFooter />
     </main>
