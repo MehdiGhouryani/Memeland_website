@@ -18,6 +18,10 @@ const opportunityMigrationPath = new URL(
   "../prisma/migrations/20261205130000_opportunity_identity/migration.sql",
   import.meta.url,
 );
+const callsMigrationPath = new URL(
+  "../prisma/migrations/20261205140000_opportunity_calls/migration.sql",
+  import.meta.url,
+);
 
 test("SQLite migration enforces localized content, lifecycle, enum and append-only invariants", async () => {
   const filename = join(tmpdir(), `memeland-${randomUUID()}.db`);
@@ -62,6 +66,8 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
       contractAddress: null,
       websiteUrl: null,
     });
+
+    db.exec(await readFile(callsMigrationPath, "utf8"));
 
     const tables = db.prepare(
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (?, ?, ?, ?, ?, ?, ?)",
@@ -116,6 +122,59 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
       ));
     assert.throws(() => db.prepare(`UPDATE "Project" SET "chainId"='EIP155:1' WHERE "id"=?`)
       .run(tokenOpportunityId));
+    const callId = `call_${id}`;
+    db.prepare(`INSERT INTO "OpportunityCall"
+      ("id","projectId","setupNumber","slug","deliveryType","horizon","visibility","title","thesis","entryMin","entryMax","targetLevels","invalidationPrice","riskLevel","status","authorId","createdAt","updatedAt")
+      VALUES (?,?,1,?,'COMMUNITY_CALL','SHORT_TERM','PUBLIC',?,?,? ,? ,? ,? ,'HIGH','DRAFT',?,?,?)`).run(
+        callId,
+        tokenOpportunityId,
+        `meme-setup-${id}`,
+        "MEME setup one",
+        "A documented setup thesis with evidence, entry logic, target levels and invalidation context.",
+        "0.01",
+        "0.012",
+        JSON.stringify([{ label: "TP1", price: "0.02" }, { label: "TP2", price: "0.03" }]),
+        "0.008",
+        legacyId,
+        now,
+        now,
+      );
+    assert.throws(() => db.prepare(`INSERT INTO "OpportunityCall"
+      ("id","projectId","setupNumber","slug","deliveryType","horizon","visibility","title","thesis","entryMin","targetLevels","riskLevel","status","authorId","createdAt","updatedAt")
+      VALUES (?,?,1,?,'COMMUNITY_CALL','SHORT_TERM','PUBLIC','Duplicate setup','A documented setup thesis with enough detail to satisfy the record.','0.01','[]','HIGH','DRAFT',?,?,?)`).run(
+        `duplicate_call_${id}`, tokenOpportunityId, `duplicate-setup-${id}`, legacyId, now, now
+      ));
+    const callRevisionId = `call_revision_${id}`;
+    db.prepare(`INSERT INTO "OpportunityCallRevision"
+      ("id","callId","editorId","revisionNumber","schemaVersion","snapshot","createdAt")
+      VALUES (?,?,?,1,1,?,?)`).run(
+        callRevisionId, callId, legacyId, JSON.stringify({ schemaVersion: 1, title: "MEME setup one", entryMin: "0.01" }), now
+      );
+    assert.throws(() => db.prepare(`UPDATE "OpportunityCallRevision" SET "snapshot"=? WHERE "id"=?`)
+      .run(JSON.stringify({ mutated: true }), callRevisionId));
+    assert.throws(() => db.prepare(`DELETE FROM "OpportunityCallRevision" WHERE "id"=?`).run(callRevisionId));
+    const eventBody = JSON.stringify({ schemaVersion: 1, blocks: [{ type: "paragraph", content: [{ type: "text", text: "Entry context confirmed." }] }] });
+    assert.throws(() => db.prepare(`INSERT INTO "OpportunityCallEvent"
+      ("id","callId","eventType","body","authorId","occurredAt","createdAt")
+      VALUES (?,?, 'COMMENTARY', ?,?,?,?)`).run(
+        `premature_event_${id}`, callId, eventBody, legacyId, now, now
+      ));
+    db.prepare(`UPDATE "OpportunityCall" SET
+      "status"='PUBLISHED',"submittedAt"=?,"reviewerId"=?,"approvedAt"=?,
+      "publisherId"=?,"publishedAt"=?,"issuedAt"=? WHERE "id"=?`).run(
+        now, legacyId, now, legacyId, now, now, callId
+      );
+    const callEventId = `call_event_${id}`;
+    db.prepare(`INSERT INTO "OpportunityCallEvent"
+      ("id","callId","eventType","body","authorId","occurredAt","createdAt")
+      VALUES (?,?, 'COMMENTARY', ?,?,?,?)`).run(
+        callEventId, callId, eventBody, legacyId, now, now
+      );
+    assert.throws(() => db.prepare(`UPDATE "OpportunityCallEvent" SET "body"=? WHERE "id"=?`)
+      .run(JSON.stringify({ mutated: true }), callEventId));
+    assert.throws(() => db.prepare(`DELETE FROM "OpportunityCallEvent" WHERE "id"=?`).run(callEventId));
+    assert.throws(() => db.prepare(`UPDATE "OpportunityCall" SET "entryMin"='0.005' WHERE "id"=?`).run(callId));
+
     const adminId = `admin_${id}`;
     const categoryId = `category_${id}`;
     const articleId = `article_${id}`;
