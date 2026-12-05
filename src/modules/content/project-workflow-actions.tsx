@@ -24,7 +24,7 @@ export function ProjectWorkflowActions({
   const [error, setError] = useState<string | null>(null);
   const isOwner = role === "OWNER";
   const basePath = contentType === "project" ? "/api/admin/projects" : "/api/admin/project-updates";
-  const label = contentType === "project" ? "project" : "project update";
+  const label = contentType === "project" ? "opportunity" : "opportunity update";
 
   async function run(action: string, body?: unknown) {
     setPending(true);
