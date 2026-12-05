@@ -82,6 +82,48 @@ async function assertCallProject(tx: Prisma.TransactionClient, projectId: string
   return project;
 }
 
+export async function listCallOpportunities() {
+  await requireAdminPermission("calls", "create");
+  const prisma = await prepareDatabase();
+  const rows = await prisma.projectTranslation.findMany({
+    where: {
+      locale: "en",
+      status: "PUBLISHED",
+      publishedAt: { not: null },
+      project: {
+        is: {
+          status: { not: "ARCHIVED" },
+          opportunityType: "TOKEN",
+        },
+      },
+    },
+    select: {
+      projectId: true,
+      name: true,
+      project: {
+        select: {
+          symbol: true,
+          chainId: true,
+          contractAddress: true,
+        },
+      },
+    },
+    orderBy: [{ name: "asc" }, { projectId: "asc" }],
+    take: 200,
+  });
+  return rows.flatMap((row) => {
+    const project = row.project;
+    if (!project.symbol || !project.chainId || !project.contractAddress) return [];
+    return [{
+      projectId: row.projectId,
+      name: row.name,
+      symbol: project.symbol,
+      chainId: project.chainId,
+      contractAddress: project.contractAddress,
+    }];
+  });
+}
+
 async function assertCallSources(tx: Prisma.TransactionClient, ids: string[]): Promise<void> {
   if (ids.length === 0) return;
   const count = await tx.sourceReference.count({ where: { id: { in: ids } } });
@@ -554,8 +596,8 @@ export async function publishCall(callId: string) {
     if (current.status !== "APPROVED" || !current.approvedAt || !current.reviewerId) {
       conflict("Only independently reviewed and approved calls can be published.");
     }
-    if (current.authorId === actor.id || current.reviewerId === actor.id) {
-      conflict("The author and reviewer cannot publish this call.");
+    if (current.authorId === current.reviewerId) {
+      conflict("A call cannot be published without an independent reviewer.");
     }
     await assertCallProject(tx, current.projectId);
     const now = new Date();
