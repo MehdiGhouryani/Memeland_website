@@ -227,16 +227,16 @@ test("global stylesheet preserves the Tailwind entrypoint and MEMELAND design fo
   const css = await readFile(join(root, "src", "app", "globals.css"), "utf8");
 
   assert.ok(css.startsWith('@import "tailwindcss";'));
-  assert.match(css, /:root\\s*\\{/);
+  assert.match(css, /:root\s*\{/);
   for (const token of ["--bg", "--surface", "--line", "--text", "--muted", "--accent", "--gold"]) {
     assert.ok(css.includes(token), `missing core design token ${token}`);
   }
-  assert.match(css, /body\\s*\\{/);
-  assert.match(css, /font-family:\\s*Arial/);
-  assert.match(css, /\\.container\\s*\\{/);
-  assert.match(css, /\\.display\\s*\\{/);
-  assert.match(css, /\\.panel\\s*\\{/);
-  assert.match(css, /\\.site-mobile-bottom\\s*\\{/);
+  assert.match(css, /body\s*\{/);
+  assert.match(css, /font-family:\s*Arial/);
+  assert.match(css, /\.container\s*\{/);
+  assert.match(css, /\.display\s*\{/);
+  assert.match(css, /\.panel\s*\{/);
+  assert.match(css, /\.site-mobile-bottom\s*\{/);
 });
 
 test("CI captures actual desktop and phone browser screenshots and uploads the artifact", async () => {
