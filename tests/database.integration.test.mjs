@@ -160,10 +160,8 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
         `premature_event_${id}`, callId, eventBody, legacyId, now, now
       ));
     const callReviewerId = `call_reviewer_${id}`;
-    const callPublisherId = `call_publisher_${id}`;
     for (const [callAdminId, role, suffix] of [
       [callReviewerId, "OWNER", "reviewer"],
-      [callPublisherId, "OWNER", "publisher"],
     ]) {
       db.prepare(`INSERT INTO "AdminUser"
         ("id","email","displayName","role","isActive","createdAt","updatedAt")
@@ -179,7 +177,7 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
       );
     db.prepare(`UPDATE "OpportunityCall" SET
       "status"='PUBLISHED',"publisherId"=?,"publishedAt"=?,"issuedAt"=? WHERE "id"=?`).run(
-        callPublisherId, now, now, callId
+        callReviewerId, now, now, callId
       );
     const callEventId = `call_event_${id}`;
     db.prepare(`INSERT INTO "OpportunityCallEvent"
