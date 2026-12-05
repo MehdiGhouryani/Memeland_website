@@ -108,7 +108,7 @@ export default async function UpdatesPage({ searchParams }: PageProps) {
 
       {updates.items.length === 0 ? (
         <div className="updates-empty panel">
-          <p className="eyebrow">{pageNumber === 1 ? "UPDATE ARCHIVE" : "END OF ARCHIVE"}</p>
+          <p className="eyebrow">{query.page === 1 ? "UPDATE ARCHIVE" : "END OF ARCHIVE"}</p>
           <h2>{hasSearch ? "No updates match this search." : query.page === 1 ? "No project updates have been published yet." : "No more updates on this page."}</h2>
           <p>
             {hasSearch
