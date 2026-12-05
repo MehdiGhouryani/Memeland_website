@@ -135,9 +135,11 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [ ] Approve performance methodology before making any performance claims or reactivating Performance navigation.
 
 ### Phase 6 — QA and release readiness
-**Status: IN PROGRESS — full CI #405 passed; manual visual QA, editorial QA and release checks remain**
+**Status: IN PROGRESS — CSS foundation restored; CI #412 passed with real Chromium screenshots; deeper manual keyboard/editorial QA and release checks remain**
 
-- [ ] Verify desktop, tablet and narrow mobile layouts.
+- [x] Capture actual Chromium screenshots from the running Next.js app at desktop (1440px) and narrow-phone (390px) viewports; upload the PNG set as a CI artifact.
+- [x] Visually inspect representative Home, Opportunities, Updates, Opportunity detail and Admin screenshots; confirm restored dark/mint design tokens, typography, card hierarchy and fixed mobile navigation.
+- [ ] Verify tablet widths and perform a deeper manual pass over all routes.
 - [ ] Verify keyboard navigation, focus, reduced motion and semantic landmarks.
 - [ ] Verify public/editor/reviewer/owner publication paths.
 - [ ] Run typecheck, lint, full tests, build, Prisma drift and admin-auth smoke tests.
@@ -165,3 +167,5 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 
 
 | 2026-12-05 | Updates discovery QA | CI #405 passed for validated project/token search, query-preserving pagination, noindex behavior, published-only server filtering and the live SQLite smoke-test result/empty state | Commit `c2657e3e993f0b233f22bc93106869ac7e02f2c5`; GitHub Actions run `47551327550` |
+| 2026-12-05 | Visual QA / CSS recovery | Restored the missing Tailwind import and original MEMELAND global design tokens/base styles, then captured 13 real Playwright PNG screenshots (desktop and 390px mobile) from the running app with test-only content. Verified representative screenshots; added regression checks for CSS foundation and screenshot pipeline | Commits `077f97e`, `5004db7`, `cead959`; CI #412 run `47552943307` passed; artifact `15946247296` |
+
