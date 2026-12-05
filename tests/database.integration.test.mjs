@@ -22,6 +22,10 @@ const callsMigrationPath = new URL(
   "../prisma/migrations/20261205140000_opportunity_calls/migration.sql",
   import.meta.url,
 );
+const callPriceContextMigrationPath = new URL(
+  "../prisma/migrations/20261205150000_call_price_context/migration.sql",
+  import.meta.url,
+);
 
 test("SQLite migration enforces localized content, lifecycle, enum and append-only invariants", async () => {
   const filename = join(tmpdir(), `memeland-${randomUUID()}.db`);
@@ -56,6 +60,7 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
 
     db.exec(await readFile(opportunityMigrationPath, "utf8"));
     db.exec(await readFile(callsMigrationPath, "utf8"));
+    db.exec(await readFile(callPriceContextMigrationPath, "utf8"));
 
     const migratedLegacyProject = db.prepare(`SELECT
       "opportunityType","symbol","chainId","contractAddress","websiteUrl"
@@ -124,8 +129,8 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
       .run(tokenOpportunityId));
     const callId = `call_${id}`;
     db.prepare(`INSERT INTO "OpportunityCall"
-      ("id","projectId","setupNumber","slug","deliveryType","horizon","visibility","title","thesis","entryMin","entryMax","targetLevels","invalidationPrice","riskLevel","status","authorId","createdAt","updatedAt")
-      VALUES (?,?,1,?,'COMMUNITY_CALL','SHORT_TERM','PUBLIC',?,?,? ,? ,? ,? ,'HIGH','DRAFT',?,?,?)`).run(
+      ("id","projectId","setupNumber","slug","deliveryType","horizon","visibility","title","thesis","entryMin","entryMax","quoteSymbol","targetLevels","invalidationPrice","invalidationRule","riskLevel","status","authorId","createdAt","updatedAt")
+      VALUES (?,?,1,?,'COMMUNITY_CALL','SHORT_TERM','PUBLIC',?,?,?,?,?,? ,? ,? ,'HIGH','DRAFT',?,?,?)`).run(
         callId,
         tokenOpportunityId,
         `meme-setup-${id}`,
@@ -133,15 +138,17 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
         "A documented setup thesis with evidence, entry logic, target levels and invalidation context.",
         "0.01",
         "0.012",
+        "USDC",
         JSON.stringify([{ label: "TP1", price: "0.02" }, { label: "TP2", price: "0.03" }]),
         "0.008",
+        "A 15-minute close below the prior range low invalidates this setup.",
         legacyId,
         now,
         now,
       );
     assert.throws(() => db.prepare(`INSERT INTO "OpportunityCall"
-      ("id","projectId","setupNumber","slug","deliveryType","horizon","visibility","title","thesis","entryMin","targetLevels","riskLevel","status","authorId","createdAt","updatedAt")
-      VALUES (?,?,1,?,'COMMUNITY_CALL','SHORT_TERM','PUBLIC','Duplicate setup','A documented setup thesis with enough detail to satisfy the record.','0.01','[]','HIGH','DRAFT',?,?,?)`).run(
+      ("id","projectId","setupNumber","slug","deliveryType","horizon","visibility","title","thesis","entryMin","quoteSymbol","targetLevels","invalidationRule","riskLevel","status","authorId","createdAt","updatedAt")
+      VALUES (?,?,1,?,'COMMUNITY_CALL','SHORT_TERM','PUBLIC','Duplicate setup','A documented setup thesis with enough detail to satisfy the record.','0.01','USDC','[]','A 15-minute close below the range low invalidates this setup.','HIGH','DRAFT',?,?,?)`).run(
         `duplicate_call_${id}`, tokenOpportunityId, `duplicate-setup-${id}`, legacyId, now, now
       ));
     const callRevisionId = `call_revision_${id}`;
