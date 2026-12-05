@@ -859,8 +859,17 @@ try {
   );
   assert.equal(emptyUpdatesSearch.status, 200);
   const emptyUpdatesSearchHtml = await emptyUpdatesSearch.text();
-  assert.match(emptyUpdatesSearchHtml, /No updates match this search/);
+  assert.match(emptyUpdatesSearchHtml, /به‌روزرسانی‌ای با این جست‌وجو پیدا نشد/);
   assert.doesNotMatch(emptyUpdatesSearchHtml, /CI verified milestone update with evidence boundary/);
+
+  const emptyEnglishUpdatesSearch = await fetch(
+    localOrigin + "/en/updates?q=" + encodeURIComponent("No Such CI Opportunity"),
+    { headers: requestHeaders() },
+  );
+  assert.equal(emptyEnglishUpdatesSearch.status, 200);
+  const emptyEnglishUpdatesSearchHtml = await emptyEnglishUpdatesSearch.text();
+  assert.match(emptyEnglishUpdatesSearchHtml, /No updates match this search/);
+  assert.doesNotMatch(emptyEnglishUpdatesSearchHtml, /CI verified milestone update with evidence boundary/);
 
   const archiveProjectUpdateResponse = await fetch(localOrigin + "/api/admin/project-updates/" + createdProjectUpdate.id + "/archive", {
     method: "POST",
