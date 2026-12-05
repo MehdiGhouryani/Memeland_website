@@ -19,7 +19,7 @@ export const callEventTypeSchema = z.enum([
   "NOTE",
 ]);
 
-const targetLevelSchema = z.object({
+export const callTargetLevelSchema = z.object({
   label: z.string().trim().min(1).max(60),
   price: positivePerformanceDecimalSchema,
 }).strict();
@@ -44,6 +44,8 @@ function comparePositiveDecimal(a: string, b: string): number {
   return leftFraction < rightFraction ? -1 : 1;
 }
 
+export type CallTargetLevel = z.infer<typeof callTargetLevelSchema>;
+
 export const callDraftCreateSchema = z.object({
   projectId: z.string().trim().min(1).max(128),
   setupNumber: z.coerce.number().int().min(1).max(10_000),
@@ -55,7 +57,7 @@ export const callDraftCreateSchema = z.object({
   thesis: z.string().trim().min(40).max(12_000),
   entryMin: positivePerformanceDecimalSchema,
   entryMax: positivePerformanceDecimalSchema.nullable().optional(),
-  targetLevels: z.array(targetLevelSchema).min(1).max(12),
+  targetLevels: z.array(callTargetLevelSchema).min(1).max(12),
   invalidationPrice: positivePerformanceDecimalSchema.nullable().optional(),
   riskLevel: callRiskLevelSchema,
   sourceReferenceIds: sourceReferenceIdsSchema.default([]),
