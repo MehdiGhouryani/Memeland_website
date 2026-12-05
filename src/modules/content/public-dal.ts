@@ -61,6 +61,7 @@ export type PublicProjectUpdate = {
   body: RichTextDocument;
   publishedAt: string;
   author: { displayName: string };
+  sources: PublicSourceSummary[];
 };
 
 export type PublicProjectUpdateSummary = PublicProjectUpdate & {
@@ -450,6 +451,19 @@ const loadPublishedProjectDetail = cache(
                     body: true,
                     publishedAt: true,
                     author: { select: { displayName: true } },
+                    sources: {
+                      select: {
+                        sourceReference: {
+                          select: {
+                            title: true,
+                            publisher: true,
+                            canonicalUrl: true,
+                            publishedAt: true,
+                            retrievedAt: true,
+                          },
+                        },
+                      },
+                    },
                   },
                 },
               },
@@ -485,6 +499,7 @@ const loadPublishedProjectDetail = cache(
           body: body.data,
           publishedAt: translation.publishedAt.toISOString(),
           author: translation.author,
+          sources: toPublicSources(translation.sources, locale),
         }];
       }),
     );
@@ -548,6 +563,19 @@ const loadPublishedProjectUpdateSummaries = cache(
         body: true,
         publishedAt: true,
         author: { select: { displayName: true } },
+        sources: {
+          select: {
+            sourceReference: {
+              select: {
+                title: true,
+                publisher: true,
+                canonicalUrl: true,
+                publishedAt: true,
+                retrievedAt: true,
+              },
+            },
+          },
+        },
         projectUpdate: {
           select: {
             project: {
@@ -583,6 +611,7 @@ const loadPublishedProjectUpdateSummaries = cache(
         body: body.data,
         publishedAt: row.publishedAt.toISOString(),
         author: row.author,
+        sources: toPublicSources(row.sources, locale),
         project: {
           slug: projectTranslation.slug,
           name: projectTranslation.name,
