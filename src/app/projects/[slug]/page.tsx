@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!project) {
     return {
-      title: "Project not found | MEMELAND",
+      title: "Opportunity not found | MEMELAND",
       robots: { index: false, follow: false },
     };
   }
@@ -64,7 +64,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
   return (
     <>
       <JsonLd data={structuredData} />
-      <PageFrame eyebrow="PROJECT INTELLIGENCE" title={project.name} description={project.summary}>
+      <PageFrame eyebrow="OPPORTUNITY PROFILE" title={project.name} description={project.summary}>
         <article className="mx-auto max-w-4xl">
           <div className="mb-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-[var(--line)] py-5 text-xs text-[var(--muted)]">
             <time dateTime={project.publishedAt}>
@@ -75,7 +75,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           </div>
 
           <section>
-            <p className="eyebrow mb-4">RESEARCH THESIS</p>
+            <p className="eyebrow mb-4">OPPORTUNITY THESIS</p>
             <p className="text-base leading-8 text-[var(--text)] whitespace-pre-wrap">{project.thesis}</p>
           </section>
 
@@ -102,8 +102,8 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
           {project.updates.length > 0 ? (
             <section className="mt-16 border-t border-[var(--line)] pt-10">
-              <p className="eyebrow mb-3">RESEARCH HISTORY</p>
-              <h2 className="section-title text-3xl">Project updates</h2>
+              <p className="eyebrow mb-3">OPPORTUNITY HISTORY</p>
+              <h2 className="section-title text-3xl">Opportunity updates</h2>
               <div className="mt-8 space-y-8">
                 {project.updates.map((update, index) => (
                   <section key={`${update.publishedAt}-${index}`} className="border-l border-[var(--accent)]/40 pl-6">
