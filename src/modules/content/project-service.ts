@@ -168,7 +168,7 @@ async function writeProjectRevision(
       translation: { connect: { id: translationId } },
       editor: { connect: { id: editorId } },
       revisionNumber,
-      schemaVersion: 1,
+      schemaVersion: 2,
       snapshot,
     },
   });
@@ -356,7 +356,15 @@ export async function listAdminProjects(input: unknown = {}) {
       updatedAt: true,
       publishedAt: true,
       author: { select: { id: true, displayName: true } },
-      project: { select: { status: true } },
+      project: {
+        select: {
+          status: true,
+          opportunityType: true,
+          symbol: true,
+          chainId: true,
+          contractAddress: true,
+        },
+      },
       _count: { select: { sources: true, revisions: true } },
     },
     orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
