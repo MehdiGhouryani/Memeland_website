@@ -348,7 +348,13 @@ async function capturePublicScreenshots({ projectSlug, projectTranslationId, coo
     const browserUpdateId = new URL(adminPage.url()).pathname.split("/").at(-1);
     assert.ok(browserUpdateId, "the Update form must navigate to its saved record");
     await adminPage.getByRole("heading", { name: "Evidence attached to this update" }).waitFor({ state: "visible" });
-    await adminPage.getByText("CI Update Source Reference", { exact: true }).first().waitFor({ state: "visible" });
+    const detailEvidenceLink = adminPage.locator("a").filter({ hasText: "CI Update Source Reference" }).first();
+    await detailEvidenceLink.waitFor({ state: "visible" });
+    assert.match(
+      await detailEvidenceLink.getAttribute("href") ?? "",
+      /^https:\/\/example\.com\/ci-project-update-/,
+      "the saved Update detail must link to the selected source reference",
+    );
     await adminPage.getByText("DRAFT", { exact: true }).waitFor({ state: "visible" });
 
     for (const viewport of [
@@ -412,7 +418,13 @@ async function capturePublicScreenshots({ projectSlug, projectTranslationId, coo
       });
       assert.ok(publicUpdateResponse?.ok(), "the published Opportunity page must remain public");
       await publicUpdatePage.getByText(browserUpdateTitle, { exact: true }).waitFor({ state: "visible" });
-      await publicUpdatePage.getByText("CI Update Source Reference", { exact: true }).first().waitFor({ state: "visible" });
+      const publicEvidenceLink = publicUpdatePage.locator("a").filter({ hasText: "CI Update Source Reference" }).first();
+      await publicEvidenceLink.waitFor({ state: "visible" });
+      assert.match(
+        await publicEvidenceLink.getAttribute("href") ?? "",
+        /^https:\/\/example\.com\/ci-project-update-/,
+        "the public Opportunity must expose the same published source reference",
+      );
       for (const viewport of [
         { name: "desktop", width: 1440, height: 1000 },
         { name: "tablet", width: 820, height: 1180 },
