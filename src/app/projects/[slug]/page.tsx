@@ -74,6 +74,30 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             <span>{project.sources.length} cited sources</span>
           </div>
 
+          {project.opportunity.opportunityType === "TOKEN" ? (
+            <section className="panel mb-12 p-6 md:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="eyebrow">TOKEN IDENTITY</p>
+                <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{project.opportunity.chainId}</span>
+              </div>
+              <div className="mt-4 flex flex-wrap items-baseline gap-4">
+                <h2 className="text-3xl font-semibold tracking-tight">{project.opportunity.symbol}</h2>
+                <span className="muted text-xs">Contract / mint address</span>
+              </div>
+              <code className="mt-3 block break-all rounded-lg border border-[var(--line)] bg-[#090d12] p-3 text-xs">{project.opportunity.contractAddress}</code>
+              <div className="mt-5 flex flex-wrap gap-5 text-xs">
+                {project.opportunity.websiteUrl ? <a href={project.opportunity.websiteUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">Official website ↗</a> : null}
+                {project.opportunity.dexUrl ? <a href={project.opportunity.dexUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">DEX / trading page ↗</a> : null}
+                {project.opportunity.twitterUrl ? <a href={project.opportunity.twitterUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">Official X / Twitter ↗</a> : null}
+                {project.opportunity.telegramUrl ? <a href={project.opportunity.telegramUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">Official Telegram ↗</a> : null}
+              </div>
+            </section>
+          ) : project.opportunity.opportunityType !== "UNCLASSIFIED" ? (
+            <div className="mb-10">
+              <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{project.opportunity.opportunityType}</span>
+            </div>
+          ) : null}
+
           <section>
             <p className="eyebrow mb-4">OPPORTUNITY THESIS</p>
             <p className="text-base leading-8 text-[var(--text)] whitespace-pre-wrap">{project.thesis}</p>
