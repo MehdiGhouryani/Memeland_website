@@ -87,7 +87,7 @@ export function CallEditor({
   const [thesis, setThesis] = useState(initial?.thesis ?? "");
   const [entryMin, setEntryMin] = useState(initial?.entryMin ?? "");
   const [entryMax, setEntryMax] = useState(initial?.entryMax ?? "");
-  const [quoteSymbol, setQuoteSymbol] = useState(initial?.quoteSymbol === "UNSPECIFIED" ? "" : initial?.quoteSymbol ?? "USDC");
+  const [quoteSymbol, setQuoteSymbol] = useState(initial?.quoteSymbol === "UNSPECIFIED" ? "" : initial?.quoteSymbol ?? "");
   const [targets, setTargets] = useState(targetLines(initial?.targetLevels));
   const [invalidationPrice, setInvalidationPrice] = useState(initial?.invalidationPrice ?? "");
   const [invalidationRule, setInvalidationRule] = useState(
