@@ -39,6 +39,7 @@ test("OWNER has the complete configured permission set", async () => {
         const permitted = {
           articles: ["readPrivate", "create", "update", "submitForReview", "requestChanges", "approve", "publish", "archive"],
           projects: ["readPrivate", "create", "update", "submitForReview", "requestChanges", "approve", "publish", "archive"],
+          calls: ["readPrivate", "create", "update", "submitForReview", "requestChanges", "approve", "publish", "archive"],
           performance: ["readPrivate", "create", "update", "submitForReview", "approve", "publish", "revoke"],
           admins: ["create", "read", "updateRole", "deactivate", "listSessions", "revokeSessions"],
           audit: ["read"],
@@ -59,7 +60,7 @@ test("OWNER has the complete configured permission set", async () => {
 test("EDITOR can draft and submit editorial content but cannot approve, publish or manage access", async () => {
   const { policy, cleanup } = await loadPolicy();
   try {
-    for (const resource of ["articles", "projects"]) {
+    for (const resource of ["articles", "projects", "calls"]) {
       for (const action of ["readPrivate", "create", "update", "submitForReview"]) {
         assert.equal(policy.hasAdminPermission("EDITOR", resource, action), true);
       }
@@ -81,7 +82,7 @@ test("EDITOR can draft and submit editorial content but cannot approve, publish 
 test("ANALYST can prepare research and performance records but cannot approve or publish them", async () => {
   const { policy, cleanup } = await loadPolicy();
   try {
-    for (const resource of ["articles", "projects", "performance"]) {
+    for (const resource of ["articles", "projects", "calls", "performance"]) {
       for (const action of ["readPrivate", "create", "update", "submitForReview"]) {
         assert.equal(policy.hasAdminPermission("ANALYST", resource, action), true);
       }
