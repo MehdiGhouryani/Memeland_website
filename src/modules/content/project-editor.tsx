@@ -9,6 +9,8 @@ type SourceReference = {
   publisher: string | null;
 };
 
+type OpportunityType = "UNCLASSIFIED" | "TOKEN" | "PROTOCOL" | "PRODUCT" | "NARRATIVE";
+
 type InitialProject = {
   id: string;
   locale: "en" | "fa";
@@ -21,6 +23,16 @@ type InitialProject = {
   seoTitle: string | null;
   seoDescription: string | null;
   sourceReferenceIds: string[];
+  opportunity: {
+    opportunityType: OpportunityType;
+    symbol: string | null;
+    chainId: string | null;
+    contractAddress: string | null;
+    dexUrl: string | null;
+    websiteUrl: string | null;
+    twitterUrl: string | null;
+    telegramUrl: string | null;
+  };
 };
 
 function slugCandidate(value: string) {
@@ -48,6 +60,14 @@ export function ProjectEditor({
   const [seoTitle, setSeoTitle] = useState(initial?.seoTitle ?? "");
   const [seoDescription, setSeoDescription] = useState(initial?.seoDescription ?? "");
   const [sourceReferenceIds, setSourceReferenceIds] = useState<string[]>(initial?.sourceReferenceIds ?? []);
+  const [opportunityType, setOpportunityType] = useState<OpportunityType>(initial?.opportunity.opportunityType ?? "UNCLASSIFIED");
+  const [symbol, setSymbol] = useState(initial?.opportunity.symbol ?? "");
+  const [chainId, setChainId] = useState(initial?.opportunity.chainId ?? "");
+  const [contractAddress, setContractAddress] = useState(initial?.opportunity.contractAddress ?? "");
+  const [dexUrl, setDexUrl] = useState(initial?.opportunity.dexUrl ?? "");
+  const [websiteUrl, setWebsiteUrl] = useState(initial?.opportunity.websiteUrl ?? "");
+  const [twitterUrl, setTwitterUrl] = useState(initial?.opportunity.twitterUrl ?? "");
+  const [telegramUrl, setTelegramUrl] = useState(initial?.opportunity.telegramUrl ?? "");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -73,6 +93,16 @@ export function ProjectEditor({
       seoTitle: seoTitle.trim() || null,
       seoDescription: seoDescription.trim() || null,
       sourceReferenceIds,
+      opportunity: {
+        opportunityType,
+        symbol: symbol.trim() ? symbol.trim().toUpperCase() : null,
+        chainId: chainId.trim() ? chainId.trim().toLowerCase() : null,
+        contractAddress: contractAddress.trim() || null,
+        dexUrl: dexUrl.trim() || null,
+        websiteUrl: websiteUrl.trim() || null,
+        twitterUrl: twitterUrl.trim() || null,
+        telegramUrl: telegramUrl.trim() || null,
+      },
     };
 
     try {
@@ -104,6 +134,59 @@ export function ProjectEditor({
         <label htmlFor="project-name" className="eyebrow block">PROJECT NAME</label>
         <input id="project-name" required minLength={3} maxLength={140} value={name} onChange={(event) => updateName(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
       </div>
+      <section className="rounded-xl border border-[var(--line)] p-5 md:p-6">
+        <p className="eyebrow">OPPORTUNITY IDENTITY</p>
+        <h2 className="mt-2 text-base font-semibold">Classify the opportunity</h2>
+        <p className="muted mt-2 text-xs leading-6">
+          Legacy research profiles stay unclassified until reviewed. A token profile requires a ticker, canonical chain identifier and contract address.
+        </p>
+        <div className="mt-5">
+          <label htmlFor="opportunity-type" className="eyebrow block">OPPORTUNITY TYPE</label>
+          <select id="opportunity-type" value={opportunityType} onChange={(event) => setOpportunityType(event.target.value as OpportunityType)} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm">
+            <option value="UNCLASSIFIED">Unclassified legacy profile</option>
+            <option value="TOKEN">Token</option>
+            <option value="PROTOCOL">Protocol</option>
+            <option value="PRODUCT">Product</option>
+            <option value="NARRATIVE">Narrative</option>
+          </select>
+        </div>
+        <div className="mt-5 grid gap-5 md:grid-cols-3">
+          <div>
+            <label htmlFor="opportunity-symbol" className="eyebrow block">TICKER / SYMBOL</label>
+            <input id="opportunity-symbol" value={symbol} onChange={(event) => setSymbol(event.target.value.toUpperCase())} required={opportunityType === "TOKEN"} maxLength={24} placeholder="MEME" className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm uppercase" />
+          </div>
+          <div>
+            <label htmlFor="opportunity-chain" className="eyebrow block">CHAIN IDENTIFIER</label>
+            <input id="opportunity-chain" value={chainId} onChange={(event) => setChainId(event.target.value.toLowerCase())} required={opportunityType === "TOKEN"} maxLength={64} placeholder="eip155:1 / solana:mainnet" className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
+          </div>
+          <div>
+            <label htmlFor="opportunity-contract" className="eyebrow block">CONTRACT / MINT ADDRESS</label>
+            <input id="opportunity-contract" value={contractAddress} onChange={(event) => setContractAddress(event.target.value)} required={opportunityType === "TOKEN"} maxLength={160} placeholder="Chain-native address" className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
+          </div>
+        </div>
+        <div className="mt-6 border-t border-[var(--line)] pt-5">
+          <p className="eyebrow">REFERENCE LINKS</p>
+          <p className="muted mt-2 text-xs">Only add links that have been checked as official. Every URL must use public HTTP or HTTPS and must not contain embedded credentials.</p>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <div>
+              <label htmlFor="opportunity-website" className="eyebrow block">OFFICIAL WEBSITE</label>
+              <input id="opportunity-website" type="url" maxLength={2048} value={websiteUrl} onChange={(event) => setWebsiteUrl(event.target.value)} placeholder="https://" className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
+            </div>
+            <div>
+              <label htmlFor="opportunity-dex" className="eyebrow block">DEX / TRADING PAGE</label>
+              <input id="opportunity-dex" type="url" maxLength={2048} value={dexUrl} onChange={(event) => setDexUrl(event.target.value)} placeholder="https://" className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
+            </div>
+            <div>
+              <label htmlFor="opportunity-twitter" className="eyebrow block">OFFICIAL X / TWITTER</label>
+              <input id="opportunity-twitter" type="url" maxLength={2048} value={twitterUrl} onChange={(event) => setTwitterUrl(event.target.value)} placeholder="https://" className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
+            </div>
+            <div>
+              <label htmlFor="opportunity-telegram" className="eyebrow block">OFFICIAL TELEGRAM</label>
+              <input id="opportunity-telegram" type="url" maxLength={2048} value={telegramUrl} onChange={(event) => setTelegramUrl(event.target.value)} placeholder="https://" className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
+            </div>
+          </div>
+        </div>
+      </section>
       <div>
         <label htmlFor="project-slug" className="eyebrow block">URL SLUG</label>
         <input id="project-slug" required maxLength={180} value={slug} onChange={(event) => setSlug(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
