@@ -149,3 +149,21 @@ test("Research article detail uses a readable layout and preserves source proven
   assert.ok(css.includes(".research-article__body"));
   assert.ok(css.includes("max-width: 720px") || css.includes("width: min(100%, 720px)"));
 });
+
+
+test("Updates search filters published parents by project name or token and preserves noindex rules", async () => {
+  const contracts = await readFile(join(root, "src/modules/content/project-contracts.ts"), "utf8");
+  const dal = await readFile(join(root, "src/modules/content/public-dal.ts"), "utf8");
+  const page = await readFile(join(root, "src/app/updates/page.tsx"), "utf8");
+
+  assert.ok(contracts.includes("publicProjectUpdateListQuerySchema"));
+  assert.ok(dal.includes("publicProjectUpdateListQuerySchema.parse(input)"));
+  assert.ok(dal.includes("symbol: { contains: search.toUpperCase() }"));
+  assert.ok(dal.includes("{ name: { contains: search } }"));
+  assert.ok(dal.includes("{ slug: { contains: search } }"));
+  assert.ok(page.includes('name="q"'));
+  assert.ok(page.includes('action="/updates" method="get"'));
+  assert.ok(page.includes("indexable: !hasSearch && query.page === 1"));
+  assert.ok(page.includes('params.set("q", query.search)'));
+  assert.ok(page.includes("No updates match this search."));
+});
