@@ -214,9 +214,9 @@ test("public positioning reflects MEMELAND's DEX opportunity model without inven
   assert.match(callsView, /Alpha Plus/);
   assert.match(updatesPage, /getPublishedProjectUpdateSummaries/);
   assert.match(updatesPage, /ResearchSectionNav active="updates"/);
-  assert.match(researchNav, /Articles/);
-  assert.match(researchNav, /Opportunities/);
-  assert.match(researchNav, /Updates/);
+  assert.match(researchNav, /messages\.navigation\.research/);
+  assert.match(researchNav, /messages\.navigation\.opportunities/);
+  assert.match(researchNav, /messages\.navigation\.updates/);
   assert.match(mobileNav, /key: "home"/);
   assert.match(mobileNav, /key: "research"/);
   assert.match(mobileNav, /messages\.navigation\[destination\.key\]/);

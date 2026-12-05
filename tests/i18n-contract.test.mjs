@@ -70,10 +70,13 @@ test("shared public shell and Home page use locale messages and locale-aware int
   const pageFrame = await source("src/components/page-frame.tsx");
   const home = await source("src/app/page.tsx");
 
-  for (const component of [header, footer, mobile, researchNav, pageFrame]) {
+  for (const component of [header, footer, mobile, researchNav]) {
     assert.match(component, /getMessages/);
     assert.match(component, /localizePathname/);
   }
+  assert.match(pageFrame, /getRequestLocale/);
+  assert.match(pageFrame, /SiteHeader locale=\{locale\}/);
+  assert.match(pageFrame, /SiteFooter locale=\{locale\}/);
   assert.match(mobile, /stripLocalePrefix/);
   assert.match(mobile, /aria-current={active \? "page" : undefined}/);
   assert.match(researchNav, /getRequestLocale/);
