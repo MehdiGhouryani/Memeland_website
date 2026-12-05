@@ -943,62 +943,6 @@ try {
     projectAudit.close();
   }
 
-  const reviewerSignOutResponse = await fetch(`${localOrigin}/api/auth/sign-out`, {
-    method: "POST",
-    headers: requestHeaders({ Cookie: reviewerCookieHeader, "Content-Type": "application/json" }),
-    body: "{}",
-  });
-  assert.equal(reviewerSignOutResponse.status, 200);
-
-  const signOutResponse = await fetch(`${localOrigin}/api/auth/sign-out`, {
-    method: "POST",
-    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
-    body: "{}",
-    redirect: "manual",
-  });
-  assert.equal(signOutResponse.status, 200);
-
-  const staleAdminPage = await fetch(`${localOrigin}/admin`, {
-    headers: requestHeaders({ Cookie: cookieHeader }),
-    redirect: "manual",
-  });
-  assert.equal(staleAdminPage.status, 307);
-
-  const afterLogout = openDatabase();
-  try {
-    assert.equal(
-      afterLogout.prepare('SELECT COUNT(*) AS count FROM "AdminSession" WHERE "adminUserId"=?').get(provisionedOwnerId).count,
-      0,
-    );
-    const auditEvents = afterLogout.prepare(
-      'SELECT "action", "targetType", "targetId" FROM "AuditEvent" WHERE "actorAdminId"=? ORDER BY "occurredAt" ASC',
-    ).all(provisionedOwnerId);
-    const createdEvents = auditEvents.filter((event) => event.action === "ADMIN_SESSION_CREATED");
-    const revokedEvents = auditEvents.filter((event) => event.action === "ADMIN_SESSION_REVOKED");
-    assert.ok(
-      createdEvents.length >= 1,
-      `expected ADMIN_SESSION_CREATED audit event; observed: ${JSON.stringify(auditEvents)}`,
-    );
-    assert.ok(
-      revokedEvents.length >= 1,
-      `expected ADMIN_SESSION_REVOKED audit event; observed: ${JSON.stringify(auditEvents)}`,
-    );
-    afterLogout.prepare('UPDATE "AdminUser" SET "isActive"=0 WHERE "id"=?').run(provisionedOwnerId);
-  } finally {
-    afterLogout.close();
-  }
-
-  const inactiveLogin = await fetch(`${localOrigin}/api/auth/sign-in/email`, {
-    method: "POST",
-    headers: requestHeaders({ "Content-Type": "application/json" }),
-    body: JSON.stringify({
-      email: adminEmail,
-      password: adminPassword,
-    }),
-    redirect: "manual",
-  });
-  assert.notEqual(inactiveLogin.status, 200, "inactive admins must not be able to start a new session");
-
   // End-to-end member provisioning, email OTP delivery/verification and immediate entitlement revocation.
   const memberEmail = `ci-member-${randomBytes(8).toString("hex")}@memeland.test`;
   const memberDisplayName = "CI OTP Member";
@@ -1140,6 +1084,64 @@ try {
   } finally {
     memberAudit.close();
   }
+
+
+
+  const reviewerSignOutResponse = await fetch(`${localOrigin}/api/auth/sign-out`, {
+    method: "POST",
+    headers: requestHeaders({ Cookie: reviewerCookieHeader, "Content-Type": "application/json" }),
+    body: "{}",
+  });
+  assert.equal(reviewerSignOutResponse.status, 200);
+
+  const signOutResponse = await fetch(`${localOrigin}/api/auth/sign-out`, {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: "{}",
+    redirect: "manual",
+  });
+  assert.equal(signOutResponse.status, 200);
+
+  const staleAdminPage = await fetch(`${localOrigin}/admin`, {
+    headers: requestHeaders({ Cookie: cookieHeader }),
+    redirect: "manual",
+  });
+  assert.equal(staleAdminPage.status, 307);
+
+  const afterLogout = openDatabase();
+  try {
+    assert.equal(
+      afterLogout.prepare('SELECT COUNT(*) AS count FROM "AdminSession" WHERE "adminUserId"=?').get(provisionedOwnerId).count,
+      0,
+    );
+    const auditEvents = afterLogout.prepare(
+      'SELECT "action", "targetType", "targetId" FROM "AuditEvent" WHERE "actorAdminId"=? ORDER BY "occurredAt" ASC',
+    ).all(provisionedOwnerId);
+    const createdEvents = auditEvents.filter((event) => event.action === "ADMIN_SESSION_CREATED");
+    const revokedEvents = auditEvents.filter((event) => event.action === "ADMIN_SESSION_REVOKED");
+    assert.ok(
+      createdEvents.length >= 1,
+      `expected ADMIN_SESSION_CREATED audit event; observed: ${JSON.stringify(auditEvents)}`,
+    );
+    assert.ok(
+      revokedEvents.length >= 1,
+      `expected ADMIN_SESSION_REVOKED audit event; observed: ${JSON.stringify(auditEvents)}`,
+    );
+    afterLogout.prepare('UPDATE "AdminUser" SET "isActive"=0 WHERE "id"=?').run(provisionedOwnerId);
+  } finally {
+    afterLogout.close();
+  }
+
+  const inactiveLogin = await fetch(`${localOrigin}/api/auth/sign-in/email`, {
+    method: "POST",
+    headers: requestHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({
+      email: adminEmail,
+      password: adminPassword,
+    }),
+    redirect: "manual",
+  });
+  assert.notEqual(inactiveLogin.status, 200, "inactive admins must not be able to start a new session");
 
   await rm(memberOtpCaptureFile, { force: true });
 
