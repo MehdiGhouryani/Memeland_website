@@ -211,7 +211,8 @@ test("public positioning reflects MEMELAND's DEX opportunity model without inven
   const researchNav = await readFile(join(root, "src", "components", "research-section-nav.tsx"), "utf8");
   assert.match(calls, /indexable: !hasFilters && query\.page === 1 && calls\.items\.length > 0/);
   assert.match(calls, /CallDirectoryView/);
-  assert.match(callsView, /Alpha Plus/);
+  assert.match(callsView, /messages\\.alphaPlus/);
+  assert.match(messageCatalog, /alphaPlus: "Alpha Plus"/);
   assert.match(updatesPage, /getPublishedProjectUpdateSummaries/);
   assert.match(updatesPage, /ResearchSectionNav active="updates"/);
   assert.match(researchNav, /messages\.navigation\.research/);
