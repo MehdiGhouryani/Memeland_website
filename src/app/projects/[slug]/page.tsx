@@ -5,6 +5,7 @@ import { PageFrame } from "@/components/page-frame";
 import { env } from "@/lib/env";
 import { createPageMetadata } from "@/lib/metadata";
 import { getPublishedProjectDetail } from "@/modules/content/public-dal";
+import { getPublishedCallsForOpportunity } from "@/modules/content/public-call-dal";
 import { RichTextRenderer } from "@/modules/content/rich-text-renderer";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +41,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const project = await loadProject(slug);
   if (!project) notFound();
+  const calls = project.opportunity.opportunityType === "TOKEN"
+    ? await getPublishedCallsForOpportunity({ projectId: project.projectId, limit: 6 })
+    : [];
 
   const canonicalUrl = new URL(`/projects/${project.slug}`, env.APP_URL).toString();
   const structuredData = {
@@ -102,6 +106,37 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             <p className="eyebrow mb-4">OPPORTUNITY THESIS</p>
             <p className="text-base leading-8 text-[var(--text)] whitespace-pre-wrap">{project.thesis}</p>
           </section>
+
+          {calls.length > 0 ? (
+            <section className="mt-14 border-t border-[var(--line)] pt-10">
+              <div className="flex flex-wrap items-end justify-between gap-5">
+                <div>
+                  <p className="eyebrow mb-3">PUBLISHED SETUPS</p>
+                  <h2 className="section-title text-3xl">Calls for {project.opportunity.symbol}</h2>
+                  <p className="muted mt-3 text-xs">Only public, independently approved and issued setups appear here.</p>
+                </div>
+                <a href="/calls" className="text-link">ALL PUBLIC CALLS ↗</a>
+              </div>
+              <div className="mt-7 grid gap-4 md:grid-cols-2">
+                {calls.map((call) => (
+                  <article key={call.slug} className="panel p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] text-[var(--accent)]">SETUP #{call.setupNumber}</span>
+                      <span className="muted text-[10px]">{call.horizon.replaceAll("_", " ")} · {call.riskLevel} RISK</span>
+                    </div>
+                    <h3 className="mt-4 text-lg font-semibold">
+                      <a href={`/calls/${call.slug}`} className="transition-colors hover:text-[var(--accent)]">{call.title}</a>
+                    </h3>
+                    <div className="mt-5 grid grid-cols-2 gap-3 border-y border-[var(--line)] py-4">
+                      <div><p className="muted text-[10px]">ENTRY RANGE</p><p className="mt-1 font-mono text-xs">{call.entryMin}{call.entryMax ? ` – ${call.entryMax}` : ""}</p></div>
+                      <div><p className="muted text-[10px]">ISSUED</p><p className="mt-1 text-xs">{new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(call.issuedAt))}</p></div>
+                    </div>
+                    <a href={`/calls/${call.slug}`} className="text-link mt-5 inline-flex">VIEW SETUP ↗</a>
+                  </article>
+                ))}
+              </div>
+            </section>
+          ) : null}
 
           <div className="mt-14 grid gap-5 md:grid-cols-2">
             <section className="panel p-7">
