@@ -125,6 +125,15 @@ export const adminCallListQuerySchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
 }).strict();
 
+export const publicCallListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
+  pageSize: z.coerce.number().int().min(1).max(50).default(20),
+}).strict();
+
+export const publicCallSlugQuerySchema = z.object({
+  slug: contentSlugSchema,
+}).strict();
+
 export const callEventCreateSchema = z.object({
   eventType: callEventTypeSchema,
   body: richTextDocumentSchema,
