@@ -26,6 +26,8 @@ test("trusted proxy resolves default Persian and prefixed English without changi
   assert.match(proxy, /NextResponse\.redirect/);
   assert.match(proxy, /LOCALE_HEADER_NAME/);
   assert.match(proxy, /isAdminPath/);
+  assert.match(proxy, /const forwardedLocale = request\.headers\.get\(LOCALE_HEADER_NAME\)/);
+  assert.match(proxy, /isSupportedLocale\(forwardedLocale\)/);
 });
 
 test("language switcher and Calls list use locale-aware paths and labels", async () => {

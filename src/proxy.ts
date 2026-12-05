@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
   DEFAULT_LOCALE,
+  isSupportedLocale,
   LOCALE_HEADER_NAME,
   stripLocalePrefix,
 } from "./lib/i18n/locales";
@@ -10,7 +11,14 @@ export function proxy(request: NextRequest) {
   const isEnglishPath = /^\/en(?:\/|$)/.test(pathname);
   const isPersianAlias = /^\/fa(?:\/|$)/.test(pathname);
   const isAdminPath = /^\/admin(?:\/|$)/.test(pathname);
-  const locale = isAdminPath ? "en" : isEnglishPath ? "en" : DEFAULT_LOCALE;
+  const forwardedLocale = request.headers.get(LOCALE_HEADER_NAME);
+  const locale = isAdminPath
+    ? "en"
+    : isEnglishPath
+      ? "en"
+      : isSupportedLocale(forwardedLocale)
+        ? forwardedLocale
+        : DEFAULT_LOCALE;
 
   if (isPersianAlias) {
     const canonicalUrl = request.nextUrl.clone();
@@ -24,16 +32,10 @@ export function proxy(request: NextRequest) {
   if (isEnglishPath) {
     const rewrittenUrl = request.nextUrl.clone();
     rewrittenUrl.pathname = stripLocalePrefix(pathname);
-    const response = NextResponse.rewrite(rewrittenUrl, { request: { headers: requestHeaders } });
-    response.headers.set("x-memeland-proxy-locale", locale);
-  response.headers.set("x-memeland-proxy-path", pathname);
-    response.headers.set("x-memeland-proxy-path", pathname);
-    return response;
+    return NextResponse.rewrite(rewrittenUrl, { request: { headers: requestHeaders } });
   }
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
-  response.headers.set("x-memeland-proxy-locale", locale);
-  return response;
+  return NextResponse.next({ request: { headers: requestHeaders } });
 }
 
 export const config = {

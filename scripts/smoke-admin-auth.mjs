@@ -151,13 +151,6 @@ async function capturePublicScreenshots({ projectSlug, cookieHeader }) {
           response?.ok(),
           `Screenshot target ${target.path} returned ${response?.status() ?? "no response"}`,
         );
-        if (target.path.startsWith("/en/")) {
-          const proxyLocale = response?.headers()["x-memeland-proxy-locale"];
-          const proxyPath = response?.headers()["x-memeland-proxy-path"];
-          const expectedPath = new URL(target.path, localOrigin).pathname;
-          assert.equal(proxyPath, expectedPath, `Proxy saw the wrong request path for ${target.path}`);
-          assert.equal(proxyLocale, target.locale, `Proxy resolved the wrong locale for ${target.path}`);
-        }
         const documentState = await page.evaluate(() => ({
           lang: document.documentElement.lang,
           direction: document.documentElement.dir,
