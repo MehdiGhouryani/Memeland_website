@@ -114,13 +114,13 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [x] Add regression tests for publication gating, parent gating, body validation, navigation and update anchors.
 
 ### Phase 4 — Research library clarity
-**Status: IN PROGRESS — shared Articles / Opportunities / Updates navigation and compact article cards implemented; article-detail QA remains**
+**Status: IMPLEMENTED — shared Articles / Opportunities / Updates navigation, compact article cards and focused article reading layout; manual content QA remains**
 
 - [x] Improve Opportunity card scanning and pagination.
 - [x] Add real server-side filters for Opportunity type and token symbol.
 - [x] Add shared Articles / Opportunities / Updates sub-navigation.
 - [x] Refine Research article cards to a compact hierarchy using existing category/date/featured/source fields.
-- [ ] Improve article detail reading width, metadata and source hierarchy without changing editorial workflow.
+- [x] Improve article detail reading width, metadata and source hierarchy without changing editorial workflow.
 - [x] Keep all stable URLs and canonical metadata.
 
 ### Phase 5 — Deferred product decisions
@@ -133,7 +133,7 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [ ] Approve performance methodology before making any performance claims or reactivating Performance navigation.
 
 ### Phase 6 — QA and release readiness
-**Status: IN PROGRESS — automated suite is being re-run after IA changes; manual visual QA remains**
+**Status: IN PROGRESS — automated suite passed on the current IA; manual visual QA and release checks remain**
 
 - [ ] Verify desktop, tablet and narrow mobile layouts.
 - [ ] Verify keyboard navigation, focus, reduced motion and semantic landmarks.
@@ -157,4 +157,5 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 |---|---|---|---|
 | 2026-12-05 | 0–4 | Existing Research/Opportunity/Calls architecture, CMS workflows, filters and public-only DAL boundaries reviewed | Main inspected at `184a38b8d88c260c8ad8a03a7dda631e1eae0e79` |
 | 2026-12-05 | Client brief | Research confirmed as the only primary content destination; Articles, Opportunities and Updates nested beneath it | Employer feedback supplied in conversation |
+| 2026-12-05 | Phase 4 | Narrowed article reading measure; clarified publication/author/source metadata; structured source references and integrated Research sub-navigation into article detail | Pending CI for current implementation |
 | 2026-12-05 | Phases 1–3 | Reduced desktop/mobile navigation to Research (mobile also Home), nested Articles / Opportunities / Updates under Research, rebuilt Home around Research + latest updates, and added a published-only central Updates feed from existing CMS records | Commits `eb4c492`, `3d73a19`, `ed315e5`, `5f74ad3`, `d7c0efd`, `ad69cde`, `b48879f`, `2add134`, `3478d66` |

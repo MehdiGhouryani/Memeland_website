@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/json-ld";
 import { PageFrame } from "@/components/page-frame";
+import { ResearchSectionNav } from "@/components/research-section-nav";
 import { env } from "@/lib/env";
 import { createPageMetadata } from "@/lib/metadata";
 import { getPublishedArticleDetail } from "@/modules/content/public-dal";
@@ -16,6 +17,13 @@ type PageProps = {
 
 async function loadArticle(slug: string) {
   return getPublishedArticleDetail({ locale: "en", slug });
+}
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat("en", {
+    dateStyle: "long",
+    timeZone: "UTC",
+  }).format(new Date(value));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -89,50 +97,78 @@ export default async function ResearchArticlePage({ params }: PageProps) {
     <>
       <JsonLd data={structuredData} />
       <PageFrame
+        layout="article"
         eyebrow={article.category?.label ?? "RESEARCH"}
         title={article.title}
         description={article.excerpt}
       >
-        <article className="mx-auto max-w-3xl">
-          <div className="mb-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-[var(--line)] py-5 text-xs text-[var(--muted)]">
-            <time dateTime={article.publishedAt}>
-              Published {new Intl.DateTimeFormat("en", { dateStyle: "long" }).format(new Date(article.publishedAt))}
-            </time>
-            <span>By {article.author.displayName}</span>
-            <span>{article.sources.length} cited sources</span>
+        <ResearchSectionNav active="articles" />
+
+        <article className="research-article">
+          <div className="research-article__meta" aria-label="Article details">
+            <div className="research-article__meta-item">
+              <span className="research-article__meta-label">Published</span>
+              <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
+            </div>
+            <div className="research-article__meta-item">
+              <span className="research-article__meta-label">Written by</span>
+              <span>{article.author.displayName}</span>
+            </div>
+            <div className="research-article__meta-item">
+              <span className="research-article__meta-label">References</span>
+              <span>{article.sources.length}</span>
+            </div>
           </div>
-          <RichTextRenderer document={article.body} className="article-copy space-y-6 text-base leading-8 text-[var(--text)]" />
+
+          <RichTextRenderer
+            document={article.body}
+            className="research-article__body article-copy"
+          />
+
           {article.sources.length > 0 ? (
-            <section className="mt-16 border-t border-[var(--line)] pt-8">
-              <h2 className="section-title text-2xl">Sources and further reading</h2>
-              <ol className="mt-6 space-y-4">
+            <section className="research-article__sources" aria-labelledby="article-sources-title">
+              <div className="research-article__sources-heading">
+                <p className="eyebrow">SOURCE RECORD</p>
+                <h2 id="article-sources-title">Sources and further reading</h2>
+                <p>References associated with this published article.</p>
+              </div>
+              <ol>
                 {article.sources.map((source, index) => (
-                  <li key={source.canonicalUrl} className="flex gap-4 text-sm">
-                    <span className="muted">{index + 1}.</span>
-                    <div className="min-w-0">
+                  <li key={source.canonicalUrl}>
+                    <span className="research-article__source-number">{String(index + 1).padStart(2, "0")}</span>
+                    <div className="research-article__source-content">
                       <a
                         href={source.canonicalUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-medium text-[var(--accent)] hover:underline"
                       >
                         {source.title}
+                        <span aria-hidden="true"> ↗</span>
                       </a>
-                      {source.publisher ? <p className="muted mt-1 text-xs">{source.publisher}</p> : null}
+                      <div className="research-article__source-meta">
+                        {source.publisher ? <span>{source.publisher}</span> : null}
+                        {source.publishedAt ? (
+                          <time dateTime={source.publishedAt}>
+                            Published {formatDate(source.publishedAt)}
+                          </time>
+                        ) : null}
+                      </div>
                     </div>
                   </li>
                 ))}
               </ol>
             </section>
           ) : null}
-          <aside className="panel mt-16 p-6">
+
+          <aside className="research-article__disclaimer">
             <p className="eyebrow">RESEARCH DISCLAIMER</p>
-            <p className="muted mt-3 text-xs leading-6">
+            <p>
               This material is provided for informational and educational purposes only. It is not investment advice, an offer, or a recommendation to buy or sell any asset. Digital assets involve substantial risk; verify primary sources and consider the stated limitations independently.
             </p>
           </aside>
-          <div className="mt-10">
-            <Link href="/research" className="text-xs font-semibold text-[var(--accent)]">← BACK TO RESEARCH</Link>
+
+          <div className="research-article__back">
+            <Link href="/research">← Back to Research articles</Link>
           </div>
         </article>
       </PageFrame>

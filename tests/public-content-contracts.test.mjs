@@ -125,3 +125,21 @@ test("public Updates archive exposes only published updates for published parent
   assert.ok(sitemap.includes("getPublishedProjectUpdateSummaries"));
   assert.ok(sitemap.includes('new URL("/updates", env.APP_URL)'));
 });
+
+
+test("Research article detail uses a readable layout and preserves source provenance", async () => {
+  const detail = await readFile(join(root, "src/app/research/[slug]/page.tsx"), "utf8");
+  const frame = await readFile(join(root, "src/components/page-frame.tsx"), "utf8");
+  const css = await readFile(join(root, "src/app/globals.css"), "utf8");
+
+  assert.ok(detail.includes('<ResearchSectionNav active="articles" />'));
+  assert.ok(detail.includes('layout="article"'));
+  assert.ok(detail.includes('className="research-article__body article-copy"'));
+  assert.ok(detail.includes("article.author.displayName"));
+  assert.ok(detail.includes("source.publisher"));
+  assert.ok(detail.includes("source.publishedAt"));
+  assert.ok(detail.includes('rel="noopener noreferrer"'));
+  assert.ok(frame.includes('layout?: "default" | "article"'));
+  assert.ok(css.includes(".research-article__body"));
+  assert.ok(css.includes("max-width: 720px") || css.includes("width: min(100%, 720px)"));
+});

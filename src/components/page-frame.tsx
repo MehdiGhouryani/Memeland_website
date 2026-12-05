@@ -6,14 +6,16 @@ export function PageFrame({
   title,
   description,
   children,
+  layout = "default",
 }: {
   eyebrow: string;
   title: string;
   description: string;
   children: React.ReactNode;
+  layout?: "default" | "article";
 }) {
   return (
-    <main className="min-h-screen page-frame">
+    <main className={`min-h-screen page-frame${layout === "article" ? " page-frame--article" : ""}`}>
       <SiteHeader />
       <section className="container page-intro">
         <header className="page-intro__heading">
