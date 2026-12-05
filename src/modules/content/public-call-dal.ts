@@ -124,6 +124,7 @@ const loadPublishedCallSummaries = cache(async (
       entryMin: true,
       entryMax: true,
       quoteSymbol: true,
+      invalidationRule: true,
       publishedAt: true,
       issuedAt: true,
       project: {
@@ -147,12 +148,15 @@ const loadPublishedCallSummaries = cache(async (
   const hasMore = rows.length > pageSize;
   const items = rows.slice(0, pageSize).flatMap((row) => {
     if (!row.publishedAt || !row.issuedAt) return [];
+    const quoteSymbol = callQuoteSymbolSchema.safeParse(row.quoteSymbol);
+    const invalidationRule = callInvalidationRuleSchema.safeParse(row.invalidationRule);
     const entryMin = positivePerformanceDecimalSchema.safeParse(row.entryMin);
     const entryMax = row.entryMax === null
       ? { success: true as const, data: null }
       : positivePerformanceDecimalSchema.safeParse(row.entryMax);
     const project = row.project;
-    if (!entryMin.success || !entryMax.success ||
+    if (!quoteSymbol.success || !invalidationRule.success ||
+      !entryMin.success || !entryMax.success ||
       !project.symbol || !project.chainId || !project.contractAddress) return [];
     const translation = project.translations[0] ?? null;
 
@@ -165,6 +169,7 @@ const loadPublishedCallSummaries = cache(async (
       riskLevel: row.riskLevel,
       entryMin: entryMin.data,
       entryMax: entryMax.data,
+      quoteSymbol: quoteSymbol.data,
       publishedAt: row.publishedAt.toISOString(),
       issuedAt: row.issuedAt.toISOString(),
       opportunity: {
@@ -194,6 +199,8 @@ const loadPublishedCallsForOpportunity = cache(async (
       projectId,
       status: "PUBLISHED",
       visibility: "PUBLIC",
+      quoteSymbol: { not: "UNSPECIFIED" },
+      invalidationRule: { not: "REVIEW REQUIRED: document the condition that invalidates this setup." },
       publishedAt: { not: null },
       issuedAt: { not: null },
       project: {
