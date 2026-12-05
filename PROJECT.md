@@ -338,7 +338,6 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [ ] Run CI and perform browser/viewport, keyboard and reduced-motion QA for the new public shell.
 
 ### Remaining product implementation / verification
-- [ ] Define and implement Opportunity/token identity (chain, contract address, symbol, category/narrative, verified links and token metadata provenance).
 - [ ] Define and implement a distinct Call/Signal model supporting multiple setups per opportunity, time-stamped entry plans, targets, invalidation, risk, visibility and immutable amendments.
 - [ ] Implement a dedicated Opportunity/token model; the current Opportunities directory is still backed by the legacy Project content model and lacks token/chain metadata.
 - [ ] Implement a persisted Call/Signal domain, public calls/details and filters; the current Calls page is an honest empty-state shell only.
@@ -391,7 +390,7 @@ Add folders only when real code needs them. Do not create planning documents unl
 
 **Hosting provider remains open.** Evaluate a single-instance Node.js host with persistent disk, backup/export capability and EU region. Do not choose a serverless host with ephemeral function storage for a local SQLite file.
 
-## 9. MEMELAND product-alignment and delivery roadmap
+## 9. MEMELAND product-alignment and MVP delivery roadmap
 
 A phase is complete only when its acceptance gate passes. The existing security, authentication, editorial CMS, SQLite and public-content foundation must be preserved while the product is reshaped around the real brand.
 
