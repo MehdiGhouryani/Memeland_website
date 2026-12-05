@@ -6,7 +6,7 @@ import {
 } from "./lib/i18n/locales";
 
 export function proxy(request: NextRequest) {
-  const pathname = request.nextUrl.pathname;
+  const pathname = new URL(request.url).pathname;
   const isEnglishPath = /^\/en(?:\/|$)/.test(pathname);
   const isPersianAlias = /^\/fa(?:\/|$)/.test(pathname);
   const isAdminPath = /^\/admin(?:\/|$)/.test(pathname);
@@ -26,6 +26,8 @@ export function proxy(request: NextRequest) {
     rewrittenUrl.pathname = stripLocalePrefix(pathname);
     const response = NextResponse.rewrite(rewrittenUrl, { request: { headers: requestHeaders } });
     response.headers.set("x-memeland-proxy-locale", locale);
+  response.headers.set("x-memeland-proxy-path", pathname);
+    response.headers.set("x-memeland-proxy-path", pathname);
     return response;
   }
 
