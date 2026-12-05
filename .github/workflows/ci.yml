@@ -52,12 +52,13 @@ jobs:
       - run: npm run build
       - name: Install Playwright Chromium for visual smoke screenshots
         run: |
-          npm install --no-save --package-lock=false playwright
-          npx playwright install --with-deps chromium
+          npm install --prefix "$RUNNER_TEMP/memeland-playwright" --no-save playwright
+          "$RUNNER_TEMP/memeland-playwright/node_modules/.bin/playwright" install --with-deps chromium
       - name: Run Admin/Auth smoke test and capture UI screenshots
         run: npm run test:admin-auth
         env:
           CAPTURE_UI_SCREENSHOTS: "1"
+          PLAYWRIGHT_MODULE_PATH: ${{ runner.temp }}/memeland-playwright/node_modules/playwright/index.mjs
       - name: Upload real browser screenshots
         if: always()
         uses: actions/upload-artifact@v4
