@@ -81,6 +81,6 @@ test("shared public shell and Home page use locale messages and locale-aware int
   assert.match(home, /getRequestLocale/);
   assert.ok(home.includes("getPublishedProjectUpdateSummaries({"));
   assert.ok(home.includes("locale,"));
-  assert.match(home, /formatDate\\(locale,/);
-  assert.match(home, /homeMessages\\.titleLead/);
+  assert.ok(home.includes("formatDate(locale,"));
+  assert.ok(home.includes("homeMessages.titleLead"));
 });
