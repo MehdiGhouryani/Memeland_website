@@ -180,6 +180,23 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                     </div>
                     <h3 className="mt-3 text-xl">{update.title}</h3>
                     <RichTextRenderer document={update.body} className="article-copy mt-5 space-y-5 text-sm leading-7 text-[var(--text)]" />
+                    {update.sources.length > 0 ? (
+                      <details className="project-update__sources">
+                        <summary>Sources ({update.sources.length})</summary>
+                        <ul>
+                          {update.sources.map((source) => (
+                            <li key={source.canonicalUrl}>
+                              <a href={source.canonicalUrl} target="_blank" rel="noopener noreferrer">
+                                {source.title} <span aria-hidden="true">↗</span>
+                              </a>
+                              {source.publisher ? <span>{source.publisher}</span> : null}
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    ) : (
+                      <p className="project-update__no-sources">No update-specific source references are linked.</p>
+                    )}
                   </section>
                 ))}
               </div>
