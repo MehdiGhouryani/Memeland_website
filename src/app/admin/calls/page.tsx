@@ -56,7 +56,7 @@ export default async function AdminCallsPage() {
                 <Link key={call.id} href={`/admin/calls/${call.id}`} className="grid gap-3 px-5 py-5 transition-colors hover:bg-white/[.025] md:grid-cols-[minmax(0,1.8fr)_100px_130px_120px_100px] md:items-center md:gap-4 md:px-6">
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{call.title}</p>
-                    <p className="muted mt-1 truncate text-xs">{call.opportunity.symbol ?? call.opportunity.name} · {call.opportunity.chainId ?? "Chain pending"} · {call.deliveryType.replaceAll("_", " ")}</p>
+                    <p className="muted mt-1 truncate text-xs">{call.opportunity.symbol ?? call.opportunity.name} · {call.opportunity.chainId ?? "Chain pending"} · {call.deliveryType.replaceAll("_", " ")} · quote: {call.quoteSymbol}</p>
                   </div>
                   <span className="text-xs">#{call.setupNumber} · {call.horizon.replaceAll("_", " ")}</span>
                   <span className="w-fit rounded-full border border-[var(--line)] px-3 py-1 text-[10px]">{statusLabel[call.status] ?? call.status}</span>
