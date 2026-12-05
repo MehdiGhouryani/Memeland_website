@@ -68,6 +68,14 @@ export default async function ProjectsPage({ searchParams }: PageProps) {
                     {project.name}
                   </Link>
                 </h2>
+                {project.opportunity.opportunityType === "TOKEN" ? (
+                  <div className="mt-4 flex flex-wrap gap-2 text-[10px]">
+                    <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[var(--accent)]">{project.opportunity.symbol}</span>
+                    <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[var(--muted)]">{project.opportunity.chainId}</span>
+                  </div>
+                ) : project.opportunity.opportunityType !== "UNCLASSIFIED" ? (
+                  <div className="mt-4"><span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] text-[var(--muted)]">{project.opportunity.opportunityType}</span></div>
+                ) : null}
                 <p className="muted mt-4 flex-1 text-sm leading-7">{project.summary}</p>
                 <Link href={`/projects/${project.slug}`} className="mt-8 border-t border-[var(--line)] pt-5 text-xs font-semibold text-[var(--accent)]">
                   EXPLORE OPPORTUNITY ↗
