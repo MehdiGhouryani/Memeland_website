@@ -41,9 +41,9 @@ The language switcher is intentionally not exposed yet. It should appear only af
 
 ## Rollout sequence
 
-1. **Foundation (current):** typed locale configuration, message catalog, formatters, request locale adapter, RTL baseline and tablet browser screenshots.
-2. **Shared shell:** localize the site header, footer, mobile navigation, Research sub-navigation and common page frame.
-3. **Public content routes:** migrate Home, Research, Opportunities and Updates, including pagination, filters, empty states and article/project details. Query the correct published translation for each locale.
+1. **Foundation (complete):** typed locale configuration, message catalog, formatters, request locale adapter, RTL baseline and tablet browser screenshots.
+2. **Shared shell (implementation started):** Header, Footer, mobile navigation, Research sub-navigation, PageFrame and Home now consume the typed message catalog and locale-aware path helper. Existing English labels and URLs remain unchanged.
+3. **Public content routes:** migrate Research, Opportunities and Updates, including pagination, filters, empty states and article/project details. Query the correct published translation for each locale.
 4. **Calls and secondary pages:** audit call-specific data and translate About/Contact/other public routes before exposing them in the language switcher.
 5. **CMS and SEO:** add locale-aware editorial review, reciprocal alternates, canonical metadata, sitemap variants and end-to-end language-switch tests.
 6. **Release gate:** verify no mixed-language navigation, no cross-locale content fallback, RTL layout at phone/tablet/desktop widths, and keyboard/screen-reader behavior in both languages.

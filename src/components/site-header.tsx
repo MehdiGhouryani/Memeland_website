@@ -1,9 +1,7 @@
 import Link from "next/link";
+import { getMessages } from "@/lib/i18n/messages";
+import { localizePathname, type SupportedLocale } from "@/lib/i18n/locales";
 import { MobileBottomNav } from "./mobile-bottom-nav";
-
-const navigation = [
-  { href: "/research", label: "Research" },
-] as const;
 
 function BrandMark() {
   return (
@@ -14,26 +12,27 @@ function BrandMark() {
   );
 }
 
-export function SiteHeader() {
+export function SiteHeader({ locale }: { locale: SupportedLocale }) {
+  const messages = getMessages(locale);
+  const researchHref = localizePathname("/research", locale);
+
   return (
     <>
       <header className="site-header">
-        <nav className="container site-nav" aria-label="Main navigation">
-          <Link href="/" className="brand-lockup" aria-label="MEMELAND home">
+        <nav className="container site-nav" aria-label={messages.navigation.main}>
+          <Link href={localizePathname("/", locale)} className="brand-lockup" aria-label={"MEMELAND · " + messages.navigation.home}>
             <BrandMark />
             <span className="brand-wordmark">MEMELAND</span>
             <span className="brand-tagline">DEX MARKET INSIGHTS</span>
           </Link>
           <div className="site-nav__links">
-            {navigation.map((item) => (
-              <Link key={item.href} href={item.href} className="site-nav__link">
-                {item.label}
-              </Link>
-            ))}
+            <Link href={researchHref} className="site-nav__link">
+              {messages.navigation.research}
+            </Link>
           </div>
         </nav>
       </header>
-      <MobileBottomNav />
+      <MobileBottomNav locale={locale} />
     </>
   );
 }

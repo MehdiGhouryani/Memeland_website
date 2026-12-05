@@ -2,10 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { getMessages } from "@/lib/i18n/messages";
+import {
+  localizePathname,
+  stripLocalePrefix,
+  type SupportedLocale,
+} from "@/lib/i18n/locales";
 
 const destinations = [
-  { href: "/", label: "Home", icon: "home" },
-  { href: "/research", label: "Research", icon: "book" },
+  { path: "/", key: "home", icon: "home" },
+  { path: "/research", key: "research", icon: "book" },
 ] as const;
 
 type IconName = (typeof destinations)[number]["icon"];
@@ -29,25 +35,29 @@ function NavigationIcon({ name }: { name: IconName }) {
   }
 }
 
-export function MobileBottomNav() {
-  const pathname = usePathname();
+export function MobileBottomNav({ locale }: { locale: SupportedLocale }) {
+  const pathname = usePathname() ?? "/";
+  const currentPath = stripLocalePrefix(pathname);
+  const messages = getMessages(locale);
 
   return (
-    <nav className="site-mobile-bottom" aria-label="Primary mobile navigation">
+    <nav className="site-mobile-bottom" aria-label={messages.navigation.mobile}>
       {destinations.map((destination) => {
-        const active = destination.href === "/"
-          ? pathname === "/"
-          : pathname === destination.href || pathname.startsWith(destination.href + "/");
+        const active = destination.path === "/"
+          ? currentPath === "/"
+          : currentPath === destination.path || currentPath.startsWith(destination.path + "/");
+        const href = localizePathname(destination.path, locale);
+        const label = messages.navigation[destination.key];
 
         return (
           <Link
-            key={destination.href}
-            href={destination.href}
+            key={destination.path}
+            href={href}
             className="site-mobile-bottom__link"
             aria-current={active ? "page" : undefined}
           >
             <NavigationIcon name={destination.icon} />
-            <span>{destination.label}</span>
+            <span>{label}</span>
           </Link>
         );
       })}

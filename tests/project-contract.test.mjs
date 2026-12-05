@@ -195,13 +195,15 @@ test("public positioning reflects MEMELAND's DEX opportunity model without inven
   const calls = await readFile(join(root, "src", "app", "calls", "page.tsx"), "utf8");
   const header = await readFile(join(root, "src", "components", "site-header.tsx"), "utf8");
 
-  assert.match(home, /MEMELAND · DEX MARKET INSIGHTS/);
-  assert.match(home, /Explore Research/);
-  assert.match(home, /Latest updates/);
+  assert.match(home, /getMessages/);
+  assert.match(home, /getRequestLocale/);
   assert.match(home, /getPublishedProjectUpdateSummaries/);
+  const messageCatalog = await readFile(join(root, "src", "lib", "i18n", "messages.ts"), "utf8");
+  assert.match(messageCatalog, /Research the opportunity/);
+  assert.match(messageCatalog, /فرصت را با پژوهش بشناسید/);
   assert.match(layout, /public DEX opportunity research and reviewed updates/);
   assert.doesNotMatch(layout, /Independent Digital Asset Research/);
-  assert.match(header, /href: "\/research"/);
+  assert.match(header, /localizePathname\("\/research", locale\)/);
   assert.doesNotMatch(header, /href: "\/updates"|href: "\/calls"|track-record|href: "\/about"/);
   const callsView = await readFile(join(root, "src", "modules", "calls", "call-directory-view.tsx"), "utf8");
   const mobileNav = await readFile(join(root, "src", "components", "mobile-bottom-nav.tsx"), "utf8");
@@ -215,8 +217,9 @@ test("public positioning reflects MEMELAND's DEX opportunity model without inven
   assert.match(researchNav, /Articles/);
   assert.match(researchNav, /Opportunities/);
   assert.match(researchNav, /Updates/);
-  assert.match(mobileNav, /label: "Home"/);
-  assert.match(mobileNav, /label: "Research"/);
+  assert.match(mobileNav, /key: "home"/);
+  assert.match(mobileNav, /key: "research"/);
+  assert.match(mobileNav, /messages\.navigation\[destination\.key\]/);
   assert.doesNotMatch(mobileNav, /Updates|Opportunities|Calls|About/);
   assert.doesNotMatch(home, /Performance|Alpha Plus/);
   assert.ok(mobileNav.includes('aria-current={active ? "page" : undefined}'));
