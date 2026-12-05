@@ -39,6 +39,7 @@ export type PublicArticleDetail = PublicArticleSummary & {
 };
 
 export type PublicProjectSummary = {
+  projectId: string;
   slug: string;
   locale: SupportedLocale;
   name: string;
@@ -341,6 +342,7 @@ const loadPublishedArticleDetail = cache(
 
     const category = row.category.translations[0] ?? null;
     return {
+      projectId: row.projectId,
       slug: row.slug,
       locale: row.locale as SupportedLocale,
       title: row.title,
@@ -379,6 +381,7 @@ const loadPublishedProjectDetail = cache(
         project: { is: { status: { not: "ARCHIVED" } } },
       },
       select: {
+        projectId: true,
         slug: true,
         locale: true,
         name: true,
