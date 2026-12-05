@@ -256,5 +256,5 @@ test("CI captures actual desktop and phone browser screenshots and uploads the a
   assert.ok(smoke.includes('name: "home"'));
   assert.ok(smoke.includes('name: "updates-search"'));
   assert.ok(smoke.includes('name: "admin-login"'));
-  assert.ok(smoke.includes("fullPage: !viewport.isMobile"));
+  assert.ok(smoke.includes('fullPage: viewport.name === "desktop"'));
 });

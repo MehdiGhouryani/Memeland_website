@@ -145,8 +145,8 @@ async function capturePublicScreenshots({ projectSlug, cookieHeader }) {
         await page.evaluate(() => document.fonts.ready);
         await page.screenshot({
           path: resolve(outputDirectory, `${viewport.name}-${target.name}.png`),
-          // A phone capture should show the fixed bottom navigation at the actual viewport bottom.
-          fullPage: !viewport.isMobile,
+          // Phone and tablet layouts show a fixed bottom navigation; capture their actual viewport.
+          fullPage: viewport.name === "desktop",
           animations: "disabled",
         });
       }
