@@ -1,10 +1,12 @@
 # MEMELAND Website
 
-Standalone, English-first digital-asset research publication.
+DEX opportunity-intelligence and trading-community platform. MEMELAND helps its audience discover early token opportunities, follow time-stamped calls and analysis, understand risk, and examine transparent performance records. Research & Insights supports this core activity.
+
+**Product concepts:** Opportunities are durable profiles for tokens, protocols, products or narratives; Calls/Signals are distinct, time-stamped trading setups linked to an opportunity; Live Updates preserve later commentary and amendments; Performance separates market movement, paper-signal outcomes and actual execution returns. The public website does not currently have a dedicated Call/Signal or subscriber-entitlement implementation. Never publish invented token data, prices, calls, performance figures or Alpha Plus-only content.
 
 **Project guide:** [PROJECT.md](./PROJECT.md) — the single source of truth for product scope, architecture, decisions, status, roadmap and AI handoff instructions.
 
-The website is independent from the existing Telegram bot. Read PROJECT.md before making changes.
+The website is independent from the existing Telegram bot and its operational database. Read PROJECT.md before making changes. No Telegram synchronization, wallet connection, order execution, exchange account connection or paid member entitlement should be assumed.
 
 ## Local development
 
@@ -129,3 +131,17 @@ This repository provides the encrypted backup and validated restore primitives, 
 SQLite is appropriate for the first single-instance MVP, not horizontally scaled serverless functions. Deploy the Node.js application as one active instance with the database file on persistent storage mounted outside the release/ephemeral filesystem. Set `DATABASE_URL` to an absolute file URL such as `file:/var/data/memeland.db`. Preserve the file across deploys and restarts.
 
 Do not mount the same SQLite file into multiple independently running application instances. If traffic/write concurrency outgrows this single-instance model, move to a managed SQLite-compatible service or PostgreSQL in a separately planned migration; do not add multiple application replicas to the same local file.
+
+
+## MEMELAND product alignment
+
+The public site and admin CMS are being aligned with the real MEMELAND brand. The existing article/project editorial foundation remains in place while Opportunities and Calls/Signals are introduced as separate concepts.
+
+- Public Opportunities currently reuse the published-only project CMS until a reviewed Opportunity schema migration is implemented.
+- Calls/Signals are not yet a persisted product capability. Do not create a call by disguising it as an article or project update.
+- Alpha Plus is currently an external community/membership service. There is no website subscriber account, payment or entitlement system; do not expose member-only content through public pages.
+- Performance figures stay unpublished until the owner approves the methodology in `docs/performance-methodology-v0.1.md` and the evidence-backed calculation/review pipeline is implemented.
+- Use only verified official brand, social and community URLs. No public Alpha Plus CTA or payment link should be guessed.
+- Visual direction: premium dark trading intelligence with a controlled meme-culture personality. Emoji are supporting cues, never the sole label or a substitute for verified brand assets.
+
+See the product-aligned plan, constraints and staged roadmap in [PROJECT.md](./PROJECT.md).
