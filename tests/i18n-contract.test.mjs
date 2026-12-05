@@ -60,3 +60,26 @@ test("RTL styles use logical properties and preserve LTR treatment for technical
   assert.match(css, /border-inline-start: 2px solid/);
   assert.match(css, /unicode-bidi: isolate/);
 });
+
+
+test("shared public shell and Home page use locale messages and locale-aware internal paths", async () => {
+  const header = await source("src/components/site-header.tsx");
+  const footer = await source("src/components/site-footer.tsx");
+  const mobile = await source("src/components/mobile-bottom-nav.tsx");
+  const researchNav = await source("src/components/research-section-nav.tsx");
+  const pageFrame = await source("src/components/page-frame.tsx");
+  const home = await source("src/app/page.tsx");
+
+  for (const component of [header, footer, mobile, researchNav, pageFrame]) {
+    assert.match(component, /getMessages/);
+    assert.match(component, /localizePathname/);
+  }
+  assert.match(mobile, /stripLocalePrefix/);
+  assert.match(mobile, /aria-current={active \? "page" : undefined}/);
+  assert.match(researchNav, /getRequestLocale/);
+  assert.match(pageFrame, /locale\?: SupportedLocale/);
+  assert.match(home, /getRequestLocale/);
+  assert.match(home, /getPublishedProjectUpdateSummaries\\(\\{[\\s\\S]*?locale,/);
+  assert.match(home, /formatDate\\(locale,/);
+  assert.match(home, /homeMessages\\.titleLead/);
+});
