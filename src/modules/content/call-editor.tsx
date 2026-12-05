@@ -61,14 +61,21 @@ export function CallEditor({
   sources,
   initial,
   allowAlphaPlus,
+  initialProjectId,
 }: {
   opportunities: AvailableOpportunity[];
   sources: SourceReference[];
   initial?: InitialCall;
   allowAlphaPlus: boolean;
+  initialProjectId?: string;
 }) {
   const router = useRouter();
-  const [projectId, setProjectId] = useState(initial?.projectId ?? opportunities[0]?.projectId ?? "");
+  const [projectId, setProjectId] = useState(
+    initial?.projectId ??
+    (opportunities.some((item) => item.projectId === initialProjectId) ? initialProjectId : undefined) ??
+    opportunities[0]?.projectId ??
+    "",
+  );
   const [setupNumber, setSetupNumber] = useState(String(initial?.setupNumber ?? 1));
   const [title, setTitle] = useState(initial?.title ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
