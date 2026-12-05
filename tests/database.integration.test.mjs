@@ -68,7 +68,6 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
       websiteUrl: null,
     });
 
-    db.exec(await readFile(callsMigrationPath, "utf8"));
 
     const tables = db.prepare(
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (?, ?, ?, ?, ?, ?, ?)",
