@@ -1,11 +1,203 @@
 import Link from "next/link";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata = createPageMetadata({
-  title: "MEMELAND — Independent Digital Asset Research",
-  description: "Independent research, market intelligence, and transparent analysis for the digital asset economy.",
+  title: "MEMELAND — DEX Opportunity Intelligence",
+  description: "Discover emerging DEX narratives, follow trading setups and analysis, and approach the meme-coin market with curiosity and risk awareness.",
   path: "/",
 });
 
-const principles = [["01","Research first","Every view starts with a question, evidence, and a clearly stated thesis."],["02","Risk is part of the story","Uncertainty and downside scenarios belong beside every meaningful opportunity."],["03","A record you can examine","We aim to make methodology, outcomes, and revisions understandable."]];
-export default function Home(){return <main className="min-h-screen overflow-hidden"><div className="fixed inset-0 grid-lines pointer-events-none"/><header className="relative z-10 border-b border-[var(--line)]"><nav className="container flex h-[82px] items-center justify-between"><a href="#" className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--accent)]/50 text-[var(--accent)] text-sm font-bold">M</span><span className="text-sm font-semibold tracking-[.25em]">MEMELAND</span></a><div className="hidden items-center gap-9 text-xs text-[var(--muted)] md:flex"><a href="#research">Research</a><a href="#projects">Projects</a><a href="#methodology">Methodology</a><a href="#about">About</a></div><Link href="/contact" className="rounded-full border border-[var(--line)] px-5 py-3 text-[11px] tracking-wider">GET IN TOUCH ↗</Link></nav></header><section className="container relative z-10 grid min-h-[690px] items-center gap-16 py-24 lg:grid-cols-[1.15fr_.85fr]"><div><p className="eyebrow mb-8">INDEPENDENT DIGITAL ASSET RESEARCH</p><h1 className="display max-w-[780px]">A clearer view of <span className="text-[var(--accent)]">what moves</span> markets.</h1><p className="muted mt-8 max-w-[520px] text-base leading-8">Research-led perspectives on the digital asset economy. Thoughtful analysis, explicit risk, and a commitment to evidence over noise.</p><div className="mt-10 flex flex-wrap gap-4"><a href="#research" className="rounded-full bg-[var(--accent)] px-7 py-4 text-xs font-bold tracking-wide text-[#0b1713]">EXPLORE RESEARCH ↗</a><a href="#methodology" className="rounded-full border border-[var(--line)] px-7 py-4 text-xs tracking-wide">OUR METHODOLOGY</a></div><div className="mt-20 flex flex-wrap gap-12 border-t border-[var(--line)] pt-7"><div><p className="text-2xl">Independent</p><p className="muted mt-1 text-[10px] tracking-widest">BY DESIGN</p></div><div><p className="text-2xl">Evidence-led</p><p className="muted mt-1 text-[10px] tracking-widest">BY PRINCIPLE</p></div><div><p className="text-2xl">Transparent</p><p className="muted mt-1 text-[10px] tracking-widest">BY COMMITMENT</p></div></div></div><div className="relative mx-auto w-full max-w-[470px]"><div className="panel relative aspect-[.88] overflow-hidden p-8"><div className="absolute inset-0" style={{background:"radial-gradient(circle at 50% 42%, rgba(117,197,163,.18), transparent 55%)"}}/><div className="relative flex h-full flex-col justify-between"><div className="flex justify-between"><span className="eyebrow">FIELD NOTES / 001</span><span className="text-xs text-[var(--muted)]">MMXXVI</span></div><div className="relative mx-auto flex h-64 w-64 items-center justify-center"><div className="absolute inset-0 rounded-full border border-[var(--accent)]/20"/><div className="absolute inset-7 rounded-full border border-dashed border-[var(--accent)]/30"/><div className="absolute inset-14 rounded-full border border-[var(--accent)]/25"/><div className="h-24 w-24 rounded-full border border-[var(--accent)]/50" style={{background:"radial-gradient(circle at 35% 30%, #b7e3cf55, #75c5a311 65%, transparent)"}}/><span className="absolute right-8 top-12 h-2 w-2 rounded-full bg-[var(--gold)] shadow-[0_0_24px_8px_#d7bd8333]"/></div><div className="flex items-end justify-between border-t border-[var(--line)] pt-5"><div><p className="text-lg">Think independently.</p><p className="muted mt-1 text-xs">Navigate with conviction.</p></div><span className="text-2xl text-[var(--accent)]">↗</span></div></div></div><p className="muted mt-4 text-center text-[9px] tracking-[.22em]">INDEPENDENT THINKING · RESPONSIBLE RESEARCH</p></div></section><section id="research" className="relative z-10 border-y border-[var(--line)] bg-[#0c1219]/80 py-24"><div className="container"><div className="mb-12 flex flex-wrap items-end justify-between gap-6"><div><p className="eyebrow mb-4">THE THINKING ROOM</p><h2 className="section-title">Ideas worth <span className="text-[var(--accent)]">looking into.</span></h2></div><p className="muted max-w-sm text-sm leading-7">A growing library of perspectives, research, and frameworks for a fast-changing market.</p></div><div className="panel p-8 md:p-10"><p className="eyebrow">PUBLICATION LIBRARY</p><h3 className="mt-5 text-2xl">Research is being prepared.</h3><p className="muted mt-3 max-w-xl text-sm leading-7">Only reviewed and approved research will be published here. No sample articles or unverified market claims are presented as real coverage.</p><Link href="/research" className="mt-7 inline-block text-xs text-[var(--accent)]">VISIT THE RESEARCH LIBRARY ↗</Link></div></div></section><section id="projects" className="container relative z-10 py-24"><div className="grid gap-12 lg:grid-cols-[.8fr_1.2fr]"><div><p className="eyebrow mb-4">SELECTED COVERAGE</p><h2 className="section-title">Understand the <span className="text-[var(--accent)]">bigger picture.</span></h2></div><div className="panel p-8 md:p-10"><div className="flex justify-between border-b border-[var(--line)] pb-6"><span className="muted text-xs tracking-widest">PROJECT INTELLIGENCE</span><span className="text-xs text-[var(--accent)]">CURATED RESEARCH</span></div><p className="mt-8 max-w-xl text-3xl leading-tight">Context before conclusions. A structured view of projects, narratives, and the risks that matter.</p><p className="muted mt-5 max-w-xl text-sm leading-7">Project profiles will include thesis, catalysts, key risks, research updates, and source references. Coverage is not an endorsement or a promise of performance.</p></div></div></section><section id="methodology" className="relative z-10 border-y border-[var(--line)] bg-[#0c1219]/80 py-24"><div className="container"><p className="eyebrow mb-4">THE STANDARD</p><div className="mb-12 flex flex-wrap items-end justify-between gap-5"><h2 className="section-title">Trust is built on <span className="text-[var(--accent)]">process.</span></h2><p className="muted max-w-sm text-sm leading-7">A point of view is only as useful as the discipline behind it.</p></div><div className="grid gap-8 md:grid-cols-3">{principles.map(([n,t,d])=><div key={n} className="border-t border-[var(--line)] pt-6"><span className="text-xs text-[var(--accent)]">{n}</span><h3 className="mt-8 text-xl">{t}</h3><p className="muted mt-3 text-sm leading-7">{d}</p></div>)}</div></div></section><section id="about" className="container relative z-10 py-24"><div className="panel flex flex-col items-start justify-between gap-8 p-9 md:flex-row md:items-end md:p-14"><div><p className="eyebrow mb-5">MEMELAND</p><h2 className="section-title max-w-2xl">Independent thought for an <span className="text-[var(--accent)]">uncertain world.</span></h2><p className="muted mt-5 max-w-xl text-sm leading-7">We believe better decisions begin with better questions, honest uncertainty, and research that can stand up to scrutiny.</p></div><Link href="/contact" className="rounded-full bg-[var(--accent)] px-7 py-4 text-xs font-bold text-[#0b1713]">START A CONVERSATION ↗</Link></div></section><footer className="relative z-10 border-t border-[var(--line)] py-8"><div className="container flex flex-col justify-between gap-4 text-[10px] text-[var(--muted)] md:flex-row"><span className="tracking-[.22em] text-white">MEMELAND</span><span>Independent research. Responsible perspectives.</span><span>© {new Date().getFullYear()} MEMELAND. All rights reserved.</span></div><div className="container mt-5"><p className="muted text-[10px] leading-5">Digital assets involve substantial risk. Research content is provided for informational and educational purposes only and does not constitute investment advice, an offer, or a recommendation to buy or sell any asset. Past performance does not guarantee future results.</p></div></footer></main>;}
+const focusAreas = [
+  {
+    icon: "💎",
+    eyebrow: "DISCOVERY",
+    title: "Gem hunting",
+    description: "Spot emerging tokens and narratives early. Explore the story, verify the contract and understand what is attracting attention before drawing a conclusion.",
+    href: "/projects",
+    link: "EXPLORE OPPORTUNITIES",
+  },
+  {
+    icon: "⚡",
+    eyebrow: "SETUPS",
+    title: "Calls & analysis",
+    description: "A ticker is not a trade plan. MEMELAND's approach separates the idea from the setup: timing, entry logic, targets, invalidation and ongoing context.",
+    href: "/about",
+    link: "HOW WE APPROACH THE MARKET",
+  },
+  {
+    icon: "🧪",
+    eyebrow: "CONVICTION",
+    title: "Mid-term watchlist",
+    description: "Follow projects with a developing product, ecosystem or narrative. Track catalysts and risks instead of relying on a ticker or a headline alone.",
+    href: "/projects",
+    link: "BROWSE PROJECT RESEARCH",
+  },
+];
+
+const workflow = [
+  ["01", "Discover", "Scan the DEX landscape for tokens, products and narratives worth a closer look."],
+  ["02", "Investigate", "Check the story, token identity, liquidity context and the reasons an opportunity may fail."],
+  ["03", "Define the setup", "Separate a market idea from a time-stamped trading plan with explicit risk and invalidation."],
+  ["04", "Review the outcome", "Keep updates and results traceable. A later price high is not the same as an achievable trade return."],
+];
+
+export default function Home() {
+  return (
+    <main className="min-h-screen overflow-hidden">
+      <div className="fixed inset-0 grid-lines pointer-events-none" aria-hidden="true" />
+      <SiteHeader />
+
+      <section className="container home-hero">
+        <div className="home-hero__copy">
+          <p className="eyebrow mb-7">DEX OPPORTUNITY INTELLIGENCE · MEME-NATIVE BY NATURE</p>
+          <h1 className="home-hero__title">
+            Find the narrative.
+            <br />
+            Follow the <span>setup.</span>
+          </h1>
+          <p className="home-hero__description">
+            MEMELAND explores the fast-moving world of DEX tokens and emerging narratives — from early gem discovery to trading analysis and mid-term opportunities. Curious by nature. Disciplined about risk.
+          </p>
+          <div className="home-hero__actions">
+            <Link href="/projects" className="button-primary">
+              EXPLORE OPPORTUNITIES <span aria-hidden="true">↗</span>
+            </Link>
+            <Link href="/about" className="button-secondary">
+              GET TO KNOW MEMELAND
+            </Link>
+          </div>
+          <div className="home-hero__notes" aria-label="MEMELAND principles">
+            <span className="home-hero__note"><span className="home-hero__note-mark">✳</span> MEME CULTURE</span>
+            <span className="home-hero__note"><span className="home-hero__note-mark">◈</span> MARKET CURIOSITY</span>
+            <span className="home-hero__note"><span className="home-hero__note-mark">⌁</span> RISK AWARENESS</span>
+          </div>
+        </div>
+
+        <div className="radar-panel" aria-label="Decorative MEMELAND opportunity radar illustration">
+          <div className="radar-panel__top">
+            <span>MEMELAND / OPPORTUNITY RADAR</span>
+            <span>CONCEPT VIEW</span>
+          </div>
+          <div className="radar-core" aria-hidden="true">
+            <span className="radar-core__ring radar-core__ring--outer" />
+            <span className="radar-core__ring radar-core__ring--middle" />
+            <span className="radar-core__ring radar-core__ring--inner" />
+            <span className="radar-core__coin">M</span>
+            <span className="radar-core__point radar-core__point--one" />
+            <span className="radar-core__point radar-core__point--two" />
+          </div>
+          <div className="radar-tags" aria-label="Areas of focus">
+            <span className="radar-tag"><span>💎</span> DISCOVERY</span>
+            <span className="radar-tag"><span>🐳</span> ON-CHAIN CONTEXT</span>
+            <span className="radar-tag"><span>⚡</span> SETUPS</span>
+          </div>
+          <div className="radar-panel__bottom">
+            <div>
+              <strong>Think beyond the ticker.</strong>
+              <span>Story · Structure · Risk · Timing</span>
+            </div>
+            <span aria-hidden="true" className="text-2xl text-[var(--accent)]">↗</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="home-section home-section--soft">
+        <div className="container">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow mb-4">THE MEMELAND PLAYBOOK</p>
+              <h2 className="section-title">More than a <span className="text-[var(--accent)]">ticker call.</span></h2>
+            </div>
+            <p className="section-heading__description">
+              The market moves on attention, liquidity and narratives. The work is to separate an interesting story from a setup that can be clearly explained — including what could go wrong.
+            </p>
+          </div>
+          <div className="feature-grid">
+            {focusAreas.map((area) => (
+              <article key={area.eyebrow} className="feature-card">
+                <div className="feature-card__icon" aria-hidden="true">{area.icon}</div>
+                <p className="eyebrow mt-6">{area.eyebrow}</p>
+                <h3>{area.title}</h3>
+                <p>{area.description}</p>
+                <Link href={area.href} className="text-link mt-7 inline-flex">{area.link} ↗</Link>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="home-section">
+        <div className="container">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow mb-4">FROM IDEA TO REVIEW</p>
+              <h2 className="section-title">A process behind <span className="text-[var(--accent)]">the hunt.</span></h2>
+            </div>
+            <p className="section-heading__description">
+              Speed matters in DEX markets. So do timestamps, clear assumptions and the discipline to preserve the original setup when the story changes.
+            </p>
+          </div>
+          <div className="process-grid">
+            {workflow.map(([number, title, description]) => (
+              <article key={number} className="process-step">
+                <span className="process-step__number">{number} / PROCESS</span>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="home-section home-section--soft">
+        <div className="container">
+          <div className="trust-panel">
+            <div>
+              <p className="eyebrow mb-4">PERFORMANCE, WITH CONTEXT</p>
+              <h2 className="section-title max-w-2xl">A green number means little without <span className="text-[var(--accent)]">the full trade.</span></h2>
+              <p className="muted mt-5 max-w-2xl text-sm leading-7">
+                Maximum token price movement, a tracked paper setup and an executed trade are different results. MEMELAND's public performance reporting will distinguish them and show figures only when the evidence and calculation method are ready.
+              </p>
+              <Link href="/track-record" className="text-link mt-7 inline-flex">SEE PERFORMANCE STANDARDS ↗</Link>
+            </div>
+            <div className="trust-panel__stamp" aria-hidden="true">◎</div>
+          </div>
+        </div>
+      </section>
+
+      <section className="home-section">
+        <div className="container">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow mb-4">RESEARCH & INSIGHTS</p>
+              <h2 className="section-title">Know the <span className="text-[var(--accent)]">why.</span></h2>
+            </div>
+            <p className="section-heading__description">
+              Practical explainers and deeper analysis can add context to an opportunity. They are not substitutes for a trading setup or a guarantee of an outcome.
+            </p>
+          </div>
+          <Link href="/research" className="button-secondary">
+            EXPLORE RESEARCH <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
+      </section>
+
+      <section className="container pb-24">
+        <div className="panel flex flex-col items-start justify-between gap-8 p-8 md:flex-row md:items-end md:p-12">
+          <div>
+            <p className="eyebrow mb-4">WELCOME TO THE MEMELAND</p>
+            <h2 className="section-title max-w-2xl">Stay curious. Keep your risk in view.</h2>
+            <p className="muted mt-4 max-w-xl text-sm leading-7">
+              Explore the brand, its approach to the DEX market and the research behind selected opportunities.
+            </p>
+          </div>
+          <Link href="/about" className="button-primary">ABOUT MEMELAND ↗</Link>
+        </div>
+      </section>
+
+      <SiteFooter />
+    </main>
+  );
+}
