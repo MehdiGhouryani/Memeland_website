@@ -116,6 +116,23 @@ export default async function UpdatesPage({ searchParams }: PageProps) {
                         document={update.body}
                         className="updates-entry__body article-copy"
                       />
+                      {update.sources.length > 0 ? (
+                        <details className="updates-entry__sources">
+                          <summary>Sources ({update.sources.length})</summary>
+                          <ol>
+                            {update.sources.map((source) => (
+                              <li key={source.canonicalUrl}>
+                                <a href={source.canonicalUrl} target="_blank" rel="noopener noreferrer">
+                                  {source.title} <span aria-hidden="true">↗</span>
+                                </a>
+                                {source.publisher ? <span>{source.publisher}</span> : null}
+                              </li>
+                            ))}
+                          </ol>
+                        </details>
+                      ) : (
+                        <p className="updates-entry__no-sources">No update-specific source references are linked.</p>
+                      )}
                       <div className="updates-entry__footer">
                         <Link href={"/projects/" + update.project.slug + "#project-updates-" + update.id}>
                           Open project context <span aria-hidden="true">↗</span>
