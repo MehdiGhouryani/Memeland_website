@@ -59,7 +59,7 @@ export default async function PublicCallDetailPage({ params }: PageProps) {
   const deliveryType = call.deliveryType === "COMMUNITY_CALL"
     ? copy.deliveryTypes.community : copy.deliveryTypes.personal;
   const horizon = call.horizon === "SHORT_TERM" ? copy.horizons.short : copy.horizons.mid;
-  const eventLabel = (eventType: string) => copy.events[eventType] ?? eventType.replaceAll("_", " ");
+  const eventLabel = (eventType: string) => copy.events[eventType as keyof typeof copy.events] ?? eventType.replaceAll("_", " ");
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Report",
