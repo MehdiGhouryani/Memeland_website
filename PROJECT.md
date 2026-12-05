@@ -373,7 +373,13 @@ Add folders only when real code needs them. Do not create planning documents unl
 ### Fixed
 - MEMELAND's core positioning is DEX opportunity intelligence and trading community; research and performance transparency support that activity.
 - A durable Opportunity and an individual Call/Signal are different entities. One opportunity can have multiple setups.
-- Delivery type, trading horizon and audience visibility are separate dimensions.
+- The existing `Project` root is retained as the Opportunity persistence root for backward compatibility; structured opportunity and token identity fields are implemented additively.
+- Token uniqueness is chain-aware and enforced on (chainId, contractAddress). Legacy research profiles stay UNCLASSIFIED until reviewed.
+- Delivery type, trading horizon and audience visibility are separate Call dimensions.
+- A Call requires a quote asset symbol for all exact-decimal prices and a written invalidation condition. A numeric invalidation price is optional.
+- Issued Call terms are immutable. Subsequent activity is recorded through append-only events.
+- Public Call reads require PUBLISHED + PUBLIC visibility, a published English TOKEN parent Opportunity, complete quote/invalidation context and valid DTO data.
+- Alpha Plus classification is supported only as a private visibility label; the website has no subscriber account or entitlement enforcement.
 - Performance categories must distinguish maximum price movement, paper-signal outcome and actual execution return.
 - The existing website remains a standalone application. Telegram bot storage and credentials remain isolated.
 - Keep SQLite single-instance for the MVP until measured requirements justify a reviewed migration.
@@ -382,17 +388,15 @@ Add folders only when real code needs them. Do not create planning documents unl
 - No real token, market or performance data may be fabricated.
 
 ### Open — do not silently assume
-- Whether existing Project tables are extended into Opportunity profiles or mapped through a new Opportunity identity; decide after a field and migration map.
-- Exact Call/Signal lifecycle, state names, edit/amendment policy, stop/target semantics and supported trading horizons.
 - Which DEX networks/chains are first-class in V1 and which token metadata/price providers may be used under their terms.
-- Official MEMELAND logo, mascot, social URLs, public Telegram channel, Alpha Plus destination, membership scope and pricing.
-- Whether the site will eventually host subscriber accounts and enforce paid access or only direct users to an external Telegram subscription flow.
-- Whether public calls include every Alpha Plus call or only separately approved public items.
+- Official MEMELAND logo, mascot, typography, social URLs, public Telegram channel, Alpha Plus destination, membership scope and pricing.
+- Whether the site will enforce member entitlements directly or rely on a separately verified external membership provider; do not expose ALPHA_PLUS Calls to subscribers until server-side entitlement verification exists.
 - Performance methodology approval: V1 population, source evidence, price/entry/exit rules, costs, partial fills, benchmark, timezone and reporting denominator.
 - Single-instance Node.js hosting provider, persistent disk, official domain, verified contact address and production retention policy.
 - Persian/English URL strategy and launch sequence.
 - Whether to enable GPTBot access for potential model training; currently disallowed while OAI-SearchBot remains allowed.
 - Bot integration fields and event lifecycle; requires separate approval.
+- The official visual identity and asset licensing, including whether the interim M mark should be replaced and which token/network marks are approved.
 
 ### SQLite MVP deployment decision — 2026-12-03
 
