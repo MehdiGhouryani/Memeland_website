@@ -284,3 +284,27 @@ test("public Opportunity list query validates type and normalizes symbol filters
     await cleanup();
   }
 });
+
+
+test("public Update search validates query and keeps useful two-character minimum", async () => {
+  const { contracts, cleanup } = await loadProjectContracts();
+  try {
+    const parsed = contracts.publicProjectUpdateListQuerySchema.parse({
+      locale: "en",
+      page: "2",
+      search: " ETH ",
+    });
+    assert.equal(parsed.page, 2);
+    assert.equal(parsed.search, "ETH");
+
+    for (const invalid of [
+      { search: "x" },
+      { search: "a".repeat(81) },
+      { unknown: "field" },
+    ]) {
+      assert.equal(contracts.publicProjectUpdateListQuerySchema.safeParse(invalid).success, false);
+    }
+  } finally {
+    await cleanup();
+  }
+});
