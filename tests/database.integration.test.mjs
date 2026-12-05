@@ -22,6 +22,10 @@ const callsMigrationPath = new URL(
   "../prisma/migrations/20261205140000_opportunity_calls/migration.sql",
   import.meta.url,
 );
+const callsMigrationPath = new URL(
+  "../prisma/migrations/20261205140000_opportunity_calls/migration.sql",
+  import.meta.url,
+);
 
 test("SQLite migration enforces localized content, lifecycle, enum and append-only invariants", async () => {
   const filename = join(tmpdir(), `memeland-${randomUUID()}.db`);
@@ -55,6 +59,7 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
       VALUES (?,'RESEARCHING',?,?,?)`).run(legacyProjectId, legacyId, now, now);
 
     db.exec(await readFile(opportunityMigrationPath, "utf8"));
+    db.exec(await readFile(callsMigrationPath, "utf8"));
 
     const migratedLegacyProject = db.prepare(`SELECT
       "opportunityType","symbol","chainId","contractAddress","websiteUrl"
@@ -159,10 +164,27 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
       VALUES (?,?, 'COMMENTARY', ?,?,?,?)`).run(
         `premature_event_${id}`, callId, eventBody, legacyId, now, now
       ));
+    const callReviewerId = `call_reviewer_${id}`;
+    const callPublisherId = `call_publisher_${id}`;
+    for (const [callAdminId, role, suffix] of [
+      [callReviewerId, "OWNER", "reviewer"],
+      [callPublisherId, "OWNER", "publisher"],
+    ]) {
+      db.prepare(`INSERT INTO "AdminUser"
+        ("id","email","displayName","role","isActive","createdAt","updatedAt")
+        VALUES (?,?,?, ?,1,?,?)`).run(
+          callAdminId, `${suffix}+${id}@example.test`, `Call ${suffix}`, role, now, now
+        );
+    }
+    db.prepare(`UPDATE "OpportunityCall" SET "status"='IN_REVIEW',"submittedAt"=? WHERE "id"=?`)
+      .run(now, callId);
     db.prepare(`UPDATE "OpportunityCall" SET
-      "status"='PUBLISHED',"submittedAt"=?,"reviewerId"=?,"approvedAt"=?,
-      "publisherId"=?,"publishedAt"=?,"issuedAt"=? WHERE "id"=?`).run(
-        now, legacyId, now, legacyId, now, now, callId
+      "status"='APPROVED',"reviewerId"=?,"approvedAt"=? WHERE "id"=?`).run(
+        callReviewerId, now, callId
+      );
+    db.prepare(`UPDATE "OpportunityCall" SET
+      "status"='PUBLISHED',"publisherId"=?,"publishedAt"=?,"issuedAt"=? WHERE "id"=?`).run(
+        callPublisherId, now, now, callId
       );
     const callEventId = `call_event_${id}`;
     db.prepare(`INSERT INTO "OpportunityCallEvent"
