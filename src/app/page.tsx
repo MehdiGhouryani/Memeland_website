@@ -87,6 +87,11 @@ export default async function Home() {
                   <span>{update.project.name}</span>
                   <time dateTime={update.publishedAt}>{formatDate(locale, update.publishedAt)}</time>
                 </div>
+                {update.locale !== locale ? (
+                  <span className="muted text-[10px]">
+                    {update.locale === "en" ? messages.language.contentEnglish : messages.language.contentPersian}
+                  </span>
+                ) : null}
                 <h3>{update.title}</h3>
                 <span className="home-update-row__arrow" aria-hidden="true">↗</span>
               </Link>

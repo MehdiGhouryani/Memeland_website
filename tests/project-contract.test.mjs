@@ -119,7 +119,7 @@ test("public SEO metadata has a canonical origin and safe organization identity"
   assert.ok(layout.includes('"@type": "Organization"'));
   assert.ok(layout.includes('"@type": "WebSite"'));
   assert.ok(layout.includes("publisher:"));
-  assert.ok(home.includes('path: "/"'));
+  assert.ok(home.includes('path: localizePathname("/", locale)'));
   assert.ok(metadata.includes("alternates: { canonical: path }"));
   assert.ok(metadata.includes("openGraph:"));
   assert.ok(metadata.includes("twitter:"));
@@ -142,7 +142,7 @@ test("sitemap contains only intentionally indexable public pages", async () => {
   assert.ok(sitemap.includes("localizePathname(path, locale)"));
   assert.ok(sitemap.includes("SUPPORTED_LOCALES"));
   assert.ok(sitemap.includes("getPublishedArticleSummaries"));
-  assert.ok(sitemap.includes('localizePathname("/research/" + article.slug, locale)'));
+  assert.ok(sitemap.includes('localizedEntry("/research/" + article.slug, locale'));
   assert.ok(sitemap.includes("article.publishedAt"));
 });
 

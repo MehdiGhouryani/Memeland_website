@@ -29,10 +29,10 @@ test("public detail routes return not-found for missing, archived or invalid-bod
 test("public sitemap uses published article slugs rather than all database records", async () => {
   const sitemap = await readFile(join(root, "src/app/sitemap.ts"), "utf8");
   assert.ok(sitemap.includes("getPublishedArticleSummaries"));
-  assert.ok(sitemap.includes('new URL(`/research/${article.slug}`, env.APP_URL)'));
+  assert.ok(sitemap.includes('localizedEntry("/research/" + article.slug, locale'));
   assert.ok(sitemap.includes("article.publishedAt"));
   assert.ok(sitemap.includes("getPublishedProjectSummaries"));
-  assert.ok(sitemap.includes('new URL(`/projects/${project.slug}`, env.APP_URL)'));
+  assert.ok(sitemap.includes('localizedEntry("/projects/" + project.slug, locale'));
   assert.ok(sitemap.includes("project.publishedAt"));
   assert.ok(sitemap.includes('export const dynamic = "force-dynamic"'));
 });
@@ -113,7 +113,7 @@ test("Opportunity filters are validated and applied by the published-only server
   assert.ok(dal.includes("...(symbol ? { symbol } : {})"));
   assert.ok(page.includes('name="type"'));
   assert.ok(page.includes('name="symbol"'));
-  assert.ok(page.includes('action="/projects" method="get"'));
+  assert.ok(page.includes('action={path} method="get"'));
   assert.ok(page.includes("indexable: !hasFilters && query.page === 1"));
   assert.ok(page.includes("projects.hasMore"));
 });
@@ -132,7 +132,7 @@ test("public Updates archive exposes only published updates for published parent
   assert.ok(dal.includes('status: { not: "ARCHIVED" }'));
   assert.ok(dal.includes("richTextDocumentSchema.safeParse(row.body)"));
   assert.ok(dal.includes("sources: toPublicSources(row.sources, locale)"));
-  assert.ok(dal.includes("sources: toPublicSources(translation.sources, locale)"));
+  assert.ok(dal.includes("sources: toPublicSources(translation.sources, translation.locale as SupportedLocale)"));
   assert.ok(page.includes("getPublishedProjectUpdateSummaries"));
   assert.ok(page.includes("update.sources.length > 0"));
   assert.ok(page.includes("copy.noSources"));

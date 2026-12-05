@@ -213,7 +213,7 @@ test("public Call DAL and sitemap fail closed for drafts and Alpha Plus calls", 
   assert.ok((dal.match(/translations:\s*\{\s*some:/g) ?? []).length >= 3);
   assert.ok(dal.includes("richTextDocumentSchema.safeParse(event.body)"));
   assert.ok(sitemap.includes("getPublishedCallSummaries"));
-  assert.ok(sitemap.includes('localizePathname("/calls/" + call.slug, "en")'));
+  assert.ok(sitemap.includes('localizedEntry("/calls/" + call.slug, "en"'));
   assert.ok(sitemap.includes("SUPPORTED_LOCALES"));
   assert.ok(page.includes("indexable: !hasFilters && query.page === 1 && calls.items.length > 0"));
   assert.ok(detail.includes("getPublishedCallDetail"));
@@ -236,8 +236,10 @@ test("published public Calls are connected to the related Opportunity profile an
   assert.ok(dal.includes("translations:"));
   assert.ok(dal.includes("locale: \"en\", status: \"PUBLISHED\""));
   assert.ok(opportunityPage.includes("getPublishedCallsForOpportunity"));
-  assert.ok(opportunityPage.includes("PUBLISHED SETUPS"));
-  assert.ok(opportunityPage.includes('href={`/calls/${call.slug}`}'));
+  assert.ok(opportunityPage.includes("copy.publishedSetups"));
+  const messages = await readFile(join(root, "src/lib/i18n/messages.ts"), "utf8");
+  assert.ok(messages.includes('publishedSetups: "PUBLISHED SETUPS"'));
+  assert.ok(opportunityPage.includes('localizePathname("/calls/" + call.slug, locale)'));
   assert.ok(adminOpportunity.includes("CREATE CALL / SETUP"));
   assert.ok(adminOpportunity.includes("opportunityId=${encodeURIComponent(project.projectId)}"));
   assert.ok(newCallPage.includes("initialProjectId={params.opportunityId}"));
