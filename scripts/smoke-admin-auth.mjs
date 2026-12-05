@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { mkdir } from "node:fs/promises";
 import Database from "better-sqlite3";
 import { resolve } from "node:path";
 
@@ -90,6 +91,92 @@ async function stopServer(child) {
     new Promise((resolveWait) => setTimeout(resolveWait, 5000)),
   ]);
   if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+}
+
+async function capturePublicScreenshots({ projectSlug, cookieHeader }) {
+  if (process.env.CAPTURE_UI_SCREENSHOTS !== "1") return;
+
+  const { chromium } = await import("playwright");
+  const outputDirectory = resolve("artifacts/screenshots");
+  await mkdir(outputDirectory, { recursive: true });
+
+  const browser = await chromium.launch({ headless: true });
+  const targets = [
+    { name: "home", path: "/" },
+    { name: "research", path: "/research" },
+    { name: "opportunities", path: "/projects" },
+    { name: "opportunity-detail", path: "/projects/" + projectSlug },
+    { name: "updates", path: "/updates" },
+    { name: "updates-search", path: "/updates?q=" + encodeURIComponent("CI Project Workflow Coverage") },
+    { name: "updates-empty-search", path: "/updates?q=" + encodeURIComponent("No Such CI Opportunity") },
+    { name: "admin-login", path: "/admin/login" },
+  ];
+
+  try {
+    for (const viewport of [
+      { name: "desktop", width: 1440, height: 1000, isMobile: false },
+      { name: "mobile", width: 390, height: 844, isMobile: true },
+    ]) {
+      const context = await browser.newContext({
+        viewport: { width: viewport.width, height: viewport.height },
+        deviceScaleFactor: 1,
+        isMobile: viewport.isMobile,
+      });
+      const page = await context.newPage();
+
+      for (const target of targets) {
+        if (viewport.name === "mobile" && !["home", "opportunities", "opportunity-detail", "updates"].includes(target.name)) {
+          continue;
+        }
+
+        const response = await page.goto(localOrigin + target.path, {
+          waitUntil: "networkidle",
+          timeout: 60000,
+        });
+        assert.ok(
+          response?.ok(),
+          `Screenshot target ${target.path} returned ${response?.status() ?? "no response"}`,
+        );
+        await page.evaluate(() => document.fonts.ready);
+        await page.screenshot({
+          path: resolve(outputDirectory, `${viewport.name}-${target.name}.png`),
+          fullPage: true,
+          animations: "disabled",
+        });
+      }
+
+      await context.close();
+    }
+
+    // Save one authenticated editorial-workspace view while the owner session is still active.
+    const adminContext = await browser.newContext({
+      viewport: { width: 1440, height: 1000 },
+      deviceScaleFactor: 1,
+      extraHTTPHeaders: {
+        Cookie: cookieHeader,
+        "X-Forwarded-Host": host,
+        "X-Forwarded-Proto": "https",
+      },
+    });
+    const adminPage = await adminContext.newPage();
+    const adminResponse = await adminPage.goto(localOrigin + "/admin", {
+      waitUntil: "networkidle",
+      timeout: 60000,
+    });
+    if (adminResponse?.ok()) {
+      await adminPage.evaluate(() => document.fonts.ready);
+      await adminPage.screenshot({
+        path: resolve(outputDirectory, "desktop-admin.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+    } else {
+      console.warn("Admin screenshot skipped because the browser session was not accepted.");
+    }
+    await adminContext.close();
+  } finally {
+    await browser.close();
+  }
 }
 
 function openDatabase() {
@@ -656,6 +743,11 @@ try {
   assert.match(publicProjectWithUpdateHtml, /CI verified milestone update with evidence boundary/);
   assert.match(publicProjectWithUpdateHtml, /revised update records a specific milestone/);
   assert.match(publicProjectWithUpdateHtml, /CI Update Source Reference/);
+
+  await capturePublicScreenshots({
+    projectSlug: createdProject.slug,
+    cookieHeader,
+  });
 
   const matchingUpdatesSearch = await fetch(
     localOrigin + "/updates?q=" + encodeURIComponent("CI Project Workflow Coverage"),
