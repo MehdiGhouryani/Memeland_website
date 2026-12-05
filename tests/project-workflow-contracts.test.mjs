@@ -162,8 +162,10 @@ test("project update contracts validate V1 rich text and prevent changing its pa
       projectTranslationId: "project_translation_001",
       title: "Verified project milestone and research update",
       body: validBody,
+      sourceReferenceIds: ["source_update_001"],
     };
     assert.equal(contracts.projectUpdateDraftCreateSchema.safeParse(valid).success, true);
+    assert.equal(contracts.projectUpdateDraftCreateSchema.safeParse({ ...valid, sourceReferenceIds: ["source_update_001", "source_update_001"] }).success, false);
     assert.equal(contracts.projectUpdateDraftCreateSchema.safeParse({ ...valid, status: "PUBLISHED" }).success, false);
     assert.equal(contracts.projectUpdateDraftCreateSchema.safeParse({ ...valid, body: { schemaVersion: 1, blocks: [{ type: "html", html: "<script>" }] } }).success, false);
     assert.equal(contracts.projectUpdateDraftUpdateSchema.safeParse({}).success, false);

@@ -106,6 +106,7 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 
 - [x] Add a public, published-only `getPublishedProjectUpdateSummaries` DAL query using the existing ProjectUpdate workflow.
 - [x] Validate pagination/locale using the existing public content query contract.
+- [ ] Attach source-library references to individual Project Updates, preserve their IDs in immutable revisions and expose the citations in the public feed. Require at least one source before a new Update can enter review or be published.
 - [x] Fail closed on unpublished/archived parent Opportunities or invalid Rich Text documents.
 - [x] Add `/updates` with newest-first cards, dates, author, parent Opportunity and short preview.
 - [x] Add exact update anchors to Opportunity detail history so feed cards open the relevant context.
@@ -124,7 +125,7 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [x] Keep all stable URLs and canonical metadata.
 
 ### Phase 5 — Deferred product decisions
-**Status: BLOCKED ON OWNER DECISIONS**
+**Status: IN PROGRESS — update-level evidence references are being added; commercial and membership decisions remain blocked**
 
 - [ ] Decide whether Updates should remain Opportunity-linked or later accept general channel posts.
 - [ ] Confirm the official public channel/community destinations before linking externally.
@@ -157,5 +158,6 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 |---|---|---|---|
 | 2026-12-05 | 0–4 | Existing Research/Opportunity/Calls architecture, CMS workflows, filters and public-only DAL boundaries reviewed | Main inspected at `184a38b8d88c260c8ad8a03a7dda631e1eae0e79` |
 | 2026-12-05 | Client brief | Research confirmed as the only primary content destination; Articles, Opportunities and Updates nested beneath it | Employer feedback supplied in conversation |
-| 2026-12-05 | Phase 4 | Narrowed article reading measure; clarified publication/author/source metadata; structured source references and integrated Research sub-navigation into article detail | Pending CI for current implementation |
+| 2026-12-05 | Phase 4 | Narrowed article reading measure; clarified publication/author/source metadata; structured source references and integrated Research sub-navigation into article detail | Commit `710ec5f1780865e5c14ec7a1ac5bb360a9beff2e`; CI pending |
+| 2026-12-05 | Client evidence requirement | Confirmed that numeric/market-development claims in project Updates need their own supporting citations; project-level sources cannot be assumed to support every Update | Client brief interpreted against current CMS schema; source join migration planned |
 | 2026-12-05 | Phases 1–3 | Reduced desktop/mobile navigation to Research (mobile also Home), nested Articles / Opportunities / Updates under Research, rebuilt Home around Research + latest updates, and added a published-only central Updates feed from existing CMS records | Commits `eb4c492`, `3d73a19`, `ed315e5`, `5f74ad3`, `d7c0efd`, `ad69cde`, `b48879f`, `2add134`, `3478d66` |

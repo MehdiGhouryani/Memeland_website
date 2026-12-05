@@ -349,10 +349,21 @@ model ProjectUpdateTranslation {
   reviewer        AdminUser?                         @relation("UpdateTranslationReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
   publisher       AdminUser?                         @relation("UpdateTranslationPublisher", fields: [publisherId], references: [id], onDelete: Restrict)
   revisions       ProjectUpdateTranslationRevision[]
+  sources         ProjectUpdateTranslationSource[]
 
   @@unique([projectUpdateId, locale])
   @@index([status, publishedAt])
   @@index([projectUpdateId, createdAt])
+}
+
+model ProjectUpdateTranslationSource {
+  translationId     String
+  sourceReferenceId String
+  translation       ProjectUpdateTranslation @relation(fields: [translationId], references: [id], onDelete: Restrict)
+  sourceReference   SourceReference          @relation(fields: [sourceReferenceId], references: [id], onDelete: Restrict)
+
+  @@id([translationId, sourceReferenceId])
+  @@index([sourceReferenceId])
 }
 
 model ProjectUpdateTranslationRevision {
@@ -467,6 +478,7 @@ model SourceReference {
   projects           ProjectTranslationSource[]
   performanceRecords PerformanceRecordSource[]
   calls              OpportunityCallSource[]
+  projectUpdates     ProjectUpdateTranslationSource[]
 
   @@index([publisher, publishedAt])
 }

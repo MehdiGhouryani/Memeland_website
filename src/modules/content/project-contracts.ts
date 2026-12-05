@@ -127,11 +127,13 @@ export const projectUpdateDraftCreateSchema = z.object({
   projectTranslationId: z.string().trim().min(1).max(128),
   title: z.string().trim().min(8).max(180),
   body: richTextDocumentSchema,
+  sourceReferenceIds: sourceReferenceIdsSchema.default([]),
 }).strict();
 
 export const projectUpdateDraftUpdateSchema = z.object({
   title: z.string().trim().min(8).max(180).optional(),
   body: richTextDocumentSchema.optional(),
+  sourceReferenceIds: sourceReferenceIdsSchema.optional(),
 }).strict().refine(
   (value) => Object.keys(value).length > 0,
   "Provide at least one field to update.",

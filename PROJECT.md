@@ -15,7 +15,7 @@ Build MEMELAND as a distinctive **DEX opportunity-intelligence and trading-commu
 ### Brand activity and product surfaces
 
 1. **Research — the only primary content area.** Articles, market explainers, narrative analysis, educational content, public Opportunity profiles and frequent Updates live under one clear Research entry point. Its three sub-sections are Articles (`/research`), Opportunities (`/projects`) and Updates (`/updates`). An Opportunity is a durable profile for a token, protocol, product or narrative being researched.
-2. **Updates — a Research sub-section.** A chronological feed surfaces owner-approved, published updates tied to public Opportunities. Initially it reuses the existing `ProjectUpdateTranslation` CMS workflow; it is not a Telegram import or a generic channel-post archive.
+2. **Updates — a Research sub-section.** A chronological feed surfaces owner-approved, published updates tied to public Opportunities. It reuses the existing `ProjectUpdateTranslation` CMS workflow and the shared SourceReference library. New Updates must carry at least one update-specific source reference before entering review or publication; source IDs are preserved in immutable revisions. Existing updates are not automatically assigned the parent project's sources. It is not a Telegram import or a generic channel-post archive.
 3. **Calls & Signals — contextual product functionality.** Calls remain a separate time-stamped trading-setup domain with public/Alpha Plus visibility and immutable issued terms. Keep their direct URLs and detail pages; link to them from relevant Research/Updates context rather than treating Calls as an equally weighted primary navigation destination.
 4. **Performance — deferred.** The methodology and evidence pipeline remain incomplete. Keep the existing route non-indexable and remove it from the public landing page and primary navigation until verified reporting is approved.
 5. **About / Contact / Risk disclosure — utility content.** Keep verified information discoverable through the footer; do not make these equal-weight primary destinations.
@@ -32,7 +32,7 @@ Build MEMELAND as a distinctive **DEX opportunity-intelligence and trading-commu
 ### Admin product scope
 
 - Manage Opportunities and their identity separately from trading setups.
-- Draft, independently review, publish and archive Opportunity updates through the existing CMS workflow.
+- Draft, independently review, publish and archive Opportunity updates through the existing CMS workflow; attach update-specific source references and preserve the source set in immutable revisions.
 - Create, review, publish, amend and close Calls; retain exact decimal values, source evidence and append-only event history.
 - Retain the existing article CMS, identity controls, role checks, immutable revisions, audit history and source library.
 
