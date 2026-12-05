@@ -35,6 +35,8 @@ jobs:
       - run: test -s prisma/migrations/20261205130000_opportunity_identity/migration.sql
       - run: test -s prisma/migrations/20261205140000_opportunity_calls/migration.sql
       - run: test -s prisma/migrations/20261205150000_call_price_context/migration.sql
+      - run: test -s prisma/migrations/20261205160000_project_update_sources/migration.sql
+      - run: grep -Fq 'CREATE TABLE "ProjectUpdateTranslationSource"' prisma/migrations/20261205160000_project_update_sources/migration.sql
       - run: grep -Fq 'CREATE TABLE "ArticleTranslation"' prisma/migrations/20261203220000_sqlite_mvp/migration.sql
       - run: grep -Fq 'CREATE TRIGGER "ArticleTranslation_slug_insert"' prisma/migrations/20261203220000_sqlite_mvp/migration.sql
       - run: grep -Fq 'CREATE TRIGGER "AuditEvent_no_delete"' prisma/migrations/20261203220000_sqlite_mvp/migration.sql
