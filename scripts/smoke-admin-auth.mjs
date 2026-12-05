@@ -295,6 +295,67 @@ async function capturePublicScreenshots({ projectSlug, projectTranslationId, coo
         adminState.documentWidth <= adminState.viewportWidth + 2,
         `admin member page overflows at ${viewport.name}: ${adminState.documentWidth}px in ${adminState.viewportWidth}px`,
       );
+      if (viewport.width <= 850) {
+        const mobileMenu = adminPage.locator(".admin-header__mobile-menu");
+        assert.equal(await adminPage.locator(".admin-header__desktop-links").isVisible(), false,
+          "desktop admin links must be replaced with a compact mobile menu");
+        assert.equal(await mobileMenu.isVisible(), true, "the responsive admin menu must be visible on tablet and mobile");
+        await adminPage.keyboard.press("Tab");
+        assert.equal(
+          await adminPage.evaluate(() => document.activeElement?.textContent?.trim() === "MEMELAND"),
+          true,
+          "the MEMELAND admin home link must be the first keyboard stop",
+        );
+        await adminPage.keyboard.press("Tab");
+        const menuFocus = await adminPage.evaluate(() => {
+          const active = document.activeElement;
+          const style = active instanceof HTMLElement ? getComputedStyle(active) : null;
+          return {
+            isMenuSummary: active?.matches(".admin-header__mobile-menu > summary") ?? false,
+            outlineStyle: style?.outlineStyle ?? "",
+            outlineWidth: style?.outlineWidth ?? "",
+          };
+        });
+        assert.equal(menuFocus.isMenuSummary, true, "the mobile admin menu must be keyboard reachable");
+        assert.equal(menuFocus.outlineStyle, "solid", "the mobile admin menu must have a visible keyboard focus outline");
+        assert.equal(menuFocus.outlineWidth, "2px", "the admin menu focus outline must remain visible");
+        await adminPage.keyboard.press("Enter");
+        assert.equal(await mobileMenu.evaluate((details) => details.open), true, "Enter must open the admin menu");
+        const requiredAdminLinks = [
+          { href: "/admin/articles", label: "Research" },
+          { href: "/admin/projects", label: "Opportunities" },
+          { href: "/admin/calls", label: "Calls" },
+          { href: "/admin/sources", label: "Sources" },
+          { href: "/admin/articles/categories", label: "Categories" },
+          { href: "/admin/members", label: "Members / VIP" },
+          { href: "/", label: "Public site ↗" },
+        ];
+        for (const requiredLink of requiredAdminLinks) {
+          const matchingLink = mobileMenu.locator(`.admin-header__mobile-panel a[href="${requiredLink.href}"]`);
+          assert.equal(await matchingLink.count(), 1, `missing admin menu route ${requiredLink.href}`);
+          assert.equal((await matchingLink.innerText()).trim(), requiredLink.label);
+          assert.equal(await matchingLink.isVisible(), true, `admin menu link ${requiredLink.label} must be visible`);
+        }
+        const openMenuLayout = await adminPage.evaluate(() => ({
+          viewportWidth: document.documentElement.clientWidth,
+          documentWidth: document.documentElement.scrollWidth,
+        }));
+        assert.ok(openMenuLayout.documentWidth <= openMenuLayout.viewportWidth + 2,
+          `open admin menu overflows at ${viewport.name}: ${openMenuLayout.documentWidth}px in ${openMenuLayout.viewportWidth}px`);
+        await adminPage.evaluate(() => document.fonts.ready);
+        await adminPage.screenshot({
+          path: resolve(outputDirectory, `${viewport.name}-admin-menu-open.png`),
+          animations: "disabled",
+        });
+        await adminPage.keyboard.press("Enter");
+        assert.equal(await mobileMenu.evaluate((details) => details.open), false, "Enter must close the admin menu");
+      } else {
+        assert.equal(await adminPage.locator(".admin-header__desktop-links").isVisible(), true,
+          "desktop admin navigation must remain visible on large screens");
+        assert.equal(await adminPage.locator(".admin-header__mobile-menu").isVisible(), false,
+          "the mobile admin menu must stay hidden on desktop");
+      }
+
       await adminPage.evaluate(() => document.fonts.ready);
       await adminPage.screenshot({
         path: resolve(outputDirectory, `${viewport.name}-admin-members.png`),

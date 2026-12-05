@@ -2,22 +2,38 @@ import Link from "next/link";
 import { AdminSignOutButton } from "./admin-sign-out-button";
 
 export function AdminHeader({ displayName, role }: { displayName: string; role: string }) {
+  const navigation = [
+    { href: "/admin/articles", label: "Research" },
+    { href: "/admin/projects", label: "Opportunities" },
+    { href: "/admin/calls", label: "Calls" },
+    { href: "/admin/sources", label: "Sources" },
+    ...(role === "OWNER" ? [
+      { href: "/admin/articles/categories", label: "Categories" },
+      { href: "/admin/members", label: "Members / VIP" },
+    ] : []),
+    { href: "/", label: "Public site ↗" },
+  ];
+
   return (
-    <header className="border-b border-[var(--line)]">
-      <nav className="container flex min-h-[78px] flex-wrap items-center justify-between gap-4 py-4">
-        <div className="flex items-center gap-8">
-          <Link href="/admin" className="text-sm font-semibold tracking-[.25em]">MEMELAND</Link>
-          <div className="flex flex-wrap gap-4 text-xs text-[var(--muted)]">
-            <Link href="/admin/articles" className="hover:text-[var(--accent)]">Research</Link>
-            <Link href="/admin/projects" className="hover:text-[var(--accent)]">Opportunities</Link>
-            <Link href="/admin/calls" className="hover:text-[var(--accent)]">Calls</Link>
-            <Link href="/admin/sources" className="hover:text-[var(--accent)]">Sources</Link>
-            {role === "OWNER" ? <Link href="/admin/articles/categories" className="hover:text-[var(--accent)]">Categories</Link> : null}
-            {role === "OWNER" ? <Link href="/admin/members" className="hover:text-[var(--accent)]">Members / VIP</Link> : null}
-            <Link href="/" className="hover:text-[var(--accent)]">Public site ↗</Link>
+    <header className="admin-header border-b border-[var(--line)]">
+      <nav className="container admin-header__nav">
+        <div className="admin-header__brand-row">
+          <Link href="/admin" className="admin-header__brand">MEMELAND</Link>
+          <div className="admin-header__desktop-links">
+            {navigation.map((item) => (
+              <Link key={item.href} href={item.href} className="admin-nav-link">{item.label}</Link>
+            ))}
           </div>
+          <details className="admin-header__mobile-menu">
+            <summary>ADMIN MENU</summary>
+            <div className="admin-header__mobile-panel">
+              {navigation.map((item) => (
+                <Link key={item.href} href={item.href} className="admin-nav-link">{item.label}</Link>
+              ))}
+            </div>
+          </details>
         </div>
-        <div className="flex items-center gap-5">
+        <div className="admin-header__account">
           <span className="muted hidden text-xs sm:inline">{displayName} · {role}</span>
           <AdminSignOutButton />
         </div>
