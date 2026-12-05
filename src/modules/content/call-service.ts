@@ -168,15 +168,17 @@ function callSnapshot(value: {
   title: string;
   thesis: string;
   entryMin: string;
-  entryMax: string | null;
+  entryMax?: string | null;
   targetLevels: unknown;
-  invalidationPrice: string | null;
+  invalidationPrice?: string | null;
   riskLevel: string;
   sourceReferenceIds: string[];
 }): Prisma.InputJsonValue {
   return snapshotJson({
     schemaVersion: 1,
     ...value,
+    entryMax: value.entryMax ?? null,
+    invalidationPrice: value.invalidationPrice ?? null,
     sourceReferenceIds: [...value.sourceReferenceIds].sort(),
   });
 }
