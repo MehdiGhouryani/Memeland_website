@@ -98,7 +98,7 @@ button, input, textarea, select { font: inherit; }
   width: 6px;
   height: 6px;
   position: absolute;
-  right: -2px;
+  inset-inline-end: -2px;
   top: 3px;
   border: 1px solid var(--bg);
   border-radius: 50%;
@@ -107,9 +107,9 @@ button, input, textarea, select { font: inherit; }
 }
 .brand-wordmark { font-size: 13px; font-weight: 800; letter-spacing: .23em; }
 .brand-tagline {
-  margin-left: 2px;
-  padding-left: 12px;
-  border-left: 1px solid var(--line-strong);
+  margin-inline-start: 2px;
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--line-strong);
   color: var(--muted);
   font-size: 9px;
   letter-spacing: .16em;
@@ -313,8 +313,8 @@ button, input, textarea, select { font: inherit; }
   background: var(--gold);
   box-shadow: 0 0 18px rgba(215, 189, 131, .65);
 }
-.radar-core__point--one { top: 32px; right: 46px; }
-.radar-core__point--two { bottom: 45px; left: 30px; background: var(--violet); box-shadow: 0 0 18px rgba(167, 139, 250, .55); }
+.radar-core__point--one { top: 32px; inset-inline-end: 46px; }
+.radar-core__point--two { bottom: 45px; inset-inline-start: 30px; background: var(--violet); box-shadow: 0 0 18px rgba(167, 139, 250, .55); }
 .radar-tags { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-bottom: 22px; }
 .radar-tag {
   padding: 7px 10px;
@@ -324,7 +324,7 @@ button, input, textarea, select { font: inherit; }
   color: var(--muted);
   font-size: 9px;
 }
-.radar-tag span { margin-right: 5px; }
+.radar-tag span { margin-inline-end: 5px; }
 
 .home-section { padding-block: 90px; border-top: 1px solid var(--line); }
 .home-section--soft { background: rgba(12, 18, 25, .65); }

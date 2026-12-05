@@ -164,6 +164,27 @@ async function capturePublicScreenshots({ projectSlug, cookieHeader }) {
           documentState.documentWidth <= documentState.viewportWidth + 2,
           `horizontal overflow at ${target.path} / ${viewport.name}: ${documentState.documentWidth}px document in ${documentState.viewportWidth}px viewport`,
         );
+        if (target.name === "home-fa" || target.name === "home-en") {
+          const brandDirection = await page.locator(".brand-tagline").evaluate((element) => {
+            const style = getComputedStyle(element);
+            const orbit = document.querySelector(".brand-mark__orbit");
+            return {
+              direction: style.direction,
+              borderInlineStartWidth: style.borderInlineStartWidth,
+              borderInlineEndWidth: style.borderInlineEndWidth,
+              paddingInlineStart: style.paddingInlineStart,
+              marginInlineStart: style.marginInlineStart,
+              orbitInlineEnd: orbit instanceof HTMLElement ? getComputedStyle(orbit).insetInlineEnd : null,
+            };
+          });
+          assert.equal(brandDirection.direction, target.locale === "fa" ? "rtl" : "ltr");
+          assert.equal(brandDirection.borderInlineStartWidth, "1px", "brand divider must follow inline start in both locales");
+          assert.equal(brandDirection.borderInlineEndWidth, "0px", "brand divider must not remain on the physical left");
+          assert.equal(brandDirection.paddingInlineStart, "12px");
+          assert.equal(brandDirection.marginInlineStart, "2px");
+          assert.equal(brandDirection.orbitInlineEnd, "-2px", "brand orbit must follow the logical inline end");
+        }
+
         if (viewport.name === "mobile" && (target.name === "home-fa" || target.name === "home-en")) {
           await page.keyboard.press("Tab");
           assert.equal(
