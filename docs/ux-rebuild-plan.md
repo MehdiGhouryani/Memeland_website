@@ -89,9 +89,9 @@ Keep existing stable URLs and domain meaning. Improve their navigation and prese
 ### Phase 3 — Calls discovery and content UX
 **Status: NOT STARTED**
 
-- [ ] Implement a clear Public / Alpha Plus segmented audience control.
-- [ ] Keep Public Calls results sourced only from the current public DAL.
-- [ ] For Alpha Plus, show only a generic, approved public-safe locked/access explanation until server-side member entitlements are implemented.
+- [x] Implement a clear Public / Alpha Plus segmented audience control; Alpha Plus currently displays only generic public-safe copy.
+- [x] Keep Public Calls results sourced only from the current public DAL.
+- [x] For Alpha Plus, show only a generic public-safe locked/access explanation until server-side member entitlements are implemented.
 - [ ] Improve compact Call cards using existing summary fields only.
 - [ ] Add date grouping only with a documented timezone rule.
 - [ ] Add collapsed filters for actual supported fields (for example symbol, horizon, risk) only after query schemas and DAL filtering are updated and tested.

@@ -49,3 +49,21 @@ test("admin content UI uses protected API routes and contains no direct database
   assert.ok(categoriesPage.includes("adminUser.role !== \"OWNER\""));
   assert.doesNotMatch(editor, /process\.env|better-sqlite3|PrismaClient/);
 });
+
+
+test("Call audience tabs are backed only by the public Call DAL", async () => {
+  const page = await readFile(join(root, "src/app/calls/page.tsx"), "utf8");
+  const dal = await readFile(join(root, "src/modules/content/public-call-dal.ts"), "utf8");
+  const view = await readFile(join(root, "src/modules/calls/call-directory-view.tsx"), "utf8");
+
+  assert.ok(page.includes("getPublishedCallSummaries"));
+  assert.ok(page.includes("<CallDirectoryView calls={calls.items} />"));
+  assert.ok(dal.includes('visibility: "PUBLIC"'));
+  assert.ok(view.includes('role="tablist"'));
+  assert.ok(view.includes('role="tab"'));
+  assert.ok(view.includes("Member-only analysis"));
+  assert.ok(!view.includes("getPublishedAlphaPlus"));
+  assert.ok(!view.includes("invalidationRule"));
+  assert.ok(!view.includes("targetLevels"));
+  assert.ok(!view.includes("privateCall"));
+});

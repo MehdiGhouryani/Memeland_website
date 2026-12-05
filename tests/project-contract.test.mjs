@@ -201,7 +201,12 @@ test("public positioning reflects MEMELAND's DEX opportunity model without inven
   assert.doesNotMatch(layout, /Independent Digital Asset Research/);
   assert.match(header, /href: "\/calls"/);
   assert.match(header, /label: "Research & Insights"/);
+  const callsView = await readFile(join(root, "src", "modules", "calls", "call-directory-view.tsx"), "utf8");
+  const mobileNav = await readFile(join(root, "src", "components", "mobile-bottom-nav.tsx"), "utf8");
   assert.match(calls, /indexable: calls\.items\.length > 0/);
-  assert.match(calls, /No public calls are published yet/);
-  assert.doesNotMatch(calls, /Alpha Plus|ALPHA_PLUS/);
+  assert.match(calls, /CallDirectoryView/);
+  assert.match(callsView, /No public calls are published yet/);
+  assert.match(callsView, /Alpha Plus/);
+  assert.match(callsView, /Membership plans and website access details have not been published here yet/);
+  assert.ok(mobileNav.includes("aria-current={active ? \\"page\\" : undefined}"));
 });
