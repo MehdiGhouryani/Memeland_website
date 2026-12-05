@@ -221,3 +221,37 @@ test("public positioning reflects MEMELAND's DEX opportunity model without inven
   assert.doesNotMatch(home, /Performance|Alpha Plus/);
   assert.ok(mobileNav.includes('aria-current={active ? "page" : undefined}'));
 });
+
+
+test("global stylesheet preserves the Tailwind entrypoint and MEMELAND design foundation", async () => {
+  const css = await readFile(join(root, "src", "app", "globals.css"), "utf8");
+
+  assert.ok(css.startsWith('@import "tailwindcss";'));
+  assert.match(css, /:root\\s*\\{/);
+  for (const token of ["--bg", "--surface", "--line", "--text", "--muted", "--accent", "--gold"]) {
+    assert.ok(css.includes(token), `missing core design token ${token}`);
+  }
+  assert.match(css, /body\\s*\\{/);
+  assert.match(css, /font-family:\\s*Arial/);
+  assert.match(css, /\\.container\\s*\\{/);
+  assert.match(css, /\\.display\\s*\\{/);
+  assert.match(css, /\\.panel\\s*\\{/);
+  assert.match(css, /\\.site-mobile-bottom\\s*\\{/);
+});
+
+test("CI captures actual desktop and phone browser screenshots and uploads the artifact", async () => {
+  const workflow = await readFile(join(root, ".github", "workflows", "ci.yml"), "utf8");
+  const smoke = await readFile(join(root, "scripts", "smoke-admin-auth.mjs"), "utf8");
+
+  assert.ok(workflow.includes("Install Playwright Chromium for visual smoke screenshots"));
+  assert.ok(workflow.includes("Run Admin/Auth smoke test and capture UI screenshots"));
+  assert.ok(workflow.includes("actions/upload-artifact@v4"));
+  assert.ok(workflow.includes("memeland-main-ui-screenshots"));
+  assert.ok(smoke.includes("capturePublicScreenshots"));
+  assert.ok(smoke.includes("width: 1440, height: 1000"));
+  assert.ok(smoke.includes("width: 390, height: 844"));
+  assert.ok(smoke.includes('name: "home"'));
+  assert.ok(smoke.includes('name: "updates-search"'));
+  assert.ok(smoke.includes('name: "admin-login"'));
+  assert.ok(smoke.includes("fullPage: !viewport.isMobile"));
+});
