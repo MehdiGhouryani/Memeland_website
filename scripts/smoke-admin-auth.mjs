@@ -847,7 +847,6 @@ try {
 
   const matchingUpdatesSearch = await fetch(
     localOrigin + "/updates?q=" + encodeURIComponent("CI Project Workflow Coverage"),
-    { headers: requestHeaders() },
   );
   assert.equal(matchingUpdatesSearch.status, 200);
   const matchingUpdatesHtml = await matchingUpdatesSearch.text();
@@ -855,7 +854,6 @@ try {
 
   const emptyUpdatesSearch = await fetch(
     localOrigin + "/updates?q=" + encodeURIComponent("No Such CI Opportunity"),
-    { headers: requestHeaders() },
   );
   assert.equal(emptyUpdatesSearch.status, 200);
   const emptyUpdatesSearchHtml = await emptyUpdatesSearch.text();
@@ -864,7 +862,6 @@ try {
 
   const emptyEnglishUpdatesSearch = await fetch(
     localOrigin + "/en/updates?q=" + encodeURIComponent("No Such CI Opportunity"),
-    { headers: requestHeaders() },
   );
   assert.equal(emptyEnglishUpdatesSearch.status, 200);
   const emptyEnglishUpdatesSearchHtml = await emptyEnglishUpdatesSearch.text();
