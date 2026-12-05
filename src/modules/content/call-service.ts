@@ -330,6 +330,7 @@ export async function listAdminCalls(input: unknown = {}) {
       deliveryType: true,
       horizon: true,
       visibility: true,
+      quoteSymbol: true,
       title: true,
       status: true,
       updatedAt: true,
