@@ -118,10 +118,16 @@ test("public Updates archive exposes only published updates for published parent
   assert.ok(dal.includes('publishedAt: { not: null }'));
   assert.ok(dal.includes('status: { not: "ARCHIVED" }'));
   assert.ok(dal.includes("richTextDocumentSchema.safeParse(row.body)"));
+  assert.ok(dal.includes("sources: toPublicSources(row.sources, locale)"));
+  assert.ok(dal.includes("sources: toPublicSources(translation.sources, locale)"));
   assert.ok(page.includes("getPublishedProjectUpdateSummaries"));
+  assert.ok(page.includes("update.sources.length > 0"));
+  assert.ok(page.includes("No update-specific source references are linked."));
   assert.ok(page.includes('indexable: pageNumber === 1 && updates.items.length > 0'));
   assert.ok(page.includes('href={"/projects/" + update.project.slug + "#project-updates-" + update.id}'));
   assert.ok(projectDetail.includes('id={"project-updates-" + update.id}'));
+  assert.ok(projectDetail.includes("update.sources.length > 0"));
+  assert.ok(projectDetail.includes("project-update__sources"));
   assert.ok(sitemap.includes("getPublishedProjectUpdateSummaries"));
   assert.ok(sitemap.includes('new URL("/updates", env.APP_URL)'));
 });
