@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { contentSlugSchema, publicSourceUrlSchema, richTextDocumentSchema } from "./contracts";
+import { contentSlugSchema, richTextDocumentSchema } from "./contracts";
 import {
   positivePerformanceDecimalSchema,
 } from "./performance-contracts";
