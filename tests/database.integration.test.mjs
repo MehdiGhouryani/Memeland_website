@@ -22,10 +22,6 @@ const callsMigrationPath = new URL(
   "../prisma/migrations/20261205140000_opportunity_calls/migration.sql",
   import.meta.url,
 );
-const callsMigrationPath = new URL(
-  "../prisma/migrations/20261205140000_opportunity_calls/migration.sql",
-  import.meta.url,
-);
 
 test("SQLite migration enforces localized content, lifecycle, enum and append-only invariants", async () => {
   const filename = join(tmpdir(), `memeland-${randomUUID()}.db`);
