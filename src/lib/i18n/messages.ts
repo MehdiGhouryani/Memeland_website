@@ -20,6 +20,12 @@ const messageCatalog = {
       rights: "All rights reserved.",
       disclaimer: "Digital assets are volatile and may result in loss. MEMELAND content is informational only and is not investment advice or a recommendation to trade. Verify information independently.",
     },
+    notFound: {
+      eyebrow: "404 / PAGE NOT FOUND",
+      title: "Lost in the noise?",
+      description: "The page you are looking for may have moved or may no longer be available.",
+      backHome: "Back to Home",
+    },
     home: {
       eyebrow: "MEMELAND · DEX MARKET INSIGHTS",
       titleLead: "Research the opportunity.",
@@ -62,6 +68,12 @@ const messageCatalog = {
       rights: "تمامی حقوق محفوظ است.",
       disclaimer: "دارایی‌های دیجیتال پرنوسان‌اند و ممکن است موجب زیان شوند. محتوای مم‌لند صرفاً اطلاع‌رسانی است و توصیه سرمایه‌گذاری یا پیشنهاد معامله محسوب نمی‌شود. اطلاعات را مستقلاً بررسی کنید.",
     },
+    notFound: {
+      eyebrow: "۴۰۴ / صفحه پیدا نشد",
+      title: "در میان شلوغی گم شده‌اید؟",
+      description: "صفحه‌ای که به دنبال آن هستید ممکن است جابه‌جا شده باشد یا دیگر در دسترس نباشد.",
+      backHome: "بازگشت به خانه",
+    },
     home: {
       eyebrow: "مم‌لند · بینش بازار DEX",
       titleLead: "فرصت را با پژوهش بشناسید.",
@@ -89,6 +101,7 @@ const messageCatalog = {
   language: { name: string; switchLabel: string };
   navigation: Record<string, string>;
   footer: Record<string, string>;
+  notFound: Record<string, string>;
   home: Record<string, string>;
 }>;
 

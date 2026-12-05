@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { getMessages } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
+import { localizePathname } from "@/lib/i18n/locales";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -19,17 +22,25 @@ export const metadata: Metadata = {
   },
 };
 
-export default function NotFound() {
+export default async function NotFound() {
+  const locale = await getRequestLocale();
+  const messages = getMessages(locale);
+
   return (
-    <main className="min-h-screen flex flex-col"><SiteHeader /><section className="container flex flex-1 flex-col items-start justify-center py-24">
-      <p className="eyebrow">404 / PAGE NOT FOUND</p>
-      <h1 className="mt-5 text-6xl font-semibold tracking-tight">Lost in the noise?</h1>
-      <p className="muted mt-5 max-w-md leading-7">
-        The page you are looking for may have moved or may no longer be available.
-      </p>
-      <Link href="/" className="mt-8 rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713]">
-        BACK TO HOME ↗
-      </Link>
-    </section><SiteFooter /></main>
+    <main className="min-h-screen flex flex-col">
+      <SiteHeader locale={locale} />
+      <section className="container flex flex-1 flex-col items-start justify-center py-24">
+        <p className="eyebrow">{messages.notFound.eyebrow}</p>
+        <h1 className="mt-5 text-6xl font-semibold tracking-tight">{messages.notFound.title}</h1>
+        <p className="muted mt-5 max-w-md leading-7">{messages.notFound.description}</p>
+        <Link
+          href={localizePathname("/", locale)}
+          className="mt-8 rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713]"
+        >
+          {messages.notFound.backHome} ↗
+        </Link>
+      </section>
+      <SiteFooter locale={locale} />
+    </main>
   );
 }
