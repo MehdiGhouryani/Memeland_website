@@ -170,7 +170,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                 <Link href="/updates" className="text-link">ALL UPDATES ↗</Link>
               </div>
               <div className="mt-8 space-y-8">
-                {project.updates.map((update, index) => (
+                {project.updates.map((update) => (
                   <section key={update.id} id={"project-updates-" + update.id} className="border-l border-[var(--accent)]/40 pl-6">
                     <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--muted)]">
                       <time dateTime={update.publishedAt}>

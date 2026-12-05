@@ -114,7 +114,6 @@ export function CallDirectoryView({ calls, filtered = false }: { calls: PublicCa
         </button>
         <button
           type="button"
-          role="tab"
           id="calls-alpha-plus-tab"
           aria-pressed={audience === "alpha-plus"}
           aria-controls="alpha-plus-panel"

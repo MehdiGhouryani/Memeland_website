@@ -63,7 +63,7 @@ export default async function UpdatesPage({ searchParams }: PageProps) {
   return (
     <PageFrame
       eyebrow="MEMELAND UPDATES"
-      title="What is changing across opportunities."
+      title="What changes across opportunities."
       description="A time-ordered record of material developments. Each update is reviewed, published and linked to its full Opportunity context."
     >
       <div className="updates-page-tools">
