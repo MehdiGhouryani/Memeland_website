@@ -65,7 +65,10 @@ Opportunity management (implemented on the legacy Project data model):
 - `/admin/projects/:id/updates/new` — draft an opportunity update under the selected profile.
 - `/admin/project-updates/:id` and `/admin/project-updates/:id/edit` — inspect or edit an opportunity-update draft and manage its independent review lifecycle.
 - `/projects` and `/projects/:slug` — public Opportunity directory/profile, currently backed by the existing published-only project content model until a dedicated Opportunity schema is migrated.
-- `/calls` — public Calls & Setups introduction; currently an honest no-public-calls state because the Call/Signal domain and CMS are not yet implemented.
+- `/calls` and `/calls/:slug` — public published Call/Setup directory and details. Only PUBLISHED + PUBLIC setups appear; Alpha Plus and drafts are excluded from public reads and sitemap.
+- `/admin/calls` — private Call/Setup workbench with role-checked creation, review, approval, issue, archive and append-only live events.
+- `/admin/calls/new` — create a separate setup under a published TOKEN opportunity; multiple setup numbers are supported.
+- `/admin/calls/:id` and `/admin/calls/:id/edit` — inspect workflow state, exact price plan, sources, revision history and event ledger; only drafts can be edited.
 
 Project API endpoints under `/api/admin/projects` and `/api/admin/project-updates` enforce server-side role, author ownership and workflow checks. A project update cannot be published before its parent project. Public routes and sitemap include only approved/published project content.
 
