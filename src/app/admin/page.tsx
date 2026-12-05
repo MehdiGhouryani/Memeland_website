@@ -25,10 +25,10 @@ export default async function AdminHomePage() {
     <main className="min-h-screen">
       <AdminHeader displayName={adminUser.displayName} role={adminUser.role} />
       <section className="container py-14">
-        <p className="eyebrow mb-4">EDITORIAL WORKSPACE</p>
+        <p className="eyebrow mb-4">OPERATIONS WORKSPACE</p>
         <h1 className="display max-w-3xl">Welcome, {adminUser.displayName}.</h1>
         <p className="muted mt-5 max-w-xl text-sm leading-7">
-          Manage private research drafts, independent review and approved publication. Public pages only receive content after the review and publication gates pass.
+          Manage opportunity profiles and editorial research through controlled drafting, independent review and publication. Public pages only receive approved content after the review and publication gates pass.
         </p>
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
@@ -44,8 +44,8 @@ export default async function AdminHomePage() {
           ))}
         </div>
         <div className="mt-10 flex flex-wrap gap-3">
-          <Link href="/admin/articles" className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713]">OPEN ARTICLES</Link>
-          <Link href="/admin/articles/new" className="rounded-full border border-[var(--line)] px-6 py-3 text-xs font-semibold">CREATE DRAFT</Link>
+          <Link href="/admin/articles" className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713]">OPEN RESEARCH</Link>
+          <Link href="/admin/articles/new" className="rounded-full border border-[var(--line)] px-6 py-3 text-xs font-semibold">CREATE ARTICLE DRAFT</Link>
         </div>
         <p className="muted mt-5 text-xs">Counts show the first 50 items visible to your account.</p>
       </section>
