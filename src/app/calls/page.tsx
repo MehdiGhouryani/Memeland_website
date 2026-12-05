@@ -51,7 +51,7 @@ export default async function CallsPage() {
                   <Link href={`/calls/${call.slug}`} className="transition-colors hover:text-[var(--accent)]">{call.title}</Link>
                 </h2>
                 <div className="mt-6 grid grid-cols-2 gap-4 border-y border-[var(--line)] py-4">
-                  <div><p className="muted text-[10px]">ENTRY RANGE</p><p className="mt-1 font-mono text-sm">{call.entryMin}{call.entryMax ? ` – ${call.entryMax}` : ""}</p></div>
+                  <div><p className="muted text-[10px]">ENTRY RANGE · {call.quoteSymbol}</p><p className="mt-1 font-mono text-sm">{call.entryMin}{call.entryMax ? ` – ${call.entryMax}` : ""}</p></div>
                   <div><p className="muted text-[10px]">RISK</p><p className="mt-1 text-sm">{call.riskLevel}</p></div>
                 </div>
                 <div className="mt-auto flex items-center justify-between gap-3 pt-6">
