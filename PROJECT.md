@@ -174,7 +174,7 @@ Treat discoverability as a product and architecture concern from the first route
 
 **Decision:** use a feature-first modular monolith: one deployable application and one website-owned SQLite file for the MVP. Keep the application single-instance until measured traffic justifies a managed multi-writer database. Do not introduce microservices, a plugin framework, an event bus or empty scaffolding for hypothetical features.
 
-**Capability ownership (create modules only when implemented):** Content (articles, taxonomy, revisions and publication); Projects (profiles, updates and sources); Performance (raw observations, methodology versions, approvals, corrections and revocations); Identity & Access (admins, sessions, permissions); Audit (append-oriented security/business events); Platform (configuration, database, errors, logging, rate limits and provider adapters); Integrations (future isolated adapters; bot sync remains post-MVP).
+**Capability ownership:** Content (articles, taxonomy, editorial revisions and publication); Opportunities (Project-backed profiles, token identity, updates and source links); Calls (numbered setups, independent workflow, immutable revisions, append-only live events and audience visibility); Performance (future evidence, methodology versions, approvals, corrections and revocations); Identity & Access (admins, sessions, permissions); Audit (append-oriented security/business events); Platform (configuration, database, errors, logging, rate limits and provider adapters); Integrations (future isolated adapters; bot sync remains post-MVP).
 
 **Dependency rules:**
 1. `src/app` routes are thin adapters: validate route context, call an application use case and render. No business rules or direct Prisma queries in route/UI files.
