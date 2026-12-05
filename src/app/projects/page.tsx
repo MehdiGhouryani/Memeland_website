@@ -20,8 +20,8 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   const pageNumber = requestedPage(params.page);
   const projects = await getPublishedProjectSummaries({ locale: "en", page: pageNumber, pageSize: 1 });
   return createPageMetadata({
-    title: "Projects",
-    description: "Research coverage of digital-asset projects, theses, catalysts, and risks.",
+    title: "Opportunities",
+    description: "Explore MEMELAND opportunity profiles, project narratives, research theses, catalysts and risks.",
     path: "/projects",
     indexable: pageNumber === 1 && projects.items.length > 0,
   });
@@ -34,21 +34,21 @@ export default async function ProjectsPage({ searchParams }: PageProps) {
 
   return (
     <PageFrame
-      eyebrow="PROJECT INTELLIGENCE"
-      title="Context before conclusions."
-      description="Structured research on selected projects, their underlying theses, catalysts, uncertainties, and risk factors. Coverage is not an endorsement."
+      eyebrow="OPPORTUNITY RADAR"
+      title="Explore the story behind the token."
+      description="A research-led directory for selected tokens, protocols and emerging narratives. Review the thesis, catalysts, uncertainties and risks before forming a view. Coverage is not an endorsement."
     >
       {projects.items.length === 0 && pageNumber === 1 ? (
         <div className="panel p-8 md:p-12">
-          <p className="eyebrow">COVERAGE DIRECTORY</p>
-          <h2 className="mt-5 text-2xl">No projects have been published yet.</h2>
+          <p className="eyebrow">OPPORTUNITY DIRECTORY</p>
+          <h2 className="mt-5 text-2xl">No opportunities have been published yet.</h2>
           <p className="muted mt-3 max-w-xl text-sm leading-7">
-            Project profiles will appear only after research review and independent editorial approval.
+            Opportunity profiles will appear only after research review and independent editorial approval. Token-specific fields will be shown when verified information is available.
           </p>
         </div>
       ) : projects.items.length === 0 ? (
         <div className="panel p-8">
-          <h2 className="text-xl">No more projects on this page.</h2>
+          <h2 className="text-xl">No more opportunities on this page.</h2>
           <Link href="/projects" className="mt-5 inline-flex text-xs text-[var(--accent)]">RETURN TO FIRST PAGE</Link>
         </div>
       ) : (
@@ -70,18 +70,18 @@ export default async function ProjectsPage({ searchParams }: PageProps) {
                 </h2>
                 <p className="muted mt-4 flex-1 text-sm leading-7">{project.summary}</p>
                 <Link href={`/projects/${project.slug}`} className="mt-8 border-t border-[var(--line)] pt-5 text-xs font-semibold text-[var(--accent)]">
-                  EXPLORE PROJECT RESEARCH ↗
+                  EXPLORE OPPORTUNITY ↗
                 </Link>
               </article>
             ))}
           </div>
-          <nav aria-label="Project pagination" className="mt-10 flex items-center justify-between border-t border-[var(--line)] pt-6">
+          <nav aria-label="Opportunity pagination" className="mt-10 flex items-center justify-between border-t border-[var(--line)] pt-6">
             {pageNumber > 1 ? (
-              <Link href={pageNumber === 2 ? "/projects" : `/projects?page=${pageNumber - 1}`} className="text-xs text-[var(--accent)]">← NEWER PROJECTS</Link>
+              <Link href={pageNumber === 2 ? "/projects" : `/projects?page=${pageNumber - 1}`} className="text-xs text-[var(--accent)]">← NEWER OPPORTUNITIES</Link>
             ) : <span />}
             <span className="muted text-xs">Page {pageNumber}</span>
             {projects.hasMore ? (
-              <Link href={`/projects?page=${pageNumber + 1}`} className="text-xs text-[var(--accent)]">OLDER PROJECTS →</Link>
+              <Link href={`/projects?page=${pageNumber + 1}`} className="text-xs text-[var(--accent)]">OLDER OPPORTUNITIES →</Link>
             ) : <span />}
           </nav>
         </>
