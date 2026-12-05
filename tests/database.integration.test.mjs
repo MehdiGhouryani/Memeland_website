@@ -130,7 +130,7 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
     const callId = `call_${id}`;
     db.prepare(`INSERT INTO "OpportunityCall"
       ("id","projectId","setupNumber","slug","deliveryType","horizon","visibility","title","thesis","entryMin","entryMax","quoteSymbol","targetLevels","invalidationPrice","invalidationRule","riskLevel","status","authorId","createdAt","updatedAt")
-      VALUES (?,?,1,?,'COMMUNITY_CALL','SHORT_TERM','PUBLIC',?,?,?,?,?,? ,? ,? ,'HIGH','DRAFT',?,?,?)`).run(
+      VALUES (?,?,1,?,'COMMUNITY_CALL','SHORT_TERM','PUBLIC',?,?,?,?,?,?,?,?,'HIGH','DRAFT',?,?,?)`).run(
         callId,
         tokenOpportunityId,
         `meme-setup-${id}`,
