@@ -183,7 +183,11 @@ test("Call service enforces private ownership, independent review, public token 
   assert.ok(service.includes('requireAdminPermission("calls", "approve")'));
   assert.ok(service.includes("assertCallAuthorAccess(actor, current.authorId)"));
   assert.ok(service.includes("Authors cannot approve their own calls."));
-  assert.ok(service.includes("The author and reviewer cannot publish this call."));
+  assert.ok(service.includes("A call cannot be published without an independent reviewer."));
+  assert.ok(service.includes("export async function listCallOpportunities"));
+  assert.ok(service.includes('requireAdminPermission("calls", "create")'));
+  assert.ok(service.includes('locale: "en",'));
+  assert.ok(service.includes('status: "PUBLISHED"'));
   assert.ok(service.includes("Only an OWNER can assign Alpha Plus visibility."));
   assert.ok(service.includes("A trading call can only be attached to an independently published opportunity profile."));
   assert.ok(service.includes("Issued terms are immutable."));
