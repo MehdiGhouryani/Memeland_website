@@ -252,7 +252,13 @@ test("project authoring UI writes only through the protected project API", async
   assert.ok(editor.includes("Attach sources for this update"));
   assert.ok(editor.includes("sourceReferenceIds"));
   assert.ok(workflows.includes("/api/admin/project-updates"));
-  assert.ok(adminHeader.includes('href="/admin/projects"'));
+  assert.match(adminHeader, /const navigation = \[/);
+  assert.match(adminHeader, /\{ href: "\/admin\/projects", label: "Opportunities" \}/);
+  assert.match(adminHeader, /admin-header__desktop-links/);
+  assert.match(adminHeader, /admin-header__mobile-menu/);
+  assert.match(adminHeader, /admin-header__mobile-panel/);
+  assert.match(adminHeader, /role === "OWNER" \? \[/);
+  assert.match(adminHeader, /href: "\/admin\/members", label: "Members \/ VIP"/);
   assert.doesNotMatch(editor, /process\.env|better-sqlite3|PrismaClient/);
 });
 
