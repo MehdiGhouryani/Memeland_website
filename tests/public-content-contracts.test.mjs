@@ -59,8 +59,8 @@ test("Call audience tabs are backed only by the public Call DAL", async () => {
   assert.ok(page.includes("getPublishedCallSummaries"));
   assert.ok(page.includes("<CallDirectoryView calls={calls.items} />"));
   assert.ok(dal.includes('visibility: "PUBLIC"'));
-  assert.ok(view.includes('role="tablist"'));
-  assert.ok(view.includes('role="tab"'));
+  assert.ok(view.includes('role="group"'));
+  assert.ok(view.includes('aria-pressed={audience === "public"}'));
   assert.ok(view.includes("Member-only analysis"));
   assert.ok(!view.includes("getPublishedAlphaPlus"));
   assert.ok(!view.includes("invalidationRule"));

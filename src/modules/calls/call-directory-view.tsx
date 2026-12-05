@@ -95,12 +95,11 @@ export function CallDirectoryView({ calls }: { calls: PublicCallSummary[] }) {
 
   return (
     <section className="call-directory" aria-label="Call audience and published setups">
-      <div className="call-audience-switch" role="tablist" aria-label="Choose Call audience">
+      <div className="call-audience-switch" role="group" aria-label="Choose Call audience">
         <button
           type="button"
-          role="tab"
           id="calls-public-tab"
-          aria-selected={audience === "public"}
+          aria-pressed={audience === "public"}
           aria-controls="public-calls-panel"
           className="call-audience-switch__tab"
           onClick={() => setAudience("public")}
@@ -111,7 +110,7 @@ export function CallDirectoryView({ calls }: { calls: PublicCallSummary[] }) {
           type="button"
           role="tab"
           id="calls-alpha-plus-tab"
-          aria-selected={audience === "alpha-plus"}
+          aria-pressed={audience === "alpha-plus"}
           aria-controls="alpha-plus-panel"
           className="call-audience-switch__tab"
           onClick={() => setAudience("alpha-plus")}
@@ -120,15 +119,14 @@ export function CallDirectoryView({ calls }: { calls: PublicCallSummary[] }) {
         </button>
       </div>
 
-      <div id="public-calls-panel" role="tabpanel" aria-labelledby="calls-public-tab" hidden={audience !== "public"}>
+      <div id="public-calls-panel" aria-label="Public Calls" hidden={audience !== "public"}>
         <PublicCalls calls={calls} />
       </div>
 
       <section
         className="call-locked-panel panel"
         id="alpha-plus-panel"
-        role="tabpanel"
-        aria-labelledby="calls-alpha-plus-tab"
+        aria-label="Alpha Plus access information"
         hidden={audience !== "alpha-plus"}
       >
         <div className="call-locked-panel__icon" aria-hidden="true">M+</div>

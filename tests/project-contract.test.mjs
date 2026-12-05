@@ -208,5 +208,5 @@ test("public positioning reflects MEMELAND's DEX opportunity model without inven
   assert.match(callsView, /No public calls are published yet/);
   assert.match(callsView, /Alpha Plus/);
   assert.match(callsView, /Membership plans and website access details have not been published here yet/);
-  assert.ok(mobileNav.includes("aria-current={active ? \\"page\\" : undefined}"));
+  assert.ok(mobileNav.includes('aria-current={active ? "page" : undefined}'));
 });
