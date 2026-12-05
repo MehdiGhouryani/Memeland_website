@@ -211,8 +211,10 @@ function callSnapshot(value: {
   thesis: string;
   entryMin: string;
   entryMax?: string | null;
+  quoteSymbol: string;
   targetLevels: unknown;
   invalidationPrice?: string | null;
+  invalidationRule: string;
   riskLevel: string;
   sourceReferenceIds: string[];
 }): Prisma.InputJsonValue {
@@ -268,8 +270,10 @@ function toCallDto(
     thesis: row.thesis,
     entryMin: row.entryMin,
     entryMax: row.entryMax,
+    quoteSymbol: row.quoteSymbol,
     targetLevels: row.targetLevels,
     invalidationPrice: row.invalidationPrice,
+    invalidationRule: row.invalidationRule,
     riskLevel: row.riskLevel,
     status: row.status,
     author: row.author,
@@ -409,8 +413,10 @@ export async function createCallDraft(input: unknown) {
         thesis: parsed.thesis,
         entryMin: parsed.entryMin,
         entryMax: parsed.entryMax ?? null,
+        quoteSymbol: parsed.quoteSymbol,
         targetLevels: parsed.targetLevels as Prisma.InputJsonValue,
         invalidationPrice: parsed.invalidationPrice ?? null,
+        invalidationRule: parsed.invalidationRule,
         riskLevel: parsed.riskLevel,
         status: "DRAFT",
         author: { connect: { id: actor.id } },
@@ -475,8 +481,10 @@ export async function updateCallDraft(callId: string, input: unknown) {
       thesis: parsed.thesis ?? current.thesis,
       entryMin: parsed.entryMin ?? current.entryMin,
       entryMax: parsed.entryMax === undefined ? current.entryMax : parsed.entryMax,
+      quoteSymbol: parsed.quoteSymbol ?? current.quoteSymbol,
       targetLevels: parsed.targetLevels ?? current.targetLevels,
       invalidationPrice: parsed.invalidationPrice === undefined ? current.invalidationPrice : parsed.invalidationPrice,
+      invalidationRule: parsed.invalidationRule ?? current.invalidationRule,
       riskLevel: parsed.riskLevel ?? current.riskLevel,
       sourceReferenceIds,
     };
