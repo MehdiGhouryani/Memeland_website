@@ -342,7 +342,6 @@ const loadPublishedArticleDetail = cache(
 
     const category = row.category.translations[0] ?? null;
     return {
-      projectId: row.projectId,
       slug: row.slug,
       locale: row.locale as SupportedLocale,
       title: row.title,
@@ -470,6 +469,7 @@ const loadPublishedProjectDetail = cache(
     );
 
     return {
+      projectId: row.projectId,
       slug: row.slug,
       locale: row.locale as SupportedLocale,
       name: row.name,
