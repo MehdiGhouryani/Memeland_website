@@ -132,6 +132,11 @@ export const publicCallListQuerySchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
 }).strict();
 
+export const publicCallsForOpportunityQuerySchema = z.object({
+  projectId: z.string().trim().min(1).max(128),
+  limit: z.coerce.number().int().min(1).max(24).default(6),
+}).strict();
+
 export const publicCallSlugQuerySchema = z.object({
   slug: contentSlugSchema,
 }).strict();
