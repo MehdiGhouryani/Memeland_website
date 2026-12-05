@@ -114,7 +114,7 @@ export function ProjectEditor({
         <textarea id="project-summary" required minLength={30} maxLength={600} rows={3} value={summary} onChange={(event) => setSummary(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm leading-6" />
       </div>
       <div>
-        <label htmlFor="project-thesis" className="eyebrow block">RESEARCH THESIS</label>
+        <label htmlFor="project-thesis" className="eyebrow block">OPPORTUNITY THESIS</label>
         <textarea id="project-thesis" required minLength={80} maxLength={12000} rows={12} value={thesis} onChange={(event) => setThesis(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm leading-7" />
       </div>
       <div className="grid gap-5 md:grid-cols-2">
