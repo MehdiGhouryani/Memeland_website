@@ -10,7 +10,7 @@ import {
   richTextDocumentSchema,
   type RichTextDocument,
 } from "./contracts";
-import { projectCatalystsSchema, projectOpportunitySchema, projectRisksSchema, publicOpportunityListQuerySchema, type OpportunityType, type ProjectOpportunity } from "./project-contracts";
+import { projectCatalystsSchema, projectOpportunitySchema, projectRisksSchema, publicOpportunityListQuerySchema, publicProjectUpdateListQuerySchema, type OpportunityType, type ProjectOpportunity } from "./project-contracts";
 
 export type PublicSourceSummary = {
   title: string;
@@ -537,6 +537,7 @@ const loadPublishedProjectUpdateSummaries = cache(
     locale: SupportedLocale,
     page: number,
     pageSize: number,
+    search: string | null,
   ): Promise<PublicContentPage<PublicProjectUpdateSummary>> => {
     const prisma = await prepareDatabase();
     const rows = await prisma.projectUpdateTranslation.findMany({
@@ -552,6 +553,24 @@ const loadPublishedProjectUpdateSummaries = cache(
                 translations: {
                   some: { locale, status: "PUBLISHED", publishedAt: { not: null } },
                 },
+                ...(search ? {
+                  OR: [
+                    { symbol: { contains: search.toUpperCase() } },
+                    {
+                      translations: {
+                        some: {
+                          locale,
+                          status: "PUBLISHED",
+                          publishedAt: { not: null },
+                          OR: [
+                            { name: { contains: search } },
+                            { slug: { contains: search } },
+                          ],
+                        },
+                      },
+                    },
+                  ],
+                } : {}),
               },
             },
           },
@@ -629,10 +648,11 @@ const loadPublishedProjectUpdateSummaries = cache(
 export async function getPublishedProjectUpdateSummaries(
   input: unknown = {},
 ): Promise<PublicContentPage<PublicProjectUpdateSummary>> {
-  const query = publicContentListQuerySchema.parse(input);
+  const query = publicProjectUpdateListQuerySchema.parse(input);
   return loadPublishedProjectUpdateSummaries(
     query.locale,
     query.page,
     query.pageSize,
+    query.search ?? null,
   );
 }
