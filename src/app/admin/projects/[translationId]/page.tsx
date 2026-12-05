@@ -63,6 +63,29 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
               <span>Reviewer: {project.reviewer?.displayName ?? "Not reviewed"}</span>
               <span>{project.revisions.length} recent revisions shown</span>
             </div>
+            <section className="panel mt-8 p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="eyebrow">OPPORTUNITY IDENTITY</p>
+                <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{project.opportunity.opportunityType.replaceAll("_", " ")}</span>
+              </div>
+              {project.opportunity.opportunityType === "TOKEN" ? (
+                <div className="mt-5 grid gap-4 sm:grid-cols-3">
+                  <div><p className="muted text-[10px]">TICKER</p><p className="mt-1 font-semibold">{project.opportunity.symbol ?? "—"}</p></div>
+                  <div><p className="muted text-[10px]">CHAIN</p><p className="mt-1 font-semibold">{project.opportunity.chainId ?? "—"}</p></div>
+                  <div><p className="muted text-[10px]">CONTRACT / MINT</p><code className="mt-1 block break-all text-xs">{project.opportunity.contractAddress ?? "—"}</code></div>
+                </div>
+              ) : (
+                <p className="muted mt-4 text-sm">This profile is not classified as a token.</p>
+              )}
+              <div className="mt-5 flex flex-wrap gap-4 border-t border-[var(--line)] pt-4 text-xs">
+                {project.opportunity.websiteUrl ? <a href={project.opportunity.websiteUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">Official website ↗</a> : null}
+                {project.opportunity.dexUrl ? <a href={project.opportunity.dexUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">DEX page ↗</a> : null}
+                {project.opportunity.twitterUrl ? <a href={project.opportunity.twitterUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">X / Twitter ↗</a> : null}
+                {project.opportunity.telegramUrl ? <a href={project.opportunity.telegramUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">Telegram ↗</a> : null}
+                {!project.opportunity.websiteUrl && !project.opportunity.dexUrl && !project.opportunity.twitterUrl && !project.opportunity.telegramUrl ? <span className="muted">No official links recorded.</span> : null}
+              </div>
+              <p className="muted mt-4 text-[10px]">Identity changes are locked after a profile is published.</p>
+            </section>
             <section className="mt-9">
               <h2 className="text-sm font-semibold">Opportunity thesis</h2>
               <p className="muted mt-3 whitespace-pre-wrap text-sm leading-7">{project.thesis}</p>
