@@ -418,7 +418,18 @@ async function capturePublicScreenshots({ projectSlug, projectTranslationId, coo
       });
       assert.ok(publicUpdateResponse?.ok(), "the published Opportunity page must remain public");
       await publicUpdatePage.getByText(browserUpdateTitle, { exact: true }).waitFor({ state: "visible" });
-      const publicEvidenceLink = publicUpdatePage.locator("a").filter({ hasText: "CI Update Source Reference" }).first();
+      await publicUpdatePage.getByText(
+        "This browser-created update verifies the complete evidence-first editorial workflow from the admin interface.",
+        { exact: true },
+      ).waitFor({ state: "visible" });
+      const publicUpdateSection = publicUpdatePage.locator("section[id^='project-updates-']")
+        .filter({ hasText: browserUpdateTitle });
+      assert.equal(await publicUpdateSection.count(), 1, "the published Update must have one public history section");
+      const publicSourceDetails = publicUpdateSection.locator("details.project-update__sources");
+      assert.equal(await publicSourceDetails.count(), 1, "the Update must expose its collapsed evidence panel");
+      await publicSourceDetails.locator("summary").click();
+      assert.equal(await publicSourceDetails.evaluate((details) => details.open), true, "the evidence panel must open on user interaction");
+      const publicEvidenceLink = publicSourceDetails.locator("a:visible").filter({ hasText: "CI Update Source Reference" }).first();
       await publicEvidenceLink.waitFor({ state: "visible" });
       assert.match(
         await publicEvidenceLink.getAttribute("href") ?? "",
