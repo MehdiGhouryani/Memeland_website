@@ -12,6 +12,7 @@ import { localizePathname } from "@/lib/i18n/locales";
 import { getOpportunityTypeLabel } from "@/lib/i18n/content-labels";
 import { createPageMetadata } from "@/lib/metadata";
 import { getPublishedProjectDetail } from "@/modules/content/public-dal";
+import { RichTextRenderer } from "@/modules/content/rich-text-renderer";
 import { getPublishedCallsForOpportunity } from "@/modules/content/public-call-dal";
 
 export const dynamic = "force-dynamic";
