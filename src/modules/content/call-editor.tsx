@@ -24,8 +24,10 @@ type InitialCall = {
   thesis: string;
   entryMin: string;
   entryMax: string | null;
+  quoteSymbol: string;
   targetLevels: unknown;
   invalidationPrice: string | null;
+  invalidationRule: string;
   riskLevel: "LOW" | "MEDIUM" | "HIGH" | "EXTREME";
   sourceReferenceIds: string[];
 };
@@ -85,8 +87,12 @@ export function CallEditor({
   const [thesis, setThesis] = useState(initial?.thesis ?? "");
   const [entryMin, setEntryMin] = useState(initial?.entryMin ?? "");
   const [entryMax, setEntryMax] = useState(initial?.entryMax ?? "");
+  const [quoteSymbol, setQuoteSymbol] = useState(initial?.quoteSymbol === "UNSPECIFIED" ? "" : initial?.quoteSymbol ?? "USDC");
   const [targets, setTargets] = useState(targetLines(initial?.targetLevels));
   const [invalidationPrice, setInvalidationPrice] = useState(initial?.invalidationPrice ?? "");
+  const [invalidationRule, setInvalidationRule] = useState(
+    initial?.invalidationRule.startsWith("REVIEW REQUIRED:") ? "" : initial?.invalidationRule ?? "",
+  );
   const [riskLevel, setRiskLevel] = useState<InitialCall["riskLevel"]>(initial?.riskLevel ?? "HIGH");
   const [sourceReferenceIds, setSourceReferenceIds] = useState<string[]>(initial?.sourceReferenceIds ?? []);
   const [pending, setPending] = useState(false);
@@ -111,8 +117,10 @@ export function CallEditor({
       thesis,
       entryMin: entryMin.trim(),
       entryMax: entryMax.trim() || null,
+      quoteSymbol: quoteSymbol.trim().toUpperCase(),
       targetLevels: parseTargets(targets),
       invalidationPrice: invalidationPrice.trim() || null,
+      invalidationRule: invalidationRule.trim(),
       riskLevel,
       sourceReferenceIds,
     };
@@ -219,23 +227,33 @@ export function CallEditor({
 
       <section className="rounded-xl border border-[var(--line)] p-5 md:p-6">
         <p className="eyebrow">PRICE PLAN</p>
-        <p className="muted mt-2 text-xs">Prices are canonical decimal strings. They are never converted to floating-point numbers.</p>
+        <p className="muted mt-2 text-xs">Every price is denominated in the quote asset below. Values are stored as canonical decimal strings and never converted to floating-point numbers.</p>
+        <div className="mt-5 max-w-sm">
+          <label htmlFor="call-quote-symbol" className="eyebrow block">QUOTE ASSET SYMBOL</label>
+          <input id="call-quote-symbol" required minLength={2} maxLength={24} value={quoteSymbol} onChange={(event) => setQuoteSymbol(event.target.value.toUpperCase())} placeholder="USDC / SOL / ETH" className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 font-mono text-sm uppercase" />
+          <p className="muted mt-2 text-[10px]">Example: 0.0000123 USDC per token, or 0.0000123 SOL per token.</p>
+        </div>
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           <div>
-            <label htmlFor="call-entry-min" className="eyebrow block">ENTRY MIN</label>
+            <label htmlFor="call-entry-min" className="eyebrow block">ENTRY MIN · {quoteSymbol || "QUOTE"}</label>
             <input id="call-entry-min" required value={entryMin} onChange={(event) => setEntryMin(event.target.value)} inputMode="decimal" placeholder="0.0000123" className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 font-mono text-sm" />
           </div>
           <div>
-            <label htmlFor="call-entry-max" className="eyebrow block">ENTRY MAX · OPTIONAL</label>
+            <label htmlFor="call-entry-max" className="eyebrow block">ENTRY MAX · {quoteSymbol || "QUOTE"} · OPTIONAL</label>
             <input id="call-entry-max" value={entryMax} onChange={(event) => setEntryMax(event.target.value)} inputMode="decimal" placeholder="0.0000145" className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 font-mono text-sm" />
           </div>
           <div>
-            <label htmlFor="call-targets" className="eyebrow block">TARGETS · LABEL|PRICE PER LINE</label>
+            <label htmlFor="call-targets" className="eyebrow block">TARGETS · {quoteSymbol || "QUOTE"} · LABEL|PRICE PER LINE</label>
             <textarea id="call-targets" required rows={5} value={targets} onChange={(event) => setTargets(event.target.value)} placeholder={"TP1|0.00002\nTP2|0.00003"} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 font-mono text-sm leading-6" />
           </div>
           <div>
-            <label htmlFor="call-invalidation" className="eyebrow block">INVALIDATION / STOP · OPTIONAL</label>
+            <label htmlFor="call-invalidation" className="eyebrow block">INVALIDATION PRICE · {quoteSymbol || "QUOTE"} · OPTIONAL</label>
             <input id="call-invalidation" value={invalidationPrice} onChange={(event) => setInvalidationPrice(event.target.value)} inputMode="decimal" placeholder="0.000009" className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 font-mono text-sm" />
+          </div>
+          <div className="md:col-span-2">
+            <label htmlFor="call-invalidation-rule" className="eyebrow block">INVALIDATION CONDITION · REQUIRED</label>
+            <textarea id="call-invalidation-rule" required minLength={20} maxLength={2000} rows={4} value={invalidationRule} onChange={(event) => setInvalidationRule(event.target.value)} placeholder="Example: A 15-minute close below the prior range low invalidates this setup; re-evaluate only after a reclaim with confirmed liquidity." className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm leading-6" />
+            <p className="muted mt-2 text-xs">Explain what observation invalidates the original thesis, even when no fixed stop price is set.</p>
           </div>
         </div>
       </section>
