@@ -188,3 +188,19 @@ test("local SQLite uses one persistent file and deployment guards", async () => 
   assert.ok(readme.includes("online backup API"));
   assert.ok(!readme.includes("docker compose up -d db"));
 });
+
+test("public positioning reflects MEMELAND's DEX opportunity model without inventing calls", async () => {
+  const home = await readFile(join(root, "src", "app", "page.tsx"), "utf8");
+  const layout = await readFile(join(root, "src", "app", "layout.tsx"), "utf8");
+  const calls = await readFile(join(root, "src", "app", "calls", "page.tsx"), "utf8");
+  const header = await readFile(join(root, "src", "components", "site-header.tsx"), "utf8");
+
+  assert.match(home, /DEX OPPORTUNITY INTELLIGENCE/);
+  assert.match(home, /Find the narrative/);
+  assert.match(layout, /DEX opportunity intelligence/);
+  assert.doesNotMatch(layout, /Independent Digital Asset Research/);
+  assert.match(header, /href: "\/calls"/);
+  assert.match(calls, /indexable: false/);
+  assert.match(calls, /No public calls are published here yet/);
+  assert.match(calls, /does not display private Alpha Plus calls/);
+});
