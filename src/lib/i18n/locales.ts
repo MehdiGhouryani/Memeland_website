@@ -3,7 +3,7 @@ export const SUPPORTED_LOCALES = ["en", "fa"] as const;
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 export type TextDirection = "ltr" | "rtl";
 
-export const DEFAULT_LOCALE: SupportedLocale = "en";
+export const DEFAULT_LOCALE: SupportedLocale = "fa";
 export const LOCALE_HEADER_NAME = "x-memeland-locale";
 
 export const LOCALE_CONFIG = {
@@ -13,7 +13,7 @@ export const LOCALE_CONFIG = {
     htmlLang: "en",
     intlLocale: "en-US",
     direction: "ltr",
-    routePrefix: "",
+    routePrefix: "/en",
   },
   fa: {
     label: "فارسی",
@@ -21,7 +21,7 @@ export const LOCALE_CONFIG = {
     htmlLang: "fa",
     intlLocale: "fa-IR",
     direction: "rtl",
-    routePrefix: "/fa",
+    routePrefix: "",
   },
 } as const satisfies Record<SupportedLocale, {
   label: string;
@@ -44,13 +44,10 @@ export function getLocaleDirection(locale: SupportedLocale): TextDirection {
 
 export function getLocaleFromPathname(pathname: string): SupportedLocale {
   const firstSegment = pathname.split("/").filter(Boolean)[0] ?? "";
-  return isSupportedLocale(firstSegment) ? firstSegment : DEFAULT_LOCALE;
+  return firstSegment === "en" ? "en" : DEFAULT_LOCALE;
 }
 
-/**
- * Removes a supported locale prefix while preserving the remaining path.
- * Query strings and fragments are intentionally handled by callers.
- */
+/** Removes a locale prefix while preserving the remaining path. */
 export function stripLocalePrefix(pathname: string): string {
   const normalized = pathname.startsWith("/") ? pathname : "/" + pathname;
   const match = normalized.match(/^\/(en|fa)(?=\/|$)/);
@@ -59,10 +56,7 @@ export function stripLocalePrefix(pathname: string): string {
   return remainder ? (remainder.startsWith("/") ? remainder : "/" + remainder) : "/";
 }
 
-/**
- * Builds a canonical path for a locale. English is the default locale and
- * therefore remains unprefixed; Persian uses the explicit /fa prefix.
- */
+/** Persian is unprefixed; English uses the stable /en prefix. */
 export function localizePathname(pathname: string, locale: SupportedLocale): string {
   const unlocalized = stripLocalePrefix(pathname);
   const normalized = unlocalized.startsWith("/") ? unlocalized : "/" + unlocalized;

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getMessages } from "@/lib/i18n/messages";
 import { localizePathname, type SupportedLocale } from "@/lib/i18n/locales";
+import { LanguageSwitcher } from "./language-switcher";
 import { MobileBottomNav } from "./mobile-bottom-nav";
 
 function BrandMark() {
@@ -29,6 +30,7 @@ export function SiteHeader({ locale }: { locale: SupportedLocale }) {
             <Link href={researchHref} className="site-nav__link">
               {messages.navigation.research}
             </Link>
+            <LanguageSwitcher locale={locale} />
           </div>
         </nav>
       </header>
