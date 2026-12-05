@@ -35,7 +35,7 @@ export default async function ProjectsPage({ searchParams }: PageProps) {
   return (
     <PageFrame
       eyebrow="OPPORTUNITY RADAR"
-      title="Explore the story behind the token."
+      title="Explore the story behind the opportunity."
       description="A research-led directory for selected tokens, protocols and emerging narratives. Review the thesis, catalysts, uncertainties and risks before forming a view. Coverage is not an endorsement."
     >
       {projects.items.length === 0 && pageNumber === 1 ? (
