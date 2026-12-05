@@ -102,7 +102,7 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [x] Preserve the current M mark, dark/mint palette and MEMELAND editorial voice.
 
 ### Phase 3 — Central Updates feed
-**Status: IN PROGRESS — source-reference workflow passed CI #391; collapsed project/token search is implemented and awaiting CI #401; manual editorial QA remains**
+**Status: IMPLEMENTED — source references, author/reviewer workflow, public citations, source-required gate and collapsed project/token search; full CI #405 passed; manual editorial QA remains**
 
 - [x] Add a public, published-only `getPublishedProjectUpdateSummaries` DAL query using the existing ProjectUpdate workflow.
 - [x] Validate pagination/locale using the existing public content query contract.
@@ -135,7 +135,7 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [ ] Approve performance methodology before making any performance claims or reactivating Performance navigation.
 
 ### Phase 6 — QA and release readiness
-**Status: IN PROGRESS — CI #391 passed for the evidence workflow; manual visual QA and editorial QA remain**
+**Status: IN PROGRESS — full CI #405 passed; manual visual QA, editorial QA and release checks remain**
 
 - [ ] Verify desktop, tablet and narrow mobile layouts.
 - [ ] Verify keyboard navigation, focus, reduced motion and semantic landmarks.
@@ -162,3 +162,6 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 | 2026-12-05 | Phase 4 | Narrowed article reading measure; clarified publication/author/source metadata; structured source references and integrated Research sub-navigation into article detail | Commit `710ec5f1780865e5c14ec7a1ac5bb360a9beff2e`; CI pending |
 | 2026-12-05 | Client evidence requirement | Added an Update-specific relation to the shared SourceReference library; source IDs are stored in immutable revisions, visible to reviewers and public readers, and required for new Update review/approval/publication. Existing Updates are not automatically assigned project-level sources | Migration `20261205160000_project_update_sources`; Commits `c5cc6c3`, `298a6c8`, `6940f9d`, `cf2f422`, `9fdb75a`; CI pending |
 | 2026-12-05 | Phases 1–3 | Reduced desktop/mobile navigation to Research (mobile also Home), nested Articles / Opportunities / Updates under Research, rebuilt Home around Research + latest updates, and added a published-only central Updates feed from existing CMS records | Commits `eb4c492`, `3d73a19`, `ed315e5`, `5f74ad3`, `d7c0efd`, `ad69cde`, `b48879f`, `2add134`, `3478d66` |
+
+
+| 2026-12-05 | Updates discovery QA | CI #405 passed for validated project/token search, query-preserving pagination, noindex behavior, published-only server filtering and the live SQLite smoke-test result/empty state | Commit `c2657e3e993f0b233f22bc93106869ac7e02f2c5`; GitHub Actions run `47551327550` |
