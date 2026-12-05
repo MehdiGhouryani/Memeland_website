@@ -382,8 +382,10 @@ model OpportunityCall {
   thesis             String
   entryMin           String
   entryMax           String?
+  quoteSymbol        String
   targetLevels       Json
   invalidationPrice  String?
+  invalidationRule   String
   riskLevel          CallRiskLevel
   status             ContentStatus      @default(DRAFT)
   authorId           String
