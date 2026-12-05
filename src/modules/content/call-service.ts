@@ -8,8 +8,10 @@ import {
   callDraftCreateSchema,
   callDraftUpdateSchema,
   callEventCreateSchema,
+  callEventTypeSchema,
   callReviewReasonSchema,
 } from "./call-contracts";
+import { richTextDocumentSchema } from "./contracts";
 
 type CallActor = {
   id: string;
@@ -69,6 +71,13 @@ async function assertCallProject(tx: Prisma.TransactionClient, projectId: string
     !project.contractAddress
   ) {
     conflict("Trading calls can only be attached to a verified TOKEN opportunity with ticker, chain and contract identity.");
+  }
+  const publishedProfile = await tx.projectTranslation.findFirst({
+    where: { projectId, status: "PUBLISHED", publishedAt: { not: null } },
+    select: { id: true },
+  });
+  if (!publishedProfile) {
+    conflict("A trading call can only be attached to an independently published opportunity profile.");
   }
   return project;
 }
@@ -236,13 +245,18 @@ function toCallDto(
     events: row.events
       .slice()
       .sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime())
-      .map((event) => ({
-        id: event.id,
-        eventType: event.eventType,
-        body: event.body,
-        occurredAt: event.occurredAt.toISOString(),
-        author: event.author,
-      })),
+      .flatMap((event) => {
+        const eventType = callEventTypeSchema.safeParse(event.eventType);
+        const body = richTextDocumentSchema.safeParse(event.body);
+        if (!eventType.success || !body.success) return [];
+        return [{
+          id: event.id,
+          eventType: eventType.data,
+          body: body.data,
+          occurredAt: event.occurredAt.toISOString(),
+          author: event.author,
+        }];
+      }),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
