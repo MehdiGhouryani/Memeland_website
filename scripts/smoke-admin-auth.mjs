@@ -93,7 +93,7 @@ async function stopServer(child) {
   if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
 }
 
-async function capturePublicScreenshots({ projectSlug, cookieHeader }) {
+async function capturePublicScreenshots({ projectSlug, projectTranslationId, cookieHeader, reviewerCookieHeader }) {
   if (process.env.CAPTURE_UI_SCREENSHOTS !== "1") return;
 
   const playwrightModule = process.env.PLAYWRIGHT_MODULE_PATH ?? "playwright";
@@ -301,6 +301,139 @@ async function capturePublicScreenshots({ projectSlug, cookieHeader }) {
         fullPage: viewport.name === "desktop",
         animations: "disabled",
       });
+    }
+    // Exercise the complete Update evidence workflow through the real OWNER and independent OWNER browser sessions.
+    const browserUpdateTitle = "Browser UI evidence workflow " + randomBytes(5).toString("hex");
+    const browserUpdateBody = "This browser-created update verifies the complete evidence-first editorial workflow from the admin interface.\n\nThe update is published only after a separate OWNER review and retains its selected source reference.";
+    const updateFormResponse = await adminPage.goto(
+      localOrigin + "/admin/projects/" + projectTranslationId + "/updates/new",
+      { waitUntil: "domcontentloaded", timeout: 60000 },
+    );
+    assert.ok(updateFormResponse?.ok(), "OWNER must be able to open the New Opportunity Update form");
+    assert.equal(await adminPage.locator("#project-update-title").count(), 1);
+    await adminPage.locator("#project-update-title").fill(browserUpdateTitle);
+    await adminPage.locator("#project-update-body").fill(browserUpdateBody);
+    const sourceOption = adminPage.locator("label").filter({ hasText: "CI Update Source Reference" }).locator('input[type="checkbox"]');
+    assert.equal(await sourceOption.count(), 1, "the seeded evidence source must be selectable in the Update form");
+    await sourceOption.check();
+    await adminPage.getByText("1 source selected", { exact: true }).waitFor({ state: "visible" });
+
+    for (const viewport of [
+      { name: "desktop", width: 1440, height: 1000 },
+      { name: "tablet", width: 820, height: 1180 },
+      { name: "mobile", width: 390, height: 844 },
+    ]) {
+      await adminPage.setViewportSize({ width: viewport.width, height: viewport.height });
+      const formLayout = await adminPage.evaluate(() => ({
+        lang: document.documentElement.lang,
+        direction: document.documentElement.dir,
+        viewportWidth: document.documentElement.clientWidth,
+        documentWidth: document.documentElement.scrollWidth,
+      }));
+      assert.equal(formLayout.lang, "en", "admin Update form must remain English");
+      assert.equal(formLayout.direction, "ltr", "admin Update form must remain LTR");
+      assert.ok(formLayout.documentWidth <= formLayout.viewportWidth + 2,
+        `Update evidence form overflows at ${viewport.name}: ${formLayout.documentWidth}px in ${formLayout.viewportWidth}px`);
+      await adminPage.evaluate(() => document.fonts.ready);
+      await adminPage.screenshot({
+        path: resolve(outputDirectory, `${viewport.name}-admin-update-evidence-form.png`),
+        fullPage: viewport.name === "desktop",
+        animations: "disabled",
+      });
+    }
+
+    await adminPage.setViewportSize({ width: 1440, height: 1000 });
+    await adminPage.getByRole("button", { name: "CREATE UPDATE", exact: true }).click();
+    await adminPage.waitForURL((url) => /^\/admin\/project-updates\/[^/]+$/.test(url.pathname), { timeout: 30000 });
+    const browserUpdateId = new URL(adminPage.url()).pathname.split("/").at(-1);
+    assert.ok(browserUpdateId, "the Update form must navigate to its saved record");
+    await adminPage.getByRole("heading", { name: "Evidence attached to this update" }).waitFor({ state: "visible" });
+    await adminPage.getByText("CI Update Source Reference", { exact: true }).first().waitFor({ state: "visible" });
+    await adminPage.getByText("DRAFT", { exact: true }).waitFor({ state: "visible" });
+
+    for (const viewport of [
+      { name: "desktop", width: 1440, height: 1000 },
+      { name: "tablet", width: 820, height: 1180 },
+      { name: "mobile", width: 390, height: 844 },
+    ]) {
+      await adminPage.setViewportSize({ width: viewport.width, height: viewport.height });
+      const detailLayout = await adminPage.evaluate(() => ({
+        viewportWidth: document.documentElement.clientWidth,
+        documentWidth: document.documentElement.scrollWidth,
+      }));
+      assert.ok(detailLayout.documentWidth <= detailLayout.viewportWidth + 2,
+        `Update detail overflows at ${viewport.name}: ${detailLayout.documentWidth}px in ${detailLayout.viewportWidth}px`);
+      await adminPage.evaluate(() => document.fonts.ready);
+      await adminPage.screenshot({
+        path: resolve(outputDirectory, `${viewport.name}-admin-update-evidence-detail.png`),
+        fullPage: viewport.name === "desktop",
+        animations: "disabled",
+      });
+    }
+
+    await adminPage.setViewportSize({ width: 1440, height: 1000 });
+    await adminPage.getByRole("button", { name: "SUBMIT FOR REVIEW", exact: true }).click();
+    await adminPage.getByText("IN REVIEW", { exact: true }).waitFor({ state: "visible" });
+
+    const reviewerContext = await browser.newContext({
+      viewport: { width: 1440, height: 1000 },
+      deviceScaleFactor: 1,
+      extraHTTPHeaders: {
+        Cookie: reviewerCookieHeader,
+        "X-Forwarded-Host": host,
+        "X-Forwarded-Proto": "https",
+      },
+    });
+    try {
+      const reviewerPage = await reviewerContext.newPage();
+      const reviewerResponse = await reviewerPage.goto(localOrigin + "/admin/project-updates/" + browserUpdateId, {
+        waitUntil: "domcontentloaded", timeout: 60000,
+      });
+      assert.ok(reviewerResponse?.ok(), "independent OWNER must be able to open the submitted Update");
+      await reviewerPage.getByRole("button", { name: "APPROVE", exact: true }).click();
+      await reviewerPage.getByText("APPROVED", { exact: true }).waitFor({ state: "visible" });
+    } finally {
+      await reviewerContext.close();
+    }
+
+    await adminPage.reload({ waitUntil: "domcontentloaded" });
+    await adminPage.getByText("APPROVED", { exact: true }).waitFor({ state: "visible" });
+    await adminPage.getByRole("button", { name: "PUBLISH UPDATE", exact: true }).click();
+    await adminPage.getByText("PUBLISHED", { exact: true }).waitFor({ state: "visible" });
+
+    const publishedUpdateContext = await browser.newContext({
+      viewport: { width: 1440, height: 1000 },
+      deviceScaleFactor: 1,
+    });
+    try {
+      const publicUpdatePage = await publishedUpdateContext.newPage();
+      const publicUpdateResponse = await publicUpdatePage.goto(localOrigin + "/projects/" + projectSlug, {
+        waitUntil: "domcontentloaded", timeout: 60000,
+      });
+      assert.ok(publicUpdateResponse?.ok(), "the published Opportunity page must remain public");
+      await publicUpdatePage.getByText(browserUpdateTitle, { exact: true }).waitFor({ state: "visible" });
+      await publicUpdatePage.getByText("CI Update Source Reference", { exact: true }).first().waitFor({ state: "visible" });
+      for (const viewport of [
+        { name: "desktop", width: 1440, height: 1000 },
+        { name: "tablet", width: 820, height: 1180 },
+        { name: "mobile", width: 390, height: 844 },
+      ]) {
+        await publicUpdatePage.setViewportSize({ width: viewport.width, height: viewport.height });
+        const publicLayout = await publicUpdatePage.evaluate(() => ({
+          viewportWidth: document.documentElement.clientWidth,
+          documentWidth: document.documentElement.scrollWidth,
+        }));
+        assert.ok(publicLayout.documentWidth <= publicLayout.viewportWidth + 2,
+          `published Update overflows at ${viewport.name}: ${publicLayout.documentWidth}px in ${publicLayout.viewportWidth}px`);
+        await publicUpdatePage.evaluate(() => document.fonts.ready);
+        await publicUpdatePage.screenshot({
+          path: resolve(outputDirectory, `${viewport.name}-opportunity-with-browser-update.png`),
+          fullPage: viewport.name === "desktop",
+          animations: "disabled",
+        });
+      }
+    } finally {
+      await publishedUpdateContext.close();
     }
     await adminContext.close();
   } finally {
@@ -911,7 +1044,9 @@ try {
 
   await capturePublicScreenshots({
     projectSlug: createdProject.slug,
+    projectTranslationId: createdProject.id,
     cookieHeader,
+    reviewerCookieHeader,
   });
 
   const matchingUpdatesSearch = await fetch(
