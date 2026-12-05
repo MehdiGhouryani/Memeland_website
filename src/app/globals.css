@@ -153,7 +153,7 @@ button, input, textarea, select { font: inherit; }
 .site-mobile-menu summary span:not(.sr-only) { width: 16px; height: 1px; background: var(--text); }
 .site-mobile-menu__panel {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   top: calc(100% + 13px);
   width: min(280px, calc(100vw - 48px));
   display: grid;
@@ -608,13 +608,14 @@ button, input, textarea, select { font: inherit; }
 @media (max-width: 850px) {
   body { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
   .site-header { position: sticky; }
+  .site-mobile-menu { display: block; }
   .site-mobile-bottom {
     position: fixed;
     z-index: 45;
     inset-inline: 0;
     bottom: 0;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2px;
     padding: 7px 8px max(8px, env(safe-area-inset-bottom));
     border-top: 1px solid var(--line-strong);

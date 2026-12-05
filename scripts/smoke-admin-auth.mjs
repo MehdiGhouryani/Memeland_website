@@ -104,6 +104,7 @@ async function capturePublicScreenshots({ projectSlug, cookieHeader }) {
   const browser = await chromium.launch({ headless: true });
   const targets = [
     { name: "home-fa", path: "/", locale: "fa" },
+    { name: "home-en", path: "/en", locale: "en" },
     { name: "research-fa", path: "/research", locale: "fa" },
     { name: "opportunities-fa", path: "/projects", locale: "fa" },
     { name: "opportunity-detail-fa", path: "/projects/" + projectSlug, locale: "fa" },
@@ -135,7 +136,7 @@ async function capturePublicScreenshots({ projectSlug, cookieHeader }) {
 
       for (const target of targets) {
         const mobileTargets = [
-          "home-fa", "research-fa", "opportunities-fa", "opportunity-detail-fa",
+          "home-fa", "home-en", "research-fa", "opportunities-fa", "opportunity-detail-fa",
           "updates-fa", "calls-fa", "member-login-fa", "research-en", "opportunities-en",
           "updates-en", "calls-en",
         ];
@@ -163,6 +164,53 @@ async function capturePublicScreenshots({ projectSlug, cookieHeader }) {
           documentState.documentWidth <= documentState.viewportWidth + 2,
           `horizontal overflow at ${target.path} / ${viewport.name}: ${documentState.documentWidth}px document in ${documentState.viewportWidth}px viewport`,
         );
+        if (viewport.name === "mobile" && (target.name === "home-fa" || target.name === "home-en")) {
+          await page.keyboard.press("Tab");
+          assert.equal(
+            await page.evaluate(() => document.activeElement?.classList.contains("brand-lockup") ?? false),
+            true,
+            "the first mobile keyboard stop should be the MEMELAND home link",
+          );
+          await page.keyboard.press("Tab");
+          const menuToggleFocus = await page.evaluate(() => {
+            const active = document.activeElement;
+            const style = active instanceof HTMLElement ? getComputedStyle(active) : null;
+            return {
+              isMenuToggle: active?.classList.contains("site-mobile-menu__toggle") ?? false,
+              outlineStyle: style?.outlineStyle ?? "",
+              outlineWidth: style?.outlineWidth ?? "",
+            };
+          });
+          assert.equal(menuToggleFocus.isMenuToggle, true, "the mobile menu must be reachable by keyboard");
+          assert.equal(menuToggleFocus.outlineStyle, "solid", "the mobile menu must show a visible keyboard focus outline");
+          assert.equal(menuToggleFocus.outlineWidth, "2px", "the mobile menu focus outline must remain visible");
+          await page.keyboard.press("Enter");
+          const menuState = await page.locator(".site-mobile-menu").evaluate((details) => ({
+            open: details.open,
+            links: Array.from(details.querySelectorAll("a")).map((link) => ({
+              href: link.getAttribute("href"),
+              lang: link.getAttribute("lang"),
+              accessibleName: link.getAttribute("aria-label") || link.textContent?.trim() || "",
+              visible: link.getClientRects().length > 0 && getComputedStyle(link).visibility !== "hidden",
+            })),
+          }));
+          assert.equal(menuState.open, true, "Enter must open the native mobile menu");
+          const expectedLoginHref = target.locale === "en" ? "/en/member/login" : "/member/login";
+          const loginLink = menuState.links.find((link) => link.href === expectedLoginHref);
+          assert.ok(loginLink?.visible && loginLink.accessibleName, "member sign-in must be visible and named on mobile");
+          const expectedLanguage = target.locale === "en" ? "fa" : "en";
+          const expectedLanguageHref = target.locale === "en" ? "/" : "/en";
+          const languageLink = menuState.links.find((link) => link.lang === expectedLanguage);
+          assert.ok(languageLink?.visible && languageLink.accessibleName, "language switcher must be visible and named on mobile");
+          assert.equal(languageLink.href, expectedLanguageHref, "mobile language switch must preserve the current route");
+          await page.keyboard.press("Enter");
+          assert.equal(
+            await page.locator(".site-mobile-menu").evaluate((details) => details.open),
+            false,
+            "Enter must close the mobile menu after opening it",
+          );
+        }
+
         await page.evaluate(() => document.fonts.ready);
         await page.screenshot({
           path: resolve(outputDirectory, `${viewport.name}-${target.name}.png`),

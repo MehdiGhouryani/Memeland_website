@@ -28,7 +28,7 @@ const messageCatalog = {
     navigation: {
       home: "Home", research: "Research", opportunities: "Opportunities", updates: "Updates",
       publicCalls: "Public Calls", about: "About", contact: "Contact",
-      main: "Main navigation", mobile: "Primary mobile navigation", footer: "Footer navigation", memberLogin: "Member sign in",
+      main: "Main navigation", mobile: "Primary mobile navigation", footer: "Footer navigation", memberLogin: "Member sign in", menu: "Open menu",
     },
     footer: {
       tagline: "DEX market insights. Meme culture. Clear perspective.",
@@ -250,7 +250,7 @@ const messageCatalog = {
     navigation: {
       home: "خانه", research: "پژوهش", opportunities: "فرصت‌ها", updates: "به‌روزرسانی‌ها",
       publicCalls: "سیگنال‌های عمومی", about: "درباره ما", contact: "تماس",
-      main: "ناوبری اصلی", mobile: "ناوبری اصلی موبایل", footer: "پیوندهای پایین صفحه", memberLogin: "ورود اعضا",
+      main: "ناوبری اصلی", mobile: "ناوبری اصلی موبایل", footer: "پیوندهای پایین صفحه", memberLogin: "ورود اعضا", menu: "باز کردن منو",
     },
     footer: {
       tagline: "بینش بازار DEX، فرهنگ میم و نگاهی شفاف.",
