@@ -158,7 +158,7 @@ export default function Home() {
               <p className="eyebrow mb-4">PERFORMANCE, WITH CONTEXT</p>
               <h2 className="section-title max-w-2xl">A green number means little without <span className="text-[var(--accent)]">the full trade.</span></h2>
               <p className="muted mt-5 max-w-2xl text-sm leading-7">
-                Maximum token price movement, a tracked paper setup and an executed trade are different results. MEMELAND's public performance reporting will distinguish them and show figures only when the evidence and calculation method are ready.
+                Maximum token price movement, a tracked paper setup and an executed trade are different results. MEMELAND&apos;s public performance reporting will distinguish them and show figures only when the evidence and calculation method are ready.
               </p>
               <Link href="/track-record" className="text-link mt-7 inline-flex">SEE PERFORMANCE STANDARDS ↗</Link>
             </div>
