@@ -102,7 +102,7 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [x] Preserve the current M mark, dark/mint palette and MEMELAND editorial voice.
 
 ### Phase 3 — Central Updates feed
-**Status: IMPLEMENTED — source-reference migration, author/reviewer workflow, public citations and source-required gate; CI #391 passed; manual editorial QA pending**
+**Status: IN PROGRESS — source-reference workflow passed CI #391; collapsed project/token search is implemented and awaiting CI #401; manual editorial QA remains**
 
 - [x] Add a public, published-only `getPublishedProjectUpdateSummaries` DAL query using the existing ProjectUpdate workflow.
 - [x] Validate pagination/locale using the existing public content query contract.
@@ -111,6 +111,7 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [x] Add `/updates` with newest-first cards, dates, author, parent Opportunity and short preview.
 - [x] Add exact update anchors to Opportunity detail history so feed cards open the relevant context.
 - [x] Add query-preserving pagination and honest empty states.
+- [x] Add one collapsed server-side search by project name or token symbol; preserve the query through pagination and keep search results out of indexing.
 - [x] Add the Updates index to sitemap only when published updates exist.
 - [x] Add regression tests for publication gating, parent gating, body validation, navigation and update anchors.
 
