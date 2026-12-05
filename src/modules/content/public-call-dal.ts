@@ -12,6 +12,7 @@ import {
   callTargetLevelSchema,
   publicCallListQuerySchema,
   publicCallSlugQuerySchema,
+  publicCallsForOpportunityQuerySchema,
   type CallTargetLevel,
 } from "./call-contracts";
 import { positivePerformanceDecimalSchema } from "./performance-contracts";
@@ -166,6 +167,93 @@ const loadPublishedCallSummaries = cache(async (
 export async function getPublishedCallSummaries(input: unknown = {}): Promise<PublicCallPage> {
   const query = publicCallListQuerySchema.parse(input);
   return loadPublishedCallSummaries(query.page, query.pageSize);
+}
+
+const loadPublishedCallsForOpportunity = cache(async (
+  projectId: string,
+  limit: number,
+): Promise<PublicCallSummary[]> => {
+  const prisma = await prepareDatabase();
+  const rows = await prisma.opportunityCall.findMany({
+    where: {
+      projectId,
+      status: "PUBLISHED",
+      visibility: "PUBLIC",
+      publishedAt: { not: null },
+      issuedAt: { not: null },
+      project: {
+        is: {
+          status: { not: "ARCHIVED" },
+          opportunityType: "TOKEN",
+          translations: {
+            some: { locale: "en", status: "PUBLISHED", publishedAt: { not: null } },
+          },
+        },
+      },
+    },
+    select: {
+      slug: true,
+      setupNumber: true,
+      title: true,
+      deliveryType: true,
+      horizon: true,
+      riskLevel: true,
+      entryMin: true,
+      entryMax: true,
+      publishedAt: true,
+      issuedAt: true,
+      project: {
+        select: {
+          symbol: true,
+          chainId: true,
+          contractAddress: true,
+          translations: {
+            where: { locale: "en", status: "PUBLISHED", publishedAt: { not: null } },
+            select: { name: true, slug: true },
+            take: 1,
+          },
+        },
+      },
+    },
+    orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+    take: limit,
+  });
+
+  return rows.flatMap((row) => {
+    if (!row.publishedAt || !row.issuedAt) return [];
+    const entryMin = positivePerformanceDecimalSchema.safeParse(row.entryMin);
+    const entryMax = row.entryMax === null
+      ? { success: true as const, data: null }
+      : positivePerformanceDecimalSchema.safeParse(row.entryMax);
+    const project = row.project;
+    if (!entryMin.success || !entryMax.success ||
+      !project.symbol || !project.chainId || !project.contractAddress) return [];
+    const translation = project.translations[0] ?? null;
+    return [{
+      slug: row.slug,
+      setupNumber: row.setupNumber,
+      title: row.title,
+      deliveryType: row.deliveryType,
+      horizon: row.horizon,
+      riskLevel: row.riskLevel,
+      entryMin: entryMin.data,
+      entryMax: entryMax.data,
+      publishedAt: row.publishedAt.toISOString(),
+      issuedAt: row.issuedAt.toISOString(),
+      opportunity: {
+        name: translation?.name ?? project.symbol,
+        slug: translation?.slug ?? null,
+        symbol: project.symbol,
+        chainId: project.chainId,
+        contractAddress: project.contractAddress,
+      },
+    }];
+  });
+});
+
+export async function getPublishedCallsForOpportunity(input: unknown): Promise<PublicCallSummary[]> {
+  const query = publicCallsForOpportunityQuerySchema.parse(input);
+  return loadPublishedCallsForOpportunity(query.projectId, query.limit);
 }
 
 const loadPublishedCallDetail = cache(async (slug: string): Promise<PublicCallDetail | null> => {
