@@ -404,7 +404,6 @@ export async function listAdminProjects(input: unknown = {}) {
       publishedAt: row.publishedAt?.toISOString() ?? null,
       sourceCount: row._count.sources,
       revisionCount: row._count.revisions,
-      sourceCount: row._count.sources,
       updatedAt: row.updatedAt.toISOString(),
     })),
     page: query.page,
