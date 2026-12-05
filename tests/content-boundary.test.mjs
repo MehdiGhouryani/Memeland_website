@@ -116,8 +116,8 @@ test("public content DAL is server-only and returns only explicit published DTO 
 
   assert.match(dal, /^import "server-only";/);
   assert.match(dal, /import \{ cache \} from "react";/);
-  assert.equal((dal.match(/status: "PUBLISHED"/g) ?? []).length, 6);
-  assert.equal((dal.match(/publishedAt: \{ not: null \}/g) ?? []).length, 6);
+  assert.equal((dal.match(/status: "PUBLISHED"/g) ?? []).length, 9);
+  assert.equal((dal.match(/publishedAt: \{ not: null \}/g) ?? []).length, 9);
   assert.match(dal, /translations: \{ some: \{ locale \} \}/);
   assert.match(dal, /status: \{ not: "ARCHIVED" \}/);
   assert.match(dal, /take: pageSize \+ 1/);
