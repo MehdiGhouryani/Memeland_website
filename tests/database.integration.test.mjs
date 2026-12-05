@@ -14,6 +14,10 @@ const authMigrationPath = new URL(
   "../prisma/migrations/20261204200000_admin_auth/migration.sql",
   import.meta.url,
 );
+const opportunityMigrationPath = new URL(
+  "../prisma/migrations/20261205130000_opportunity_identity/migration.sql",
+  import.meta.url,
+);
 
 test("SQLite migration enforces localized content, lifecycle, enum and append-only invariants", async () => {
   const filename = join(tmpdir(), `memeland-${randomUUID()}.db`);
@@ -41,6 +45,24 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
 
     db.exec(await readFile(authMigrationPath, "utf8"));
 
+    const legacyProjectId = `legacy_project_${legacyId}`;
+    db.prepare(`INSERT INTO "Project"
+      ("id","status","createdById","createdAt","updatedAt")
+      VALUES (?,'RESEARCHING',?,?,?)`).run(legacyProjectId, legacyId, now, now);
+
+    db.exec(await readFile(opportunityMigrationPath, "utf8"));
+
+    const migratedLegacyProject = db.prepare(`SELECT
+      "opportunityType","symbol","chainId","contractAddress","websiteUrl"
+      FROM "Project" WHERE "id"=?`).get(legacyProjectId);
+    assert.deepEqual(migratedLegacyProject, {
+      opportunityType: "UNCLASSIFIED",
+      symbol: null,
+      chainId: null,
+      contractAddress: null,
+      websiteUrl: null,
+    });
+
     const tables = db.prepare(
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (?, ?, ?, ?, ?, ?, ?)",
     ).all("AdminUser", "ArticleTranslation", "PerformanceRecord", "AuditEvent", "AdminAccount", "AdminVerification", "rateLimit");
@@ -63,6 +85,37 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
     assert.equal(db.pragma("journal_mode", { simple: true }), "wal");
 
     const id = randomUUID().replaceAll("-", "");
+    const tokenOpportunityId = `token_opportunity_${id}`;
+    db.prepare(`INSERT INTO "Project"
+      ("id","status","opportunityType","symbol","chainId","contractAddress","dexUrl","createdById","createdAt","updatedAt")
+      VALUES (?,'RESEARCHING','TOKEN','MEME','eip155:1','0xAbCd1234','https://dexscreener.com/ethereum/0xAbCd1234',?,?,?)`).run(
+        tokenOpportunityId, legacyId, now, now
+      );
+    const tokenOpportunity = db.prepare(`SELECT "opportunityType","symbol","chainId","contractAddress" FROM "Project" WHERE "id"=?`)
+      .get(tokenOpportunityId);
+    assert.deepEqual(tokenOpportunity, {
+      opportunityType: "TOKEN",
+      symbol: "MEME",
+      chainId: "eip155:1",
+      contractAddress: "0xAbCd1234",
+    });
+    assert.throws(() => db.prepare(`INSERT INTO "Project"
+      ("id","status","opportunityType","symbol","chainId","contractAddress","createdById","createdAt","updatedAt")
+      VALUES (?,'RESEARCHING','TOKEN','OTHER','eip155:1','0xAbCd1234',?,?,?)`).run(
+        `duplicate_token_${id}`, legacyId, now, now
+      ));
+    assert.throws(() => db.prepare(`INSERT INTO "Project"
+      ("id","status","opportunityType","symbol","chainId","contractAddress","createdById","createdAt","updatedAt")
+      VALUES (?,'RESEARCHING','TOKEN','MISSING',NULL,NULL,?,?,?)`).run(
+        `incomplete_token_${id}`, legacyId, now, now
+      ));
+    assert.throws(() => db.prepare(`INSERT INTO "Project"
+      ("id","status","opportunityType","symbol","chainId","contractAddress","createdById","createdAt","updatedAt")
+      VALUES (?,'RESEARCHING','TOKEN','lowercase','eip155:1','0xOther',?,?,?)`).run(
+        `lowercase_token_${id}`, legacyId, now, now
+      ));
+    assert.throws(() => db.prepare(`UPDATE "Project" SET "chainId"='EIP155:1' WHERE "id"=?`)
+      .run(tokenOpportunityId));
     const adminId = `admin_${id}`;
     const categoryId = `category_${id}`;
     const articleId = `article_${id}`;
