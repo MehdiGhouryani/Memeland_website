@@ -41,5 +41,5 @@ test("language switcher and Calls list use locale-aware paths and labels", async
   assert.match(view, /formatDate\(locale/);
   assert.match(view, /localizePathname/);
   assert.match(view, /memberState/);
-  assert.match(switcher, /\/member\/login/);
+  assert.match(header, /localizePathname\("\/member\/login", locale\)/);
 });

@@ -217,7 +217,10 @@ test("public Call DAL and sitemap fail closed for drafts and Alpha Plus calls", 
   assert.ok(page.includes("indexable: !hasFilters && query.page === 1 && calls.items.length > 0"));
   assert.ok(detail.includes("getPublishedCallDetail"));
   assert.ok(detail.includes("notFound()"));
-  assert.ok(detail.includes("APPEND-ONLY LIVE ACTIVITY"));
+  assert.ok(detail.includes("copy.liveActivity"));
+  const messages = await readFile(join(root, "src/lib/i18n/messages.ts"), "utf8");
+  assert.ok(messages.includes('liveActivity: "APPEND-ONLY LIVE ACTIVITY"'));
+  assert.ok(messages.includes('liveActivity: "رویدادهای ثبت‌شده"'));
 });
 
 test("published public Calls are connected to the related Opportunity profile and quick-create flow", async () => {
