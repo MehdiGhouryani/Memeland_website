@@ -98,7 +98,15 @@ const loadPublishedCallSummaries = cache(async (
       visibility: "PUBLIC",
       publishedAt: { not: null },
       issuedAt: { not: null },
-      project: { is: { status: { not: "ARCHIVED" }, opportunityType: "TOKEN" } },
+      project: {
+        is: {
+          status: { not: "ARCHIVED" },
+          opportunityType: "TOKEN",
+          translations: {
+            some: { locale: "en", status: "PUBLISHED", publishedAt: { not: null } },
+          },
+        },
+      },
     },
     select: {
       slug: true,
@@ -265,7 +273,15 @@ const loadPublishedCallDetail = cache(async (slug: string): Promise<PublicCallDe
       visibility: "PUBLIC",
       publishedAt: { not: null },
       issuedAt: { not: null },
-      project: { is: { status: { not: "ARCHIVED" }, opportunityType: "TOKEN" } },
+      project: {
+        is: {
+          status: { not: "ARCHIVED" },
+          opportunityType: "TOKEN",
+          translations: {
+            some: { locale: "en", status: "PUBLISHED", publishedAt: { not: null } },
+          },
+        },
+      },
     },
     select: {
       slug: true,
