@@ -104,3 +104,24 @@ test("Opportunity filters are validated and applied by the published-only server
   assert.ok(page.includes("indexable: !hasFilters && query.page === 1"));
   assert.ok(page.includes("projects.hasMore"));
 });
+
+
+test("public Updates archive exposes only published updates for published parent Opportunities", async () => {
+  const dal = await readFile(join(root, "src/modules/content/public-dal.ts"), "utf8");
+  const page = await readFile(join(root, "src/app/updates/page.tsx"), "utf8");
+  const projectDetail = await readFile(join(root, "src/app/projects/[slug]/page.tsx"), "utf8");
+  const sitemap = await readFile(join(root, "src/app/sitemap.ts"), "utf8");
+
+  assert.ok(dal.includes("export async function getPublishedProjectUpdateSummaries"));
+  assert.ok(dal.includes("prisma.projectUpdateTranslation.findMany"));
+  assert.ok(dal.includes('status: "PUBLISHED"'));
+  assert.ok(dal.includes('publishedAt: { not: null }'));
+  assert.ok(dal.includes('status: { not: "ARCHIVED" }'));
+  assert.ok(dal.includes("richTextDocumentSchema.safeParse(row.body)"));
+  assert.ok(page.includes("getPublishedProjectUpdateSummaries"));
+  assert.ok(page.includes('indexable: pageNumber === 1 && updates.items.length > 0'));
+  assert.ok(page.includes('href={"/projects/" + update.project.slug + "#project-updates-" + update.id}'));
+  assert.ok(projectDetail.includes('id={"project-updates-" + update.id}'));
+  assert.ok(sitemap.includes("getPublishedProjectUpdateSummaries"));
+  assert.ok(sitemap.includes('new URL("/updates", env.APP_URL)'));
+});
