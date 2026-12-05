@@ -192,6 +192,10 @@ test("project workflow service enforces permission, transaction, independent rev
   assert.ok(service.includes("Opportunity identity is locked after publication"));
   assert.ok(service.includes("opportunity: parsed.opportunity"));
   assert.ok(service.includes("writeProjectUpdateRevision"));
+  assert.ok(service.includes("projectUpdateTranslationSource.createMany"));
+  assert.ok(service.includes("sourceReferenceIds: [...value.sourceReferenceIds].sort()"));
+  assert.ok(service.includes("Attach at least one source reference before submitting an update for review."));
+  assert.ok(service.includes("at least one source reference before publication"));
   assert.ok(service.includes("tx.auditEvent.create"));
   assert.ok(service.includes('parent.status !== "PUBLISHED"'));
   assert.ok(service.includes("assertAuthorAccess(actor, current.authorId)"));
@@ -245,6 +249,8 @@ test("project authoring UI writes only through the protected project API", async
   const adminHeader = await readFile(join(root, "src/components/admin-header.tsx"), "utf8");
   assert.ok(editor.includes("/api/admin/projects"));
   assert.ok(editor.includes("/api/admin/project-updates"));
+  assert.ok(editor.includes("Attach sources for this update"));
+  assert.ok(editor.includes("sourceReferenceIds"));
   assert.ok(workflows.includes("/api/admin/project-updates"));
   assert.ok(adminHeader.includes('href="/admin/projects"'));
   assert.doesNotMatch(editor, /process\.env|better-sqlite3|PrismaClient/);
