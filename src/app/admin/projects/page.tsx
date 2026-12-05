@@ -54,6 +54,7 @@ export default async function AdminProjectsPage() {
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{project.name}</p>
                     <p className="muted mt-1 truncate text-xs">/projects/{project.slug} · {project.locale.toUpperCase()}</p>
+                    <p className="muted mt-1 truncate text-[10px]">{project.opportunityType === "TOKEN" ? `${project.symbol ?? "Token"} · ${project.chainId ?? "Chain not set"} · ${project.contractAddress ?? "Address not set"}` : project.opportunityType.replaceAll("_", " ")}</p>
                   </div>
                   <span className="w-fit rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wide">{statusLabel[project.status] ?? project.status}</span>
                   <span className="muted text-xs">{project.author.displayName}</span>
