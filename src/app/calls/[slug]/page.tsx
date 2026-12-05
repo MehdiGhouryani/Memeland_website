@@ -83,11 +83,15 @@ export default async function PublicCallDetailPage({ params }: PageProps) {
           <section className="panel mt-10 p-6 md:p-8">
             <p className="eyebrow">ORIGINAL PRICE PLAN</p>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
-              <div><p className="muted text-[10px]">ENTRY RANGE</p><p className="mt-2 font-mono text-lg">{call.entryMin}{call.entryMax ? ` – ${call.entryMax}` : ""}</p></div>
-              <div><p className="muted text-[10px]">INVALIDATION / STOP</p><p className="mt-2 font-mono text-lg">{call.invalidationPrice ?? "Not specified"}</p></div>
+              <div><p className="muted text-[10px]">ENTRY RANGE · {call.quoteSymbol}</p><p className="mt-2 font-mono text-lg">{call.entryMin}{call.entryMax ? ` – ${call.entryMax}` : ""}</p></div>
+              <div><p className="muted text-[10px]">INVALIDATION PRICE · {call.quoteSymbol}</p><p className="mt-2 font-mono text-lg">{call.invalidationPrice ?? "Not specified"}</p></div>
             </div>
             <div className="mt-6 border-t border-[var(--line)] pt-5">
-              <p className="muted text-[10px]">TARGET LEVELS</p>
+              <p className="muted text-[10px]">INVALIDATION CONDITION</p>
+              <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{call.invalidationRule}</p>
+            </div>
+            <div className="mt-6 border-t border-[var(--line)] pt-5">
+              <p className="muted text-[10px]">TARGET LEVELS · {call.quoteSymbol}</p>
               <ol className="mt-3 space-y-3">
                 {call.targetLevels.map((target, index) => (
                   <li key={index} className="flex items-center justify-between gap-4 text-sm">
