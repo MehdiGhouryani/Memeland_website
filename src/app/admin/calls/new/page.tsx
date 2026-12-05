@@ -13,7 +13,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function NewCallPage() {
+type PageProps = { searchParams: Promise<{ opportunityId?: string }> };
+
+export default async function NewCallPage({ searchParams }: PageProps) {
+  const params = await searchParams;
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
   const [projectResult, sources] = await Promise.all([
@@ -49,6 +52,7 @@ export default async function NewCallPage() {
             opportunities={opportunities}
             sources={sources.items}
             allowAlphaPlus={adminUser.role === "OWNER"}
+            initialProjectId={params.opportunityId}
           />
         )}
       </section>
