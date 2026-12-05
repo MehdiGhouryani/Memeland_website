@@ -2,7 +2,7 @@
 
 DEX opportunity-intelligence and trading-community platform. MEMELAND helps its audience discover early token opportunities, follow time-stamped calls and analysis, understand risk, and examine transparent performance records. Research & Insights supports this core activity.
 
-**Product concepts:** Opportunities are durable profiles for tokens, protocols, products or narratives; Calls/Signals are distinct, time-stamped trading setups linked to an opportunity; Live Updates preserve later commentary and amendments; Performance separates market movement, paper-signal outcomes and actual execution returns. The public website does not currently have a dedicated Call/Signal or subscriber-entitlement implementation. Never publish invented token data, prices, calls, performance figures or Alpha Plus-only content.
+**Product concepts:** Opportunities are durable profiles for tokens, protocols, products or narratives; Calls/Signals are distinct, time-stamped trading setups linked to an opportunity; Live Updates preserve later commentary and amendments; Performance separates market movement, paper-signal outcomes and actual execution returns. Dedicated Opportunity/token identity and Call/Signal workflows are implemented. The website still has no subscriber accounts, paid entitlement enforcement, live market-data integration or performance calculation/reporting. Never publish invented token data, prices, calls, performance figures or Alpha Plus-only content.
 
 **Project guide:** [PROJECT.md](./PROJECT.md) — the single source of truth for product scope, architecture, decisions, status, roadmap and AI handoff instructions.
 
@@ -64,13 +64,13 @@ Opportunity management (implemented on the legacy Project data model):
 - `/admin/projects/:id/edit` — edit a DRAFT opportunity profile and create an immutable revision.
 - `/admin/projects/:id/updates/new` — draft an opportunity update under the selected profile.
 - `/admin/project-updates/:id` and `/admin/project-updates/:id/edit` — inspect or edit an opportunity-update draft and manage its independent review lifecycle.
-- `/projects` and `/projects/:slug` — public Opportunity directory/profile, currently backed by the existing published-only project content model until a dedicated Opportunity schema is migrated.
+- `/projects` and `/projects/:slug` — public Opportunity directory/profile with structured opportunity type and optional token identity. The persistence root remains named `Project` for backward compatibility; existing revisions and source relations are preserved.
 - `/calls` and `/calls/:slug` — public published Call/Setup directory and details. Only PUBLISHED + PUBLIC setups appear; Alpha Plus and drafts are excluded from public reads and sitemap.
 - `/admin/calls` — private Call/Setup workbench with role-checked creation, review, approval, issue, archive and append-only live events.
 - `/admin/calls/new` — create a separate setup under a published TOKEN opportunity; multiple setup numbers are supported.
-- `/admin/calls/:id` and `/admin/calls/:id/edit` — inspect workflow state, exact price plan, sources, revision history and event ledger; only drafts can be edited.
+- `/admin/calls/:id` and `/admin/calls/:id/edit` — inspect workflow state, exact price plan, quote asset, explicit invalidation condition, sources, revision history and event ledger; only drafts can be edited.
 
-Project API endpoints under `/api/admin/projects` and `/api/admin/project-updates` enforce server-side role, author ownership and workflow checks. A project update cannot be published before its parent project. Public routes and sitemap include only approved/published project content.
+Opportunity API endpoints remain under `/api/admin/projects` and `/api/admin/project-updates` for backward compatibility. They enforce server-side role, author ownership and workflow checks. Call endpoints are under `/api/admin/calls` and have their own author/reviewer/visibility/lifecycle policy. Public routes and sitemap include only approved/published Opportunities and eligible PUBLISHED + PUBLIC Calls.
 
 Article endpoints (authenticated, server-enforced role and ownership checks):
 - `GET /api/admin/articles` — paginated private article summaries. Non-OWNER users see only their own content.
@@ -88,7 +88,7 @@ Workflow status, author/reviewer/publisher identity, and revision history are ne
 Public research routes:
 - `GET /research` — paginated English publication list; only PUBLISHED records are queried.
 - `GET /research/:slug` — published article detail, safe V1 renderer, source list, canonical metadata and Article JSON-LD.
-- `/sitemap.xml` — includes published article/project-backed opportunity URLs and publication timestamps only; empty Research and Calls surfaces remain noindex/not included until substantive content exists.
+- `/sitemap.xml` — includes only published article and Opportunity URLs plus Calls that are PUBLISHED, PUBLIC, have complete quote/invalidation context, and belong to an English-published TOKEN opportunity. The Calls index remains noindex while no eligible public Calls exist.
 
 Archived, draft, in-review, malformed Rich Text and unknown slugs resolve as not found. The public DAL independently enforces the PUBLISHED state; hiding links in the UI is not a publication boundary.
 
@@ -139,13 +139,17 @@ Do not mount the same SQLite file into multiple independently running applicatio
 
 ## MEMELAND product alignment
 
-The public site and admin CMS are being aligned with the real MEMELAND brand. The existing article/project editorial foundation remains in place while Opportunities and Calls/Signals are introduced as separate concepts.
+MEMELAND is a DEX opportunity-intelligence and trading-community platform. Research & Insights supports discovery and market context; Opportunities and Calls/Signals are separate persisted product records.
 
-- Public Opportunities currently reuse the published-only project CMS until a reviewed Opportunity schema migration is implemented.
-- Calls/Signals are not yet a persisted product capability. Do not create a call by disguising it as an article or project update.
-- Alpha Plus is currently an external community/membership service. There is no website subscriber account, payment or entitlement system; do not expose member-only content through public pages.
-- Performance figures stay unpublished until the owner approves the methodology in `docs/performance-methodology-v0.1.md` and the evidence-backed calculation/review pipeline is implemented.
-- Use only verified official brand, social and community URLs. No public Alpha Plus CTA or payment link should be guessed.
-- Visual direction: premium dark trading intelligence with a controlled meme-culture personality. Emoji are supporting cues, never the sole label or a substitute for verified brand assets.
+- Opportunity identity is implemented on the legacy `Project` database root for backward compatibility. It supports token, protocol, product, narrative or unclassified records; TOKEN entries require ticker, canonical chain ID and contract/mint address. Existing content, revisions, updates and sources are retained.
+- Calls/Signals are separate setup records linked to TOKEN opportunities. One opportunity can carry multiple numbered setups. Delivery type, trading horizon and audience visibility are independent dimensions.
+- Every Call price is an exact decimal string denominated in an explicit quote asset symbol. Each Call also requires a written invalidation condition; an optional numeric invalidation/stop price does not replace that rule.
+- Issued setup terms are immutable. Revisions preserve draft changes and later live-trade commentary, fills, target/stop observations and amendments are append-only events.
+- Public Calls are returned only when the Call is PUBLISHED + PUBLIC, its parent TOKEN opportunity has an English published profile, and quote/invalidation context is complete. Alpha Plus records, drafts and legacy placeholder records are excluded from public pages and sitemap.
+- OWNER can classify a Call as ALPHA_PLUS, but this is not a website subscriber paywall: there are no member accounts or server-side subscriber entitlements yet. Do not send private content to a public page or expose it via search, related content or sitemap.
+- Performance figures stay unpublished until the owner approves the methodology in `docs/performance-methodology-v0.1.md` and the evidence-backed calculation/review pipeline is implemented. Maximum price movement, paper-signal outcomes and actual execution returns must remain separate.
+- No live DEX price feed, Telegram sync, official Alpha Plus destination or payment processing is connected. Use only verified official brand, social and community URLs; never guess them.
+
+Visual direction remains premium dark trading intelligence with a controlled meme-culture personality. Emoji are supporting cues, never the sole meaning-bearing label or a substitute for verified brand assets.
 
 See the product-aligned plan, constraints and staged roadmap in [PROJECT.md](./PROJECT.md).
