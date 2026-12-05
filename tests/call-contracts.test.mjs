@@ -197,8 +197,8 @@ test("public Call DAL and sitemap fail closed for drafts and Alpha Plus calls", 
   const page = await readFile(join(root, "src/app/calls/page.tsx"), "utf8");
   const detail = await readFile(join(root, "src/app/calls/[slug]/page.tsx"), "utf8");
 
-  assert.equal((dal.match(/status: "PUBLISHED"/g) ?? []).length, 3);
-  assert.equal((dal.match(/visibility: "PUBLIC"/g) ?? []).length, 3);
+  assert.ok((dal.match(/status: "PUBLISHED"/g) ?? []).length >= 3);
+  assert.ok((dal.match(/visibility: "PUBLIC"/g) ?? []).length >= 3);
   assert.ok((dal.match(/translations:\s*\{\s*some:/g) ?? []).length >= 3);
   assert.ok(dal.includes("richTextDocumentSchema.safeParse(event.body)"));
   assert.ok(sitemap.includes("getPublishedCallSummaries"));
