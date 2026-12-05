@@ -39,7 +39,6 @@ export type PublicArticleDetail = PublicArticleSummary & {
 };
 
 export type PublicProjectSummary = {
-  projectId: string;
   slug: string;
   locale: SupportedLocale;
   name: string;
@@ -64,6 +63,7 @@ export type PublicProjectUpdate = {
 };
 
 export type PublicProjectDetail = PublicProjectSummary & {
+  projectId: string;
   opportunity: ProjectOpportunity;
   thesis: string;
   risks: string[];
