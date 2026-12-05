@@ -8,6 +8,7 @@ import {
   adminProjectUpdateListQuerySchema,
   projectDraftCreateSchema,
   projectDraftUpdateSchema,
+  projectOpportunitySchema,
   projectReviewReasonSchema,
   projectUpdateDraftCreateSchema,
   projectUpdateDraftUpdateSchema,
@@ -55,7 +56,21 @@ const projectAdminInclude = {
   author: { select: { id: true, displayName: true, email: true } },
   reviewer: { select: { id: true, displayName: true, email: true } },
   publisher: { select: { id: true, displayName: true, email: true } },
-  project: { select: { id: true, status: true, createdById: true } },
+  project: {
+    select: {
+      id: true,
+      status: true,
+      createdById: true,
+      opportunityType: true,
+      symbol: true,
+      chainId: true,
+      contractAddress: true,
+      dexUrl: true,
+      websiteUrl: true,
+      twitterUrl: true,
+      telegramUrl: true,
+    },
+  },
   sources: {
     select: {
       sourceReference: {
@@ -120,7 +135,15 @@ async function assertProjectParentAccess(
       locale: true,
       authorId: true,
       status: true,
-      project: { select: { status: true } },
+      project: {
+        select: {
+          status: true,
+          opportunityType: true,
+          symbol: true,
+          chainId: true,
+          contractAddress: true,
+        },
+      },
     },
   });
   if (!parent || parent.status === "ARCHIVED" || parent.project.status === "ARCHIVED") notFound();
@@ -207,10 +230,21 @@ function projectSnapshot(value: {
   seoTitle: string | null;
   seoDescription: string | null;
   sourceReferenceIds: string[];
+  opportunity: {
+    opportunityType: string;
+    symbol: string | null;
+    chainId: string | null;
+    contractAddress: string | null;
+    dexUrl: string | null;
+    websiteUrl: string | null;
+    twitterUrl: string | null;
+    telegramUrl: string | null;
+  };
 }): Prisma.InputJsonValue {
   return snapshotJson({
-    schemaVersion: 1,
+    schemaVersion: 2,
     ...value,
+    opportunity: { ...value.opportunity },
     sourceReferenceIds: [...value.sourceReferenceIds].sort(),
   });
 }
@@ -240,6 +274,16 @@ function toProjectDto(
     seoDescription: row.seoDescription,
     status: row.status,
     projectStatus: row.project.status,
+    opportunity: {
+      opportunityType: row.project.opportunityType,
+      symbol: row.project.symbol,
+      chainId: row.project.chainId,
+      contractAddress: row.project.contractAddress,
+      dexUrl: row.project.dexUrl,
+      websiteUrl: row.project.websiteUrl,
+      twitterUrl: row.project.twitterUrl,
+      telegramUrl: row.project.telegramUrl,
+    },
     author: row.author,
     reviewer: row.reviewer,
     publisher: row.publisher,
@@ -330,6 +374,10 @@ export async function listAdminProjects(input: unknown = {}) {
       summary: row.summary,
       status: row.status,
       projectStatus: row.project.status,
+      opportunityType: row.project.opportunityType,
+      symbol: row.project.symbol,
+      chainId: row.project.chainId,
+      contractAddress: row.project.contractAddress,
       author: row.author,
       publishedAt: row.publishedAt?.toISOString() ?? null,
       sourceCount: row._count.sources,
@@ -363,6 +411,7 @@ export async function createProjectDraft(input: unknown) {
     const project = await tx.project.create({
       data: {
         status: "RESEARCHING",
+        ...parsed.opportunity,
         createdBy: { connect: { id: actor.id } },
       },
       select: { id: true },
@@ -407,6 +456,7 @@ export async function createProjectDraft(input: unknown) {
         seoTitle: parsed.seoTitle ?? null,
         seoDescription: parsed.seoDescription ?? null,
         sourceReferenceIds: parsed.sourceReferenceIds,
+        opportunity: parsed.opportunity,
       }),
     );
     await auditProjectAction(tx, actor.id, "PROJECT_DRAFT_CREATED", "ProjectTranslation", translation.id, {
@@ -426,13 +476,46 @@ export async function updateProjectDraft(translationId: string, input: unknown) 
   await prisma.$transaction(async (tx) => {
     const current = await tx.projectTranslation.findUnique({
       where: { id: translationId },
-      include: { sources: { select: { sourceReferenceId: true } } },
+      include: {
+        sources: { select: { sourceReferenceId: true } },
+        project: {
+          select: {
+            opportunityType: true,
+            symbol: true,
+            chainId: true,
+            contractAddress: true,
+            dexUrl: true,
+            websiteUrl: true,
+            twitterUrl: true,
+            telegramUrl: true,
+          },
+        },
+      },
     });
     if (!current) notFound();
     assertAuthorAccess(actor, current.authorId);
     if (current.status !== "DRAFT") conflict("Only draft projects can be edited. Request changes before editing an in-review project.");
     const sourceReferenceIds = parsed.sourceReferenceIds ?? current.sources.map((source) => source.sourceReferenceId);
     await assertSources(tx, sourceReferenceIds);
+    const opportunity = projectOpportunitySchema.parse({
+      ...current.project,
+      ...(parsed.opportunity ?? {}),
+    });
+    const opportunityChanged = Object.keys(opportunity).some(
+      (key) => opportunity[key as keyof typeof opportunity] !== current.project[key as keyof typeof current.project],
+    );
+    if (opportunityChanged) {
+      const publishedTranslations = await tx.projectTranslation.count({
+        where: { projectId: current.projectId, status: "PUBLISHED" },
+      });
+      if (publishedTranslations > 0) {
+        conflict("Opportunity identity is locked after publication. Use a reviewed correction workflow before changing public token details.");
+      }
+      await tx.project.update({
+        where: { id: current.projectId },
+        data: opportunity,
+      });
+    }
     await tx.projectTranslation.update({
       where: { id: translationId },
       data: {
@@ -461,6 +544,18 @@ export async function updateProjectDraft(translationId: string, input: unknown) 
       select: {
         locale: true, slug: true, name: true, summary: true, thesis: true,
         risks: true, catalysts: true, seoTitle: true, seoDescription: true,
+        project: {
+          select: {
+            opportunityType: true,
+            symbol: true,
+            chainId: true,
+            contractAddress: true,
+            dexUrl: true,
+            websiteUrl: true,
+            twitterUrl: true,
+            telegramUrl: true,
+          },
+        },
       },
     });
     const revisionNumber = await writeProjectRevision(
@@ -472,6 +567,7 @@ export async function updateProjectDraft(translationId: string, input: unknown) 
         risks: updated.risks,
         catalysts: updated.catalysts,
         sourceReferenceIds,
+        opportunity: updated.project,
       }),
     );
     await auditProjectAction(tx, actor.id, "PROJECT_DRAFT_UPDATED", "ProjectTranslation", translationId, {
