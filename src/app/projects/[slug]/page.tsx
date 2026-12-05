@@ -129,7 +129,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                       <Link href={`/calls/${call.slug}`} className="transition-colors hover:text-[var(--accent)]">{call.title}</Link>
                     </h3>
                     <div className="mt-5 grid grid-cols-2 gap-3 border-y border-[var(--line)] py-4">
-                      <div><p className="muted text-[10px]">ENTRY RANGE</p><p className="mt-1 font-mono text-xs">{call.entryMin}{call.entryMax ? ` – ${call.entryMax}` : ""}</p></div>
+                      <div><p className="muted text-[10px]">ENTRY RANGE · {call.quoteSymbol}</p><p className="mt-1 font-mono text-xs">{call.entryMin}{call.entryMax ? ` – ${call.entryMax}` : ""}</p></div>
                       <div><p className="muted text-[10px]">ISSUED</p><p className="mt-1 text-xs">{new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(call.issuedAt))}</p></div>
                     </div>
                     <Link href={`/calls/${call.slug}`} className="text-link mt-5 inline-flex">VIEW SETUP ↗</Link>
