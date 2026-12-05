@@ -21,7 +21,7 @@ export async function PageFrame({
   const locale = requestedLocale ?? await getRequestLocale();
 
   return (
-    <main className={\`min-h-screen page-frame\${layout === "article" ? " page-frame--article" : ""}\`}>
+    <main className={"min-h-screen page-frame" + (layout === "article" ? " page-frame--article" : "")}>
       <SiteHeader locale={locale} />
       <section className="container page-intro">
         <header className="page-intro__heading">
