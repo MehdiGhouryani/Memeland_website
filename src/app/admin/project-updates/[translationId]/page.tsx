@@ -47,6 +47,24 @@ export default async function AdminProjectUpdatePage({ params }: PageProps) {
             </div>
             <RichTextRenderer document={update.body} className="article-copy mt-10 space-y-6 text-sm leading-8" />
             <section className="mt-10 border-t border-[var(--line)] pt-6">
+              <h2 className="text-sm font-semibold">Evidence attached to this update</h2>
+              {update.sources.length > 0 ? (
+                <ul className="mt-4 space-y-3">
+                  {update.sources.map((source) => (
+                    <li key={source.id} className="rounded-lg border border-[var(--line)] p-4">
+                      <a href={source.canonicalUrl} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-[var(--accent)] hover:underline">
+                        {source.title} ↗
+                      </a>
+                      {source.publisher ? <p className="muted mt-1 text-xs">{source.publisher}</p> : null}
+                      {source.publishedAt ? <time className="muted mt-1 block text-xs" dateTime={source.publishedAt.toISOString()}>{source.publishedAt.toLocaleDateString("en")}</time> : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-3 text-xs text-amber-300">No update-specific sources attached. This update cannot be submitted, approved or published until evidence is added.</p>
+              )}
+            </section>
+            <section className="mt-10 border-t border-[var(--line)] pt-6">
               <h2 className="text-sm font-semibold">Revision history</h2>
               <ol className="mt-4 space-y-3">
                 {update.revisions.map((revision) => (

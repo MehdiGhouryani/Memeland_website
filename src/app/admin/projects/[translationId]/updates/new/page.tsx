@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { AdminHeader } from "@/components/admin-header";
 import { getCurrentAdmin, requireAdminPermission } from "@/lib/admin-session";
 import { getAdminProject } from "@/modules/content/project-service";
+import { listAdminSourceReferences } from "@/modules/content/article-service";
 import { ProjectUpdateEditor } from "@/modules/content/project-editor";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +27,7 @@ export default async function NewProjectUpdatePage({ params }: PageProps) {
     notFound();
   }
   if (project.status === "ARCHIVED" || project.projectStatus === "ARCHIVED") notFound();
+  const sources = await listAdminSourceReferences({ page: 1, pageSize: 50 });
 
   return (
     <main className="min-h-screen">
@@ -35,7 +37,7 @@ export default async function NewProjectUpdatePage({ params }: PageProps) {
         <p className="eyebrow mb-3 mt-8">OPPORTUNITY UPDATE HISTORY</p>
         <h1 className="section-title mb-3">New opportunity update</h1>
         <p className="muted mb-8 text-sm">{project.name} · {project.locale.toUpperCase()}</p>
-        <ProjectUpdateEditor projectTranslationId={translationId} />
+        <ProjectUpdateEditor projectTranslationId={translationId} sources={sources.items} />
       </section>
     </main>
   );

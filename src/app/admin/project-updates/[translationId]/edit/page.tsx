@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { AdminHeader } from "@/components/admin-header";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { getAdminProjectUpdate } from "@/modules/content/project-service";
+import { listAdminSourceReferences } from "@/modules/content/article-service";
 import { ProjectUpdateEditor } from "@/modules/content/project-editor";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +27,7 @@ export default async function EditProjectUpdatePage({ params }: PageProps) {
   }
   if (update.status !== "DRAFT") redirect(`/admin/project-updates/${translationId}`);
   if (!update.project) notFound();
+  const sources = await listAdminSourceReferences({ page: 1, pageSize: 50 });
 
   return (
     <main className="min-h-screen">
@@ -37,7 +39,13 @@ export default async function EditProjectUpdatePage({ params }: PageProps) {
         <p className="muted mb-8 text-sm">{update.project.name}</p>
         <ProjectUpdateEditor
           projectTranslationId={update.project.id}
-          initial={{ id: update.id, title: update.title, body: update.body }}
+          sources={sources.items}
+          initial={{
+            id: update.id,
+            title: update.title,
+            body: update.body,
+            sourceReferenceIds: update.sourceReferenceIds,
+          }}
         />
       </section>
     </main>

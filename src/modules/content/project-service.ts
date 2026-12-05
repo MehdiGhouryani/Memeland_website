@@ -89,6 +89,13 @@ const projectUpdateAdminInclude = {
   author: { select: { id: true, displayName: true, email: true } },
   reviewer: { select: { id: true, displayName: true, email: true } },
   publisher: { select: { id: true, displayName: true, email: true } },
+  sources: {
+    select: {
+      sourceReference: {
+        select: { id: true, title: true, publisher: true, canonicalUrl: true, publishedAt: true },
+      },
+    },
+  },
   projectUpdate: {
     select: {
       id: true,
@@ -192,7 +199,7 @@ async function writeProjectUpdateRevision(
       translation: { connect: { id: translationId } },
       editor: { connect: { id: editorId } },
       revisionNumber,
-      schemaVersion: 1,
+      schemaVersion: 2,
       snapshot,
     },
   });
@@ -253,8 +260,13 @@ function projectUpdateSnapshot(value: {
   locale: string;
   title: string;
   body: unknown;
+  sourceReferenceIds: string[];
 }): Prisma.InputJsonValue {
-  return snapshotJson({ schemaVersion: 1, ...value });
+  return snapshotJson({
+    schemaVersion: 2,
+    ...value,
+    sourceReferenceIds: [...value.sourceReferenceIds].sort(),
+  });
 }
 
 function toProjectDto(
@@ -317,6 +329,8 @@ function toProjectUpdateDto(
     title: row.title,
     body: row.body,
     status: row.status,
+    sources: row.sources.map(({ sourceReference }) => sourceReference),
+    sourceReferenceIds: row.sources.map(({ sourceReference }) => sourceReference.id),
     author: row.author,
     reviewer: row.reviewer,
     publisher: row.publisher,
@@ -390,6 +404,7 @@ export async function listAdminProjects(input: unknown = {}) {
       publishedAt: row.publishedAt?.toISOString() ?? null,
       sourceCount: row._count.sources,
       revisionCount: row._count.revisions,
+      sourceCount: row._count.sources,
       updatedAt: row.updatedAt.toISOString(),
     })),
     page: query.page,
@@ -718,7 +733,7 @@ export async function listAdminProjectUpdates(input: unknown = {}) {
           },
         },
       },
-      _count: { select: { revisions: true } },
+      _count: { select: { revisions: true, sources: true } },
     },
     orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
     skip: (query.page - 1) * query.pageSize,
@@ -763,6 +778,7 @@ export async function createProjectUpdateDraft(input: unknown) {
   const prisma = await prepareDatabase();
   const translationId = await prisma.$transaction(async (tx) => {
     const parent = await assertProjectParentAccess(tx, parsed.projectTranslationId, actor);
+    await assertSources(tx, parsed.sourceReferenceIds);
     const update = await tx.projectUpdate.create({
       data: {
         project: { connect: { id: parent.projectId } },
@@ -781,11 +797,24 @@ export async function createProjectUpdateDraft(input: unknown) {
       },
       select: { id: true },
     });
+    if (parsed.sourceReferenceIds.length > 0) {
+      await tx.projectUpdateTranslationSource.createMany({
+        data: parsed.sourceReferenceIds.map((sourceReferenceId) => ({
+          translationId: translation.id,
+          sourceReferenceId,
+        })),
+      });
+    }
     const revisionNumber = await writeProjectUpdateRevision(
       tx,
       translation.id,
       actor.id,
-      projectUpdateSnapshot({ locale: parent.locale, title: parsed.title, body: parsed.body }),
+      projectUpdateSnapshot({
+        locale: parent.locale,
+        title: parsed.title,
+        body: parsed.body,
+        sourceReferenceIds: parsed.sourceReferenceIds,
+      }),
     );
     await auditProjectAction(tx, actor.id, "PROJECT_UPDATE_DRAFT_CREATED", "ProjectUpdateTranslation", translation.id, {
       projectId: parent.projectId,
@@ -806,6 +835,7 @@ export async function updateProjectUpdateDraft(translationId: string, input: unk
       where: { id: translationId },
       include: {
         projectUpdate: { select: { projectId: true } },
+        sources: { select: { sourceReferenceId: true } },
       },
     });
     if (!current) notFound();
@@ -817,6 +847,8 @@ export async function updateProjectUpdateDraft(translationId: string, input: unk
     });
     if (!parentTranslation) notFound();
     await assertProjectParentAccess(tx, parentTranslation.id, actor);
+    const sourceReferenceIds = parsed.sourceReferenceIds ?? current.sources.map((source) => source.sourceReferenceId);
+    await assertSources(tx, sourceReferenceIds);
     await tx.projectUpdateTranslation.update({
       where: { id: translationId },
       data: {
@@ -824,6 +856,14 @@ export async function updateProjectUpdateDraft(translationId: string, input: unk
         ...(parsed.body !== undefined ? { body: parsed.body as Prisma.InputJsonValue } : {}),
       },
     });
+    if (parsed.sourceReferenceIds !== undefined) {
+      await tx.projectUpdateTranslationSource.deleteMany({ where: { translationId } });
+      if (sourceReferenceIds.length > 0) {
+        await tx.projectUpdateTranslationSource.createMany({
+          data: sourceReferenceIds.map((sourceReferenceId) => ({ translationId, sourceReferenceId })),
+        });
+      }
+    }
     const updated = await tx.projectUpdateTranslation.findUniqueOrThrow({
       where: { id: translationId },
       select: { locale: true, title: true, body: true },
@@ -832,7 +872,7 @@ export async function updateProjectUpdateDraft(translationId: string, input: unk
       tx,
       translationId,
       actor.id,
-      projectUpdateSnapshot(updated),
+      projectUpdateSnapshot({ ...updated, sourceReferenceIds }),
     );
     await auditProjectAction(tx, actor.id, "PROJECT_UPDATE_DRAFT_UPDATED", "ProjectUpdateTranslation", translationId, {
       revisionNumber,
@@ -848,11 +888,18 @@ export async function submitProjectUpdateForReview(translationId: string) {
   await prisma.$transaction(async (tx) => {
     const current = await tx.projectUpdateTranslation.findUnique({
       where: { id: translationId },
-      select: { authorId: true, status: true },
+      select: {
+        authorId: true,
+        status: true,
+        _count: { select: { sources: true } },
+      },
     });
     if (!current) notFound();
     assertAuthorAccess(actor, current.authorId);
     if (current.status !== "DRAFT") conflict("Only draft project updates can be submitted for review.");
+    if (current._count.sources < 1) {
+      conflict("Attach at least one source reference before submitting an update for review.");
+    }
     await tx.projectUpdateTranslation.update({
       where: { id: translationId },
       data: { status: "IN_REVIEW", submittedAt: new Date() },
@@ -893,10 +940,15 @@ export async function approveProjectUpdate(translationId: string) {
   await prisma.$transaction(async (tx) => {
     const current = await tx.projectUpdateTranslation.findUnique({
       where: { id: translationId },
-      select: { authorId: true, status: true },
+      select: {
+        authorId: true,
+        status: true,
+        _count: { select: { sources: true } },
+      },
     });
     if (!current) notFound();
     if (current.status !== "IN_REVIEW") conflict("Only project updates in review can be approved.");
+    if (current._count.sources < 1) conflict("Add an evidence source before approving this update.");
     if (current.authorId === actor.id) conflict("Authors cannot approve their own project updates. A different OWNER must review this draft.");
     await tx.projectUpdateTranslation.update({
       where: { id: translationId },
@@ -915,6 +967,7 @@ export async function publishProjectUpdate(translationId: string) {
       where: { id: translationId },
       select: {
         authorId: true, reviewerId: true, approvedAt: true, status: true, locale: true,
+        _count: { select: { sources: true } },
         projectUpdate: { select: { projectId: true } },
       },
     });
@@ -925,6 +978,7 @@ export async function publishProjectUpdate(translationId: string) {
     if (current.reviewerId === current.authorId) {
       conflict("A project update cannot be published without an independent reviewer.");
     }
+    if (current._count.sources < 1) conflict("An update must have at least one source reference before publication.");
     const parent = await tx.projectTranslation.findFirst({
       where: { projectId: current.projectUpdate.projectId, locale: current.locale },
       select: { status: true, project: { select: { status: true } } },

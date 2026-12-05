@@ -252,13 +252,16 @@ export function ProjectEditor({
 
 export function ProjectUpdateEditor({
   projectTranslationId,
+  sources,
   initial,
 }: {
   projectTranslationId: string;
-  initial?: { id: string; title: string; body: unknown };
+  sources: SourceReference[];
+  initial?: { id: string; title: string; body: unknown; sourceReferenceIds: string[] };
 }) {
   const router = useRouter();
   const [title, setTitle] = useState(initial?.title ?? "");
+  const [sourceReferenceIds, setSourceReferenceIds] = useState<string[]>(initial?.sourceReferenceIds ?? []);
   const [bodyText, setBodyText] = useState(() => {
     if (!initial?.body || typeof initial.body !== "object" || !("blocks" in initial.body)) return "";
     const blocks = (initial.body as { blocks?: Array<{ content?: Array<{ text?: string; type?: string }> }> }).blocks ?? [];
@@ -290,6 +293,7 @@ export function ProjectUpdateEditor({
             ...(!initial ? { projectTranslationId } : {}),
             title,
             body,
+            sourceReferenceIds,
           }),
         },
       );
@@ -318,6 +322,42 @@ export function ProjectUpdateEditor({
         <textarea id="project-update-body" required rows={14} value={bodyText} onChange={(event) => setBodyText(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm leading-7" placeholder="Write the update in paragraphs. Separate paragraphs with a blank line." />
         <p className="muted mt-2 text-xs">The text is stored in the validated rich-text V1 format. HTML and embedded scripts are not accepted.</p>
       </div>
+      <section className="rounded-xl border border-[var(--line)] p-5 md:p-6">
+        <p className="eyebrow">EVIDENCE</p>
+        <h2 className="mt-2 text-base font-semibold">Attach sources for this update</h2>
+        <p className="muted mt-2 text-xs leading-6">
+          Select references that directly support the facts and figures in this update. At least one source is required before it can enter review.
+        </p>
+        {sources.length === 0 ? (
+          <p className="mt-4 text-xs text-amber-300">
+            No references are registered. Add a source in <a href="/admin/sources" className="underline underline-offset-2">the evidence library</a> first.
+          </p>
+        ) : (
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            {sources.map((source) => (
+              <label key={source.id} className="flex cursor-pointer items-start gap-3 rounded-lg border border-[var(--line)] p-3 text-sm">
+                <input
+                  type="checkbox"
+                  checked={sourceReferenceIds.includes(source.id)}
+                  onChange={(event) => setSourceReferenceIds((current) =>
+                    event.target.checked
+                      ? [...current, source.id]
+                      : current.filter((id) => id !== source.id)
+                  )}
+                  className="mt-1 accent-[var(--accent)]"
+                />
+                <span className="min-w-0">
+                  <span className="block font-medium">{source.title}</span>
+                  {source.publisher ? <span className="muted mt-1 block text-xs">{source.publisher}</span> : null}
+                </span>
+              </label>
+            ))}
+          </div>
+        )}
+        <p className={sourceReferenceIds.length > 0 ? "mt-4 text-xs text-[var(--accent)]" : "muted mt-4 text-xs"}>
+          {sourceReferenceIds.length} source{sourceReferenceIds.length === 1 ? "" : "s"} selected
+        </p>
+      </section>
       {error ? <p role="alert" className="text-sm text-red-300">{error}</p> : null}
       <div className="flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-6">
         <button type="submit" disabled={pending || !title.trim() || !bodyText.trim()} className="rounded-full bg-[var(--accent)] px-7 py-3 text-xs font-bold tracking-wider text-[#0b1713] disabled:opacity-50">
