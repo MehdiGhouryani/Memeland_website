@@ -1,0 +1,75 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { AdminHeader } from "@/components/admin-header";
+import { getCurrentAdmin } from "@/lib/admin-session";
+import { listAdminCalls } from "@/modules/content/call-service";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Calls & Setups | MEMELAND Admin",
+  robots: { index: false, follow: false },
+};
+
+const statusLabel: Record<string, string> = {
+  DRAFT: "Draft",
+  IN_REVIEW: "In review",
+  APPROVED: "Approved",
+  PUBLISHED: "Issued",
+  ARCHIVED: "Archived",
+};
+
+export default async function AdminCallsPage() {
+  const adminUser = await getCurrentAdmin();
+  if (!adminUser) redirect("/admin/login");
+  const result = await listAdminCalls({ page: 1, pageSize: 50 });
+
+  return (
+    <main className="min-h-screen">
+      <AdminHeader displayName={adminUser.displayName} role={adminUser.role} />
+      <section className="container py-14">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <p className="eyebrow mb-3">SETUP MANAGEMENT</p>
+            <h1 className="section-title">Calls & Setups</h1>
+            <p className="muted mt-3 text-sm">Each setup is a separate, timestamped trading record linked to a token opportunity.</p>
+          </div>
+          <Link href="/admin/calls/new" className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713]">NEW CALL / SETUP</Link>
+        </div>
+        {result.items.length === 0 ? (
+          <div className="panel p-8 md:p-12">
+            <p className="eyebrow">NO CALLS YET</p>
+            <h2 className="mt-5 text-2xl">Create the first setup from a verified token opportunity.</h2>
+            <p className="muted mt-3 max-w-2xl text-sm leading-7">A call has its own entry plan, target levels, invalidation, horizon and audience. Publishing is gated by independent OWNER review.</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/admin/calls/new" className="button-primary">CREATE CALL DRAFT ↗</Link>
+              <Link href="/admin/projects" className="button-secondary">MANAGE OPPORTUNITIES</Link>
+            </div>
+          </div>
+        ) : (
+          <div className="overflow-hidden rounded-2xl border border-[var(--line)]">
+            <div className="hidden grid-cols-[minmax(0,1.8fr)_100px_130px_120px_100px] gap-4 border-b border-[var(--line)] bg-[#101720] px-6 py-4 text-[10px] tracking-wider text-[var(--muted)] md:grid">
+              <span>CALL / OPPORTUNITY</span><span>SETUP</span><span>STATUS</span><span>VISIBILITY</span><span>UPDATED</span>
+            </div>
+            <div className="divide-y divide-[var(--line)]">
+              {result.items.map((call) => (
+                <Link key={call.id} href={`/admin/calls/${call.id}`} className="grid gap-3 px-5 py-5 transition-colors hover:bg-white/[.025] md:grid-cols-[minmax(0,1.8fr)_100px_130px_120px_100px] md:items-center md:gap-4 md:px-6">
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold">{call.title}</p>
+                    <p className="muted mt-1 truncate text-xs">{call.opportunity.symbol ?? call.opportunity.name} · {call.opportunity.chainId ?? "Chain pending"} · {call.deliveryType.replaceAll("_", " ")}</p>
+                  </div>
+                  <span className="text-xs">#{call.setupNumber} · {call.horizon.replaceAll("_", " ")}</span>
+                  <span className="w-fit rounded-full border border-[var(--line)] px-3 py-1 text-[10px]">{statusLabel[call.status] ?? call.status}</span>
+                  <span className="muted text-xs">{call.visibility === "ALPHA_PLUS" ? "Alpha Plus" : "Public"}</span>
+                  <time className="muted text-xs" dateTime={call.updatedAt}>{new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(call.updatedAt))}</time>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+        {result.hasMore ? <p className="muted mt-4 text-xs">Showing the first 50 calls. Pagination is available through the API.</p> : null}
+        <div className="mt-10"><Link href="/admin/projects" className="text-xs text-[var(--accent)]">← OPPORTUNITIES</Link></div>
+      </section>
+    </main>
+  );
+}
