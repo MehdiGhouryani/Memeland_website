@@ -200,7 +200,7 @@ test("public positioning reflects MEMELAND's DEX opportunity model without inven
   assert.match(layout, /DEX opportunity intelligence/);
   assert.doesNotMatch(layout, /Independent Digital Asset Research/);
   assert.match(header, /href: "\/calls"/);
-  assert.match(calls, /indexable: false/);
+  assert.match(calls, /indexable: calls\.items\.length > 0/);
   assert.match(calls, /No public calls are published here yet/);
-  assert.match(calls, /does not display private Alpha Plus calls/);
+  assert.match(calls, /Private Alpha Plus calls are never included in this public archive/);
 });
