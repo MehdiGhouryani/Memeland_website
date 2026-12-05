@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/page-frame";
+import { ResearchSectionNav } from "@/components/research-section-nav";
 import { createPageMetadata } from "@/lib/metadata";
 import { getPublishedProjectSummaries } from "@/modules/content/public-dal";
 import { publicOpportunityListQuerySchema } from "@/modules/content/project-contracts";
@@ -77,6 +78,7 @@ export default async function ProjectsPage({ searchParams }: PageProps) {
       title="Explore the story behind the opportunity."
       description="A research-led directory for selected tokens, protocols and emerging narratives. Review the thesis, catalysts, uncertainties and risks before forming a view. Coverage is not an endorsement."
     >
+      <ResearchSectionNav active="opportunities" />
       <div className="opportunity-tools">
         <details className="opportunity-filter" open={hasFilters}>
           <summary>

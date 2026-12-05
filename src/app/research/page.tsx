@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/page-frame";
+import { ResearchSectionNav } from "@/components/research-section-nav";
 import { createPageMetadata } from "@/lib/metadata";
 import { getPublishedArticleSummaries } from "@/modules/content/public-dal";
 
@@ -20,8 +21,8 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   const pageNumber = requestedPage(params.page);
   const page = await getPublishedArticleSummaries({ locale: "en", page: pageNumber, pageSize: 1 });
   return createPageMetadata({
-    title: "Research & Insights",
-    description: "MEMELAND explainers, DEX market perspectives, narrative analysis and educational research.",
+    title: "Research",
+    description: "MEMELAND articles, explainers, DEX market perspectives and educational research.",
     path: "/research",
     indexable: pageNumber === 1 && page.items.length > 0,
   });
@@ -34,16 +35,18 @@ export default async function ResearchPage({ searchParams }: PageProps) {
 
   return (
     <PageFrame
-      eyebrow="RESEARCH & INSIGHTS"
-      title="Research without the noise."
-      description="Long-form perspectives, market notes, and educational research. Every published piece identifies its date, scope, sources, and material limitations."
+      eyebrow="RESEARCH"
+      title="Articles and market perspectives."
+      description="Long-form research, market notes and explainers. Each published piece identifies its date, scope, sources and material limitations."
     >
+      <ResearchSectionNav active="articles" />
+
       {page.items.length === 0 && pageNumber === 1 ? (
         <div className="panel p-8 md:p-12">
-          <p className="eyebrow">PUBLICATION LIBRARY</p>
+          <p className="eyebrow">ARTICLES</p>
           <h2 className="mt-5 text-2xl">No research has been published yet.</h2>
           <p className="muted mt-3 max-w-xl text-sm leading-7">
-            Articles will appear here only after independent review and editorial publication.
+            Articles will appear here after editorial review and publication.
           </p>
         </div>
       ) : page.items.length === 0 ? (
@@ -53,38 +56,34 @@ export default async function ResearchPage({ searchParams }: PageProps) {
         </div>
       ) : (
         <>
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="research-card-grid">
             {page.items.map((article) => (
-              <article key={`${article.locale}-${article.slug}`} className="panel flex h-full flex-col p-7 md:p-8">
-                <div className="flex flex-wrap items-center gap-3 text-[10px] tracking-wider text-[var(--muted)]">
-                  {article.category ? <span className="text-[var(--accent)]">{article.category.label}</span> : null}
+              <article key={article.locale + "-" + article.slug} className="research-card">
+                <div className="research-card__meta">
+                  {article.category ? <span className="research-card__category">{article.category.label}</span> : null}
                   <time dateTime={article.publishedAt}>
-                    {new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(article.publishedAt))}
+                    {new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(article.publishedAt))}
                   </time>
-                  {article.featured ? <span className="rounded-full border border-[var(--line)] px-2 py-1">FEATURED</span> : null}
+                  {article.featured ? <span className="research-card__featured">Featured</span> : null}
                 </div>
-                <h2 className="mt-6 text-2xl leading-tight">
-                  <Link href={`/research/${article.slug}`} className="transition-colors hover:text-[var(--accent)]">
-                    {article.title}
-                  </Link>
+                <h2 className="research-card__title">
+                  <Link href={"/research/" + article.slug}>{article.title}</Link>
                 </h2>
-                <p className="muted mt-4 flex-1 text-sm leading-7">{article.excerpt}</p>
-                <div className="mt-8 flex items-center justify-between border-t border-[var(--line)] pt-5">
-                  <span className="text-[10px] text-[var(--muted)]">{article.sources.length} cited sources</span>
-                  <Link href={`/research/${article.slug}`} className="text-xs font-semibold text-[var(--accent)]">
-                    READ RESEARCH ↗
-                  </Link>
+                <p className="research-card__excerpt">{article.excerpt}</p>
+                <div className="research-card__footer">
+                  <span>{article.sources.length} cited sources</span>
+                  <Link href={"/research/" + article.slug}>Read article <span aria-hidden="true">↗</span></Link>
                 </div>
               </article>
             ))}
           </div>
-          <nav aria-label="Research pagination" className="mt-10 flex items-center justify-between border-t border-[var(--line)] pt-6">
+          <nav aria-label="Research pagination" className="research-pagination">
             {pageNumber > 1 ? (
-              <Link href={pageNumber === 2 ? "/research" : `/research?page=${pageNumber - 1}`} className="text-xs text-[var(--accent)]">← NEWER ARTICLES</Link>
+              <Link href={pageNumber === 2 ? "/research" : "/research?page=" + (pageNumber - 1)}>← Newer articles</Link>
             ) : <span />}
-            <span className="muted text-xs">Page {pageNumber}</span>
+            <span>Page {pageNumber}</span>
             {page.hasMore ? (
-              <Link href={`/research?page=${pageNumber + 1}`} className="text-xs text-[var(--accent)]">OLDER ARTICLES →</Link>
+              <Link href={"/research?page=" + (pageNumber + 1)}>Older articles →</Link>
             ) : <span />}
           </nav>
         </>
