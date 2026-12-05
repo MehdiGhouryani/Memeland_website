@@ -1,0 +1,229 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile, writeFile, unlink } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { randomUUID } from "node:crypto";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import ts from "typescript";
+
+const root = process.cwd();
+const tempRoot = dirname(fileURLToPath(import.meta.url));
+
+async function transpileTo(source, targetPath) {
+  const js = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  await writeFile(targetPath, js, { flag: "wx" });
+}
+
+async function loadCallContracts() {
+  const tempBase = join(tempRoot, `.call-base-${randomUUID()}.mjs`);
+  const tempPerformance = join(tempRoot, `.call-performance-${randomUUID()}.mjs`);
+  const tempContracts = join(tempRoot, `.call-contracts-${randomUUID()}.mjs`);
+
+  const base = (await readFile(join(root, "src/modules/content/contracts.ts"), "utf8"))
+    .replace(
+      'import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@/lib/i18n/locales";',
+      'const SUPPORTED_LOCALES = ["en", "fa"] as const; const DEFAULT_LOCALE = "en" as const;',
+    );
+  await transpileTo(base, tempBase);
+  await transpileTo(await readFile(join(root, "src/modules/content/performance-contracts.ts"), "utf8"), tempPerformance);
+
+  const callSource = (await readFile(join(root, "src/modules/content/call-contracts.ts"), "utf8"))
+    .replace('from "./contracts";', `from "${pathToFileURL(tempBase).href}";`)
+    .replace('from "./performance-contracts";', `from "${pathToFileURL(tempPerformance).href}";`);
+  await transpileTo(callSource, tempContracts);
+  const contracts = await import(pathToFileURL(tempContracts).href);
+
+  return {
+    contracts,
+    cleanup: async () => Promise.all([
+      unlink(tempBase).catch(() => undefined),
+      unlink(tempPerformance).catch(() => undefined),
+      unlink(tempContracts).catch(() => undefined),
+    ]),
+  };
+}
+
+function validCall() {
+  return {
+    projectId: "opportunity_token_001",
+    setupNumber: "2",
+    slug: "meme-setup-2",
+    deliveryType: "COMMUNITY_CALL",
+    horizon: "SHORT_TERM",
+    visibility: "PUBLIC",
+    title: "MEME setup two with a defined entry plan",
+    thesis: "This setup explains the observed narrative, market structure, entry logic, target levels, key invalidation and material risks before publication.",
+    entryMin: "1.0000000000000000001",
+    entryMax: "1.0000000000000000002",
+    targetLevels: [
+      { label: "TP1", price: "1.0000000000000000003" },
+      { label: "TP2", price: "1.0000000000000000004" },
+    ],
+    invalidationPrice: "0.9999999999999999999",
+    riskLevel: "HIGH",
+    sourceReferenceIds: [],
+  };
+}
+
+test("Call setup contract preserves exact decimal strings and independent setup axes", async () => {
+  const { contracts, cleanup } = await loadCallContracts();
+  try {
+    const parsed = contracts.callDraftCreateSchema.parse(validCall());
+    assert.equal(parsed.setupNumber, 2);
+    assert.equal(parsed.deliveryType, "COMMUNITY_CALL");
+    assert.equal(parsed.horizon, "SHORT_TERM");
+    assert.equal(parsed.visibility, "PUBLIC");
+    assert.equal(parsed.entryMin, "1.0000000000000000001");
+    assert.equal(parsed.targetLevels[1].price, "1.0000000000000000004");
+    assert.deepEqual(parsed.sourceReferenceIds, []);
+  } finally {
+    await cleanup();
+  }
+});
+
+test("Call decimal comparisons remain exact beyond JavaScript floating-point precision", async () => {
+  const { contracts, cleanup } = await loadCallContracts();
+  try {
+    const valid = validCall();
+    assert.equal(contracts.callDraftCreateSchema.safeParse(valid).success, true);
+    assert.equal(
+      contracts.callDraftCreateSchema.safeParse({
+        ...valid,
+        entryMax: "1.0000000000000000000",
+      }).success,
+      false,
+    );
+    assert.equal(
+      contracts.callDraftCreateSchema.safeParse({
+        ...valid,
+        entryMin: "1.0000000000000000002",
+        entryMax: "1.0000000000000000001",
+      }).success,
+      false,
+    );
+    assert.equal(
+      contracts.callDraftCreateSchema.safeParse({
+        ...valid,
+        targetLevels: [
+          { label: "TP1", price: "1.1" },
+          { label: "TP2", price: "1.1" },
+        ],
+      }).success,
+      false,
+    );
+  } finally {
+    await cleanup();
+  }
+});
+
+test("Call contracts reject malformed price strings, weak thesis and lifecycle or ownership injection", async () => {
+  const { contracts, cleanup } = await loadCallContracts();
+  try {
+    const valid = validCall();
+    for (const invalid of [
+      { ...valid, entryMin: "1e-8" },
+      { ...valid, entryMin: "01.2" },
+      { ...valid, entryMin: "-0" },
+      { ...valid, entryMin: "0" },
+      { ...valid, entryMin: " 1.2 " },
+      { ...valid, entryMax: "-1" },
+      { ...valid, invalidationPrice: "Infinity" },
+      { ...valid, thesis: "too short" },
+      { ...valid, status: "PUBLISHED" },
+      { ...valid, authorId: "attacker" },
+      { ...valid, reviewerId: "attacker" },
+      { ...valid, publisherId: "attacker" },
+      { ...valid, targetLevels: [] },
+      { ...valid, sourceReferenceIds: ["same", "same"] },
+    ]) {
+      assert.equal(contracts.callDraftCreateSchema.safeParse(invalid).success, false);
+    }
+    assert.equal(contracts.callDraftUpdateSchema.safeParse({}).success, false);
+    assert.equal(contracts.callDraftUpdateSchema.safeParse({ visibility: "ALPHA_PLUS" }).success, true);
+    assert.equal(contracts.callDraftUpdateSchema.safeParse({ publisherId: "attacker" }).success, false);
+  } finally {
+    await cleanup();
+  }
+});
+
+test("Call event contract accepts V1 Rich Text and rejects executable content", async () => {
+  const { contracts, cleanup } = await loadCallContracts();
+  try {
+    const valid = {
+      eventType: "COMMENTARY",
+      body: {
+        schemaVersion: 1,
+        blocks: [{ type: "paragraph", content: [{ type: "text", text: "Liquidity conditions changed." }] }],
+      },
+    };
+    assert.equal(contracts.callEventCreateSchema.safeParse(valid).success, true);
+    assert.equal(contracts.callEventCreateSchema.safeParse({
+      ...valid,
+      eventType: "UNKNOWN_EVENT",
+    }).success, false);
+    assert.equal(contracts.callEventCreateSchema.safeParse({
+      ...valid,
+      body: { schemaVersion: 1, blocks: [{ type: "html", html: "<script>" }] },
+    }).success, false);
+  } finally {
+    await cleanup();
+  }
+});
+
+test("Call service enforces private ownership, independent review, public token parent and immutable issues", async () => {
+  const service = await readFile(join(root, "src/modules/content/call-service.ts"), "utf8");
+  for (const name of [
+    "createCallDraft", "updateCallDraft", "submitCallForReview", "requestCallChanges",
+    "approveCall", "publishCall", "archiveCall", "appendCallEvent",
+  ]) assert.ok(service.includes("export async function " + name), name);
+
+  assert.ok(service.includes('requireAdminPermission("calls", "create")'));
+  assert.ok(service.includes('requireAdminPermission("calls", "approve")'));
+  assert.ok(service.includes("assertCallAuthorAccess(actor, current.authorId)"));
+  assert.ok(service.includes("Authors cannot approve their own calls."));
+  assert.ok(service.includes("The author and reviewer cannot publish this call."));
+  assert.ok(service.includes("Only an OWNER can assign Alpha Plus visibility."));
+  assert.ok(service.includes("A trading call can only be attached to an independently published opportunity profile."));
+  assert.ok(service.includes("Issued terms are immutable."));
+  assert.ok(service.includes("tx.opportunityCallEvent.create"));
+  assert.ok(service.includes("tx.auditEvent.create"));
+});
+
+test("public Call DAL and sitemap fail closed for drafts and Alpha Plus calls", async () => {
+  const dal = await readFile(join(root, "src/modules/content/public-call-dal.ts"), "utf8");
+  const sitemap = await readFile(join(root, "src/app/sitemap.ts"), "utf8");
+  const page = await readFile(join(root, "src/app/calls/page.tsx"), "utf8");
+  const detail = await readFile(join(root, "src/app/calls/[slug]/page.tsx"), "utf8");
+
+  assert.equal((dal.match(/status: "PUBLISHED"/g) ?? []).length, 2);
+  assert.equal((dal.match(/visibility: "PUBLIC"/g) ?? []).length, 2);
+  assert.ok(dal.includes('project: { is: { status: { not: "ARCHIVED" }, opportunityType: "TOKEN" } }'));
+  assert.ok(dal.includes("richTextDocumentSchema.safeParse(event.body)"));
+  assert.ok(sitemap.includes("getPublishedCallSummaries"));
+  assert.ok(sitemap.includes('new URL(`/calls/${call.slug}`, env.APP_URL)'));
+  assert.ok(page.includes("indexable: calls.items.length > 0"));
+  assert.ok(detail.includes("getPublishedCallDetail"));
+  assert.ok(detail.includes("notFound()"));
+  assert.ok(detail.includes("APPEND-ONLY LIVE ACTIVITY"));
+});
+
+test("all Call administration API routes use the common authenticated error boundary", async () => {
+  const routes = [
+    "src/app/api/admin/calls/route.ts",
+    "src/app/api/admin/calls/[callId]/route.ts",
+    "src/app/api/admin/calls/[callId]/submit/route.ts",
+    "src/app/api/admin/calls/[callId]/request-changes/route.ts",
+    "src/app/api/admin/calls/[callId]/approve/route.ts",
+    "src/app/api/admin/calls/[callId]/publish/route.ts",
+    "src/app/api/admin/calls/[callId]/archive/route.ts",
+    "src/app/api/admin/calls/[callId]/events/route.ts",
+  ];
+  for (const routePath of routes) {
+    const source = await readFile(join(root, routePath), "utf8");
+    assert.ok(source.includes("runAdminApi"), routePath);
+  }
+  const boundary = await readFile(join(root, "src/lib/admin-api.ts"), "utf8");
+  assert.ok(boundary.includes("CallWorkflowError"));
+});
