@@ -102,7 +102,7 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [x] Preserve the current M mark, dark/mint palette and MEMELAND editorial voice.
 
 ### Phase 3 — Central Updates feed
-**Status: IMPLEMENTED — update-specific citations and evidence gate included; CI and final manual QA pending**
+**Status: IMPLEMENTED — source-reference migration, author/reviewer workflow, public citations and source-required gate; CI #391 passed; manual editorial QA pending**
 
 - [x] Add a public, published-only `getPublishedProjectUpdateSummaries` DAL query using the existing ProjectUpdate workflow.
 - [x] Validate pagination/locale using the existing public content query contract.
@@ -134,7 +134,7 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [ ] Approve performance methodology before making any performance claims or reactivating Performance navigation.
 
 ### Phase 6 — QA and release readiness
-**Status: IN PROGRESS — automated suite passed on the current IA; manual visual QA and release checks remain**
+**Status: IN PROGRESS — CI #391 passed for the evidence workflow; manual visual QA and editorial QA remain**
 
 - [ ] Verify desktop, tablet and narrow mobile layouts.
 - [ ] Verify keyboard navigation, focus, reduced motion and semantic landmarks.
