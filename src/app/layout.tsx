@@ -5,12 +5,12 @@ import "./globals.css";
 
 const siteUrl = new URL("/", env.APP_URL).toString();
 const siteDescription =
-  "Independent digital-asset research, market intelligence, and transparent analysis. Evidence-led perspectives with explicit risks and limitations.";
+  "DEX opportunity intelligence for a fast-moving market. MEMELAND explores emerging tokens and narratives, trading setups and research with context and clear risk awareness.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.APP_URL),
   title: {
-    default: "MEMELAND — Independent Digital Asset Research",
+    default: "MEMELAND — DEX Opportunity Intelligence & Trading Community",
     template: "%s | MEMELAND",
   },
   description: siteDescription,
