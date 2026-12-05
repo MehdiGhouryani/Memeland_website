@@ -21,7 +21,7 @@ test("dictionaries include Persian and English Calls labels", async () => {
 });
 
 test("trusted proxy resolves default Persian and prefixed English without changing admin routes", async () => {
-  const proxy = await source("proxy.ts");
+  const proxy = await source("src/proxy.ts");
   assert.match(proxy, /NextResponse\.rewrite/);
   assert.match(proxy, /NextResponse\.redirect/);
   assert.match(proxy, /LOCALE_HEADER_NAME/);

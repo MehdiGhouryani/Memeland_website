@@ -3,7 +3,7 @@ import {
   DEFAULT_LOCALE,
   LOCALE_HEADER_NAME,
   stripLocalePrefix,
-} from "./src/lib/i18n/locales";
+} from "./lib/i18n/locales";
 
 export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;

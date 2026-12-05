@@ -106,7 +106,7 @@ Adapt the principles; keep MEMELAND's own identity. Do not copy layouts, text, a
 ### Internationalization and localization contract
 
 - Persian (`fa`) is the default public locale and uses unprefixed canonical routes. English (`en`) uses the stable `/en` prefix.
-- The root Next.js 16 `proxy.ts` assigns a trusted locale request header, rewrites `/en/*` to existing App Router pages and redirects legacy `/fa/*` aliases to their unprefixed Persian canonical route. Admin routes stay English/LTR.
+- The Next.js 16 `src/proxy.ts` (placed beside `src/app`) assigns a trusted locale request header, rewrites `/en/*` to existing App Router pages and redirects legacy `/fa/*` aliases to their unprefixed Persian canonical route. Admin routes stay English/LTR.
 - Preserve the current path when switching language. Keep locale identifiers centralized; unknown locale prefixes fall back to the Persian default.
 - Keep user-facing UI strings out of page/component logic. Use typed, namespaced translation dictionaries with a clear missing-key policy; do not scatter inline translations or duplicate page implementations per language.
 - Set document `lang` and `dir` from the active locale. Persian uses semantic RTL; English uses LTR. Never simulate direction by reversing DOM order.
