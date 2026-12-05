@@ -33,6 +33,10 @@ export const publicOpportunityListQuerySchema = publicContentListQuerySchema.ext
   symbol: opportunitySymbolFilterSchema.optional(),
 }).strict();
 
+export const publicProjectUpdateListQuerySchema = publicContentListQuerySchema.extend({
+  search: z.string().trim().min(2).max(80).optional(),
+}).strict();
+
 const opportunitySymbolSchema = z.string().trim().min(1).max(24)
   .regex(/^[A-Z0-9][A-Z0-9._-]*$/, "Use an uppercase ticker without spaces.");
 const opportunityChainIdSchema = z.string().trim().min(2).max(64)
