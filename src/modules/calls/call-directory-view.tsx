@@ -58,18 +58,24 @@ function PublicCallCard({ call }: { call: PublicCallSummary }) {
   );
 }
 
-function PublicCalls({ calls }: { calls: PublicCallSummary[] }) {
+function PublicCalls({ calls, filtered }: { calls: PublicCallSummary[]; filtered: boolean }) {
   if (calls.length === 0) {
     return (
       <div className="call-empty panel">
         <p className="eyebrow">PUBLIC CALLS</p>
-        <h2>No public calls are published yet.</h2>
+        <h2>{filtered ? "No public Calls match these filters." : "No public calls are published yet."}</h2>
         <p className="muted">
-          Published and independently reviewed setups will appear here when available.
+          {filtered
+            ? "Try a different symbol, time horizon or risk level."
+            : "Published and independently reviewed setups will appear here when available."}
         </p>
-        <Link href="/projects" className="button-secondary">
-          Explore opportunities <span aria-hidden="true">↗</span>
-        </Link>
+        {filtered ? (
+          <Link href="/calls" className="button-secondary">Clear filters</Link>
+        ) : (
+          <Link href="/projects" className="button-secondary">
+            Explore opportunities <span aria-hidden="true">↗</span>
+          </Link>
+        )}
       </div>
     );
   }
@@ -90,7 +96,7 @@ function PublicCalls({ calls }: { calls: PublicCallSummary[] }) {
   );
 }
 
-export function CallDirectoryView({ calls }: { calls: PublicCallSummary[] }) {
+export function CallDirectoryView({ calls, filtered = false }: { calls: PublicCallSummary[]; filtered?: boolean }) {
   const [audience, setAudience] = useState<Audience>("public");
 
   return (
@@ -120,7 +126,7 @@ export function CallDirectoryView({ calls }: { calls: PublicCallSummary[] }) {
       </div>
 
       <div id="public-calls-panel" aria-label="Public Calls" hidden={audience !== "public"}>
-        <PublicCalls calls={calls} />
+        <PublicCalls calls={calls} filtered={filtered} />
       </div>
 
       <section

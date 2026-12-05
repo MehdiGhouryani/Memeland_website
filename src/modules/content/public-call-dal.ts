@@ -94,12 +94,17 @@ function toPublicCallSources(relations: Array<{
 const loadPublishedCallSummaries = cache(async (
   page: number,
   pageSize: number,
+  symbol: string | null,
+  horizon: "SHORT_TERM" | "MID_TERM" | null,
+  riskLevel: "LOW" | "MEDIUM" | "HIGH" | "EXTREME" | null,
 ): Promise<PublicCallPage> => {
   const prisma = await prepareDatabase();
   const rows = await prisma.opportunityCall.findMany({
     where: {
       status: "PUBLISHED",
       visibility: "PUBLIC",
+      ...(horizon ? { horizon } : {}),
+      ...(riskLevel ? { riskLevel } : {}),
       quoteSymbol: { not: "UNSPECIFIED" },
       invalidationRule: { not: "REVIEW REQUIRED: document the condition that invalidates this setup." },
       publishedAt: { not: null },
@@ -108,6 +113,7 @@ const loadPublishedCallSummaries = cache(async (
         is: {
           status: { not: "ARCHIVED" },
           opportunityType: "TOKEN",
+          ...(symbol ? { symbol } : {}),
           translations: {
             some: { locale: "en", status: "PUBLISHED", publishedAt: { not: null } },
           },
@@ -186,7 +192,13 @@ const loadPublishedCallSummaries = cache(async (
 
 export async function getPublishedCallSummaries(input: unknown = {}): Promise<PublicCallPage> {
   const query = publicCallListQuerySchema.parse(input);
-  return loadPublishedCallSummaries(query.page, query.pageSize);
+  return loadPublishedCallSummaries(
+    query.page,
+    query.pageSize,
+    query.symbol ?? null,
+    query.horizon ?? null,
+    query.riskLevel ?? null,
+  );
 }
 
 const loadPublishedCallsForOpportunity = cache(async (

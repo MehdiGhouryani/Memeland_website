@@ -67,3 +67,23 @@ test("Call audience tabs are backed only by the public Call DAL", async () => {
   assert.ok(!view.includes("targetLevels"));
   assert.ok(!view.includes("privateCall"));
 });
+
+
+
+test("Call filters are validated and applied by the public server-side DAL", async () => {
+  const contracts = await readFile(join(root, "src/modules/content/call-contracts.ts"), "utf8");
+  const dal = await readFile(join(root, "src/modules/content/public-call-dal.ts"), "utf8");
+  const page = await readFile(join(root, "src/app/calls/page.tsx"), "utf8");
+
+  assert.ok(contracts.includes("symbol: z.string()"));
+  assert.ok(contracts.includes("horizon: callHorizonSchema.optional()"));
+  assert.ok(contracts.includes("riskLevel: callRiskLevelSchema.optional()"));
+  assert.ok(dal.includes("...(horizon ? { horizon } : {})"));
+  assert.ok(dal.includes("...(riskLevel ? { riskLevel } : {})"));
+  assert.ok(dal.includes("...(symbol ? { symbol } : {})"));
+  assert.ok(page.includes('name="symbol"'));
+  assert.ok(page.includes('name="horizon"'));
+  assert.ok(page.includes('name="riskLevel"'));
+  assert.ok(page.includes('action="/calls" method="get"'));
+  assert.ok(page.includes("calls.hasMore"));
+});

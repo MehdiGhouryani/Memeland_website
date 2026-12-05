@@ -258,3 +258,32 @@ test("all Call administration API routes use the common authenticated error boun
   const boundary = await readFile(join(root, "src/lib/admin-api.ts"), "utf8");
   assert.ok(boundary.includes("CallWorkflowError"));
 });
+
+
+test("public Call list filters validate supported fields and normalize ticker symbols", async () => {
+  const { contracts, cleanup } = await loadCallContracts();
+  try {
+    const parsed = contracts.publicCallListQuerySchema.parse({
+      page: "2",
+      symbol: "eth",
+      horizon: "SHORT_TERM",
+      riskLevel: "HIGH",
+    });
+    assert.equal(parsed.page, 2);
+    assert.equal(parsed.symbol, "ETH");
+    assert.equal(parsed.horizon, "SHORT_TERM");
+    assert.equal(parsed.riskLevel, "HIGH");
+
+    for (const invalid of [
+      { symbol: "ETH/USDT" },
+      { symbol: "eth usdt" },
+      { horizon: "INTRADAY" },
+      { riskLevel: "UNKNOWN" },
+      { unknown: "field" },
+    ]) {
+      assert.equal(contracts.publicCallListQuerySchema.safeParse(invalid).success, false);
+    }
+  } finally {
+    await cleanup();
+  }
+});

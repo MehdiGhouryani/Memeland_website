@@ -138,6 +138,12 @@ export const adminCallListQuerySchema = z.object({
 export const publicCallListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).max(10_000).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
+  symbol: z.string().trim().min(1).max(24)
+    .regex(/^[A-Za-z0-9][A-Za-z0-9._-]*$/, "Use a ticker symbol without spaces or separators.")
+    .transform((value) => value.toUpperCase())
+    .optional(),
+  horizon: callHorizonSchema.optional(),
+  riskLevel: callRiskLevelSchema.optional(),
 }).strict();
 
 export const publicCallsForOpportunityQuerySchema = z.object({
