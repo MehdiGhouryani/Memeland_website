@@ -500,8 +500,10 @@ export async function updateCallDraft(callId: string, input: unknown) {
         thesis: merged.thesis,
         entryMin: merged.entryMin,
         entryMax: merged.entryMax ?? null,
+        quoteSymbol: merged.quoteSymbol,
         targetLevels: merged.targetLevels as Prisma.InputJsonValue,
         invalidationPrice: merged.invalidationPrice ?? null,
+        invalidationRule: merged.invalidationRule,
         riskLevel: merged.riskLevel,
       },
     });
