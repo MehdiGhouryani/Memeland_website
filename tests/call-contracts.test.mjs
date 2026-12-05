@@ -213,7 +213,8 @@ test("public Call DAL and sitemap fail closed for drafts and Alpha Plus calls", 
   assert.ok((dal.match(/translations:\s*\{\s*some:/g) ?? []).length >= 3);
   assert.ok(dal.includes("richTextDocumentSchema.safeParse(event.body)"));
   assert.ok(sitemap.includes("getPublishedCallSummaries"));
-  assert.ok(sitemap.includes('new URL(`/calls/${call.slug}`, env.APP_URL)'));
+  assert.ok(sitemap.includes('localizePathname("/calls/" + call.slug, "en")'));
+  assert.ok(sitemap.includes("SUPPORTED_LOCALES"));
   assert.ok(page.includes("indexable: !hasFilters && query.page === 1 && calls.items.length > 0"));
   assert.ok(detail.includes("getPublishedCallDetail"));
   assert.ok(detail.includes("notFound()"));

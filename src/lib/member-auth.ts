@@ -53,7 +53,8 @@ export const memberAuth = betterAuth({
 
         // Unknown, disabled or banned addresses receive the same successful request response.
         if (!user || !user.isActive || activeBan) return;
-        void sendMemberSignInCode(email.trim().toLowerCase(), otp).catch(() => {
+        await sendMemberSignInCode(email.trim().toLowerCase(), otp).catch(() => {
+          // Keep the response generic for unknown, disabled and temporarily undeliverable addresses.
           console.error("MEMELAND member OTP delivery failed.");
         });
       },

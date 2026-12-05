@@ -43,3 +43,97 @@ test("language switcher and Calls list use locale-aware paths and labels", async
   assert.match(view, /memberState/);
   assert.match(header, /localizePathname\("\/member\/login", locale\)/);
 });
+
+ 
+test("Research, Opportunities and Updates UI is bilingual and locale-aware", async () => {
+  const routes = [
+    "src/app/research/page.tsx",
+    "src/app/research/[slug]/page.tsx",
+    "src/app/projects/page.tsx",
+    "src/app/projects/[slug]/page.tsx",
+    "src/app/updates/page.tsx",
+  ];
+  for (const route of routes) {
+    const page = await source(route);
+    assert.match(page, /getRequestLocale/);
+    assert.match(page, /getMessages/);
+    assert.match(page, /localizePathname/);
+  }
+  const messages = await source("src/lib/i18n/messages.ts");
+  for (const key of ["research:", "opportunities:", "updates:", "articleDetail:", "projectDetail:"]) {
+    assert.ok(messages.includes(key), "missing translation section " + key);
+  }
+  for (const phrase of [
+    "No research has been published yet.",
+    "هنوز مطلب پژوهشی منتشر نشده است.",
+    "Filter opportunities",
+    "فیلتر فرصت‌ها",
+    "Find updates by project or token",
+    "جست‌وجو در به‌روزرسانی‌ها",
+    "Sources and further reading",
+    "منابع و مطالعهٔ بیشتر",
+  ]) assert.ok(messages.includes(phrase), "missing localized content " + phrase);
+});
+
+test("published CMS content is explicitly marked with its source locale", async () => {
+  const dal = await source("src/modules/content/public-dal.ts");
+  assert.match(dal, /page\.items\.length === 0 && query\.locale !== "en"/);
+  assert.match(dal, /if \(!article && query\.locale !== "en"\)/);
+  assert.match(dal, /if \(!project && query\.locale !== "en"\)/);
+  assert.match(dal, /locale: translation\.locale as SupportedLocale/);
+  const projects = await source("src/app/projects/page.tsx");
+  const updates = await source("src/app/updates/page.tsx");
+  assert.match(projects, /lang=\{project\.locale\}/);
+  assert.match(updates, /lang=\{update\.locale\}/);
+  assert.match(updates, /dir=\{update\.locale === "fa" \? "rtl" : "ltr"\}/);
+});
+
+test("localized headings, shared sub-navigation and sitemap use explicit locale routing", async () => {
+  const frame = await source("src/components/page-frame.tsx");
+  const nav = await source("src/components/research-section-nav.tsx");
+  const sitemap = await source("src/app/sitemap.ts");
+  assert.match(frame, /<h1[^>]*dir="auto"/);
+  assert.match(frame, /<p[^>]*dir="auto"/);
+  assert.match(nav, /localizePathname\(section\.path, locale\)/);
+  assert.match(sitemap, /SUPPORTED_LOCALES/);
+  assert.match(sitemap, /localizePathname/);
+});
+
+ 
+test("Opportunity type labels use the locale catalog in lists, detail pages and Updates", async () => {
+  const labels = await source("src/lib/i18n/content-labels.ts");
+  assert.match(labels, /getMessages\(locale\)\.opportunities/);
+  for (const key of ["token", "protocol", "product", "narrative", "unclassified"]) {
+    assert.ok(labels.includes("copy." + key));
+  }
+  for (const route of [
+    "src/app/projects/page.tsx",
+    "src/app/projects/[slug]/page.tsx",
+    "src/app/updates/page.tsx",
+  ]) {
+    const page = await source(route);
+    assert.match(page, /getOpportunityTypeLabel/);
+  }
+});
+
+
+test("CMS fallback language is visibly disclosed instead of presenting English as Persian", async () => {
+  const messages = await source("src/lib/i18n/messages.ts");
+  assert.ok(messages.includes("Original content is in English."));
+  assert.ok(messages.includes("متن اصلی به زبان انگلیسی منتشر شده است."));
+  for (const route of [
+    "src/app/page.tsx",
+    "src/app/research/page.tsx",
+    "src/app/research/[slug]/page.tsx",
+    "src/app/projects/page.tsx",
+    "src/app/projects/[slug]/page.tsx",
+    "src/app/updates/page.tsx",
+  ]) {
+    const page = await source(route);
+    assert.ok(page.includes("contentEnglish"), "missing content-language disclosure in " + route);
+  }
+  const sitemap = await source("src/app/sitemap.ts");
+  assert.match(sitemap, /result\.items\.filter\(\(article\) => article\.locale === locale\)/);
+  assert.match(sitemap, /result\.items\.filter\(\(project\) => project\.locale === locale\)/);
+  assert.match(sitemap, /updates\.items\.filter\(\(item\) => item\.locale === locale\)/);
+});

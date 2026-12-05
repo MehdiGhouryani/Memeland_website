@@ -57,6 +57,7 @@ export type PublicContentPage<T> = {
 
 export type PublicProjectUpdate = {
   id: string;
+  locale: SupportedLocale;
   title: string;
   body: RichTextDocument;
   publishedAt: string;
@@ -282,24 +283,34 @@ export async function getPublishedArticleSummaries(
   input: unknown = {},
 ): Promise<PublicContentPage<PublicArticleSummary>> {
   const query = publicContentListQuerySchema.parse(input);
-  return loadPublishedArticleSummaries(
-    query.locale,
-    query.page,
-    query.pageSize,
-  );
+  const page = await loadPublishedArticleSummaries(query.locale, query.page, query.pageSize);
+  if (page.items.length === 0 && query.locale !== "en") {
+    return loadPublishedArticleSummaries("en", query.page, query.pageSize);
+  }
+  return page;
 }
 
 export async function getPublishedProjectSummaries(
   input: unknown = {},
 ): Promise<PublicContentPage<PublicProjectSummary>> {
   const query = publicOpportunityListQuerySchema.parse(input);
-  return loadPublishedProjectSummaries(
+  const page = await loadPublishedProjectSummaries(
     query.locale,
     query.page,
     query.pageSize,
     query.opportunityType ?? null,
     query.symbol ?? null,
   );
+  if (page.items.length === 0 && query.locale !== "en") {
+    return loadPublishedProjectSummaries(
+      "en",
+      query.page,
+      query.pageSize,
+      query.opportunityType ?? null,
+      query.symbol ?? null,
+    );
+  }
+  return page;
 }
 
 
@@ -384,13 +395,16 @@ export async function getPublishedArticleDetail(
   input: unknown,
 ): Promise<PublicArticleDetail | null> {
   const query = publicContentSlugQuerySchema.parse(input);
-  return loadPublishedArticleDetail(query.locale, query.slug);
+  const article = await loadPublishedArticleDetail(query.locale, query.slug);
+  if (!article && query.locale !== "en") return loadPublishedArticleDetail("en", query.slug);
+  return article;
 }
 
 
 const loadPublishedProjectDetail = cache(
   async (locale: SupportedLocale, slug: string): Promise<PublicProjectDetail | null> => {
     const prisma = await prepareDatabase();
+    const updateLocales: SupportedLocale[] = locale === "fa" ? ["fa", "en"] : ["en"];
     const row = await prisma.projectTranslation.findFirst({
       where: {
         locale,
@@ -438,15 +452,16 @@ const loadPublishedProjectDetail = cache(
             updates: {
               where: {
                 translations: {
-                  some: { locale, status: "PUBLISHED", publishedAt: { not: null } },
+                  some: { locale: { in: updateLocales }, status: "PUBLISHED", publishedAt: { not: null } },
                 },
               },
               orderBy: [{ createdAt: "desc" }, { id: "desc" }],
               select: {
                 translations: {
-                  where: { locale, status: "PUBLISHED", publishedAt: { not: null } },
+                  where: { locale: { in: updateLocales }, status: "PUBLISHED", publishedAt: { not: null } },
                   select: {
                     id: true,
+                    locale: true,
                     title: true,
                     body: true,
                     publishedAt: true,
@@ -488,21 +503,22 @@ const loadPublishedProjectDetail = cache(
     });
     if (!risks.success || !catalysts.success || !opportunity.success) return null;
 
-    const updates = row.project.updates.flatMap((update) =>
-      update.translations.flatMap((translation) => {
-        if (!translation.publishedAt) return [];
-        const body = richTextDocumentSchema.safeParse(translation.body);
-        if (!body.success) return [];
-        return [{
-          id: translation.id,
-          title: translation.title,
-          body: body.data,
-          publishedAt: translation.publishedAt.toISOString(),
-          author: translation.author,
-          sources: toPublicSources(translation.sources, locale),
-        }];
-      }),
-    );
+    const updates = row.project.updates.flatMap((update) => {
+      const translation = update.translations.find((item) => item.locale === locale)
+        ?? update.translations.find((item) => item.locale === "en");
+      if (!translation?.publishedAt) return [];
+      const body = richTextDocumentSchema.safeParse(translation.body);
+      if (!body.success) return [];
+      return [{
+        id: translation.id,
+        locale: translation.locale as SupportedLocale,
+        title: translation.title,
+        body: body.data,
+        publishedAt: translation.publishedAt.toISOString(),
+        author: translation.author,
+        sources: toPublicSources(translation.sources, translation.locale as SupportedLocale),
+      }];
+    });
 
     return {
       projectId: row.projectId,
@@ -528,7 +544,9 @@ export async function getPublishedProjectDetail(
   input: unknown,
 ): Promise<PublicProjectDetail | null> {
   const query = publicContentSlugQuerySchema.parse(input);
-  return loadPublishedProjectDetail(query.locale, query.slug);
+  const project = await loadPublishedProjectDetail(query.locale, query.slug);
+  if (!project && query.locale !== "en") return loadPublishedProjectDetail("en", query.slug);
+  return project;
 }
 
 
@@ -626,6 +644,7 @@ const loadPublishedProjectUpdateSummaries = cache(
 
       return [{
         id: row.id,
+        locale: locale,
         title: row.title,
         body: body.data,
         publishedAt: row.publishedAt.toISOString(),
@@ -649,10 +668,19 @@ export async function getPublishedProjectUpdateSummaries(
   input: unknown = {},
 ): Promise<PublicContentPage<PublicProjectUpdateSummary>> {
   const query = publicProjectUpdateListQuerySchema.parse(input);
-  return loadPublishedProjectUpdateSummaries(
+  const page = await loadPublishedProjectUpdateSummaries(
     query.locale,
     query.page,
     query.pageSize,
     query.search ?? null,
   );
+  if (page.items.length === 0 && query.locale !== "en") {
+    return loadPublishedProjectUpdateSummaries(
+      "en",
+      query.page,
+      query.pageSize,
+      query.search ?? null,
+    );
+  }
+  return page;
 }

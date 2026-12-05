@@ -137,10 +137,12 @@ test("robots policy allows search discovery while keeping AI training policy sep
 
 test("sitemap contains only intentionally indexable public pages", async () => {
   const sitemap = await readFile(join(root, "src", "app", "sitemap.ts"), "utf8");
-  assert.ok(sitemap.includes('const indexablePaths = ["/", "/about"]'));
-  assert.ok(sitemap.includes("new URL(path, env.APP_URL)"));
+  assert.ok(sitemap.includes('localizedEntries("/")'));
+  assert.ok(sitemap.includes('localizedEntry("/about", "en")'));
+  assert.ok(sitemap.includes("localizePathname(path, locale)"));
+  assert.ok(sitemap.includes("SUPPORTED_LOCALES"));
   assert.ok(sitemap.includes("getPublishedArticleSummaries"));
-  assert.ok(sitemap.includes('new URL(`/research/${article.slug}`, env.APP_URL)'));
+  assert.ok(sitemap.includes('localizePathname("/research/" + article.slug, locale)'));
   assert.ok(sitemap.includes("article.publishedAt"));
 });
 
@@ -156,7 +158,8 @@ test("empty public content sections are not indexed until substantive content ex
   const research = await readFile(join(root, "src", "app", "research", "page.tsx"), "utf8");
   assert.ok(research.includes("getPublishedArticleSummaries"));
   assert.ok(research.includes("indexable: pageNumber === 1 && page.items.length > 0"));
-  assert.ok(research.includes("No research has been published yet"));
+  assert.ok(research.includes("copy.noArticles"));
+  assert.equal(research.includes("No research has been published yet"), false);
   const about = await readFile(join(root, "src", "app", "about", "page.tsx"), "utf8");
   const notFound = await readFile(join(root, "src", "app", "not-found.tsx"), "utf8");
   assert.ok(!about.includes("index: false"));
@@ -214,7 +217,7 @@ test("public positioning reflects MEMELAND's DEX opportunity model without inven
   assert.ok(callsView.includes("messages.alphaPlus"));
   assert.match(messageCatalog, /alphaPlus: "Alpha Plus"/);
   assert.match(updatesPage, /getPublishedProjectUpdateSummaries/);
-  assert.match(updatesPage, /ResearchSectionNav active="updates"/);
+  assert.match(updatesPage, /ResearchSectionNav active="updates" locale=\{locale\}/);
   assert.match(researchNav, /messages\.navigation\.research/);
   assert.match(researchNav, /messages\.navigation\.opportunities/);
   assert.match(researchNav, /messages\.navigation\.updates/);
@@ -257,8 +260,17 @@ test("CI captures actual desktop and phone browser screenshots and uploads the a
   assert.ok(smoke.includes('name: "tablet"'));
   assert.ok(smoke.includes('viewport.name === "tablet"'));
   assert.ok(smoke.includes("width: 390, height: 844"));
-  assert.ok(smoke.includes('name: "home"'));
-  assert.ok(smoke.includes('name: "updates-search"'));
+  assert.ok(smoke.includes('name: "home-fa"'));
+  assert.ok(smoke.includes('name: "research-fa"'));
+  assert.ok(smoke.includes('name: "opportunities-fa"'));
+  assert.ok(smoke.includes('name: "updates-fa"'));
+  assert.ok(smoke.includes('name: "research-en"'));
+  assert.ok(smoke.includes('name: "updates-search-fa"'));
+  assert.ok(smoke.includes("documentState.lang"));
+  assert.ok(smoke.includes("documentState.direction"));
+  assert.ok(smoke.includes("horizontal overflow"));
   assert.ok(smoke.includes('name: "admin-login"'));
   assert.ok(smoke.includes('fullPage: viewport.name === "desktop"'));
+  assert.ok(smoke.includes("Members & Alpha Plus"));
+  assert.ok(smoke.includes("admin member page overflows"));
 });

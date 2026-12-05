@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile, rm } from "node:fs/promises";
 import Database from "better-sqlite3";
 import { resolve } from "node:path";
 
@@ -103,16 +103,21 @@ async function capturePublicScreenshots({ projectSlug, cookieHeader }) {
 
   const browser = await chromium.launch({ headless: true });
   const targets = [
-    { name: "home", path: "/" },
-    { name: "research", path: "/research" },
-    { name: "opportunities", path: "/projects" },
-    { name: "opportunity-detail", path: "/projects/" + projectSlug },
-    { name: "updates", path: "/updates" },
-    { name: "calls", path: "/calls" },
-    { name: "member-login", path: "/member/login" },
-    { name: "updates-search", path: "/updates?q=" + encodeURIComponent("CI Project Workflow Coverage") },
-    { name: "updates-empty-search", path: "/updates?q=" + encodeURIComponent("No Such CI Opportunity") },
-    { name: "admin-login", path: "/admin/login" },
+    { name: "home-fa", path: "/", locale: "fa" },
+    { name: "research-fa", path: "/research", locale: "fa" },
+    { name: "opportunities-fa", path: "/projects", locale: "fa" },
+    { name: "opportunity-detail-fa", path: "/projects/" + projectSlug, locale: "fa" },
+    { name: "updates-fa", path: "/updates", locale: "fa" },
+    { name: "calls-fa", path: "/calls", locale: "fa" },
+    { name: "member-login-fa", path: "/member/login", locale: "fa" },
+    { name: "updates-search-fa", path: "/updates?q=" + encodeURIComponent("CI Project Workflow Coverage"), locale: "fa" },
+    { name: "research-en", path: "/en/research", locale: "en" },
+    { name: "opportunities-en", path: "/en/projects", locale: "en" },
+    { name: "opportunity-detail-en", path: "/en/projects/" + projectSlug, locale: "en" },
+    { name: "updates-en", path: "/en/updates", locale: "en" },
+    { name: "calls-en", path: "/en/calls", locale: "en" },
+    { name: "member-login-en", path: "/en/member/login", locale: "en" },
+    { name: "admin-login", path: "/admin/login", locale: "en" },
   ];
 
   try {
@@ -129,12 +134,14 @@ async function capturePublicScreenshots({ projectSlug, cookieHeader }) {
       const page = await context.newPage();
 
       for (const target of targets) {
-        if (viewport.name === "mobile" && !["home", "opportunities", "opportunity-detail", "updates", "calls", "member-login"].includes(target.name)) {
-          continue;
-        }
-        if (viewport.name === "tablet" && !["home", "research", "opportunities", "opportunity-detail", "updates", "updates-search", "calls", "member-login"].includes(target.name)) {
-          continue;
-        }
+        const mobileTargets = [
+          "home-fa", "research-fa", "opportunities-fa", "opportunity-detail-fa",
+          "updates-fa", "calls-fa", "member-login-fa", "research-en", "opportunities-en",
+          "updates-en", "calls-en",
+        ];
+        const tabletTargets = [...mobileTargets, "opportunity-detail-en", "member-login-en"];
+        if (viewport.name === "mobile" && !mobileTargets.includes(target.name)) continue;
+        if (viewport.name === "tablet" && !tabletTargets.includes(target.name)) continue;
 
         const response = await page.goto(localOrigin + target.path, {
           waitUntil: "domcontentloaded",
@@ -143,6 +150,18 @@ async function capturePublicScreenshots({ projectSlug, cookieHeader }) {
         assert.ok(
           response?.ok(),
           `Screenshot target ${target.path} returned ${response?.status() ?? "no response"}`,
+        );
+        const documentState = await page.evaluate(() => ({
+          lang: document.documentElement.lang,
+          direction: document.documentElement.dir,
+          viewportWidth: document.documentElement.clientWidth,
+          documentWidth: document.documentElement.scrollWidth,
+        }));
+        assert.equal(documentState.lang, target.locale, `wrong document language at ${target.path}`);
+        assert.equal(documentState.direction, target.locale === "fa" ? "rtl" : "ltr", `wrong text direction at ${target.path}`);
+        assert.ok(
+          documentState.documentWidth <= documentState.viewportWidth + 2,
+          `horizontal overflow at ${target.path} / ${viewport.name}: ${documentState.documentWidth}px document in ${documentState.viewportWidth}px viewport`,
         );
         await page.evaluate(() => document.fonts.ready);
         await page.screenshot({
@@ -182,17 +201,38 @@ async function capturePublicScreenshots({ projectSlug, cookieHeader }) {
       console.warn("Admin screenshot skipped because the browser session was not accepted.");
     }
 
-    const membersResponse = await adminPage.goto(localOrigin + "/admin/members", {
-      waitUntil: "domcontentloaded",
-      timeout: 60000,
-    });
-    assert.ok(membersResponse?.ok(), "OWNER must be able to open member management");
-    await adminPage.evaluate(() => document.fonts.ready);
-    await adminPage.screenshot({
-      path: resolve(outputDirectory, "desktop-admin-members.png"),
-      fullPage: true,
-      animations: "disabled",
-    });
+    for (const viewport of [
+      { name: "desktop", width: 1440, height: 1000 },
+      { name: "tablet", width: 820, height: 1180 },
+      { name: "mobile", width: 390, height: 844 },
+    ]) {
+      await adminPage.setViewportSize({ width: viewport.width, height: viewport.height });
+      const membersResponse = await adminPage.goto(localOrigin + "/admin/members", {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      assert.ok(membersResponse?.ok(), "OWNER must be able to open member management");
+      const adminState = await adminPage.evaluate(() => ({
+        lang: document.documentElement.lang,
+        direction: document.documentElement.dir,
+        viewportWidth: document.documentElement.clientWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        title: document.querySelector("h1")?.textContent ?? "",
+      }));
+      assert.equal(adminState.lang, "en", "admin screens must remain English");
+      assert.equal(adminState.direction, "ltr", "admin screens must remain LTR");
+      assert.match(adminState.title, /Members & Alpha Plus/);
+      assert.ok(
+        adminState.documentWidth <= adminState.viewportWidth + 2,
+        `admin member page overflows at ${viewport.name}: ${adminState.documentWidth}px in ${adminState.viewportWidth}px`,
+      );
+      await adminPage.evaluate(() => document.fonts.ready);
+      await adminPage.screenshot({
+        path: resolve(outputDirectory, `${viewport.name}-admin-members.png`),
+        fullPage: viewport.name === "desktop",
+        animations: "disabled",
+      });
+    }
     await adminContext.close();
   } finally {
     await browser.close();
@@ -208,11 +248,25 @@ function openDatabase() {
 
 runAdminProvisioning(adminEmail, adminName, "OWNER", adminPassword);
 
+const memberOtpCaptureFile = resolve("artifacts/member-otp-capture.json");
+await mkdir(resolve("artifacts"), { recursive: true });
+await rm(memberOtpCaptureFile, { force: true });
+const memberOtpMockModule = resolve("scripts/mock-resend-fetch.mjs");
+const childNodeOptions = [
+  process.env.NODE_OPTIONS,
+  `--import=${memberOtpMockModule}`,
+].filter(Boolean).join(" ");
+
 const child = spawn(
   process.execPath,
   [nextCommand, "start", "--hostname", "127.0.0.1", "--port", String(port)],
   {
-    env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
+    env: {
+      ...process.env,
+      NEXT_TELEMETRY_DISABLED: "1",
+      NODE_OPTIONS: childNodeOptions,
+      MEMBER_TEST_OTP_CAPTURE_FILE: memberOtpCaptureFile,
+    },
     stdio: ["ignore", "pipe", "pipe"],
     windowsHide: true,
   },
@@ -939,7 +993,151 @@ try {
   });
   assert.notEqual(inactiveLogin.status, 200, "inactive admins must not be able to start a new session");
 
-  console.log("Admin/Auth + Article + Project workflow smoke tests passed: secure OWNER login, no public signup, role/ownership guards, independent review, reviewer change requests, immutable revisions, publication gating, published-only public pages, archive visibility, append-only audit trails, session revocation and inactive-account denial.");
+  // End-to-end member provisioning, email OTP delivery/verification and immediate entitlement revocation.
+  const memberEmail = `ci-member-${randomBytes(8).toString("hex")}@memeland.test`;
+  const memberDisplayName = "CI OTP Member";
+  const memberExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+
+  const provisionMemberResponse = await fetch(`${localOrigin}/api/admin/members`, {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({
+      email: memberEmail,
+      displayName: memberDisplayName,
+      expiresAt: memberExpiry,
+    }),
+  });
+  const provisionMemberText = await provisionMemberResponse.text();
+  assert.equal(
+    provisionMemberResponse.status,
+    201,
+    "OWNER must provision a member and grant Alpha Plus: " + provisionMemberText.slice(0, 1000),
+  );
+  const provisionedMember = JSON.parse(provisionMemberText);
+  assert.equal(provisionedMember.email, memberEmail);
+  assert.equal(provisionedMember.alphaPlusStatus, "ACTIVE");
+  assert.equal(provisionedMember.alphaPlusExpiresAt, memberExpiry);
+
+  const anonymousMemberAdminApi = await fetch(`${localOrigin}/api/admin/members`, {
+    headers: requestHeaders(),
+    redirect: "manual",
+  });
+  assert.equal(anonymousMemberAdminApi.status, 401, "member management API must reject anonymous requests");
+
+  const unapprovedEmail = `not-approved-${randomBytes(6).toString("hex")}@memeland.test`;
+  const unknownOtpResponse = await fetch(`${localOrigin}/api/member-auth/email-otp/send-verification-otp`, {
+    method: "POST",
+    headers: requestHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ email: unapprovedEmail, type: "sign-in" }),
+  });
+  assert.equal(unknownOtpResponse.status, 200, "unknown member emails should receive a non-enumerating success response");
+  await assert.rejects(readFile(memberOtpCaptureFile), { code: "ENOENT" }, "unknown addresses must not trigger an email");
+
+  const sendOtpResponse = await fetch(`${localOrigin}/api/member-auth/email-otp/send-verification-otp`, {
+    method: "POST",
+    headers: requestHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ email: memberEmail, type: "sign-in" }),
+  });
+  const sendOtpText = await sendOtpResponse.text();
+  assert.equal(sendOtpResponse.status, 200, "approved member must be able to request an email OTP: " + sendOtpText.slice(0, 500));
+
+  const capturedOtp = JSON.parse(await readFile(memberOtpCaptureFile, "utf8"));
+  assert.equal(capturedOtp.recipient, memberEmail);
+  assert.match(capturedOtp.otp, /^[0-9]{6}$/);
+
+  const otpStorage = openDatabase();
+  try {
+    const verificationRows = otpStorage.prepare('SELECT "value" FROM "MemberVerification"').all();
+    assert.ok(verificationRows.length > 0, "hashed member OTP verification must be persisted");
+    assert.ok(
+      verificationRows.every((row) => row.value !== capturedOtp.otp),
+      "the member OTP must not be stored in plaintext",
+    );
+  } finally {
+    otpStorage.close();
+  }
+
+  const invalidOtp = capturedOtp.otp === "999999" ? "000000" : "999999";
+  const invalidOtpResponse = await fetch(`${localOrigin}/api/member-auth/sign-in/email-otp`, {
+    method: "POST",
+    headers: requestHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ email: memberEmail, otp: invalidOtp }),
+  });
+  assert.notEqual(invalidOtpResponse.status, 200, "incorrect OTP must not create a member session");
+
+  const memberSignInResponse = await fetch(`${localOrigin}/api/member-auth/sign-in/email-otp`, {
+    method: "POST",
+    headers: requestHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ email: memberEmail, otp: capturedOtp.otp }),
+    redirect: "manual",
+  });
+  const memberSignInText = await memberSignInResponse.text();
+  assert.equal(
+    memberSignInResponse.status,
+    200,
+    "correct OTP must create a member session: " + memberSignInText.slice(0, 1000),
+  );
+  const memberCookies = memberSignInResponse.headers.getSetCookie();
+  assert.ok(memberCookies.length > 0, "member OTP sign-in must issue a session cookie");
+  const memberCookieText = memberCookies.join("; ");
+  assert.match(memberCookieText, /HttpOnly/i);
+  assert.match(memberCookieText, /SameSite=Lax/i);
+  assert.match(memberCookieText, /Secure/i);
+  const memberCookieHeader = memberCookies.map((cookie) => cookie.split(";")[0]).join("; ");
+  assert.ok(memberCookieHeader.toLowerCase().includes("memeland-member"), "member cookie must use its isolated namespace");
+
+  const memberProfileResponse = await fetch(`${localOrigin}/member`, {
+    headers: requestHeaders({ Cookie: memberCookieHeader }),
+    redirect: "manual",
+  });
+  assert.equal(memberProfileResponse.status, 200, "a verified member session must open the private member profile");
+  const memberProfileHtml = await memberProfileResponse.text();
+  assert.ok(memberProfileHtml.includes(memberEmail), "member profile must show the authenticated member email");
+  assert.match(memberProfileHtml, /دسترسی آلفا پلاس فعال است|ALPHA PLUS ACCESS ACTIVE/);
+
+  const revokeMemberResponse = await fetch(
+    `${localOrigin}/api/admin/members/${provisionedMember.id}/revoke`,
+    {
+      method: "POST",
+      headers: requestHeaders({ Cookie: cookieHeader }),
+    },
+  );
+  assert.equal(revokeMemberResponse.status, 200, "OWNER must revoke Alpha Plus access");
+  const revokedMember = JSON.parse(await revokeMemberResponse.text());
+  assert.equal(revokedMember.memberId, provisionedMember.id);
+
+  const profileAfterRevoke = await fetch(`${localOrigin}/member`, {
+    headers: requestHeaders({ Cookie: memberCookieHeader }),
+  });
+  assert.equal(profileAfterRevoke.status, 200);
+  const revokedProfileHtml = await profileAfterRevoke.text();
+  assert.match(revokedProfileHtml, /دسترسی آلفا پلاس فعال ندارید|NO ACTIVE ALPHA PLUS ACCESS/);
+
+  const memberAudit = openDatabase();
+  try {
+    const entitlement = memberAudit.prepare(
+      'SELECT "expiresAt", "revokedAt", "grantedByAdminId" FROM "MemberEntitlement" WHERE "memberUserId"=? AND "key"=?',
+    ).get(provisionedMember.id, "ALPHA_PLUS");
+    assert.ok(entitlement?.expiresAt, "Alpha Plus expiry must be persisted");
+    assert.ok(entitlement?.revokedAt, "revocation must immediately persist");
+    assert.equal(entitlement.grantedByAdminId, provisionedOwnerId);
+    assert.ok(
+      memberAudit.prepare('SELECT COUNT(*) AS count FROM "MemberSession" WHERE "memberUserId"=?')
+        .get(provisionedMember.id).count > 0,
+      "member session must be stored separately from AdminSession",
+    );
+    const memberEvents = memberAudit.prepare(
+      'SELECT "action" FROM "AuditEvent" WHERE "targetType"=? AND "targetId"=?',
+    ).all("MemberUser", provisionedMember.id).map((event) => event.action);
+    assert.ok(memberEvents.includes("MEMBER_ALPHA_PLUS_GRANTED"));
+    assert.ok(memberEvents.includes("MEMBER_ALPHA_PLUS_REVOKED"));
+  } finally {
+    memberAudit.close();
+  }
+
+  await rm(memberOtpCaptureFile, { force: true });
+
+  console.log("Admin/Auth + Member OTP E2E smoke tests passed: OWNER provisioning, non-enumerating unknown-email behavior, mocked Resend delivery, hashed OTP storage, invalid-code rejection, valid OTP sign-in, isolated secure member sessions, expiry-aware VIP grant, immediate revocation, audit trail and public/private role boundaries.");
 } catch (error) {
   throw new Error(
     `Admin auth smoke test failed: ${error instanceof Error ? error.message : String(error)}. Next.js output: ${serverOutput.slice(-6000)}`,

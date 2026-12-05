@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { createPageMetadata } from "@/lib/metadata";
@@ -10,11 +11,15 @@ import { getPublishedProjectUpdateSummaries } from "@/modules/content/public-dal
 
 export const dynamic = "force-dynamic";
 
-export const metadata = createPageMetadata({
-  title: "MEMELAND — Research and Updates",
-  description: "MEMELAND brings together public DEX opportunity research and reviewed updates across selected projects.",
-  path: "/",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const copy = getMessages(locale).home;
+  return createPageMetadata({
+    title: copy.titleLead + " " + copy.titleAccent,
+    description: copy.description,
+    path: localizePathname("/", locale),
+  });
+}
 
 export default async function Home() {
   const locale = await getRequestLocale();
@@ -35,11 +40,11 @@ export default async function Home() {
       <section className="container home-hero home-hero--focused home-hero--client">
         <div className="home-hero__copy">
           <p className="eyebrow mb-6">{homeMessages.eyebrow}</p>
-          <h1 className="home-hero__title">
+          <h1 className="home-hero__title" dir="auto">
             {homeMessages.titleLead}
             <span> {homeMessages.titleAccent}</span>
           </h1>
-          <p className="home-hero__description">{homeMessages.description}</p>
+          <p className="home-hero__description" dir="auto">{homeMessages.description}</p>
           <div className="home-hero__actions">
             <Link href={researchHref} className="button-primary">
               {homeMessages.exploreResearch} <span aria-hidden="true">↗</span>
@@ -75,6 +80,8 @@ export default async function Home() {
                 key={update.id}
                 href={localizePathname("/projects/" + update.project.slug, locale) + "#project-updates-" + update.id}
                 className="home-update-row"
+                lang={update.locale}
+                dir={update.locale === "fa" ? "rtl" : "ltr"}
               >
                 <div className="home-update-row__meta">
                   <span>{update.project.name}</span>

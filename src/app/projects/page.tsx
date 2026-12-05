@@ -3,117 +3,94 @@ import type { Metadata } from "next";
 import { PageFrame } from "@/components/page-frame";
 import { ResearchSectionNav } from "@/components/research-section-nav";
 import { createPageMetadata } from "@/lib/metadata";
+import { formatDate } from "@/lib/i18n/format";
+import { getMessages } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
+import { localizePathname, type SupportedLocale } from "@/lib/i18n/locales";
+import { getOpportunityTypeLabel } from "@/lib/i18n/content-labels";
 import { getPublishedProjectSummaries } from "@/modules/content/public-dal";
 import { publicOpportunityListQuerySchema } from "@/modules/content/project-contracts";
 
 export const dynamic = "force-dynamic";
 
-type SearchParams = {
-  page?: string;
-  type?: string;
-  symbol?: string;
-};
+type SearchParams = { page?: string; type?: string; symbol?: string };
 
-function parseOpportunityQuery(params: SearchParams) {
+function parseOpportunityQuery(params: SearchParams, locale: SupportedLocale) {
   const parsed = publicOpportunityListQuerySchema.safeParse({
-    locale: "en",
-    page: params.page ?? "1",
-    pageSize: 24,
-    opportunityType: params.type,
-    symbol: params.symbol,
+    locale, page: params.page ?? "1", pageSize: 24,
+    opportunityType: params.type, symbol: params.symbol,
   });
-
   return parsed.success
     ? parsed.data
-    : publicOpportunityListQuerySchema.parse({ locale: "en", page: 1, pageSize: 24 });
+    : publicOpportunityListQuerySchema.parse({ locale, page: 1, pageSize: 24 });
 }
 
-function pageHref(
-  query: ReturnType<typeof parseOpportunityQuery>,
-  pageNumber: number,
-) {
+function pageHref(query: ReturnType<typeof parseOpportunityQuery>, pageNumber: number, locale: SupportedLocale) {
   const params = new URLSearchParams();
   if (pageNumber > 1) params.set("page", String(pageNumber));
   if (query.opportunityType) params.set("type", query.opportunityType);
   if (query.symbol) params.set("symbol", query.symbol);
+  const base = localizePathname("/projects", locale);
   const search = params.toString();
-  return search ? "/projects?" + search : "/projects";
+  return search ? base + "?" + search : base;
 }
 
-function opportunityTypeLabel(value: string) {
-  switch (value) {
-    case "TOKEN": return "Token";
-    case "PROTOCOL": return "Protocol";
-    case "PRODUCT": return "Product";
-    case "NARRATIVE": return "Narrative";
-    default: return "Unclassified";
-  }
-}
 
 type PageProps = { searchParams: Promise<SearchParams> };
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
-  const params = await searchParams;
-  const query = parseOpportunityQuery(params);
+  const [params, locale] = await Promise.all([searchParams, getRequestLocale()]);
+  const query = parseOpportunityQuery(params, locale);
   const projects = await getPublishedProjectSummaries({ ...query, pageSize: 1 });
+  const copy = getMessages(locale).opportunities;
   const hasFilters = Boolean(query.opportunityType || query.symbol);
-
   return createPageMetadata({
-    title: "Opportunities",
-    description: "Explore MEMELAND opportunity profiles, project narratives, research theses, catalysts and risks.",
-    path: "/projects",
-    indexable: !hasFilters && query.page === 1 && projects.items.length > 0,
+    title: copy.title,
+    description: copy.description,
+    path: localizePathname("/projects", projects.items[0]?.locale ?? locale),
+    indexable: !hasFilters && query.page === 1 && projects.items.length > 0 && projects.items.every((project) => project.locale === locale),
   });
 }
 
 export default async function ProjectsPage({ searchParams }: PageProps) {
-  const params = await searchParams;
-  const query = parseOpportunityQuery(params);
+  const [params, locale] = await Promise.all([searchParams, getRequestLocale()]);
+  const query = parseOpportunityQuery(params, locale);
   const projects = await getPublishedProjectSummaries(query);
+  const copy = getMessages(locale).opportunities;
   const hasFilters = Boolean(query.opportunityType || query.symbol);
+  const path = localizePathname("/projects", locale);
 
   return (
-    <PageFrame
-      eyebrow="OPPORTUNITY RADAR"
-      title="Explore the story behind the opportunity."
-      description="A research-led directory for selected tokens, protocols and emerging narratives. Review the thesis, catalysts, uncertainties and risks before forming a view. Coverage is not an endorsement."
-    >
-      <ResearchSectionNav active="opportunities" />
+    <PageFrame locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description}>
+      <ResearchSectionNav active="opportunities" locale={locale} />
       <div className="opportunity-tools">
         <details className="opportunity-filter" open={hasFilters}>
           <summary>
             <span className="opportunity-filter__icon" aria-hidden="true">⌁</span>
-            <span>Filter opportunities</span>
-            {hasFilters ? <span className="opportunity-filter__active">Active</span> : null}
+            <span>{copy.filter}</span>
+            {hasFilters ? <span className="opportunity-filter__active">{copy.active}</span> : null}
             <span className="opportunity-filter__chevron" aria-hidden="true">⌄</span>
           </summary>
-          <form action="/projects" method="get" className="opportunity-filter__form">
+          <form action={path} method="get" className="opportunity-filter__form">
             <label>
-              <span>Opportunity type</span>
+              <span>{copy.type}</span>
               <select name="type" defaultValue={query.opportunityType ?? ""}>
-                <option value="">All opportunity types</option>
-                <option value="TOKEN">Token</option>
-                <option value="PROTOCOL">Protocol</option>
-                <option value="PRODUCT">Product</option>
-                <option value="NARRATIVE">Narrative</option>
-                <option value="UNCLASSIFIED">Unclassified</option>
+                <option value="">{copy.allTypes}</option>
+                <option value="TOKEN">{copy.token}</option>
+                <option value="PROTOCOL">{copy.protocol}</option>
+                <option value="PRODUCT">{copy.product}</option>
+                <option value="NARRATIVE">{copy.narrative}</option>
+                <option value="UNCLASSIFIED">{copy.unclassified}</option>
               </select>
             </label>
             <label>
-              <span>Token symbol</span>
-              <input
-                type="text"
-                name="symbol"
-                inputMode="text"
-                autoCapitalize="characters"
-                placeholder="e.g. ETH"
-                defaultValue={query.symbol ?? ""}
-                maxLength={24}
-              />
+              <span>{copy.symbol}</span>
+              <input type="text" name="symbol" inputMode="text" autoCapitalize="characters"
+                placeholder={copy.symbolPlaceholder} defaultValue={query.symbol ?? ""} maxLength={24} dir="ltr" />
             </label>
             <div className="opportunity-filter__actions">
-              <button type="submit" className="button-primary">Apply filters</button>
-              {hasFilters ? <Link href="/projects" className="opportunity-filter__clear">Clear</Link> : null}
+              <button type="submit" className="button-primary">{copy.apply}</button>
+              {hasFilters ? <Link href={path} className="opportunity-filter__clear">{copy.clear}</Link> : null}
             </div>
           </form>
         </details>
@@ -121,19 +98,11 @@ export default async function ProjectsPage({ searchParams }: PageProps) {
 
       {projects.items.length === 0 ? (
         <div className="opportunity-empty panel">
-          <p className="eyebrow">{hasFilters ? "NO MATCHES" : "OPPORTUNITY DIRECTORY"}</p>
-          <h2>{hasFilters ? "No opportunities match these filters." : query.page === 1 ? "No opportunities have been published yet." : "No more opportunities on this page."}</h2>
-          <p>
-            {hasFilters
-              ? "Try another opportunity type or token symbol."
-              : query.page === 1
-                ? "Opportunity profiles appear here only after research review and independent editorial approval. Token-specific fields are shown when verified information is available."
-                : "Return to the latest published opportunities."}
-          </p>
+          <p className="eyebrow">{hasFilters ? copy.noMatchesEyebrow : copy.directoryEyebrow}</p>
+          <h2>{hasFilters ? copy.noMatches : query.page === 1 ? copy.noPublished : copy.noMore}</h2>
+          <p>{hasFilters ? copy.tryAnother : query.page === 1 ? copy.approvedOnly : copy.returnLatest}</p>
           {hasFilters || query.page > 1 ? (
-            <Link href="/projects" className="button-secondary">
-              {hasFilters ? "Clear filters" : "Return to first page"}
-            </Link>
+            <Link href={path} className="button-secondary">{hasFilters ? copy.clearFilters : copy.returnFirstPage}</Link>
           ) : null}
         </div>
       ) : (
@@ -141,37 +110,34 @@ export default async function ProjectsPage({ searchParams }: PageProps) {
           <div className="opportunity-card-grid">
             {projects.items.map((project) => {
               const type = project.opportunity.opportunityType;
+              const detailPath = localizePathname("/projects/" + project.slug, locale);
               return (
-                <article key={project.slug} className="opportunity-card">
+                <article key={project.slug} className="opportunity-card" lang={project.locale} dir={project.locale === "fa" ? "rtl" : "ltr"}>
                   <div className="opportunity-card__topline">
-                    <span className="opportunity-card__type">{opportunityTypeLabel(type)}</span>
-                    <time dateTime={project.publishedAt}>
-                      {new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(project.publishedAt))}
-                    </time>
+                    <span className="opportunity-card__type">{getOpportunityTypeLabel(type, locale)}</span>
+                    <time dateTime={project.publishedAt}>{formatDate(locale, project.publishedAt, { dateStyle: "medium" })}</time>
                   </div>
-                  <h2 className="opportunity-card__title">
-                    <Link href={"/projects/" + project.slug}>{project.name}</Link>
-                  </h2>
+                  <h2 className="opportunity-card__title"><Link href={detailPath}>{project.name}</Link></h2>
                   {type === "TOKEN" && project.opportunity.symbol ? (
-                    <div className="opportunity-card__identity">
+                    <div className="opportunity-card__identity" dir="ltr">
                       <span>{project.opportunity.symbol}</span>
                       {project.opportunity.chainId ? <span>{project.opportunity.chainId}</span> : null}
                     </div>
                   ) : null}
                   <p className="opportunity-card__summary">{project.summary}</p>
                   <div className="opportunity-card__footer">
-                    <span>{project.sources.length} cited sources</span>
-                    <Link href={"/projects/" + project.slug}>Explore profile <span aria-hidden="true">↗</span></Link>
+                    <span>{project.sources.length} {copy.citedSources}</span>
+                    <Link href={detailPath}>{copy.exploreProfile} <span aria-hidden="true">↗</span></Link>
                   </div>
                 </article>
               );
             })}
           </div>
           {(query.page > 1 || projects.hasMore) ? (
-            <nav aria-label="Opportunity pagination" className="opportunity-pagination">
-              {query.page > 1 ? <Link href={pageHref(query, query.page - 1)}>← Newer opportunities</Link> : <span />}
-              <span>Page {query.page}</span>
-              {projects.hasMore ? <Link href={pageHref(query, query.page + 1)}>Older opportunities →</Link> : <span />}
+            <nav aria-label={copy.pagination} className="opportunity-pagination">
+              {query.page > 1 ? <Link href={pageHref(query, query.page - 1, locale)}>← {copy.newer}</Link> : <span />}
+              <span>{copy.page} {query.page}</span>
+              {projects.hasMore ? <Link href={pageHref(query, query.page + 1, locale)}>{copy.older} →</Link> : <span />}
             </nav>
           ) : null}
         </>

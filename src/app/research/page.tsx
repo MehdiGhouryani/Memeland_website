@@ -3,13 +3,15 @@ import type { Metadata } from "next";
 import { PageFrame } from "@/components/page-frame";
 import { ResearchSectionNav } from "@/components/research-section-nav";
 import { createPageMetadata } from "@/lib/metadata";
+import { formatDate } from "@/lib/i18n/format";
+import { getMessages } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
+import { localizePathname } from "@/lib/i18n/locales";
 import { getPublishedArticleSummaries } from "@/modules/content/public-dal";
 
 export const dynamic = "force-dynamic";
 
-type PageProps = {
-  searchParams: Promise<{ page?: string }>;
-};
+type PageProps = { searchParams: Promise<{ page?: string }> };
 
 function requestedPage(value: string | undefined) {
   const page = Number(value ?? "1");
@@ -17,74 +19,72 @@ function requestedPage(value: string | undefined) {
 }
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
-  const params = await searchParams;
+  const [params, locale] = await Promise.all([searchParams, getRequestLocale()]);
   const pageNumber = requestedPage(params.page);
-  const page = await getPublishedArticleSummaries({ locale: "en", page: pageNumber, pageSize: 1 });
+  const page = await getPublishedArticleSummaries({ locale, page: pageNumber, pageSize: 1 });
+  const copy = getMessages(locale).research;
   return createPageMetadata({
-    title: "Research",
-    description: "MEMELAND articles, explainers, DEX market perspectives and educational research.",
-    path: "/research",
-    indexable: pageNumber === 1 && page.items.length > 0,
+    title: copy.title,
+    description: copy.description,
+    path: localizePathname("/research", page.items[0]?.locale ?? locale),
+    indexable: pageNumber === 1 && page.items.length > 0 && page.items.every((item) => item.locale === locale),
   });
 }
 
 export default async function ResearchPage({ searchParams }: PageProps) {
-  const params = await searchParams;
+  const [params, locale] = await Promise.all([searchParams, getRequestLocale()]);
   const pageNumber = requestedPage(params.page);
-  const page = await getPublishedArticleSummaries({ locale: "en", page: pageNumber, pageSize: 24 });
+  const [page, allMessages] = await Promise.all([
+    getPublishedArticleSummaries({ locale, page: pageNumber, pageSize: 24 }),
+    Promise.resolve(getMessages(locale)),
+  ]);
+  const copy = allMessages.research;
+  const path = localizePathname("/research", locale);
+  const pageHref = (value: number) => value <= 1 ? path : path + "?page=" + value;
 
   return (
-    <PageFrame
-      eyebrow="RESEARCH"
-      title="Articles and market perspectives."
-      description="Long-form research, market notes and explainers. Each published piece identifies its date, scope, sources and material limitations."
-    >
-      <ResearchSectionNav active="articles" />
+    <PageFrame locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description}>
+      <ResearchSectionNav active="articles" locale={locale} />
 
       {page.items.length === 0 && pageNumber === 1 ? (
         <div className="panel p-8 md:p-12">
-          <p className="eyebrow">ARTICLES</p>
-          <h2 className="mt-5 text-2xl">No research has been published yet.</h2>
-          <p className="muted mt-3 max-w-xl text-sm leading-7">
-            Articles will appear here after editorial review and publication.
-          </p>
+          <p className="eyebrow">{copy.articles}</p>
+          <h2 className="mt-5 text-2xl">{copy.noArticles}</h2>
+          <p className="muted mt-3 max-w-xl text-sm leading-7">{copy.noArticlesDescription}</p>
         </div>
       ) : page.items.length === 0 ? (
         <div className="panel p-8">
-          <h2 className="text-xl">No more articles on this page.</h2>
-          <Link href="/research" className="mt-5 inline-flex text-xs text-[var(--accent)]">RETURN TO FIRST PAGE</Link>
+          <h2 className="text-xl">{copy.noMoreArticles}</h2>
+          <Link href={path} className="mt-5 inline-flex text-xs text-[var(--accent)]">{copy.returnFirstPage}</Link>
         </div>
       ) : (
         <>
           <div className="research-card-grid">
             {page.items.map((article) => (
-              <article key={article.locale + "-" + article.slug} className="research-card">
+              <article key={article.locale + "-" + article.slug} className="research-card" lang={article.locale} dir={article.locale === "fa" ? "rtl" : "ltr"}>
                 <div className="research-card__meta">
                   {article.category ? <span className="research-card__category">{article.category.label}</span> : null}
-                  <time dateTime={article.publishedAt}>
-                    {new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(article.publishedAt))}
-                  </time>
-                  {article.featured ? <span className="research-card__featured">Featured</span> : null}
+                  <time dateTime={article.publishedAt}>{formatDate(locale, article.publishedAt, { dateStyle: "medium" })}</time>
+                  {article.featured ? <span className="research-card__featured">{copy.featured}</span> : null}
                 </div>
                 <h2 className="research-card__title">
-                  <Link href={"/research/" + article.slug}>{article.title}</Link>
+                  <Link href={localizePathname("/research/" + article.slug, locale)}>{article.title}</Link>
                 </h2>
+                {article.locale !== locale ? (
+                  <p className="muted mt-2 text-[10px]">{article.locale === "en" ? allMessages.language.contentEnglish : allMessages.language.contentPersian}</p>
+                ) : null}
                 <p className="research-card__excerpt">{article.excerpt}</p>
                 <div className="research-card__footer">
-                  <span>{article.sources.length} cited sources</span>
-                  <Link href={"/research/" + article.slug}>Read article <span aria-hidden="true">↗</span></Link>
+                  <span>{article.sources.length} {copy.citedSources}</span>
+                  <Link href={localizePathname("/research/" + article.slug, locale)}>{copy.readArticle} <span aria-hidden="true">↗</span></Link>
                 </div>
               </article>
             ))}
           </div>
-          <nav aria-label="Research pagination" className="research-pagination">
-            {pageNumber > 1 ? (
-              <Link href={pageNumber === 2 ? "/research" : "/research?page=" + (pageNumber - 1)}>← Newer articles</Link>
-            ) : <span />}
-            <span>Page {pageNumber}</span>
-            {page.hasMore ? (
-              <Link href={"/research?page=" + (pageNumber + 1)}>Older articles →</Link>
-            ) : <span />}
+          <nav aria-label={copy.pagination} className="research-pagination">
+            {pageNumber > 1 ? <Link href={pageHref(pageNumber - 1)}>← {copy.newer}</Link> : <span />}
+            <span>{copy.page} {pageNumber}</span>
+            {page.hasMore ? <Link href={pageHref(pageNumber + 1)}>{copy.older} →</Link> : <span />}
           </nav>
         </>
       )}

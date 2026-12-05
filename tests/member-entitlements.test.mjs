@@ -41,6 +41,7 @@ test("unknown or disabled member addresses do not receive OTP and OTP is never l
   const auth = await read("src/lib/member-auth.ts");
   const email = await read("src/lib/member-email.ts");
   assert.match(auth, /if \(!user \|\| !user\.isActive \|\| activeBan\) return/);
+  assert.match(auth, /await sendMemberSignInCode/);
   assert.match(email, /api\.resend\.com\/emails/);
   assert.doesNotMatch(email, /console\.log|console\.error/);
 });
@@ -53,4 +54,17 @@ test("member pages stay private and administration is OWNER-only", async () => {
   assert.match(header, /role === "OWNER".*Members \/ VIP/);
   assert.match(route, /getCurrentMember/);
   assert.match(route, /robots: \{ index: false, follow: false \}/);
+});
+
+test("CI-only mail transport intercepts Resend only inside the isolated browser smoke process", async () => {
+  const mock = await read("scripts/mock-resend-fetch.mjs");
+  const smoke = await read("scripts/smoke-admin-auth.mjs");
+  assert.match(mock, /https:\/\/api\.resend\.com\/emails/);
+  assert.match(mock, /re_ci_only_placeholder/);
+  assert.match(mock, /MEMBER_TEST_OTP_CAPTURE_FILE/);
+  assert.match(smoke, /--import=\$\{memberOtpMockModule\}/);
+  assert.match(smoke, /MEMBER_TEST_OTP_CAPTURE_FILE: memberOtpCaptureFile/);
+  assert.match(smoke, /hashed member OTP verification must be persisted/);
+  assert.match(smoke, /incorrect OTP must not create a member session/);
+  assert.match(smoke, /correct OTP must create a member session/);
 });

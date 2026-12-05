@@ -135,14 +135,17 @@ test("public Updates archive exposes only published updates for published parent
   assert.ok(dal.includes("sources: toPublicSources(translation.sources, locale)"));
   assert.ok(page.includes("getPublishedProjectUpdateSummaries"));
   assert.ok(page.includes("update.sources.length > 0"));
-  assert.ok(page.includes("No update-specific source references are linked."));
+  assert.ok(page.includes("copy.noSources"));
+  const messages = await readFile(join(root, "src/lib/i18n/messages.ts"), "utf8");
+  assert.ok(messages.includes("No update-specific source references are linked."));
   assert.ok(page.includes('indexable: !hasSearch && query.page === 1 && updates.items.length > 0'));
-  assert.ok(page.includes('href={"/projects/" + update.project.slug + "#project-updates-" + update.id}'));
+  assert.ok(page.includes('localizePathname("/projects/" + update.project.slug, locale) + "#project-updates-" + update.id'));
   assert.ok(projectDetail.includes('id={"project-updates-" + update.id}'));
   assert.ok(projectDetail.includes("update.sources.length > 0"));
   assert.ok(projectDetail.includes("project-update__sources"));
   assert.ok(sitemap.includes("getPublishedProjectUpdateSummaries"));
-  assert.ok(sitemap.includes('new URL("/updates", env.APP_URL)'));
+  assert.ok(sitemap.includes('localizedEntry("/updates", locale'));
+  assert.ok(sitemap.includes("updates.items.filter((item) => item.locale === locale)"));
 });
 
 
@@ -151,7 +154,7 @@ test("Research article detail uses a readable layout and preserves source proven
   const frame = await readFile(join(root, "src/components/page-frame.tsx"), "utf8");
   const css = await readFile(join(root, "src/app/globals.css"), "utf8");
 
-  assert.ok(detail.includes('<ResearchSectionNav active="articles" />'));
+  assert.ok(detail.includes('<ResearchSectionNav active="articles" locale={locale} />'));
   assert.ok(detail.includes('layout="article"'));
   assert.ok(detail.includes('className="research-article__body article-copy"'));
   assert.ok(detail.includes("article.author.displayName"));
@@ -175,8 +178,33 @@ test("Updates search filters published parents by project name or token and pres
   assert.ok(dal.includes("{ name: { contains: search } }"));
   assert.ok(dal.includes("{ slug: { contains: search } }"));
   assert.ok(page.includes('name="q"'));
-  assert.ok(page.includes('action="/updates" method="get"'));
+  assert.ok(page.includes('action={localizePathname("/updates", locale)} method="get"'));
   assert.ok(page.includes("indexable: !hasSearch && query.page === 1"));
   assert.ok(page.includes('params.set("q", query.search)'));
-  assert.ok(page.includes("No updates match this search."));
+  assert.ok(page.includes("copy.noMatch"));
+  assert.ok((await readFile(join(root, "src/lib/i18n/messages.ts"), "utf8")).includes("No updates match this search."));
+});
+
+
+test("Research, Opportunity and Update routes localize every visible control without changing public DAL gates", async () => {
+  const routes = [
+    "src/app/research/page.tsx",
+    "src/app/research/[slug]/page.tsx",
+    "src/app/projects/page.tsx",
+    "src/app/projects/[slug]/page.tsx",
+    "src/app/updates/page.tsx",
+  ];
+  for (const path of routes) {
+    const source = await readFile(join(root, path), "utf8");
+    assert.ok(source.includes("getRequestLocale"), path);
+    assert.ok(source.includes("getMessages"), path);
+    assert.ok(source.includes("localizePathname"), path);
+  }
+
+  const dal = await readFile(join(root, "src/modules/content/public-dal.ts"), "utf8");
+  assert.ok(dal.includes('if (page.items.length === 0 && query.locale !== "en")'));
+  assert.ok(dal.includes('if (!article && query.locale !== "en")'));
+  assert.ok(dal.includes('if (!project && query.locale !== "en")'));
+  assert.ok(dal.includes("locale: translation.locale as SupportedLocale"));
+  assert.ok(dal.includes("locale: locale,"));
 });

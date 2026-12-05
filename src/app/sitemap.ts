@@ -1,111 +1,110 @@
 import type { MetadataRoute } from "next";
 import { env } from "@/lib/env";
-import { getPublishedArticleSummaries, getPublishedProjectSummaries, getPublishedProjectUpdateSummaries } from "@/modules/content/public-dal";
+import { localizePathname, SUPPORTED_LOCALES } from "@/lib/i18n/locales";
+import {
+  getPublishedArticleSummaries,
+  getPublishedProjectSummaries,
+  getPublishedProjectUpdateSummaries,
+} from "@/modules/content/public-dal";
 import { getPublishedCallSummaries } from "@/modules/content/public-call-dal";
 
 export const dynamic = "force-dynamic";
 
-const indexablePaths = ["/", "/about"] as const;
+function localizedEntry(path: string, locale: (typeof SUPPORTED_LOCALES)[number], lastModified?: Date) {
+  return {
+    url: new URL(localizePathname(path, locale), env.APP_URL).toString(),
+    ...(lastModified ? { lastModified } : {}),
+  };
+}
+
+function localizedEntries(path: string, lastModified?: Date): MetadataRoute.Sitemap {
+  return SUPPORTED_LOCALES.map((locale) => localizedEntry(path, locale, lastModified));
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticEntries: MetadataRoute.Sitemap = indexablePaths.map((path) => ({
-    url: new URL(path, env.APP_URL).toString(),
-  }));
+  const staticEntries: MetadataRoute.Sitemap = [
+    ...localizedEntries("/"),
+    localizedEntry("/about", "en"),
+  ];
 
   const articleEntries: MetadataRoute.Sitemap = [];
-  let page = 1;
-
-  while (page <= 10_000) {
-    const result = await getPublishedArticleSummaries({
-      locale: "en",
-      page,
-      pageSize: 30,
-    });
-
-    if (result.items.length > 0) {
-      if (page === 1) {
-        articleEntries.push({
-          url: new URL("/research", env.APP_URL).toString(),
-          lastModified: new Date(Math.max(...result.items.map((item) => Date.parse(item.publishedAt)))),
-        });
+  for (const locale of SUPPORTED_LOCALES) {
+    let page = 1;
+    while (page <= 10_000) {
+      const result = await getPublishedArticleSummaries({ locale, page, pageSize: 30 });
+      const localizedItems = result.items.filter((article) => article.locale === locale);
+      if (localizedItems.length > 0) {
+        if (page === 1) {
+          articleEntries.push(localizedEntry(
+            "/research",
+            locale,
+            new Date(Math.max(...localizedItems.map((item) => Date.parse(item.publishedAt)))),
+          ));
+        }
+        articleEntries.push(...localizedItems.map((article) => ({
+          ...localizedEntry("/research/" + article.slug, locale, new Date(article.publishedAt)),
+        })));
       }
-
-      articleEntries.push(
-        ...result.items.map((article) => ({
-          url: new URL(`/research/${article.slug}`, env.APP_URL).toString(),
-          lastModified: new Date(article.publishedAt),
-        })),
-      );
+      if (!result.hasMore) break;
+      page += 1;
     }
-
-    if (!result.hasMore) break;
-    page += 1;
   }
 
   const callEntries: MetadataRoute.Sitemap = [];
-  page = 1;
-
+  let page = 1;
   while (page <= 10_000) {
     const result = await getPublishedCallSummaries({ page, pageSize: 30 });
     if (result.items.length > 0) {
       if (page === 1) {
-        callEntries.push({
-          url: new URL("/calls", env.APP_URL).toString(),
-          lastModified: new Date(Math.max(...result.items.map((item) => Date.parse(item.publishedAt)))),
-        });
+        callEntries.push(localizedEntry(
+          "/calls",
+          "en",
+          new Date(Math.max(...result.items.map((item) => Date.parse(item.publishedAt)))),
+        ));
       }
-      callEntries.push(
-        ...result.items.map((call) => ({
-          url: new URL(`/calls/${call.slug}`, env.APP_URL).toString(),
-          lastModified: new Date(call.publishedAt),
-        })),
-      );
+      for (const call of result.items) {
+        callEntries.push(localizedEntry("/calls/" + call.slug, "en", new Date(call.publishedAt)));
+      }
     }
     if (!result.hasMore) break;
     page += 1;
   }
 
   const projectEntries: MetadataRoute.Sitemap = [];
-  page = 1;
-
-  while (page <= 10_000) {
-    const result = await getPublishedProjectSummaries({
-      locale: "en",
-      page,
-      pageSize: 30,
-    });
-
-    if (result.items.length > 0) {
-      if (page === 1) {
-        projectEntries.push({
-          url: new URL("/projects", env.APP_URL).toString(),
-          lastModified: new Date(Math.max(...result.items.map((item) => Date.parse(item.publishedAt)))),
-        });
+  for (const locale of SUPPORTED_LOCALES) {
+    let projectPage = 1;
+    while (projectPage <= 10_000) {
+      const result = await getPublishedProjectSummaries({ locale, page: projectPage, pageSize: 30 });
+      const localizedItems = result.items.filter((project) => project.locale === locale);
+      if (localizedItems.length > 0) {
+        if (projectPage === 1) {
+          projectEntries.push(localizedEntry(
+            "/projects",
+            locale,
+            new Date(Math.max(...localizedItems.map((item) => Date.parse(item.publishedAt)))),
+          ));
+        }
+        projectEntries.push(...localizedItems.map((project) => ({
+          ...localizedEntry("/projects/" + project.slug, locale, new Date(project.publishedAt)),
+        })));
       }
-
-      projectEntries.push(
-        ...result.items.map((project) => ({
-          url: new URL(`/projects/${project.slug}`, env.APP_URL).toString(),
-          lastModified: new Date(project.publishedAt),
-        })),
-      );
+      if (!result.hasMore) break;
+      projectPage += 1;
     }
-
-    if (!result.hasMore) break;
-    page += 1;
   }
 
-  const latestUpdates = await getPublishedProjectUpdateSummaries({
-    locale: "en",
-    page: 1,
-    pageSize: 30,
-  });
-  const updateEntries: MetadataRoute.Sitemap = latestUpdates.items.length > 0
-    ? [{
-        url: new URL("/updates", env.APP_URL).toString(),
-        lastModified: new Date(Math.max(...latestUpdates.items.map((item) => Date.parse(item.publishedAt)))),
-      }]
-    : [];
+  const updateEntries: MetadataRoute.Sitemap = [];
+  for (const locale of SUPPORTED_LOCALES) {
+    const updates = await getPublishedProjectUpdateSummaries({ locale, page: 1, pageSize: 30 });
+    const localizedItems = updates.items.filter((item) => item.locale === locale);
+    if (localizedItems.length > 0) {
+      updateEntries.push(localizedEntry(
+        "/updates",
+        locale,
+        new Date(Math.max(...localizedItems.map((item) => Date.parse(item.publishedAt)))),
+      ));
+    }
+  }
 
   return [...staticEntries, ...articleEntries, ...projectEntries, ...callEntries, ...updateEntries];
 }
