@@ -57,11 +57,11 @@ test("Call audience tabs are backed only by the public Call DAL", async () => {
   const view = await readFile(join(root, "src/modules/calls/call-directory-view.tsx"), "utf8");
 
   assert.ok(page.includes("getPublishedCallSummaries"));
-  assert.ok(page.includes("<CallDirectoryView calls={calls.items} filtered={hasFilters} />"));
+  assert.ok(page.includes("<CallDirectoryView calls={calls.items} filtered={hasFilters} locale={locale} messages={copy} />"));
   assert.ok(dal.includes('visibility: "PUBLIC"'));
   assert.ok(view.includes('role="group"'));
   assert.ok(view.includes('aria-pressed={audience === "public"}'));
-  assert.ok(view.includes("Member-only analysis"));
+  assert.ok(view.includes("messages.memberOnly"));
   assert.ok(!view.includes("getPublishedAlphaPlus"));
   assert.ok(!view.includes("invalidationRule"));
   assert.ok(!view.includes("targetLevels"));
@@ -84,7 +84,7 @@ test("Call filters are validated and applied by the public server-side DAL", asy
   assert.ok(page.includes('name="symbol"'));
   assert.ok(page.includes('name="horizon"'));
   assert.ok(page.includes('name="riskLevel"'));
-  assert.ok(page.includes('action="/calls" method="get"'));
+  assert.ok(page.includes('action={callsPath} method="get"'));
   assert.ok(page.includes("calls.hasMore"));
 });
 
