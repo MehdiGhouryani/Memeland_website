@@ -58,8 +58,10 @@ export default async function EditCallPage({ params }: PageProps) {
             thesis: call.thesis,
             entryMin: call.entryMin,
             entryMax: call.entryMax,
+            quoteSymbol: call.quoteSymbol,
             targetLevels: call.targetLevels,
             invalidationPrice: call.invalidationPrice,
+            invalidationRule: call.invalidationRule,
             riskLevel: call.riskLevel,
             sourceReferenceIds: call.sources.map((source) => source.id),
           }}
