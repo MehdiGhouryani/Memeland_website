@@ -96,7 +96,8 @@ async function stopServer(child) {
 async function capturePublicScreenshots({ projectSlug, cookieHeader }) {
   if (process.env.CAPTURE_UI_SCREENSHOTS !== "1") return;
 
-  const { chromium } = await import("playwright");
+  const playwrightModule = process.env.PLAYWRIGHT_MODULE_PATH ?? "playwright";
+  const { chromium } = await import(playwrightModule);
   const outputDirectory = resolve("artifacts/screenshots");
   await mkdir(outputDirectory, { recursive: true });
 
@@ -260,6 +261,23 @@ try {
   assert.ok(cookieHeader.length > 0);
 
   runAdminProvisioning(reviewerEmail, reviewerName, "OWNER", reviewerPassword);
+
+  const reviewerDatabase = openDatabase();
+  try {
+    const reviewerRecord = reviewerDatabase.prepare(
+      'SELECT u."id", u."email", u."isActive", a."id" AS "accountId", a."password" FROM "AdminUser" u LEFT JOIN "AdminAccount" a ON a."userId"=u."id" WHERE lower(u."email")=lower(?)',
+    ).get(reviewerEmail);
+    assert.ok(
+      reviewerRecord,
+      "reviewer provisioning must create the AdminUser row before sign-in",
+    );
+    assert.equal(reviewerRecord.isActive, 1, "reviewer account must remain active");
+    assert.ok(reviewerRecord.accountId, "reviewer provisioning must create the Better Auth account row");
+    assert.ok(reviewerRecord.password, "reviewer account must have a password credential");
+  } finally {
+    reviewerDatabase.close();
+  }
+
   const reviewerSignInResponse = await fetch(`${localOrigin}/api/auth/sign-in/email`, {
     method: "POST",
     headers: requestHeaders({ "Content-Type": "application/json" }),
@@ -270,7 +288,12 @@ try {
     }),
     redirect: "manual",
   });
-  assert.equal(reviewerSignInResponse.status, 200, "independent OWNER account must sign in");
+  const reviewerSignInText = await reviewerSignInResponse.clone().text();
+  assert.equal(
+    reviewerSignInResponse.status,
+    200,
+    "independent OWNER account must sign in: " + reviewerSignInText.slice(0, 1000),
+  );
   const reviewerCookies = reviewerSignInResponse.headers.getSetCookie();
   assert.ok(reviewerCookies.length > 0);
   const reviewerCookieHeader = reviewerCookies.map((cookie) => cookie.split(";")[0]).join("; ");
