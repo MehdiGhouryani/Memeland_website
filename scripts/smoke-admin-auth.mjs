@@ -657,6 +657,23 @@ try {
   assert.match(publicProjectWithUpdateHtml, /revised update records a specific milestone/);
   assert.match(publicProjectWithUpdateHtml, /CI Update Source Reference/);
 
+  const matchingUpdatesSearch = await fetch(
+    localOrigin + "/updates?q=" + encodeURIComponent("CI Project Workflow Coverage"),
+    { headers: requestHeaders() },
+  );
+  assert.equal(matchingUpdatesSearch.status, 200);
+  const matchingUpdatesHtml = await matchingUpdatesSearch.text();
+  assert.match(matchingUpdatesHtml, /CI verified milestone update with evidence boundary/);
+
+  const emptyUpdatesSearch = await fetch(
+    localOrigin + "/updates?q=" + encodeURIComponent("No Such CI Opportunity"),
+    { headers: requestHeaders() },
+  );
+  assert.equal(emptyUpdatesSearch.status, 200);
+  const emptyUpdatesSearchHtml = await emptyUpdatesSearch.text();
+  assert.match(emptyUpdatesSearchHtml, /No updates match this search/);
+  assert.doesNotMatch(emptyUpdatesSearchHtml, /CI verified milestone update with evidence boundary/);
+
   const archiveProjectUpdateResponse = await fetch(localOrigin + "/api/admin/project-updates/" + createdProjectUpdate.id + "/archive", {
     method: "POST",
     headers: requestHeaders({ Cookie: reviewerCookieHeader }),
