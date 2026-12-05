@@ -2,11 +2,27 @@
 
 DEX opportunity-intelligence and trading-community platform. MEMELAND helps its audience discover early token opportunities, follow time-stamped calls and analysis, understand risk, and examine transparent performance records. Research & Insights supports this core activity.
 
-**Product concepts:** Opportunities are durable profiles for tokens, protocols, products or narratives; Calls/Signals are distinct, time-stamped trading setups linked to an opportunity; Live Updates preserve later commentary and amendments; Performance separates market movement, paper-signal outcomes and actual execution returns. Dedicated Opportunity/token identity and Call/Signal workflows are implemented. The website still has no subscriber accounts, paid entitlement enforcement, live market-data integration or performance calculation/reporting. Never publish invented token data, prices, calls, performance figures or Alpha Plus-only content.
+**Product concepts:** Opportunities are durable profiles for tokens, protocols, products or narratives; Calls/Signals are distinct, time-stamped trading setups linked to an opportunity; Live Updates preserve later commentary and amendments; Performance separates market movement, paper-signal outcomes and actual execution returns. Dedicated Opportunity/token identity and Call/Signal workflows are implemented. Member accounts use separate invitation-only email OTP authentication, and OWNER-managed Alpha Plus entitlements are enforced server-side for private Calls. Public self-registration and payments are not implemented. Live market-data integration and performance calculation/reporting are not implemented. Never publish invented token data, prices, calls, performance figures or Alpha Plus-only content.
 
 **Project guide:** [PROJECT.md](./PROJECT.md) — the single source of truth for product scope, architecture, decisions, status, roadmap and AI handoff instructions.
 
-The website is independent from the existing Telegram bot and its operational database. Read PROJECT.md before making changes. No Telegram synchronization, wallet connection, order execution, exchange account connection or paid member entitlement should be assumed.
+The website is independent from the existing Telegram bot and its operational database. Read PROJECT.md before making changes. No Telegram synchronization, wallet connection, order execution, exchange account connection, subscription billing or self-service upgrade should be assumed.
+
+
+## Member sign-in and Alpha Plus access
+
+Member identity is separate from the restricted admin identity. The member sign-in page is `/member/login`; a signed-in member can view account status at `/member`. Public self-registration is disabled. A member must first be provisioned by an OWNER from `/admin/members`; the member then receives a six-digit email one-time code to sign in.
+
+Authentication uses a separate Better Auth instance, cookie namespace, session table and verification table. OTPs are stored hashed, expire after five minutes, and have a bounded number of attempts and send requests. Unknown or disabled email addresses do not receive a code. Admin passwords, sessions and roles are not reused for member access.
+
+Set these server-only environment variables:
+- `MEMBER_AUTH_SECRET` — an independent random secret of at least 32 characters. Do not reuse `AUTH_SECRET`.
+- `RESEND_API_KEY` — Resend API key for email delivery.
+- `MEMBER_EMAIL_FROM` — a sender identity verified with Resend, for example `MEMELAND <login@your-verified-domain>`.
+
+Production startup requires all three values to be configured in the deployment secret manager. Local development can start without Resend configured, but member email sign-in will not complete until both Resend variables are set correctly. Never commit these values or expose them through `NEXT_PUBLIC_*`.
+
+An OWNER can create a member record and grant Alpha Plus indefinitely or until a selected expiry. The same OWNER-only page can revoke an active grant. Grant and revoke events are recorded in the existing audit log. Alpha Plus records are loaded through separate server-side data access functions that require a valid member session and a current entitlement. Public Calls, related-Call queries and sitemap continue to return PUBLIC records only. No pricing, payment or automatic renewal is implemented.
 
 ## Local development
 

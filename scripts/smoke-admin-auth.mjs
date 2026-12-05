@@ -108,6 +108,8 @@ async function capturePublicScreenshots({ projectSlug, cookieHeader }) {
     { name: "opportunities", path: "/projects" },
     { name: "opportunity-detail", path: "/projects/" + projectSlug },
     { name: "updates", path: "/updates" },
+    { name: "calls", path: "/calls" },
+    { name: "member-login", path: "/member/login" },
     { name: "updates-search", path: "/updates?q=" + encodeURIComponent("CI Project Workflow Coverage") },
     { name: "updates-empty-search", path: "/updates?q=" + encodeURIComponent("No Such CI Opportunity") },
     { name: "admin-login", path: "/admin/login" },
@@ -127,15 +129,15 @@ async function capturePublicScreenshots({ projectSlug, cookieHeader }) {
       const page = await context.newPage();
 
       for (const target of targets) {
-        if (viewport.name === "mobile" && !["home", "opportunities", "opportunity-detail", "updates"].includes(target.name)) {
+        if (viewport.name === "mobile" && !["home", "opportunities", "opportunity-detail", "updates", "calls", "member-login"].includes(target.name)) {
           continue;
         }
-        if (viewport.name === "tablet" && !["home", "research", "opportunities", "opportunity-detail", "updates", "updates-search"].includes(target.name)) {
+        if (viewport.name === "tablet" && !["home", "research", "opportunities", "opportunity-detail", "updates", "updates-search", "calls", "member-login"].includes(target.name)) {
           continue;
         }
 
         const response = await page.goto(localOrigin + target.path, {
-          waitUntil: "networkidle",
+          waitUntil: "domcontentloaded",
           timeout: 60000,
         });
         assert.ok(
@@ -166,7 +168,7 @@ async function capturePublicScreenshots({ projectSlug, cookieHeader }) {
     });
     const adminPage = await adminContext.newPage();
     const adminResponse = await adminPage.goto(localOrigin + "/admin", {
-      waitUntil: "networkidle",
+      waitUntil: "domcontentloaded",
       timeout: 60000,
     });
     if (adminResponse?.ok()) {
@@ -179,6 +181,18 @@ async function capturePublicScreenshots({ projectSlug, cookieHeader }) {
     } else {
       console.warn("Admin screenshot skipped because the browser session was not accepted.");
     }
+
+    const membersResponse = await adminPage.goto(localOrigin + "/admin/members", {
+      waitUntil: "domcontentloaded",
+      timeout: 60000,
+    });
+    assert.ok(membersResponse?.ok(), "OWNER must be able to open member management");
+    await adminPage.evaluate(() => document.fonts.ready);
+    await adminPage.screenshot({
+      path: resolve(outputDirectory, "desktop-admin-members.png"),
+      fullPage: true,
+      animations: "disabled",
+    });
     await adminContext.close();
   } finally {
     await browser.close();

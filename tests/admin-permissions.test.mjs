@@ -42,6 +42,7 @@ test("OWNER has the complete configured permission set", async () => {
           calls: ["readPrivate", "create", "update", "submitForReview", "requestChanges", "approve", "publish", "archive"],
           performance: ["readPrivate", "create", "update", "submitForReview", "approve", "publish", "revoke"],
           admins: ["create", "read", "updateRole", "deactivate", "listSessions", "revokeSessions"],
+          members: ["create", "read", "revoke"],
           audit: ["read"],
           settings: ["read", "update"],
         };
@@ -69,7 +70,7 @@ test("EDITOR can draft and submit editorial content but cannot approve, publish 
       }
     }
 
-    for (const resource of ["performance", "admins", "audit", "settings"]) {
+    for (const resource of ["performance", "admins", "members", "audit", "settings"]) {
       for (const action of policy.ADMIN_ACTIONS) {
         assert.equal(policy.hasAdminPermission("EDITOR", resource, action), false);
       }
@@ -91,7 +92,7 @@ test("ANALYST can prepare research and performance records but cannot approve or
       }
     }
 
-    for (const resource of ["admins", "audit", "settings"]) {
+    for (const resource of ["admins", "members", "audit", "settings"]) {
       for (const action of policy.ADMIN_ACTIONS) {
         assert.equal(policy.hasAdminPermission("ANALYST", resource, action), false);
       }

@@ -51,22 +51,35 @@ test("admin content UI uses protected API routes and contains no direct database
 });
 
 
-test("Call audience tabs are backed only by the public Call DAL", async () => {
+test("public and Alpha Plus Calls use separate server-side visibility gates", async () => {
   const page = await readFile(join(root, "src/app/calls/page.tsx"), "utf8");
   const dal = await readFile(join(root, "src/modules/content/public-call-dal.ts"), "utf8");
   const view = await readFile(join(root, "src/modules/calls/call-directory-view.tsx"), "utf8");
+  const detail = await readFile(join(root, "src/app/calls/[slug]/page.tsx"), "utf8");
 
   assert.ok(page.includes("getPublishedCallSummaries"));
-  assert.ok(page.includes("<CallDirectoryView calls={calls.items} filtered={hasFilters} locale={locale} messages={copy} />"));
+  assert.ok(page.includes("getAlphaPlusCallSummaries"));
+  assert.ok(page.includes("getCurrentMember"));
+  assert.ok(page.includes("memberState={memberState}"));
+  assert.ok(page.includes("alphaPlusCalls={alphaPlusCalls?.items ?? []}"));
   assert.ok(dal.includes('visibility: "PUBLIC"'));
+  assert.ok(dal.includes('loadPublishedCallSummaries(\n    "PUBLIC"'));
+  assert.ok(dal.includes('loadPublishedCallSummaries(\n    "ALPHA_PLUS"'));
+  assert.ok(dal.includes("await requireAlphaPlusMember()"));
+  assert.ok(dal.includes('loadPublishedCallDetail(query.slug, "ALPHA_PLUS")'));
   assert.ok(view.includes('role="group"'));
   assert.ok(view.includes('aria-pressed={audience === "public"}'));
   assert.ok(view.includes("messages.memberOnly"));
-  assert.ok(!view.includes("getPublishedAlphaPlus"));
+  assert.ok(view.includes('memberState === "vip"'));
+  assert.ok(view.includes("/member/login"));
   assert.ok(!view.includes("invalidationRule"));
   assert.ok(!view.includes("targetLevels"));
-  assert.ok(!view.includes("privateCall"));
+  assert.ok(detail.includes("getAlphaPlusCallDetail"));
+  assert.ok(detail.includes("getCurrentMember"));
+  assert.ok(detail.includes("indexable: !isAlphaPlus"));
+  assert.ok(detail.includes("!isAlphaPlus ? <JsonLd"));
 });
+
 
 
 

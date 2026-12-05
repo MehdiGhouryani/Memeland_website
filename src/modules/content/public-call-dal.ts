@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { prepareDatabase } from "@/lib/prisma";
+import { requireAlphaPlusMember } from "@/lib/member-session";
 import {
   publicSourceUrlSchema,
   richTextDocumentSchema,
@@ -92,6 +93,7 @@ function toPublicCallSources(relations: Array<{
 }
 
 const loadPublishedCallSummaries = cache(async (
+  visibility: "PUBLIC" | "ALPHA_PLUS",
   page: number,
   pageSize: number,
   symbol: string | null,
@@ -102,7 +104,7 @@ const loadPublishedCallSummaries = cache(async (
   const rows = await prisma.opportunityCall.findMany({
     where: {
       status: "PUBLISHED",
-      visibility: "PUBLIC",
+      visibility,
       ...(horizon ? { horizon } : {}),
       ...(riskLevel ? { riskLevel } : {}),
       quoteSymbol: { not: "UNSPECIFIED" },
@@ -193,6 +195,20 @@ const loadPublishedCallSummaries = cache(async (
 export async function getPublishedCallSummaries(input: unknown = {}): Promise<PublicCallPage> {
   const query = publicCallListQuerySchema.parse(input);
   return loadPublishedCallSummaries(
+    "PUBLIC",
+    query.page,
+    query.pageSize,
+    query.symbol ?? null,
+    query.horizon ?? null,
+    query.riskLevel ?? null,
+  );
+}
+
+export async function getAlphaPlusCallSummaries(input: unknown = {}): Promise<PublicCallPage> {
+  await requireAlphaPlusMember();
+  const query = publicCallListQuerySchema.parse(input);
+  return loadPublishedCallSummaries(
+    "ALPHA_PLUS",
     query.page,
     query.pageSize,
     query.symbol ?? null,
@@ -296,13 +312,13 @@ export async function getPublishedCallsForOpportunity(input: unknown): Promise<P
   return loadPublishedCallsForOpportunity(query.projectId, query.limit);
 }
 
-const loadPublishedCallDetail = cache(async (slug: string): Promise<PublicCallDetail | null> => {
+const loadPublishedCallDetail = cache(async (slug: string, visibility: "PUBLIC" | "ALPHA_PLUS"): Promise<PublicCallDetail | null> => {
   const prisma = await prepareDatabase();
   const row = await prisma.opportunityCall.findFirst({
     where: {
       slug,
       status: "PUBLISHED",
-      visibility: "PUBLIC",
+      visibility,
       quoteSymbol: { not: "UNSPECIFIED" },
       invalidationRule: { not: "REVIEW REQUIRED: document the condition that invalidates this setup." },
       publishedAt: { not: null },
@@ -430,5 +446,11 @@ const loadPublishedCallDetail = cache(async (slug: string): Promise<PublicCallDe
 
 export async function getPublishedCallDetail(input: unknown): Promise<PublicCallDetail | null> {
   const query = publicCallSlugQuerySchema.parse(input);
-  return loadPublishedCallDetail(query.slug);
+  return loadPublishedCallDetail(query.slug, "PUBLIC");
+}
+
+export async function getAlphaPlusCallDetail(input: unknown): Promise<PublicCallDetail | null> {
+  await requireAlphaPlusMember();
+  const query = publicCallSlugQuerySchema.parse(input);
+  return loadPublishedCallDetail(query.slug, "ALPHA_PLUS");
 }

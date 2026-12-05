@@ -1,0 +1,56 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
+
+test("member authentication is separate, invitation-only, OTP-only and rate limited", async () => {
+  const auth = await read("src/lib/member-auth.ts");
+  const route = await read("src/app/api/member-auth/[...all]/route.ts");
+  assert.match(auth, /basePath: "\/api\/member-auth"/);
+  assert.match(auth, /modelName: "MemberUser"/);
+  assert.match(auth, /modelName: "MemberSession"/);
+  assert.match(auth, /disableSignUp: true/);
+  assert.match(auth, /storeOTP: "hashed"/);
+  assert.match(auth, /expiresIn: 300/);
+  assert.match(auth, /allowedAttempts: 5/);
+  assert.match(auth, /email-otp\/send-verification-otp/);
+  assert.match(route, /prepareDatabase/);
+});
+
+test("only OWNER can manage member accounts and Alpha Plus entitlements", async () => {
+  const permissions = await read("src/modules/identity/permissions.ts");
+  const service = await read("src/modules/identity/member-service.ts");
+  assert.ok(permissions.includes('members: Object.freeze(["create", "read", "revoke"])'));
+  assert.match(service, /requireAdminPermission\("members", "create"\)/);
+  assert.match(service, /requireAdminPermission\("members", "read"\)/);
+  assert.match(service, /requireAdminPermission\("members", "revoke"\)/);
+  assert.match(service, /MEMBER_ALPHA_PLUS_GRANTED/);
+  assert.match(service, /MEMBER_ALPHA_PLUS_REVOKED/);
+});
+
+test("VIP entitlement is checked server-side for active, unrevoked, unexpired grants", async () => {
+  const session = await read("src/lib/member-session.ts");
+  assert.match(session, /key: "ALPHA_PLUS"/);
+  assert.match(session, /revokedAt: null/);
+  assert.match(session, /expiresAt: \{ gt: now \}/);
+  assert.match(session, /requireAlphaPlusMember/);
+});
+
+test("unknown or disabled member addresses do not receive OTP and OTP is never logged", async () => {
+  const auth = await read("src/lib/member-auth.ts");
+  const email = await read("src/lib/member-email.ts");
+  assert.match(auth, /if \(!user \|\| !user\.isActive \|\| activeBan\) return/);
+  assert.match(email, /api\.resend\.com\/emails/);
+  assert.doesNotMatch(email, /console\.log|console\.error/);
+});
+
+test("member pages stay private and administration is OWNER-only", async () => {
+  const page = await read("src/app/admin/members/page.tsx");
+  const header = await read("src/components/admin-header.tsx");
+  const route = await read("src/app/member/page.tsx");
+  assert.match(page, /adminUser\.role !== "OWNER"/);
+  assert.match(header, /role === "OWNER".*Members \/ VIP/);
+  assert.match(route, /getCurrentMember/);
+  assert.match(route, /robots: \{ index: false, follow: false \}/);
+});

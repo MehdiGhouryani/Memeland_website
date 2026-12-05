@@ -5,7 +5,7 @@
 **Repository:** https://github.com/MehdiGhouryani/Memeland_website  
 **Default branch:** main  
 **Product:** MEMELAND — DEX opportunity intelligence and trading-community platform, with research and performance transparency.  
-**Current phase:** Client-led UX simplification — Research is the only primary navigation destination; Articles, Opportunities and Updates are nested content sections.  
+**Current phase:** Persian-first bilingual and invitation-only membership rollout — Persian is the unprefixed default, English uses `/en`, and Calls/Signals is localized. Separate member OTP authentication and OWNER-managed Alpha Plus entitlements are integrated without adding a separate public navigation area.  
 **Verified status:** The existing backend foundation is preserved: Next.js App Router, SQLite/Prisma, restricted Better Auth, OWNER/EDITOR/ANALYST permissions, article/project workflows, immutable revisions, sources, published-only data access and exact-decimal TEXT storage. Structured Opportunity identity and a separate multi-setup Call/Signal domain are now implemented on `main`, including immutable revisions, append-only events, role-gated review/publish, quote-asset price units and explicit invalidation rules. Full CI passed at commit `9ebba23bbafaf34443bcb72314471fa19cf09469` (run `47545312869`): dependency audit, Prisma validation/generation, all migrations, schema drift, TypeScript, ESLint, all 73 tests, production build and admin-auth smoke test. Manual browser/viewport QA has not been performed. The Research-first navigation/Updates-feed implementation passed CI on commit `ca1b2dd50776648058bf9755e78213d2be5c3427` (run `47547662870`). The article-reading refinement, Update source-reference migration/admin workflow/public citations and collapsed project/token Updates search passed CI #405. A visual smoke pipeline is now part of CI: it launches the built Next.js server, signs in temporary test admins, seeds a test Opportunity/Update, captures 13 real Chromium screenshots at 1440px desktop and 390px mobile widths, and uploads them as an artifact. Screenshot review exposed a missing Tailwind/base CSS import; the original MEMELAND design foundation was restored from the repository history and the corrected CI #412 passed, including the browser screenshot and Admin/Auth smoke steps. The latest visual regression tests also guard the Tailwind entrypoint, core design tokens and screenshot pipeline. There is still no member-facing Alpha Plus entitlement system, live market-data integration or production deployment/persistent host. Performance methodology remains a draft; calculation, ingestion and public performance reporting remain blocked.
 
 ## 1. Product outcome
@@ -19,7 +19,7 @@ Build MEMELAND as a distinctive **DEX opportunity-intelligence and trading-commu
 3. **Calls & Signals — contextual product functionality.** Calls remain a separate time-stamped trading-setup domain with public/Alpha Plus visibility and immutable issued terms. Keep their direct URLs and detail pages; link to them from relevant Research/Updates context rather than treating Calls as an equally weighted primary navigation destination.
 4. **Performance — deferred.** The methodology and evidence pipeline remain incomplete. Keep the existing route non-indexable and remove it from the public landing page and primary navigation until verified reporting is approved.
 5. **About / Contact / Risk disclosure — utility content.** Keep verified information discoverable through the footer; do not make these equal-weight primary destinations.
-6. **Community / Alpha Plus — deferred membership product.** Do not show pricing, checkout, member account controls or unsupported access claims until member identity, entitlement, benefits and payment decisions are approved.
+6. **Member access / Alpha Plus.** Member account sign-in is invitation-only through email OTP. OWNER provisions accounts and controls the Alpha Plus entitlement; the public UI exposes a small member sign-in entry and reuses the existing Calls audience switch. Do not add pricing, checkout, automatic renewal or self-service upgrades until commercial decisions and payment integration are approved.
 
 ### Public product scope
 
@@ -40,7 +40,7 @@ Build MEMELAND as a distinctive **DEX opportunity-intelligence and trading-commu
 
 - No wallet custody, order execution, exchange account connection or automated trade placement.
 - No live market-data claims until a provider, license/terms, update cadence, outage behavior and source attribution are approved.
-- No member-only data on public pages. Admin authentication is not a subscriber entitlement system.
+- No member-only data on public pages. Admin authentication is separate from member authentication. Alpha Plus reads require a valid member session and an active, unexpired, unrevoked server-side entitlement.
 - No invented token metadata, token images, contract addresses, prices, calls, authors, community links or performance numbers.
 - Keep the Telegram bot and its database isolated. Any future sync requires explicit approval, a documented contract, source provenance and least-privilege integration.
 
@@ -105,18 +105,19 @@ Adapt the principles; keep MEMELAND's own identity. Do not copy layouts, text, a
 
 ### Internationalization and localization contract
 
-- English is the initial default locale; Persian (`fa`) is a planned first-class locale, not an afterthought. Keep locale identifiers centralized and extensible.
-- Use locale-aware URL routing (prefer stable locale-prefixed paths such as `/en` and `/fa` when i18n is implemented); preserve the current route when switching language and provide a deliberate fallback for unknown locales.
+- Persian (`fa`) is the default public locale and uses unprefixed canonical routes. English (`en`) uses the stable `/en` prefix.
+- The root Next.js 16 `proxy.ts` assigns a trusted locale request header, rewrites `/en/*` to existing App Router pages and redirects legacy `/fa/*` aliases to their unprefixed Persian canonical route. Admin routes stay English/LTR.
+- Preserve the current path when switching language. Keep locale identifiers centralized; unknown locale prefixes fall back to the Persian default.
 - Keep user-facing UI strings out of page/component logic. Use typed, namespaced translation dictionaries with a clear missing-key policy; do not scatter inline translations or duplicate page implementations per language.
-- Set document `lang` and `dir` from the active locale. Persian must use semantic RTL direction; English must use LTR. Never simulate direction by reversing DOM order.
+- Set document `lang` and `dir` from the active locale. Persian uses semantic RTL; English uses LTR. Never simulate direction by reversing DOM order.
 - Use CSS logical properties (`margin-inline`, `padding-inline`, `inset-inline`, `text-align: start/end`) instead of hard-coded left/right for directional layout.
-- Handle mixed Persian/Latin content explicitly: isolate tickers, URLs, wallet addresses, symbols, and numeric values with appropriate bidi-safe markup such as `dir="ltr"` or `<bdi>` where needed.
-- Format dates, numbers, currencies, percentages, and pluralized messages through locale-aware APIs (e.g. `Intl`); do not manually concatenate localized strings or assume Persian digits everywhere.
-- Keep content identity separate from translations. Articles/projects need stable IDs and locale-specific variants, with an explicit policy for untranslated, draft, reviewed, and published translations. Never silently show one language while labeling it as another.
-- Localize metadata, canonical/hreflang links, sitemap entries, search labels, validation/errors, accessibility text, and email/system messages—not only visible page copy.
-- Select fonts with Persian glyph coverage and deliberate typography metrics; verify line wrapping, numerals, mixed-script text, and responsive layouts in both directions.
-- Add automated locale coverage: route resolution, missing translations, correct `lang`/`dir`, locale switching, metadata, and RTL/LTR visual regression checks.
-- Do not add an i18n framework or restructure routes until the implementation phase is approved. First compare maintained options against current Next.js App Router guidance, bundle cost, server-component support, and project needs.
+- Handle mixed Persian/Latin content explicitly: isolate tickers, URLs, wallet addresses, symbols and numeric values with `dir="ltr"` or `<bdi>` where needed.
+- Format dates, numbers, currencies, percentages and pluralized messages through locale-aware APIs (e.g. `Intl`). Do not manually concatenate localized strings or assume Persian digits everywhere.
+- Content identity stays separate from translations. Articles, Opportunities and Updates retain locale-specific publication workflows. Call/Signal editorial content currently retains its authoring language; translated UI chrome does not imply a translated signal thesis.
+- Localize metadata, canonical/hreflang links, sitemap entries, search labels, validation/errors, accessibility text and email/system messages—not only visible page copy.
+- Persian font glyph coverage, numerals, mixed-script wrapping and responsive layouts require real viewport QA.
+- Add automated locale coverage for route resolution, missing keys, correct `lang/dir`, locale switching, metadata, and RTL/LTR regressions.
+- Do not add an i18n framework or restructure route groups until supported by a measured requirement; keep the existing small typed dictionary approach for now.
 
 ### Content integrity
 Every research item needs author/reviewer, publication/update date, source references, scope, and risk/limitation language. Track-record reporting must define methodology before showing aggregate results and state rules for open, closed, cancelled, losing, and revised records.
@@ -579,4 +580,4 @@ The MEMELAND MVP is accepted only when the brand identity is clear, visitors can
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** add a tablet viewport pass and manually verify keyboard/focus/reduced-motion behavior. Exercise the Update evidence workflow in the admin UI (source selection, create/edit, source-required submit, independent review, publish and legacy source-less Update messaging). CI #412 passed and 13 real browser screenshots were captured; this is not production deployment. Complete manual QA of all routes and verify persistent storage/backup/restore/rollback before release. Keep Calls contextual, Performance non-indexable and membership/payment implementation blocked until methodology and identity/entitlement decisions are approved.
+**Next task:** complete member OTP end-to-end verification with a configured Resend sender; verify owner provisioning, expiry, revocation and no-data-leak behavior for a guest and a member without VIP. Exercise the Update evidence workflow in the admin UI (source selection, create/edit, source-required submit, independent review, publish and legacy source-less Update messaging). CI #412 passed and 13 real browser screenshots were captured; this is not production deployment. Complete manual QA of all routes and verify persistent storage/backup/restore/rollback before release. Keep Calls contextual, Performance non-indexable and membership/payment implementation blocked until methodology and identity/entitlement decisions are approved.

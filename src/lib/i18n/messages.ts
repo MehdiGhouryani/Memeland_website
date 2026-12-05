@@ -11,7 +11,14 @@ export type CallsMessages = {
   reviewedCallsWillAppear: string; clearFilters: string; exploreOpportunities: string;
   viewSetup: string; riskSuffix: string; setup: string; communityCall: string;
   personalAnalysis: string; publicEyebrow: string; memberOnly: string;
-  alphaPlusDescription: string; privateAnalysis: string; horizons: Record<string, string>;
+  alphaPlusDescription: string; privateAnalysis: string; alphaPlusEyebrow: string;
+  noAlphaPlusCalls: string; noAlphaPlusDescription: string; signInForVip: string; memberWithoutVip: string;
+  publicSignal: string; alphaPlusSignal: string; callNotFound: string; issued: string; by: string; riskLevelLabel: string;
+  tokenIdentity: string; opportunity: string; viewOpportunity: string; originalThesis: string;
+  originalPricePlan: string; entryRange: string; invalidationPrice: string; notSpecified: string;
+  invalidationCondition: string; targetLevels: string; liveActivity: string; setupTimeline: string;
+  sourcesEvidence: string; riskPerformanceNote: string; riskDisclaimer: string;
+  events: Record<string, string>; horizons: Record<string, string>;
   deliveryTypes: Record<string, string>; risks: Record<string, string>;
 };
 
@@ -21,7 +28,7 @@ const messageCatalog = {
     navigation: {
       home: "Home", research: "Research", opportunities: "Opportunities", updates: "Updates",
       publicCalls: "Public Calls", about: "About", contact: "Contact",
-      main: "Main navigation", mobile: "Primary mobile navigation", footer: "Footer navigation",
+      main: "Main navigation", mobile: "Primary mobile navigation", footer: "Footer navigation", memberLogin: "Member sign in",
     },
     footer: {
       tagline: "DEX market insights. Meme culture. Clear perspective.",
@@ -49,6 +56,23 @@ const messageCatalog = {
       opportunitiesDescription: "Explore selected projects with their research context.",
       opportunitiesAction: "Explore opportunities",
     },
+    member: {
+      eyebrow: "MEMBER ACCESS", title: "Sign in to MEMELAND",
+      description: "MEMELAND member access is invitation-only. Enter the email address approved by the MEMELAND team to receive a one-time sign-in code.",
+      email: "EMAIL ADDRESS", sendCode: "SEND SIGN-IN CODE", code: "SIX-DIGIT CODE",
+      verifyCode: "VERIFY & SIGN IN",
+      sent: "If this email belongs to an active member account, a sign-in code has been sent. Check your inbox.",
+      resend: "SEND A NEW CODE", back: "CHANGE EMAIL",
+      genericError: "We could not complete sign-in. Check the email and code, then try again.",
+      sending: "SENDING…", verifying: "VERIFYING…",
+      inviteOnly: "Member accounts are created by MEMELAND administrators. Public self-registration is disabled.",
+      accountEyebrow: "MEMBER ACCOUNT", accountTitle: "Your MEMELAND access",
+      accountDescription: "Your member identity and current access permissions.",
+      signedInAs: "SIGNED IN AS", alphaPlusActive: "ALPHA PLUS ACCESS ACTIVE",
+      alphaPlusInactive: "NO ACTIVE ALPHA PLUS ACCESS", expires: "Access expires",
+      noExpiry: "No expiry date", contactOwner: "Alpha Plus access is assigned or revoked by the MEMELAND team.",
+      signOut: "SIGN OUT", backToResearch: "BACK TO RESEARCH",
+    },
     calls: {
       eyebrow: "CALLS & SETUPS", title: "Market ideas, with context.",
       description: "Explore published MEMELAND setups and their original trading terms. Each Call has its own timestamp, risk context and invalidation condition.",
@@ -67,6 +91,24 @@ const messageCatalog = {
       publicEyebrow: "PUBLIC CALLS", memberOnly: "Member-only analysis",
       alphaPlusDescription: "Alpha Plus content is private and is not included in the public Calls list. Membership access is managed by MEMELAND.",
       privateAnalysis: "Private analysis remains protected.",
+      alphaPlusEyebrow: "ALPHA PLUS SIGNALS", noAlphaPlusCalls: "No Alpha Plus signals have been published yet.",
+      noAlphaPlusDescription: "Approved member-only setups will appear here after publication.",
+      signInForVip: "SIGN IN TO VIEW MEMBER SIGNALS",
+      memberWithoutVip: "Your account is active, but Alpha Plus access has not been granted. Contact the MEMELAND team.",
+      publicSignal: "PUBLIC CALL / SIGNAL", alphaPlusSignal: "ALPHA PLUS / PRIVATE SIGNAL", callNotFound: "Call not found",
+      issued: "Issued", by: "By", riskLevelLabel: "Risk", tokenIdentity: "TOKEN IDENTITY",
+      opportunity: "Opportunity", viewOpportunity: "VIEW OPPORTUNITY PROFILE",
+      originalThesis: "ORIGINAL THESIS", originalPricePlan: "ORIGINAL PRICE PLAN",
+      entryRange: "ENTRY RANGE", invalidationPrice: "INVALIDATION PRICE", notSpecified: "Not specified",
+      invalidationCondition: "INVALIDATION CONDITION", targetLevels: "TARGET LEVELS",
+      liveActivity: "APPEND-ONLY LIVE ACTIVITY", setupTimeline: "Setup timeline",
+      sourcesEvidence: "Sources and evidence", riskPerformanceNote: "RISK & PERFORMANCE NOTE",
+      riskDisclaimer: "This is a timestamped trading setup, not an assurance of execution or profit. DEX tokens can be volatile, illiquid or subject to contract and liquidity risks. Price targets and quoted market highs are not proof of realised member returns. This content is informational and is not investment advice.",
+      events: {
+        COMMENTARY: "Commentary", ENTRY_FILLED: "Entry filled", TARGET_REACHED: "Target reached",
+        STOP_HIT: "Stop hit", PARTIAL_EXIT: "Partial exit", CLOSED: "Closed",
+        AMENDMENT: "Amendment", NOTE: "Note",
+      },
       horizons: { short: "Short term", mid: "Mid term" },
       deliveryTypes: { community: "Community call", personal: "Personal analysis" },
       risks: { LOW: "Low", MEDIUM: "Medium", HIGH: "High", EXTREME: "Extreme" },
@@ -77,7 +119,7 @@ const messageCatalog = {
     navigation: {
       home: "خانه", research: "پژوهش", opportunities: "فرصت‌ها", updates: "به‌روزرسانی‌ها",
       publicCalls: "سیگنال‌های عمومی", about: "درباره ما", contact: "تماس",
-      main: "ناوبری اصلی", mobile: "ناوبری اصلی موبایل", footer: "پیوندهای پایین صفحه",
+      main: "ناوبری اصلی", mobile: "ناوبری اصلی موبایل", footer: "پیوندهای پایین صفحه", memberLogin: "ورود اعضا",
     },
     footer: {
       tagline: "بینش بازار DEX، فرهنگ میم و نگاهی شفاف.",
@@ -105,6 +147,23 @@ const messageCatalog = {
       opportunitiesDescription: "پروژه‌های منتخب را همراه با زمینه پژوهشی آن‌ها بررسی کنید.",
       opportunitiesAction: "مشاهده فرصت‌ها",
     },
+    member: {
+      eyebrow: "دسترسی اعضا", title: "ورود به مم‌لند",
+      description: "ورود اعضای مم‌لند فقط با دعوت امکان‌پذیر است. ایمیلی را وارد کنید که توسط تیم مم‌لند تأیید شده است تا کد یک‌بارمصرف دریافت کنید.",
+      email: "آدرس ایمیل", sendCode: "ارسال کد ورود", code: "کد شش‌رقمی",
+      verifyCode: "تأیید و ورود",
+      sent: "اگر این ایمیل متعلق به یک حساب فعال باشد، کد ورود ارسال شده است. صندوق ورودی خود را بررسی کنید.",
+      resend: "ارسال کد جدید", back: "تغییر ایمیل",
+      genericError: "ورود انجام نشد. ایمیل و کد را بررسی و دوباره تلاش کنید.",
+      sending: "در حال ارسال…", verifying: "در حال بررسی…",
+      inviteOnly: "حساب اعضا فقط توسط مدیران مم‌لند ایجاد می‌شود و ثبت‌نام عمومی غیرفعال است.",
+      accountEyebrow: "حساب کاربری عضو", accountTitle: "دسترسی شما در مم‌لند",
+      accountDescription: "هویت کاربری و مجوزهای دسترسی فعال شما.",
+      signedInAs: "حساب واردشده", alphaPlusActive: "دسترسی آلفا پلاس فعال است",
+      alphaPlusInactive: "دسترسی آلفا پلاس فعال ندارید", expires: "تاریخ انقضا",
+      noExpiry: "بدون تاریخ انقضا", contactOwner: "دسترسی آلفا پلاس فقط توسط تیم مم‌لند اعطا یا لغو می‌شود.",
+      signOut: "خروج از حساب", backToResearch: "بازگشت به پژوهش‌ها",
+    },
     calls: {
       eyebrow: "سیگنال‌ها و موقعیت‌ها", title: "ایده‌های معاملاتی، همراه با شواهد.",
       description: "سیگنال‌های منتشرشده مم‌لند را همراه با شرایط اولیه، زمان انتشار، سطح ریسک و شرط ابطال بررسی کنید.",
@@ -124,6 +183,24 @@ const messageCatalog = {
       publicEyebrow: "سیگنال‌های عمومی", memberOnly: "تحلیل ویژه اعضا",
       alphaPlusDescription: "محتوای آلفا پلاس خصوصی است و در فهرست عمومی نمایش داده نمی‌شود. دسترسی اعضا توسط مم‌لند مدیریت می‌شود.",
       privateAnalysis: "محتوای خصوصی محافظت می‌شود.",
+      alphaPlusEyebrow: "سیگنال‌های آلفا پلاس", noAlphaPlusCalls: "هنوز سیگنال ویژه‌ای منتشر نشده است.",
+      noAlphaPlusDescription: "موقعیت‌های تأییدشدهٔ ویژه اعضا پس از انتشار در این بخش نمایش داده می‌شوند.",
+      signInForVip: "ورود برای مشاهده سیگنال‌های اعضا",
+      memberWithoutVip: "حساب شما فعال است، اما هنوز دسترسی آلفا پلاس برای آن صادر نشده است. با تیم مم‌لند تماس بگیرید.",
+      publicSignal: "سیگنال عمومی", alphaPlusSignal: "سیگنال خصوصی آلفا پلاس", callNotFound: "سیگنال پیدا نشد",
+      issued: "زمان انتشار", by: "نویسنده", riskLevelLabel: "ریسک", tokenIdentity: "مشخصات توکن",
+      opportunity: "فرصت پژوهشی", viewOpportunity: "مشاهده پروفایل فرصت",
+      originalThesis: "فرضیه اولیه", originalPricePlan: "برنامه قیمت اولیه",
+      entryRange: "محدوده ورود", invalidationPrice: "قیمت ابطال", notSpecified: "تعیین نشده",
+      invalidationCondition: "شرط ابطال تحلیل", targetLevels: "اهداف قیمتی",
+      liveActivity: "رویدادهای ثبت‌شده", setupTimeline: "تاریخچه موقعیت",
+      sourcesEvidence: "منابع و شواهد", riskPerformanceNote: "توضیحات ریسک و عملکرد",
+      riskDisclaimer: "این محتوا یک سیگنال زمان‌دار است و تضمینی برای اجرا یا سود ایجاد نمی‌کند. توکن‌های DEX ممکن است پرنوسان، کم‌نقدشونده یا دارای ریسک قرارداد و نقدینگی باشند. اهداف قیمتی و سقف‌های ثبت‌شده، اثبات‌کننده سود تحقق‌یافته اعضا نیستند. این محتوا صرفاً اطلاع‌رسانی است و توصیه سرمایه‌گذاری محسوب نمی‌شود.",
+      events: {
+        COMMENTARY: "توضیحات", ENTRY_FILLED: "ورود انجام شد", TARGET_REACHED: "هدف محقق شد",
+        STOP_HIT: "حد ضرر فعال شد", PARTIAL_EXIT: "خروج بخشی از موقعیت", CLOSED: "موقعیت بسته شد",
+        AMENDMENT: "اصلاحیه", NOTE: "یادداشت",
+      },
       horizons: { short: "کوتاه‌مدت", mid: "میان‌مدت" },
       deliveryTypes: { community: "سیگنال جامعه", personal: "تحلیل شخصی" },
       risks: { LOW: "کم", MEDIUM: "متوسط", HIGH: "زیاد", EXTREME: "بسیار زیاد" },
@@ -135,6 +212,7 @@ const messageCatalog = {
   footer: Record<string, string>;
   notFound: Record<string, string>;
   home: Record<string, string>;
+  member: Record<string, string>;
   calls: CallsMessages;
 }>;
 

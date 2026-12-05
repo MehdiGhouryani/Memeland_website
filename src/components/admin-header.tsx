@@ -13,6 +13,7 @@ export function AdminHeader({ displayName, role }: { displayName: string; role: 
             <Link href="/admin/calls" className="hover:text-[var(--accent)]">Calls</Link>
             <Link href="/admin/sources" className="hover:text-[var(--accent)]">Sources</Link>
             {role === "OWNER" ? <Link href="/admin/articles/categories" className="hover:text-[var(--accent)]">Categories</Link> : null}
+            {role === "OWNER" ? <Link href="/admin/members" className="hover:text-[var(--accent)]">Members / VIP</Link> : null}
             <Link href="/" className="hover:text-[var(--accent)]">Public site ↗</Link>
           </div>
         </div>

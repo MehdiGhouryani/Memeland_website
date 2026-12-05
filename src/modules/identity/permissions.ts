@@ -8,6 +8,7 @@ export const ADMIN_RESOURCES = [
   "calls",
   "performance",
   "admins",
+  "members",
   "audit",
   "settings",
 ] as const;
@@ -51,6 +52,7 @@ const ownerPermissions = Object.freeze({
   admins: Object.freeze([
     "create", "read", "updateRole", "deactivate", "listSessions", "revokeSessions",
   ]),
+  members: Object.freeze(["create", "read", "revoke"]),
   audit: Object.freeze(["read"]),
   settings: Object.freeze(["read", "update"]),
 } satisfies RolePolicy);

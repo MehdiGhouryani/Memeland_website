@@ -1,0 +1,34 @@
+import "server-only";
+
+import { env } from "@/lib/env";
+
+export async function sendMemberSignInCode(email: string, otp: string): Promise<void> {
+  if (!env.RESEND_API_KEY || !env.MEMBER_EMAIL_FROM) {
+    throw new Error("Member email delivery is not configured.");
+  }
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + env.RESEND_API_KEY,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: env.MEMBER_EMAIL_FROM,
+      to: [email],
+      subject: "Your MEMELAND sign-in code",
+      text: [
+        "Your MEMELAND sign-in code is: " + otp,
+        "",
+        "This code expires in five minutes.",
+        "Never share this code with anyone.",
+        "If you did not request it, you can ignore this email.",
+      ].join("\n"),
+    }),
+    signal: AbortSignal.timeout(10_000),
+  });
+
+  if (!response.ok) {
+    throw new Error("Member email delivery failed.");
+  }
+}

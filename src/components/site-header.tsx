@@ -30,6 +30,9 @@ export function SiteHeader({ locale }: { locale: SupportedLocale }) {
             <Link href={researchHref} className="site-nav__link">
               {messages.navigation.research}
             </Link>
+            <Link href={localizePathname("/member/login", locale)} className="site-nav__link">
+              {messages.navigation.memberLogin}
+            </Link>
             <LanguageSwitcher locale={locale} />
           </div>
         </nav>

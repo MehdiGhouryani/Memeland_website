@@ -1,0 +1,164 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+
+export type MemberRow = {
+  id: string;
+  email: string;
+  displayName: string;
+  isActive: boolean;
+  createdAt: string;
+  alphaPlusStatus: "NONE" | "ACTIVE" | "EXPIRED" | "REVOKED";
+  alphaPlusExpiresAt: string | null;
+};
+
+const statusLabel: Record<MemberRow["alphaPlusStatus"], string> = {
+  NONE: "No VIP access",
+  ACTIVE: "VIP active",
+  EXPIRED: "VIP expired",
+  REVOKED: "VIP revoked",
+};
+
+export function MemberManager({ members }: { members: MemberRow[] }) {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [expiresAt, setExpiresAt] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPending(true);
+    setError(null);
+    setNotice(null);
+
+    try {
+      const response = await fetch("/api/admin/members", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          displayName: displayName.trim(),
+          expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
+        }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) {
+        setError(result?.message ?? "The VIP access could not be granted.");
+        return;
+      }
+      setEmail("");
+      setDisplayName("");
+      setExpiresAt("");
+      setNotice("The member account and Alpha Plus access have been saved.");
+      router.refresh();
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function revoke(memberId: string) {
+    setPending(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const response = await fetch("/api/admin/members/" + memberId + "/revoke", { method: "POST" });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) {
+        setError(result?.message ?? "The VIP grant could not be revoked.");
+        return;
+      }
+      setNotice("Alpha Plus access has been revoked.");
+      router.refresh();
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="space-y-10">
+      <form onSubmit={submit} className="panel grid gap-4 p-6 md:grid-cols-2 md:p-8">
+        <div className="md:col-span-2">
+          <p className="eyebrow">CREATE MEMBER / GRANT VIP</p>
+          <h2 className="mt-2 text-xl font-semibold">Add an approved member</h2>
+          <p className="muted mt-2 text-sm leading-6">
+            Accounts are created by an OWNER. Leaving the expiry empty grants ongoing access until it is revoked.
+          </p>
+        </div>
+        <label className="block">
+          <span className="eyebrow">DISPLAY NAME</span>
+          <input required maxLength={80} value={displayName} onChange={(event) => setDisplayName(event.target.value)}
+            className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
+        </label>
+        <label className="block">
+          <span className="eyebrow">EMAIL</span>
+          <input required type="email" maxLength={254} autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)}
+            className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
+        </label>
+        <label className="block md:col-span-2">
+          <span className="eyebrow">VIP EXPIRY (OPTIONAL)</span>
+          <input type="datetime-local" value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)}
+            className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm sm:max-w-sm" />
+        </label>
+        {error ? <p role="alert" className="text-sm text-red-300 md:col-span-2">{error}</p> : null}
+        {notice ? <p role="status" className="text-sm text-[var(--accent)] md:col-span-2">{notice}</p> : null}
+        <div className="md:col-span-2">
+          <button type="submit" disabled={pending}
+            className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713] disabled:opacity-60">
+            {pending ? "SAVING…" : "SAVE MEMBER & GRANT VIP"}
+          </button>
+        </div>
+      </form>
+
+      <section>
+        <div className="mb-4 flex items-end justify-between gap-4">
+          <div>
+            <p className="eyebrow">MEMBER DIRECTORY</p>
+            <h2 className="mt-2 text-xl font-semibold">Member accounts</h2>
+          </div>
+          <span className="muted text-xs">{members.length} shown · max 200</span>
+        </div>
+        {members.length === 0 ? (
+          <div className="panel p-8"><p className="muted text-sm">No member accounts have been created.</p></div>
+        ) : (
+          <div className="space-y-3">
+            {members.map((member) => (
+              <article key={member.id} className="panel flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <p className="font-semibold">{member.displayName}</p>
+                  <p className="muted mt-1 break-all text-xs">{member.email}</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-3 text-[10px]">
+                    <span className={member.alphaPlusStatus === "ACTIVE" ? "text-[var(--accent)]" : "muted"}>
+                      {statusLabel[member.alphaPlusStatus]}
+                    </span>
+                    {member.alphaPlusExpiresAt ? (
+                      <time className="muted" dateTime={member.alphaPlusExpiresAt}>
+                        Expires {new Date(member.alphaPlusExpiresAt).toLocaleString("en")}
+                      </time>
+                    ) : member.alphaPlusStatus === "ACTIVE" ? (
+                      <span className="muted">No expiry</span>
+                    ) : null}
+                    {!member.isActive ? <span className="text-red-300">Account disabled</span> : null}
+                  </div>
+                </div>
+                {member.alphaPlusStatus === "ACTIVE" ? (
+                  <button type="button" disabled={pending} onClick={() => void revoke(member.id)}
+                    className="w-fit rounded-full border border-red-400/40 px-4 py-2 text-xs text-red-300 disabled:opacity-60">
+                    REVOKE VIP
+                  </button>
+                ) : null}
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

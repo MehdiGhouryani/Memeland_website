@@ -96,6 +96,10 @@ enum AuditActorType {
   ANONYMOUS
 }
 
+enum MemberEntitlementKey {
+  ALPHA_PLUS
+}
+
 model AdminUser {
   id                         String                             @id @default(cuid())
   email                      String                             @unique
@@ -136,6 +140,7 @@ model AdminUser {
   banReason                  String?
   banExpires                 DateTime?
   accounts                   AdminAccount[]
+  grantedMemberEntitlements  MemberEntitlement[]                  @relation("MemberEntitlementGrantedBy")
 
   @@map("AdminUser")
 }
@@ -641,4 +646,86 @@ model RateLimit {
 
   @@unique([key])
   @@map("rateLimit")
+}
+
+model MemberUser {
+  id            String             @id @default(cuid())
+  email         String             @unique
+  displayName   String
+  emailVerified Boolean            @default(false)
+  image         String?
+  isActive      Boolean            @default(true)
+  banned        Boolean            @default(false)
+  banReason     String?
+  banExpires    DateTime?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  sessions      MemberSession[]
+  accounts      MemberAccount[]
+  entitlements  MemberEntitlement[]
+
+  @@index([isActive, createdAt])
+}
+
+model MemberSession {
+  id           String     @id
+  memberUserId String
+  expiresAt    DateTime
+  token        String     @unique
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  ipAddress    String?
+  userAgent    String?
+  memberUser   MemberUser @relation(fields: [memberUserId], references: [id], onDelete: Cascade)
+
+  @@index([memberUserId, expiresAt])
+  @@index([expiresAt])
+}
+
+model MemberAccount {
+  id                    String     @id
+  accountId             String
+  providerId            String
+  memberUserId          String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime   @default(now())
+  updatedAt             DateTime   @updatedAt
+  memberUser            MemberUser @relation(fields: [memberUserId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([memberUserId])
+}
+
+model MemberVerification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+model MemberEntitlement {
+  id                String                @id @default(cuid())
+  memberUserId      String
+  key               MemberEntitlementKey
+  expiresAt         DateTime?
+  revokedAt         DateTime?
+  grantedByAdminId  String
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+  memberUser        MemberUser            @relation(fields: [memberUserId], references: [id], onDelete: Cascade)
+  grantedByAdmin    AdminUser             @relation("MemberEntitlementGrantedBy", fields: [grantedByAdminId], references: [id], onDelete: Restrict)
+
+  @@unique([memberUserId, key])
+  @@index([key, revokedAt, expiresAt])
+  @@index([grantedByAdminId, createdAt])
 }

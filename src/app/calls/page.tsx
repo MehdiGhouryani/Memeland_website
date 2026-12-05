@@ -5,7 +5,8 @@ import { createPageMetadata } from "@/lib/metadata";
 import { getMessages } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { localizePathname, type SupportedLocale } from "@/lib/i18n/locales";
-import { getPublishedCallSummaries } from "@/modules/content/public-call-dal";
+import { getAlphaPlusCallSummaries, getPublishedCallSummaries } from "@/modules/content/public-call-dal";
+import { getCurrentMember } from "@/lib/member-session";
 import { publicCallListQuerySchema } from "@/modules/content/call-contracts";
 import { CallDirectoryView } from "@/modules/calls/call-directory-view";
 
@@ -59,10 +60,14 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
 }
 
 export default async function CallsPage({ searchParams }: PageProps) {
-  const [params, locale] = await Promise.all([searchParams, getRequestLocale()]);
+  const [params, locale, member] = await Promise.all([searchParams, getRequestLocale(), getCurrentMember()]);
   const query = parseCallQuery(params);
-  const calls = await getPublishedCallSummaries(query);
+  const [calls, alphaPlusCalls] = await Promise.all([
+    getPublishedCallSummaries(query),
+    member?.hasAlphaPlus ? getAlphaPlusCallSummaries(query) : Promise.resolve(null),
+  ]);
   const hasFilters = Boolean(query.symbol || query.horizon || query.riskLevel);
+  const memberState = !member ? "guest" : member.hasAlphaPlus ? "vip" : "member";
   const copy = getMessages(locale).calls;
   const callsPath = localizePathname("/calls", locale);
 
@@ -108,7 +113,14 @@ export default async function CallsPage({ searchParams }: PageProps) {
         </details>
       </div>
 
-      <CallDirectoryView calls={calls.items} filtered={hasFilters} locale={locale} messages={copy} />
+      <CallDirectoryView
+        calls={calls.items}
+        alphaPlusCalls={alphaPlusCalls?.items ?? []}
+        memberState={memberState}
+        filtered={hasFilters}
+        locale={locale}
+        messages={copy}
+      />
 
       {(query.page > 1 || calls.hasMore) ? (
         <nav className="call-pagination" aria-label={copy.pagination}>

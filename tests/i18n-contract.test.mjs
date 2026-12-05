@@ -35,7 +35,11 @@ test("language switcher and Calls list use locale-aware paths and labels", async
   const view = await source("src/modules/calls/call-directory-view.tsx");
   assert.match(switcher, /usePathname/);
   assert.match(header, /LanguageSwitcher locale=\{locale\}/);
+  assert.match(header, /messages\.navigation\.memberLogin/);
+  assert.ok((await source("src/lib/i18n/messages.ts")).includes("ورود اعضا"));
   assert.match(page, /getMessages/);
   assert.match(view, /formatDate\(locale/);
   assert.match(view, /localizePathname/);
+  assert.match(view, /memberState/);
+  assert.match(switcher, /\/member\/login/);
 });

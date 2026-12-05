@@ -92,10 +92,10 @@ CREATE TRIGGER "AdminSession_token_update" BEFORE UPDATE OF "token" ON "AdminSes
 WHEN length(NEW."token")<32 OR length(NEW."token")>256 OR NEW."token" GLOB '*[^!-~]*'
 BEGIN SELECT RAISE(ABORT,'Invalid session token'); END;
 CREATE TRIGGER "AdminSession_dates_insert" BEFORE INSERT ON "AdminSession"
-WHEN NEW."expiresAt"<=NEW."createdAt" OR (NEW."revokedAt" IS NOT NULL AND NEW."revokedAt"<NEW."createdAt")
+WHEN julianday(NEW."expiresAt")<=julianday(NEW."createdAt") OR (NEW."revokedAt" IS NOT NULL AND NEW."revokedAt"<NEW."createdAt")
 BEGIN SELECT RAISE(ABORT,'Invalid session timestamps'); END;
 CREATE TRIGGER "AdminSession_dates_update" BEFORE UPDATE OF "expiresAt","createdAt","revokedAt" ON "AdminSession"
-WHEN NEW."expiresAt"<=NEW."createdAt" OR (NEW."revokedAt" IS NOT NULL AND NEW."revokedAt"<NEW."createdAt")
+WHEN julianday(NEW."expiresAt")<=julianday(NEW."createdAt") OR (NEW."revokedAt" IS NOT NULL AND NEW."revokedAt"<NEW."createdAt")
 BEGIN SELECT RAISE(ABORT,'Invalid session timestamps'); END;
 
 -- Lifecycle checks are triggered for INSERT and every subsequent UPDATE.
@@ -245,3 +245,30 @@ BEGIN
     'ADMIN_SESSION_REVOKED', 'AdminSession', OLD."id", 1, CURRENT_TIMESTAMP
   );
 END;
+
+
+-- Member identity and access invariants.
+CREATE TRIGGER "MemberUser_email_insert" BEFORE INSERT ON "MemberUser"
+WHEN NEW."email"!=lower(trim(NEW."email"))
+BEGIN SELECT RAISE(ABORT,'Member email must be normalized'); END;
+CREATE TRIGGER "MemberUser_email_update" BEFORE UPDATE OF "email" ON "MemberUser"
+WHEN NEW."email"!=lower(trim(NEW."email"))
+BEGIN SELECT RAISE(ABORT,'Member email must be normalized'); END;
+CREATE TRIGGER "MemberSession_token_insert" BEFORE INSERT ON "MemberSession"
+WHEN length(NEW."token")<32 OR length(NEW."token")>256 OR NEW."token" GLOB '*[^!-~]*'
+BEGIN SELECT RAISE(ABORT,'Invalid member session token'); END;
+CREATE TRIGGER "MemberSession_token_update" BEFORE UPDATE OF "token" ON "MemberSession"
+WHEN length(NEW."token")<32 OR length(NEW."token")>256 OR NEW."token" GLOB '*[^!-~]*'
+BEGIN SELECT RAISE(ABORT,'Invalid member session token'); END;
+CREATE TRIGGER "MemberSession_dates_insert" BEFORE INSERT ON "MemberSession"
+WHEN julianday(NEW."expiresAt")<=julianday(NEW."createdAt")
+BEGIN SELECT RAISE(ABORT,'Invalid member session timestamps'); END;
+CREATE TRIGGER "MemberSession_dates_update" BEFORE UPDATE OF "expiresAt","createdAt" ON "MemberSession"
+WHEN julianday(NEW."expiresAt")<=julianday(NEW."createdAt")
+BEGIN SELECT RAISE(ABORT,'Invalid member session timestamps'); END;
+CREATE TRIGGER "MemberEntitlement_key_insert" BEFORE INSERT ON "MemberEntitlement"
+WHEN NEW."key" NOT IN ('ALPHA_PLUS') OR (NEW."expiresAt" IS NOT NULL AND julianday(NEW."expiresAt")<=julianday(NEW."createdAt"))
+BEGIN SELECT RAISE(ABORT,'Invalid member entitlement'); END;
+CREATE TRIGGER "MemberEntitlement_key_update" BEFORE UPDATE OF "key","expiresAt","createdAt" ON "MemberEntitlement"
+WHEN NEW."key" NOT IN ('ALPHA_PLUS') OR (NEW."expiresAt" IS NOT NULL AND julianday(NEW."expiresAt")<=julianday(NEW."createdAt"))
+BEGIN SELECT RAISE(ABORT,'Invalid member entitlement'); END;
