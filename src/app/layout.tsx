@@ -17,13 +17,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "MEMELAND",
-    title: "MEMELAND — Independent Digital Asset Research",
+    title: "MEMELAND — DEX Opportunity Intelligence & Trading Community",
     description: siteDescription,
     locale: "en_US",
   },
   twitter: {
     card: "summary",
-    title: "MEMELAND — Independent Digital Asset Research",
+    title: "MEMELAND — DEX Opportunity Intelligence & Trading Community",
     description: siteDescription,
   },
 };
