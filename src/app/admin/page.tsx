@@ -25,7 +25,7 @@ export default async function AdminHomePage() {
     <main className="min-h-screen">
       <AdminHeader displayName={adminUser.displayName} role={adminUser.role} />
       <section className="container py-14">
-        <p className="eyebrow mb-4">OPERATIONS WORKSPACE</p>
+        <p className="eyebrow mb-4">EDITORIAL WORKSPACE · OPERATIONS</p>
         <h1 className="display max-w-3xl">Welcome, {adminUser.displayName}.</h1>
         <p className="muted mt-5 max-w-xl text-sm leading-7">
           Manage opportunity profiles and editorial research through controlled drafting, independent review and publication. Public pages only receive approved content after the review and publication gates pass.
