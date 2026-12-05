@@ -46,6 +46,7 @@ export default async function AdminHomePage() {
         <div className="mt-10 flex flex-wrap gap-3">
           <Link href="/admin/articles" className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713]">OPEN RESEARCH</Link>
           <Link href="/admin/articles/new" className="rounded-full border border-[var(--line)] px-6 py-3 text-xs font-semibold">CREATE ARTICLE DRAFT</Link>
+          <Link href="/admin/calls" className="rounded-full border border-[var(--line)] px-6 py-3 text-xs font-semibold">MANAGE CALLS</Link>
         </div>
         <p className="muted mt-5 text-xs">Counts show the first 50 items visible to your account.</p>
       </section>
