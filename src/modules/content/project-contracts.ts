@@ -73,7 +73,16 @@ export const projectDraftCreateSchema = z.object({
   seoTitle: z.string().trim().min(1).max(70).nullable().optional(),
   seoDescription: z.string().trim().min(1).max(160).nullable().optional(),
   sourceReferenceIds: sourceReferenceIdsSchema.default([]),
-  opportunity: projectOpportunitySchema.default({}),
+  opportunity: projectOpportunitySchema.default({
+    opportunityType: "UNCLASSIFIED",
+    symbol: null,
+    chainId: null,
+    contractAddress: null,
+    dexUrl: null,
+    websiteUrl: null,
+    twitterUrl: null,
+    telegramUrl: null,
+  }),
 }).strict();
 
 export const projectDraftUpdateSchema = z.object({
