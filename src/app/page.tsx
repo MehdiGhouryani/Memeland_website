@@ -75,7 +75,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="radar-panel" aria-label="Decorative MEMELAND opportunity radar illustration">
+        <div className="radar-panel" aria-hidden="true">
           <div className="radar-panel__top">
             <span>MEMELAND / OPPORTUNITY RADAR</span>
             <span>CONCEPT VIEW</span>
@@ -88,7 +88,7 @@ export default function Home() {
             <span className="radar-core__point radar-core__point--one" />
             <span className="radar-core__point radar-core__point--two" />
           </div>
-          <div className="radar-tags" aria-label="Areas of focus">
+          <div className="radar-tags">
             <span className="radar-tag"><span>💎</span> DISCOVERY</span>
             <span className="radar-tag"><span>🐳</span> ON-CHAIN CONTEXT</span>
             <span className="radar-tag"><span>⚡</span> SETUPS</span>
