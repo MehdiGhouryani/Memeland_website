@@ -152,7 +152,7 @@ test("empty public content sections are not indexed until substantive content ex
   }
   const projects = await readFile(join(root, "src", "app", "projects", "page.tsx"), "utf8");
   assert.ok(projects.includes("getPublishedProjectSummaries"));
-  assert.ok(projects.includes("indexable: pageNumber === 1 && projects.items.length > 0"));
+  assert.ok(projects.includes("indexable: !hasFilters && query.page === 1 && projects.items.length > 0"));
   const research = await readFile(join(root, "src", "app", "research", "page.tsx"), "utf8");
   assert.ok(research.includes("getPublishedArticleSummaries"));
   assert.ok(research.includes("indexable: pageNumber === 1 && page.items.length > 0"));
