@@ -14,6 +14,7 @@ export function SiteFooter() {
           </Link>
           <nav className="site-footer__links" aria-label="Footer navigation">
             <Link href="/projects">Opportunities</Link>
+            <Link href="/calls">Calls</Link>
             <Link href="/research">Research</Link>
             <Link href="/track-record">Performance</Link>
             <Link href="/about">About</Link>
