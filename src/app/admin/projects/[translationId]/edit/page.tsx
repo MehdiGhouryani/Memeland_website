@@ -49,6 +49,7 @@ export default async function EditProjectPage({ params }: PageProps) {
             seoTitle: project.seoTitle,
             seoDescription: project.seoDescription,
             sourceReferenceIds: project.sources.map((source) => source.id),
+            opportunity: project.opportunity,
           }}
         />
       </section>
