@@ -57,7 +57,7 @@ test("Call audience tabs are backed only by the public Call DAL", async () => {
   const view = await readFile(join(root, "src/modules/calls/call-directory-view.tsx"), "utf8");
 
   assert.ok(page.includes("getPublishedCallSummaries"));
-  assert.ok(page.includes("<CallDirectoryView calls={calls.items} />"));
+  assert.ok(page.includes("<CallDirectoryView calls={calls.items} filtered={hasFilters} />"));
   assert.ok(dal.includes('visibility: "PUBLIC"'));
   assert.ok(view.includes('role="group"'));
   assert.ok(view.includes('aria-pressed={audience === "public"}'));

@@ -214,7 +214,7 @@ test("public Call DAL and sitemap fail closed for drafts and Alpha Plus calls", 
   assert.ok(dal.includes("richTextDocumentSchema.safeParse(event.body)"));
   assert.ok(sitemap.includes("getPublishedCallSummaries"));
   assert.ok(sitemap.includes('new URL(`/calls/${call.slug}`, env.APP_URL)'));
-  assert.ok(page.includes("indexable: calls.items.length > 0"));
+  assert.ok(page.includes("indexable: !hasFilters && query.page === 1 && calls.items.length > 0"));
   assert.ok(detail.includes("getPublishedCallDetail"));
   assert.ok(detail.includes("notFound()"));
   assert.ok(detail.includes("APPEND-ONLY LIVE ACTIVITY"));
