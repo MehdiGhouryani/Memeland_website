@@ -193,7 +193,7 @@ async function writeCallRevision(
       call: { connect: { id: callId } },
       editor: { connect: { id: editorId } },
       revisionNumber,
-      schemaVersion: 1,
+      schemaVersion: 2,
       snapshot,
     },
   });
@@ -219,7 +219,7 @@ function callSnapshot(value: {
   sourceReferenceIds: string[];
 }): Prisma.InputJsonValue {
   return snapshotJson({
-    schemaVersion: 1,
+    schemaVersion: 2,
     ...value,
     entryMax: value.entryMax ?? null,
     invalidationPrice: value.invalidationPrice ?? null,
@@ -361,6 +361,7 @@ export async function listAdminCalls(input: unknown = {}) {
       deliveryType: row.deliveryType,
       horizon: row.horizon,
       visibility: row.visibility,
+      quoteSymbol: row.quoteSymbol,
       title: row.title,
       status: row.status,
       opportunity: {
