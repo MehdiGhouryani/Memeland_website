@@ -60,7 +60,27 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
 
     db.exec(await readFile(opportunityMigrationPath, "utf8"));
     db.exec(await readFile(callsMigrationPath, "utf8"));
+    const legacyCallId = `legacy_call_${legacyId}`;
+    db.prepare(`INSERT INTO "OpportunityCall"
+      ("id","projectId","setupNumber","slug","deliveryType","horizon","visibility","title","thesis","entryMin","targetLevels","riskLevel","status","authorId","createdAt","updatedAt")
+      VALUES (?, ?, 1, ?, 'COMMUNITY_CALL','SHORT_TERM','PUBLIC', ?, ?, ?, ?, 'HIGH','DRAFT', ?, ?, ?)`).run(
+        legacyCallId,
+        legacyProjectId,
+        `legacy-call-${legacyId}`,
+        "Legacy call awaiting price context",
+        "This legacy Call existed before quote units and written invalidation requirements were introduced.",
+        "0.01",
+        JSON.stringify([{ label: "TP1", price: "0.02" }]),
+        legacyId,
+        now,
+        now,
+      );
     db.exec(await readFile(callPriceContextMigrationPath, "utf8"));
+    const legacyCallContext = db.prepare(`SELECT "quoteSymbol","invalidationRule" FROM "OpportunityCall" WHERE "id"=?`).get(legacyCallId);
+    assert.deepEqual(legacyCallContext, {
+      quoteSymbol: "UNSPECIFIED",
+      invalidationRule: "REVIEW REQUIRED: document the condition that invalidates this setup.",
+    });
 
     const migratedLegacyProject = db.prepare(`SELECT
       "opportunityType","symbol","chainId","contractAddress","websiteUrl"
@@ -196,6 +216,8 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
       .run(JSON.stringify({ mutated: true }), callEventId));
     assert.throws(() => db.prepare(`DELETE FROM "OpportunityCallEvent" WHERE "id"=?`).run(callEventId));
     assert.throws(() => db.prepare(`UPDATE "OpportunityCall" SET "entryMin"='0.005' WHERE "id"=?`).run(callId));
+    assert.throws(() => db.prepare(`UPDATE "OpportunityCall" SET "quoteSymbol"='UNSPECIFIED' WHERE "id"=?`).run(callId));
+    assert.throws(() => db.prepare(`UPDATE "OpportunityCall" SET "invalidationRule"='REVIEW REQUIRED: not completed' WHERE "id"=?`).run(callId));
 
     const adminId = `admin_${id}`;
     const categoryId = `category_${id}`;
