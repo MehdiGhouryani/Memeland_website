@@ -276,18 +276,19 @@ Dedicated authenticated, versioned HTTPS API; allowlisted read-only fields; expl
 
 ### Initial server-side role policy
 
-- **OWNER:** full editorial, project, performance, admin-account, audit and platform-settings access.
-- **EDITOR:** read private article/project drafts; create, update and submit them for review. Cannot approve, publish, archive, view/change performance records, manage admins, or read the audit log.
-- **ANALYST:** same draft/review-submission access for articles/projects, plus read/create/update/submit performance records. Cannot approve, publish, revoke performance records, manage admins, or read the audit log.
-- **Approval/publishing:** OWNER-only at this stage. A future multi-person editorial policy may narrow this further; authorship must not be treated as approval.
-- The current src/modules/identity/permissions.ts guard is coarse-grained only. It does not prove record ownership, editorial state transitions, or reviewer/author separation. Those checks must be enforced inside the trusted service/DAL after session verification, not inferred from UI state.
+- **OWNER:** full article, Opportunity, Call/Signal, performance, admin-account, audit and platform-settings access. May assign ALPHA_PLUS visibility. Authors may not approve their own content; an independent OWNER reviewer may also publish a Call.
+- **EDITOR:** read private articles, Opportunity drafts and own Call drafts; create, update and submit articles, Opportunities, Calls and their draft updates for review. Cannot request changes, approve, publish, archive, manage admins, view/change performance records, or read the audit log.
+- **ANALYST:** same article, Opportunity and Call draft workflow as EDITOR, plus read/create/update/submit performance records. Cannot request changes, approve, publish, archive, revoke performance records, manage admins, or read the audit log.
+- **Call visibility:** only OWNER may assign ALPHA_PLUS. Non-OWNER Call reads are restricted by service-level ownership checks; all public DALs exclude ALPHA_PLUS. This is classification, not a member entitlement.
+- **Approval and publication:** OWNER-only. The Call author cannot approve their own Call; the independent reviewer may publish it. The author/reviewer separation and lifecycle state are enforced inside the trusted service and by SQLite triggers.
+- The permission matrix is the coarse-grained role gate. Object ownership, audience visibility, workflow transitions, parent Opportunity state, review independence and issued-term immutability are enforced separately in the trusted service/DAL and database triggers; they are never inferred from UI state.
 
 ### Security engineering baseline
 
 - Target **OWASP ASVS 5.0 Level 2** for the public site and especially the privileged admin surface; document exceptions rather than claiming blanket compliance.
 - Threat-model each new trust boundary/high-impact workflow: assets, actors, entry points, abuse cases, mitigations and security tests.
 - Centralize session verification and authorization close to protected data. Enforce least privilege, default-deny and object/operation-level permissions.
-- Use a maintained password-hashing algorithm and reviewed parameters; prefer a maintained authentication/session library over custom cryptography. Better Auth 1.7.29 is the current candidate: official docs show Prisma 7 and SQLite adapter support, but exact model mapping, first-owner provisioning, account deactivation and revocation behavior must pass repository integration tests before adoption.
+- Better Auth with the Prisma SQLite adapter is implemented for restricted admin authentication. Preserve trusted first-OWNER provisioning, disabled public registration, database-backed sessions, login throttling, deactivation/revocation checks and the admin-auth smoke test. Do not treat admin authentication as member/subscriber authentication.
 - Use HttpOnly, Secure-in-production, SameSite cookies; rotate/revoke sessions; throttle login and sensitive actions; consider MFA/re-authentication for high-impact actions.
 - Prevent injection with parameterized queries; sanitize rich content; apply restrictive CSP and secure headers; validate upload type/size/storage policy if uploads are introduced.
 - Protect state-changing endpoints against CSRF and origin/host confusion; keep allowed origins narrow. Verify webhook signatures and replay windows if introduced.
@@ -306,7 +307,7 @@ Dedicated authenticated, versioned HTTPS API; allowlisted read-only fields; expl
 - Reject unknown properties/nodes, raw HTML, embedded scripts, images, iframes, unsupported versions, duplicate marks, credential-bearing URLs and non-HTTP(S)/non-local links.
 - Bound individual text, node counts and total serialized document size to 256 KiB before structural validation.
 - Render through React text nodes and fixed semantic elements only. No `dangerouslySetInnerHTML`; invalid or unsupported documents render nothing until corrected.
-- V1 is a foundation contract, not an admin API. Write endpoints, publication transitions and public detail routes must call the same schema and remain unavailable until authentication/authorization and review gates are implemented.
+- The V1 schema is used by article/project content workflows and Call live-event writes. Admin write endpoints validate the same schemas server-side after session/role checks; publication routes enforce review and visibility gates, and public DALs validate stored documents again before returning DTOs.
 
 ## 6. Repository rules
 
