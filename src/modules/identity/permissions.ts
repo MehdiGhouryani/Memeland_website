@@ -5,6 +5,7 @@ export type AdminRole = (typeof ADMIN_ROLES)[number];
 export const ADMIN_RESOURCES = [
   "articles",
   "projects",
+  "calls",
   "performance",
   "admins",
   "audit",
@@ -41,6 +42,9 @@ const ownerPermissions = Object.freeze({
   projects: Object.freeze([
     "readPrivate", "create", "update", "submitForReview", "requestChanges", "approve", "publish", "archive",
   ]),
+  calls: Object.freeze([
+    "readPrivate", "create", "update", "submitForReview", "requestChanges", "approve", "publish", "archive",
+  ]),
   performance: Object.freeze([
     "readPrivate", "create", "update", "submitForReview", "approve", "publish", "revoke",
   ]),
@@ -54,11 +58,13 @@ const ownerPermissions = Object.freeze({
 const editorPermissions = Object.freeze({
   articles: Object.freeze(["readPrivate", "create", "update", "submitForReview"]),
   projects: Object.freeze(["readPrivate", "create", "update", "submitForReview"]),
+  calls: Object.freeze(["readPrivate", "create", "update", "submitForReview"]),
 } satisfies RolePolicy);
 
 const analystPermissions = Object.freeze({
   articles: Object.freeze(["readPrivate", "create", "update", "submitForReview"]),
   projects: Object.freeze(["readPrivate", "create", "update", "submitForReview"]),
+  calls: Object.freeze(["readPrivate", "create", "update", "submitForReview"]),
   performance: Object.freeze(["readPrivate", "create", "update", "submitForReview"]),
 } satisfies RolePolicy);
 
