@@ -199,7 +199,7 @@ test("public Call DAL and sitemap fail closed for drafts and Alpha Plus calls", 
 
   assert.equal((dal.match(/status: "PUBLISHED"/g) ?? []).length, 2);
   assert.equal((dal.match(/visibility: "PUBLIC"/g) ?? []).length, 2);
-  assert.ok(dal.includes('project: { is: { status: { not: "ARCHIVED" }, opportunityType: "TOKEN" } }'));
+  assert.equal((dal.match(/translations:\\s*\\{\\s*some: \\{ locale: "en", status: "PUBLISHED", publishedAt: \\{ not: null \\} \\} \\}/g) ?? []).length, 4);
   assert.ok(dal.includes("richTextDocumentSchema.safeParse(event.body)"));
   assert.ok(sitemap.includes("getPublishedCallSummaries"));
   assert.ok(sitemap.includes('new URL(`/calls/${call.slug}`, env.APP_URL)'));
@@ -207,6 +207,26 @@ test("public Call DAL and sitemap fail closed for drafts and Alpha Plus calls", 
   assert.ok(detail.includes("getPublishedCallDetail"));
   assert.ok(detail.includes("notFound()"));
   assert.ok(detail.includes("APPEND-ONLY LIVE ACTIVITY"));
+});
+
+test("published public Calls are connected to the related Opportunity profile and quick-create flow", async () => {
+  const dal = await readFile(join(root, "src/modules/content/public-call-dal.ts"), "utf8");
+  const opportunityPage = await readFile(join(root, "src/app/projects/[slug]/page.tsx"), "utf8");
+  const adminOpportunity = await readFile(join(root, "src/app/admin/projects/[translationId]/page.tsx"), "utf8");
+  const newCallPage = await readFile(join(root, "src/app/admin/calls/new/page.tsx"), "utf8");
+  const editor = await readFile(join(root, "src/modules/content/call-editor.tsx"), "utf8");
+
+  assert.ok(dal.includes("getPublishedCallsForOpportunity"));
+  assert.ok(dal.includes("projectId,"));
+  assert.ok(dal.includes("translations:"));
+  assert.ok(dal.includes("locale: \"en\", status: \"PUBLISHED\""));
+  assert.ok(opportunityPage.includes("getPublishedCallsForOpportunity"));
+  assert.ok(opportunityPage.includes("PUBLISHED SETUPS"));
+  assert.ok(opportunityPage.includes('href={`/calls/${call.slug}`}'));
+  assert.ok(adminOpportunity.includes("CREATE CALL / SETUP"));
+  assert.ok(adminOpportunity.includes("opportunityId=${encodeURIComponent(project.projectId)}"));
+  assert.ok(newCallPage.includes("initialProjectId={params.opportunityId}"));
+  assert.ok(editor.includes("initialProjectId?: string"));
 });
 
 test("all Call administration API routes use the common authenticated error boundary", async () => {
