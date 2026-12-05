@@ -64,7 +64,8 @@ Project routes:
 - `/admin/projects/:id/edit` — edit a DRAFT project and create an immutable revision.
 - `/admin/projects/:id/updates/new` — draft a project update under the selected project.
 - `/admin/project-updates/:id` and `/admin/project-updates/:id/edit` — inspect or edit an update draft and manage its independent review lifecycle.
-- `/projects` and `/projects/:slug` — public directory and published-only project research detail.
+- `/projects` and `/projects/:slug` — public Opportunity directory/profile, currently backed by the existing published-only project content model until a dedicated Opportunity schema is migrated.
+- `/calls` — public Calls & Setups introduction; currently an honest no-public-calls state because the Call/Signal domain and CMS are not yet implemented.
 
 Project API endpoints under `/api/admin/projects` and `/api/admin/project-updates` enforce server-side role, author ownership and workflow checks. A project update cannot be published before its parent project. Public routes and sitemap include only approved/published project content.
 
@@ -84,7 +85,7 @@ Workflow status, author/reviewer/publisher identity, and revision history are ne
 Public research routes:
 - `GET /research` — paginated English publication list; only PUBLISHED records are queried.
 - `GET /research/:slug` — published article detail, safe V1 renderer, source list, canonical metadata and Article JSON-LD.
-- `/sitemap.xml` — includes published article URLs and publication timestamps only; the Research index remains noindex while empty.
+- `/sitemap.xml` — includes published article/project-backed opportunity URLs and publication timestamps only; empty Research and Calls surfaces remain noindex/not included until substantive content exists.
 
 Archived, draft, in-review, malformed Rich Text and unknown slugs resolve as not found. The public DAL independently enforces the PUBLISHED state; hiding links in the UI is not a publication boundary.
 
