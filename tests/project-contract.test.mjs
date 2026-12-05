@@ -202,8 +202,7 @@ test("public positioning reflects MEMELAND's DEX opportunity model without inven
   assert.match(layout, /public DEX opportunity research and reviewed updates/);
   assert.doesNotMatch(layout, /Independent Digital Asset Research/);
   assert.match(header, /href: "\/research"/);
-  assert.match(header, /href: "\/updates"/);
-  assert.doesNotMatch(header, /href: "\/calls"|track-record|href: "\/about"/);
+  assert.doesNotMatch(header, /href: "\/updates"|href: "\/calls"|track-record|href: "\/about"/);
   const callsView = await readFile(join(root, "src", "modules", "calls", "call-directory-view.tsx"), "utf8");
   const mobileNav = await readFile(join(root, "src", "components", "mobile-bottom-nav.tsx"), "utf8");
   const updatesPage = await readFile(join(root, "src", "app", "updates", "page.tsx"), "utf8");
@@ -212,13 +211,13 @@ test("public positioning reflects MEMELAND's DEX opportunity model without inven
   assert.match(calls, /CallDirectoryView/);
   assert.match(callsView, /Alpha Plus/);
   assert.match(updatesPage, /getPublishedProjectUpdateSummaries/);
-  assert.match(updatesPage, /Public Calls/);
+  assert.match(updatesPage, /ResearchSectionNav active="updates"/);
   assert.match(researchNav, /Articles/);
   assert.match(researchNav, /Opportunities/);
+  assert.match(researchNav, /Updates/);
   assert.match(mobileNav, /label: "Home"/);
   assert.match(mobileNav, /label: "Research"/);
-  assert.match(mobileNav, /label: "Updates"/);
-  assert.doesNotMatch(mobileNav, /Opportunities|Calls|About/);
+  assert.doesNotMatch(mobileNav, /Updates|Opportunities|Calls|About/);
   assert.doesNotMatch(home, /Performance|Alpha Plus/);
   assert.ok(mobileNav.includes('aria-current={active ? "page" : undefined}'));
 });

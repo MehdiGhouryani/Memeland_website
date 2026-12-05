@@ -10,17 +10,14 @@
 
 The client wants a site that feels simple, calm and professional rather than a crowded dashboard or a directory of equally important sections.
 
-The product needs to communicate two different kinds of value without confusing visitors:
+**Research is the only primary content destination.** Articles, public project introductions and frequent Updates are organized inside it as three clear sub-sections. Updates should be easy to reach from the landing page and the Research sub-navigation, but must not compete with Research as a second top-level section.
 
-- **Core website / Research:** durable editorial content — research articles and public introductions to selected projects/opportunities.
-- **Updates:** a faster, chronological stream for frequent, material developments. It should be easy to reach from the landing page, but remain secondary to the main Research area.
-
-The homepage should be a strong, focused landing page that explains MEMELAND quickly and directs visitors into Research or Updates. Remove low-value or unfinished items from primary navigation. Fewer, clearer sections are preferred over adding more categories.
+The homepage should be a strong, focused landing page that explains MEMELAND quickly, previews real recent Updates, and directs visitors into Research. Remove low-value or unfinished items from primary navigation. Fewer, clearer sections are preferred over adding more categories.
 
 ## 2. Product decisions for this UX iteration
 
-1. **Research is the main content area.** It contains two clearly named sub-sections: Articles and Opportunities. Keep the stable routes `/research` and `/projects`; connect them with a simple shared sub-navigation.
-2. **Updates is the second primary destination.** Add `/updates` as a chronological index of existing, owner-approved, published Project Updates. Each update remains attached to its published Opportunity and links back to that context.
+1. **Research is the sole primary content area.** It contains three clearly named sub-sections: Articles, Opportunities and Updates. Keep the stable routes `/research`, `/projects` and `/updates`; connect them with one shared sub-navigation.
+2. **Updates is a Research sub-section, not a second primary destination.** `/updates` is a chronological index of existing, owner-approved, published Project Updates. Each update remains attached to its published Opportunity and links back to that context.
 3. **No new content system in this batch.** The current `ProjectUpdateTranslation` workflow already supports draft → independent review → publish/archive. Reuse it. Do not import Telegram messages, invent source posts, or create a generic channel-post model without an explicit product decision.
 4. **Calls remain a separate domain.** Keep `/calls`, all public detail URLs, audience visibility and data contracts intact. Remove Calls from the primary navigation; link to public Calls contextually from Updates and relevant Opportunity pages.
 5. **Performance is not a primary destination yet.** The methodology and reporting pipeline are not approved/complete. Remove Performance from the homepage and primary/footer navigation for now. Keep `/track-record` stable and non-indexable until real methodology-backed reporting exists.
@@ -35,7 +32,7 @@ The homepage should be a strong, focused landing page that explains MEMELAND qui
 | Landing | `/` | Brand promise + two clear paths + a small preview of latest updates | Rebuild existing |
 | Primary | `/research` | Main library for durable research articles | Rework existing |
 | Research sub-section | `/projects` | Public Opportunity profiles and research coverage | Keep route, add shared sub-nav |
-| Primary secondary | `/updates` | Chronological feed of published Project Updates | New route, existing CMS data |
+| Research sub-section | `/updates` | Chronological feed of published Project Updates | New route, existing CMS data |
 | Contextual | `/calls` | Public/private structured trading setups | Keep route, de-emphasize in navigation |
 | Utility | `/about`, `/contact` | Verified brand/contact information | Footer only |
 | Deferred | `/track-record` | Performance methodology and reporting | Keep route, no primary links/noindex |
@@ -43,9 +40,9 @@ The homepage should be a strong, focused landing page that explains MEMELAND qui
 
 ### Navigation contract
 
-- Desktop primary navigation: **Research**, **Updates**. The brand mark links Home.
-- Mobile bottom navigation: **Home**, **Research**, **Updates**.
-- Research sub-navigation: **Articles**, **Opportunities**.
+- Desktop primary navigation: **Research** only. The brand mark links Home.
+- Mobile bottom navigation: **Home**, **Research**.
+- Research sub-navigation: **Articles**, **Opportunities**, **Updates**.
 - Calls, About, Contact and legal/risk links remain discoverable contextually or in the footer, but do not compete for primary attention.
 - Every visible destination must resolve to a working route. Do not show disabled or placeholder navigation items.
 
@@ -85,46 +82,46 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [x] Record implementation plan in the repository.
 
 ### Phase 1 — Simplify navigation and content hierarchy
-**Status: READY TO IMPLEMENT**
+**Status: IN PROGRESS — desktop and mobile nav simplified; Research now owns the three content sub-sections**
 
-- [ ] Reduce desktop primary navigation to Research and Updates.
-- [ ] Reduce mobile navigation to Home, Research and Updates.
-- [ ] Add a shared Articles / Opportunities sub-navigation to both Research routes.
-- [ ] Move About and Contact to footer-only navigation.
-- [ ] Remove Calls and Performance from primary navigation; retain their routes and contextual access.
-- [ ] Remove unsupported membership promotion from the homepage.
+- [x] Reduce desktop primary navigation to Research only.
+- [x] Reduce mobile navigation to Home and Research.
+- [x] Add a shared Articles / Opportunities / Updates sub-navigation to the three Research routes.
+- [x] Move About and Contact to footer-only navigation.
+- [x] Remove Calls and Performance from primary navigation; retain their routes and contextual access.
+- [x] Remove unsupported membership promotion from the homepage.
 
 ### Phase 2 — Strong, uncluttered landing page
-**Status: READY TO IMPLEMENT**
+**Status: IMPLEMENTED — manual browser/viewport QA remains**
 
-- [ ] Rebuild the homepage around one concise MEMELAND value proposition.
-- [ ] Make Research and Updates the only two primary calls to action.
-- [ ] Show up to three real, recently published project updates; show a useful empty state when none exist.
-- [ ] Add a small Research entry area that links to Articles and Opportunities.
-- [ ] Remove the four-card equal-weight directory, the performance card and the generic membership panel.
-- [ ] Preserve the current M mark, dark/mint palette and MEMELAND editorial voice.
+- [x] Rebuild the homepage around one concise MEMELAND value proposition.
+- [x] Make Research the primary CTA and Updates a secondary entry into the Research sub-section.
+- [x] Show up to three real, recently published project updates; show a useful empty state when none exist.
+- [x] Add a small Research entry area that links to Articles and Opportunities.
+- [x] Remove the four-card equal-weight directory, the performance card and the generic membership panel.
+- [x] Preserve the current M mark, dark/mint palette and MEMELAND editorial voice.
 
 ### Phase 3 — Central Updates feed
-**Status: READY TO IMPLEMENT**
+**Status: IMPLEMENTED — CI and final manual QA pending**
 
-- [ ] Add a public, published-only `getPublishedProjectUpdateSummaries` DAL query using the existing ProjectUpdate workflow.
-- [ ] Validate pagination/locale using the existing public content query contract.
-- [ ] Fail closed on unpublished/archived parent Opportunities or invalid Rich Text documents.
-- [ ] Add `/updates` with newest-first cards, dates, author, parent Opportunity and short preview.
-- [ ] Add exact update anchors to Opportunity detail history so feed cards open the relevant context.
-- [ ] Add query-preserving pagination and honest empty states.
-- [ ] Add the Updates index to sitemap only when published updates exist.
-- [ ] Add regression tests for publication gating, parent gating, body validation, navigation and update anchors.
+- [x] Add a public, published-only `getPublishedProjectUpdateSummaries` DAL query using the existing ProjectUpdate workflow.
+- [x] Validate pagination/locale using the existing public content query contract.
+- [x] Fail closed on unpublished/archived parent Opportunities or invalid Rich Text documents.
+- [x] Add `/updates` with newest-first cards, dates, author, parent Opportunity and short preview.
+- [x] Add exact update anchors to Opportunity detail history so feed cards open the relevant context.
+- [x] Add query-preserving pagination and honest empty states.
+- [x] Add the Updates index to sitemap only when published updates exist.
+- [x] Add regression tests for publication gating, parent gating, body validation, navigation and update anchors.
 
 ### Phase 4 — Research library clarity
-**Status: IN PROGRESS — Opportunities filters/cards implemented; shared Articles / Opportunities navigation remains**
+**Status: IN PROGRESS — shared sub-navigation and compact article cards implemented; manual content QA remains**
 
 - [x] Improve Opportunity card scanning and pagination.
 - [x] Add real server-side filters for Opportunity type and token symbol.
-- [ ] Add shared Articles / Opportunities sub-navigation.
-- [ ] Refine Research article cards to a compact hierarchy using existing category/date/featured/source fields.
+- [x] Add shared Articles / Opportunities / Updates sub-navigation.
+- [x] Refine Research article cards to a compact hierarchy using existing category/date/featured/source fields.
 - [ ] Improve article detail reading width, metadata and source hierarchy without changing editorial workflow.
-- [ ] Keep all stable URLs and canonical metadata.
+- [x] Keep all stable URLs and canonical metadata.
 
 ### Phase 5 — Deferred product decisions
 **Status: BLOCKED ON OWNER DECISIONS**
@@ -159,4 +156,5 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 | Date | Phase | Change | Evidence |
 |---|---|---|---|
 | 2026-12-05 | 0–4 | Existing Research/Opportunity/Calls architecture, CMS workflows, filters and public-only DAL boundaries reviewed | Main inspected at `184a38b8d88c260c8ad8a03a7dda631e1eae0e79` |
-| 2026-12-05 | Client brief | Simplified product hierarchy confirmed: Research is core; Updates is secondary; remove low-value primary sections | Employer feedback supplied in conversation |
+| 2026-12-05 | Client brief | Research confirmed as the only primary content destination; Articles, Opportunities and Updates nested beneath it | Employer feedback supplied in conversation |
+| 2026-12-05 | Phases 1–3 | Reduced desktop/mobile navigation, rebuilt Home around Research + latest updates, and added a published-only central Updates feed from existing CMS records | Commits `eb4c492`, `3d73a19`, `ed315e5`, `5f74ad3`, `d7c0efd`, `ad69cde`, `b48879f`, `2add134` |

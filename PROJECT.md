@@ -10,12 +10,12 @@
 
 ## 1. Product outcome
 
-Build MEMELAND as a distinctive **DEX opportunity-intelligence and trading-community platform** with a deliberately simple public experience. Visitors should immediately understand the two main paths: durable Research and frequent Updates. The site should feel professional, focused and uncluttered; the brand's meme-culture personality supports the product but does not compete with content clarity.
+Build MEMELAND as a distinctive **DEX opportunity-intelligence and trading-community platform** with a deliberately simple public experience. Visitors should immediately understand that Research is the main content destination, with Articles, Opportunities and Updates as simple sub-sections. The site should feel professional, focused and uncluttered; the brand's meme-culture personality supports the product but does not compete with content clarity.
 
 ### Brand activity and product surfaces
 
-1. **Research — the core content area.** Articles, market explainers, narrative analysis, educational content and public Opportunity profiles live under one clear Research entry point. Its two sub-sections are Articles (`/research`) and Opportunities (`/projects`). An Opportunity is a durable profile for a token, protocol, product or narrative being researched.
-2. **Updates — the secondary, high-frequency stream.** A chronological feed surfaces owner-approved, published updates tied to public Opportunities. Initially it reuses the existing `ProjectUpdateTranslation` CMS workflow; it is not a Telegram import or a generic channel-post archive.
+1. **Research — the only primary content area.** Articles, market explainers, narrative analysis, educational content, public Opportunity profiles and frequent Updates live under one clear Research entry point. Its three sub-sections are Articles (`/research`), Opportunities (`/projects`) and Updates (`/updates`). An Opportunity is a durable profile for a token, protocol, product or narrative being researched.
+2. **Updates — a Research sub-section.** A chronological feed surfaces owner-approved, published updates tied to public Opportunities. Initially it reuses the existing `ProjectUpdateTranslation` CMS workflow; it is not a Telegram import or a generic channel-post archive.
 3. **Calls & Signals — contextual product functionality.** Calls remain a separate time-stamped trading-setup domain with public/Alpha Plus visibility and immutable issued terms. Keep their direct URLs and detail pages; link to them from relevant Research/Updates context rather than treating Calls as an equally weighted primary navigation destination.
 4. **Performance — deferred.** The methodology and evidence pipeline remain incomplete. Keep the existing route non-indexable and remove it from the public landing page and primary navigation until verified reporting is approved.
 5. **About / Contact / Risk disclosure — utility content.** Keep verified information discoverable through the footer; do not make these equal-weight primary destinations.
@@ -23,8 +23,8 @@ Build MEMELAND as a distinctive **DEX opportunity-intelligence and trading-commu
 
 ### Public product scope
 
-- Home: a strong MEMELAND introduction, two clear routes (Research and Updates), a small preview of real published updates, and restrained Research links.
-- Research: a shared Articles / Opportunities sub-navigation, compact content cards, and readable detail pages.
+- Home: a strong MEMELAND introduction, Research as the primary route, a small preview of real published updates, and restrained links into the Research sub-sections.
+- Research: the single primary content destination with shared Articles / Opportunities / Updates sub-navigation, compact content cards and readable detail pages.
 - Updates: newest-first, published-only Opportunity updates with an exact link to the related project context.
 - Calls: retained as a contextual, separately governed route; not a primary navigation pillar.
 - About / Contact / Risk disclosure: footer utility links only.
