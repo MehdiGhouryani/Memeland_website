@@ -36,7 +36,7 @@ export function SiteHeader() {
         </div>
 
         <Link href="/contact" className="site-nav__action">
-          <span>Get in touch</span>
+          <span>Contact</span>
           <span aria-hidden="true">↗</span>
         </Link>
 
@@ -53,7 +53,7 @@ export function SiteHeader() {
               </Link>
             ))}
             <Link href="/contact" className="site-mobile-menu__link site-mobile-menu__link--action">
-              Get in touch ↗
+              Contact ↗
             </Link>
           </div>
         </details>
