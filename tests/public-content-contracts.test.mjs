@@ -123,7 +123,7 @@ test("public Updates archive exposes only published updates for published parent
   assert.ok(page.includes("getPublishedProjectUpdateSummaries"));
   assert.ok(page.includes("update.sources.length > 0"));
   assert.ok(page.includes("No update-specific source references are linked."));
-  assert.ok(page.includes('indexable: pageNumber === 1 && updates.items.length > 0'));
+  assert.ok(page.includes('indexable: !hasSearch && query.page === 1 && updates.items.length > 0'));
   assert.ok(page.includes('href={"/projects/" + update.project.slug + "#project-updates-" + update.id}'));
   assert.ok(projectDetail.includes('id={"project-updates-" + update.id}'));
   assert.ok(projectDetail.includes("update.sources.length > 0"));
