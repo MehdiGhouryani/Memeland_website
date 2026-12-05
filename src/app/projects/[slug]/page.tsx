@@ -161,12 +161,17 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           </div>
 
           {project.updates.length > 0 ? (
-            <section className="mt-16 border-t border-[var(--line)] pt-10">
-              <p className="eyebrow mb-3">OPPORTUNITY HISTORY</p>
-              <h2 className="section-title text-3xl">Opportunity updates</h2>
+            <section id="project-updates" className="mt-16 border-t border-[var(--line)] pt-10">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="eyebrow mb-3">OPPORTUNITY HISTORY</p>
+                  <h2 className="section-title text-3xl">Opportunity updates</h2>
+                </div>
+                <Link href="/updates" className="text-link">ALL UPDATES ↗</Link>
+              </div>
               <div className="mt-8 space-y-8">
                 {project.updates.map((update, index) => (
-                  <section key={`${update.publishedAt}-${index}`} className="border-l border-[var(--accent)]/40 pl-6">
+                  <section key={update.id} id={"project-updates-" + update.id} className="border-l border-[var(--accent)]/40 pl-6">
                     <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--muted)]">
                       <time dateTime={update.publishedAt}>
                         {new Intl.DateTimeFormat("en", { dateStyle: "long" }).format(new Date(update.publishedAt))}
