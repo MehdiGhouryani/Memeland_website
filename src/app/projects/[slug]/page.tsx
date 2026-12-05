@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
 import { PageFrame } from "@/components/page-frame";
 import { env } from "@/lib/env";
@@ -115,7 +116,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                   <h2 className="section-title text-3xl">Calls for {project.opportunity.symbol}</h2>
                   <p className="muted mt-3 text-xs">Only public, independently approved and issued setups appear here.</p>
                 </div>
-                <a href="/calls" className="text-link">ALL PUBLIC CALLS ↗</a>
+                <Link href="/calls" className="text-link">ALL PUBLIC CALLS ↗</Link>
               </div>
               <div className="mt-7 grid gap-4 md:grid-cols-2">
                 {calls.map((call) => (
@@ -125,13 +126,13 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                       <span className="muted text-[10px]">{call.horizon.replaceAll("_", " ")} · {call.riskLevel} RISK</span>
                     </div>
                     <h3 className="mt-4 text-lg font-semibold">
-                      <a href={`/calls/${call.slug}`} className="transition-colors hover:text-[var(--accent)]">{call.title}</a>
+                      <Link href={`/calls/${call.slug}`} className="transition-colors hover:text-[var(--accent)]">{call.title}</Link>
                     </h3>
                     <div className="mt-5 grid grid-cols-2 gap-3 border-y border-[var(--line)] py-4">
                       <div><p className="muted text-[10px]">ENTRY RANGE</p><p className="mt-1 font-mono text-xs">{call.entryMin}{call.entryMax ? ` – ${call.entryMax}` : ""}</p></div>
                       <div><p className="muted text-[10px]">ISSUED</p><p className="mt-1 text-xs">{new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(call.issuedAt))}</p></div>
                     </div>
-                    <a href={`/calls/${call.slug}`} className="text-link mt-5 inline-flex">VIEW SETUP ↗</a>
+                    <Link href={`/calls/${call.slug}`} className="text-link mt-5 inline-flex">VIEW SETUP ↗</Link>
                   </article>
                 ))}
               </div>
