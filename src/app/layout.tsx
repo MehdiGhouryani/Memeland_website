@@ -5,25 +5,25 @@ import "./globals.css";
 
 const siteUrl = new URL("/", env.APP_URL).toString();
 const siteDescription =
-  "DEX opportunity intelligence for a fast-moving market. MEMELAND explores emerging tokens and narratives, trading setups and research with context and clear risk awareness.";
+  "MEMELAND is a simple introduction to DEX market opportunities, calls and research, shaped by meme culture and a risk-aware perspective.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.APP_URL),
   title: {
-    default: "MEMELAND — DEX Opportunity Intelligence & Trading Community",
+    default: "MEMELAND — DEX Market Insights",
     template: "%s | MEMELAND",
   },
   description: siteDescription,
   openGraph: {
     type: "website",
     siteName: "MEMELAND",
-    title: "MEMELAND — DEX Opportunity Intelligence & Trading Community",
+    title: "MEMELAND — DEX Market Insights",
     description: siteDescription,
     locale: "en_US",
   },
   twitter: {
     card: "summary",
-    title: "MEMELAND — DEX Opportunity Intelligence & Trading Community",
+    title: "MEMELAND — DEX Market Insights",
     description: siteDescription,
   },
 };

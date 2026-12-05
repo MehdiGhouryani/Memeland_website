@@ -3,7 +3,7 @@ import Link from "next/link";
 const navigation = [
   { href: "/projects", label: "Opportunities" },
   { href: "/calls", label: "Calls" },
-  { href: "/research", label: "Research" },
+  { href: "/research", label: "Research & Insights" },
   { href: "/track-record", label: "Performance" },
   { href: "/about", label: "About" },
 ] as const;
@@ -24,7 +24,7 @@ export function SiteHeader() {
         <Link href="/" className="brand-lockup" aria-label="MEMELAND home">
           <BrandMark />
           <span className="brand-wordmark">MEMELAND</span>
-          <span className="brand-tagline">DEX INTELLIGENCE</span>
+          <span className="brand-tagline">DEX MARKET INSIGHTS</span>
         </Link>
 
         <div className="site-nav__links">

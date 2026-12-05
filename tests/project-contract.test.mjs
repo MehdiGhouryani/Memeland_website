@@ -195,12 +195,13 @@ test("public positioning reflects MEMELAND's DEX opportunity model without inven
   const calls = await readFile(join(root, "src", "app", "calls", "page.tsx"), "utf8");
   const header = await readFile(join(root, "src", "components", "site-header.tsx"), "utf8");
 
-  assert.match(home, /DEX OPPORTUNITY INTELLIGENCE/);
-  assert.match(home, /Find the narrative/);
-  assert.match(layout, /DEX opportunity intelligence/);
+  assert.match(home, /MEMELAND · DEX MARKET INSIGHTS/);
+  assert.match(home, /A closer look at the/);
+  assert.match(layout, /simple introduction to DEX market opportunities/);
   assert.doesNotMatch(layout, /Independent Digital Asset Research/);
   assert.match(header, /href: "\/calls"/);
+  assert.match(header, /label: "Research & Insights"/);
   assert.match(calls, /indexable: calls\.items\.length > 0/);
-  assert.match(calls, /No public calls are published here yet/);
-  assert.match(calls, /Private Alpha Plus calls are never included in this public archive/);
+  assert.match(calls, /No public calls are published yet/);
+  assert.doesNotMatch(calls, /Alpha Plus|ALPHA_PLUS/);
 });
