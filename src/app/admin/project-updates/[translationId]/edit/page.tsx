@@ -8,7 +8,7 @@ import { ProjectUpdateEditor } from "@/modules/content/project-editor";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Edit project update | MEMELAND Admin",
+  title: "Edit opportunity update | MEMELAND Admin",
   robots: { index: false, follow: false },
 };
 
@@ -31,9 +31,9 @@ export default async function EditProjectUpdatePage({ params }: PageProps) {
     <main className="min-h-screen">
       <AdminHeader displayName={adminUser.displayName} role={adminUser.role} />
       <section className="container max-w-4xl py-14">
-        <Link href={`/admin/project-updates/${translationId}`} className="text-xs text-[var(--accent)]">← PROJECT UPDATE</Link>
+        <Link href={`/admin/project-updates/${translationId}`} className="text-xs text-[var(--accent)]">← OPPORTUNITY UPDATE</Link>
         <p className="eyebrow mb-3 mt-8">REVISION CONTROLLED</p>
-        <h1 className="section-title mb-3">Edit project update</h1>
+        <h1 className="section-title mb-3">Edit opportunity update</h1>
         <p className="muted mb-8 text-sm">{update.project.name}</p>
         <ProjectUpdateEditor
           projectTranslationId={update.project.id}
