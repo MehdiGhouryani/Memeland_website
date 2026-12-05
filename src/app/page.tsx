@@ -60,7 +60,7 @@ export default async function Home() {
       <section className="container home-latest-updates" aria-labelledby="home-updates-title">
         <div className="home-latest-updates__heading">
           <div>
-            <p className="eyebrow mb-3">WHAT'S CHANGING</p>
+            <p className="eyebrow mb-3">WHAT IS CHANGING</p>
             <h2 className="section-title" id="home-updates-title">Latest updates</h2>
           </div>
           <Link href="/updates" className="home-latest-updates__all">

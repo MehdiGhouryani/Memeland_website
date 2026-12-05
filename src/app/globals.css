@@ -802,7 +802,7 @@
 .home-research-card__action { margin-top: 17px; color: var(--accent); font-size: 10px; font-weight: 700; }
 
 @media (max-width: 850px) {
-  .site-mobile-bottom { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .site-mobile-bottom { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-hero--client { min-height: auto; padding-block: 58px 42px; }
   .home-research-entry { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-bottom: 58px; }
   .research-card-grid { grid-template-columns: minmax(0, 1fr); }

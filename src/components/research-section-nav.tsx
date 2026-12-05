@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-type ResearchSection = "articles" | "opportunities";
+type ResearchSection = "articles" | "opportunities" | "updates";
 
 export function ResearchSectionNav({ active }: { active: ResearchSection }) {
   return (
@@ -18,6 +18,13 @@ export function ResearchSectionNav({ active }: { active: ResearchSection }) {
         className="research-section-nav__link"
       >
         Opportunities
+      </Link>
+      <Link
+        href="/updates"
+        aria-current={active === "updates" ? "page" : undefined}
+        className="research-section-nav__link"
+      >
+        Updates
       </Link>
     </nav>
   );

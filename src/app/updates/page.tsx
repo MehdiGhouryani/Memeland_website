@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/page-frame";
+import { ResearchSectionNav } from "@/components/research-section-nav";
 import { createPageMetadata } from "@/lib/metadata";
 import { RichTextRenderer } from "@/modules/content/rich-text-renderer";
 import { getPublishedProjectUpdateSummaries } from "@/modules/content/public-dal";
@@ -66,6 +67,7 @@ export default async function UpdatesPage({ searchParams }: PageProps) {
       title="What changes across opportunities."
       description="A time-ordered record of material developments. Each update is reviewed, published and linked to its full Opportunity context."
     >
+      <ResearchSectionNav active="updates" />
       <div className="updates-page-tools">
         <p className="updates-page-tools__note">Published updates only · Dates shown in UTC</p>
         <Link href="/calls" className="updates-page-tools__secondary">

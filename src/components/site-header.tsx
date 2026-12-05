@@ -3,7 +3,6 @@ import { MobileBottomNav } from "./mobile-bottom-nav";
 
 const navigation = [
   { href: "/research", label: "Research" },
-  { href: "/updates", label: "Updates" },
 ] as const;
 
 function BrandMark() {
