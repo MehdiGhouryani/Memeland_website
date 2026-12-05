@@ -151,6 +151,8 @@ async function capturePublicScreenshots({ projectSlug, cookieHeader }) {
           response?.ok(),
           `Screenshot target ${target.path} returned ${response?.status() ?? "no response"}`,
         );
+        const proxyLocale = response?.headers()["x-memeland-proxy-locale"];
+        assert.equal(proxyLocale, target.locale, `Proxy resolved the wrong locale for ${target.path}`);
         const documentState = await page.evaluate(() => ({
           lang: document.documentElement.lang,
           direction: document.documentElement.dir,

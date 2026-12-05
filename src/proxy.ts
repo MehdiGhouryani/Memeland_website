@@ -24,10 +24,14 @@ export function proxy(request: NextRequest) {
   if (isEnglishPath) {
     const rewrittenUrl = request.nextUrl.clone();
     rewrittenUrl.pathname = stripLocalePrefix(pathname);
-    return NextResponse.rewrite(rewrittenUrl, { request: { headers: requestHeaders } });
+    const response = NextResponse.rewrite(rewrittenUrl, { request: { headers: requestHeaders } });
+    response.headers.set("x-memeland-proxy-locale", locale);
+    return response;
   }
 
-  return NextResponse.next({ request: { headers: requestHeaders } });
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  response.headers.set("x-memeland-proxy-locale", locale);
+  return response;
 }
 
 export const config = {
