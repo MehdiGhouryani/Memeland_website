@@ -6,7 +6,7 @@
 **Default branch:** main  
 **Product:** MEMELAND — DEX opportunity intelligence and trading-community platform, with research and performance transparency.  
 **Current phase:** Phase 3 — Calls, setups and live updates.  
-**Verified status:** The existing backend foundation is preserved: Next.js App Router, SQLite/Prisma, restricted Better Auth, OWNER/EDITOR/ANALYST permissions, article/project workflows, immutable revisions, sources, published-only data access and exact-decimal TEXT storage. Structured Opportunity identity and a separate multi-setup Call/Signal domain are now implemented on `main`, including immutable revisions, append-only events, role-gated review/publish, quote-asset price units and explicit invalidation rules. Full CI passed at commit `584cd7f86989208977efa73d84a5308372e2be82` (run `47526626835`): audit, Prisma validation/generation, all migrations, drift, TypeScript, ESLint, full tests, production build and admin-auth smoke test. Manual browser/viewport QA has not been performed. There is still no member-facing Alpha Plus entitlement system, live market-data integration or production deployment/persistent host. Performance methodology remains a draft; calculation, ingestion and public performance reporting remain blocked.
+**Verified status:** The existing backend foundation is preserved: Next.js App Router, SQLite/Prisma, restricted Better Auth, OWNER/EDITOR/ANALYST permissions, article/project workflows, immutable revisions, sources, published-only data access and exact-decimal TEXT storage. Structured Opportunity identity and a separate multi-setup Call/Signal domain are now implemented on `main`, including immutable revisions, append-only events, role-gated review/publish, quote-asset price units and explicit invalidation rules. Full CI passed at commit `5d4b3a96baf32b9d96e08c0be57960c449624382` (run `47539980494`): audit, Prisma validation/generation, all migrations, drift, TypeScript, ESLint, full tests, production build and admin-auth smoke test. Manual browser/viewport QA has not been performed. There is still no member-facing Alpha Plus entitlement system, live market-data integration or production deployment/persistent host. Performance methodology remains a draft; calculation, ingestion and public performance reporting remain blocked.
 
 ## 1. Product outcome
 
@@ -70,6 +70,12 @@ Build MEMELAND as a distinctive **DEX opportunity-intelligence and trading-commu
 **Positioning:** MEMELAND is a DEX opportunity-intelligence brand and trading community. Research, Calls, analysis and transparent performance support that core activity; they are not the brand's sole identity.
 
 **Visual direction:** advanced dark trading technology with a playful, ownable meme-culture layer. Preserve the current near-black and mint foundations, but evolve the identity with carefully controlled accent colours, market-data visualisations, token/network motifs and expressive micro-interactions. Target roughly 80% polished product/terminal clarity and 20% playful meme personality; avoid casino, pump-and-dump and generic exchange-template aesthetics.
+
+### Brand preservation and reference-study rules
+
+The MEMELAND brand identity, product terminology, editorial voice, approved content and current dark trading-oriented visual tokens are authoritative. External references such as the KarbinFX screenshots are behavioral references only: learn from compact cards, segmented audience controls, collapsed filters, date grouping, honest locked-content states and mobile navigation. Do not copy another product's palette, logo, mascot, typography, imagery, wording, card composition or brand personality. Keep MEMELAND's near-black surfaces, mint accent and restrained semantic accents unless the owner explicitly approves a brand change.
+
+The complete phased public UX rebuild plan is maintained in [docs/ux-rebuild-plan.md](./docs/ux-rebuild-plan.md). The plan is subordinate to this file's product, data, security and architecture contracts. Membership pricing, benefits, billing and entitlement behavior remain blocked until the owner confirms the required commercial and identity decisions.
 
 ### Visual identity rules
 
