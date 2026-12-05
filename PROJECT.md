@@ -1,21 +1,50 @@
 # MEMELAND — Project Control File
 > Single source of truth for every AI model, developer, and future chat. Read this file before changing code. Update it with every meaningful implementation task. Keep it concise, factual, and current.
 
-**Last updated:** 2026-12-04  
+**Last updated:** 2026-12-05  
 **Repository:** https://github.com/MehdiGhouryani/Memeland_website  
 **Default branch:** main  
-**Product:** Independent, English-first digital-asset research website  
-**Current phase:** Phase 1 — architecture, data model and discoverability foundation  
-**Verified status:** PR #15 merged as `5f4271b`, switching the active MVP database to SQLite. The merged baseline is `prisma/migrations/20261203220000_sqlite_mvp/migration.sql`, with the Prisma 7 `better-sqlite3` adapter, WAL, foreign keys, busy timeout and SQLite-specific integrity triggers. The generated `package-lock.json` is committed. Final PR CI run `47196457267` passed clean install/audit, Prisma validation/generation, committed migration replay on a fresh SQLite file, zero Prisma-visible drift, TypeScript, lint, all 23 tests and production build. Historical PostgreSQL migrations remain in Git history only; they are not the active migration provider. No production SQLite host or persistent disk is provisioned. Authentication/RBAC, write-side validation, CMS and deployment remain unimplemented.
+**Product:** MEMELAND — DEX opportunity intelligence and trading-community platform, with research and performance transparency.  
+**Current phase:** Phase 0 — brand alignment, product definition and public experience redesign.  
+**Verified status:** The current `main` branch contains a Next.js App Router application, SQLite/Prisma persistence, restricted Better Auth admin access, OWNER/EDITOR/ANALYST permissions, article and project CMS workflows, immutable revisions, source references, published-only public data access, and exact-decimal TEXT storage foundations. The public website still presents an independent digital-asset research publication. There is no dedicated Opportunity/Token or Call/Signal domain model, no member-facing Alpha Plus entitlement system, no market-data integration, and no production deployment/persistent host. Performance decimal storage and shared validators exist, but the performance methodology is still a draft and there is no approved calculation/ingestion/public reporting pipeline. The latest inspected `main` tree is `c315f4ab800e598ea21f277aafbe23faab18cc1d`; no status checks were reported for that commit at inspection time.
 
 ## 1. Product outcome
 
-Build a credible research publication and content platform for MEMELAND. Earn trust through useful research, transparent methodology, careful risk disclosure, and verifiable records—not aggressive VIP or signal sales.
+Build MEMELAND as a distinctive **DEX opportunity-intelligence and trading-community platform**. The brand helps its audience discover early token opportunities, understand why a setup is being watched, follow time-stamped calls and analysis, and examine transparent performance records. Its personality combines disciplined market work with the humour and visual language of meme culture.
 
-**MVP public:** Home, Research, Article, Projects, Project detail, Track Record, Methodology, About, Contact, legal/risk disclosures.  
-**MVP admin:** Secure sign-in, editorial workflow, project updates, performance review/approval, roles, audit trail.  
-**Language:** English first; Persian later.  
-**Out of scope:** Telegram bot rewrite, trading/execution, exchange connections, public accounts, subscriptions/payments, wallet connection, live market data.
+### Brand activity and product surfaces
+
+1. **Opportunities** — a durable profile for a token, protocol, product or narrative being researched. A profile holds identity and context: name, symbol/ticker, chain, contract address where applicable, category, narrative, verified links, risk notes and update history. Not every opportunity has to be a tradable token.
+2. **Calls & Signals** — a separate, time-stamped trading setup attached to an opportunity. A single token may have multiple distinct setups. Keep the *delivery/type* (community call, personal analysis, live-trade update) separate from the *horizon* (short-term, mid-term) and the *audience visibility* (public or Alpha Plus). Preserve the original entry thesis and every later amendment.
+3. **Performance** — a governed record of what happened to a published setup. Distinguish maximum subsequent price movement, rule-based paper-signal outcome and verified actual execution return. Never describe one as another, infer member profit from a token's high, or publish unverified/selected winners as a track record.
+4. **Research & Insights** — editorial articles, education, narrative analysis, market explainers and tool guides. Articles are not signals and must not be used as a workaround for signal records.
+5. **Community / Alpha Plus** — a membership and community service currently operated outside this website. The website may introduce it and link to verified official channels when supplied. Do not invent prices, URLs, membership status, access rules or payment support. Do not expose member-only material on public routes.
+6. **Live activity** — live-trade updates are attributed, timestamped events linked to a signal; they are not a claim that the website executes trades.
+
+### Public product scope
+
+- Home: brand introduction, latest public opportunities/calls, market narratives, explainers, carefully sourced performance summaries, and clear community paths.
+- Opportunities: searchable/filterable opportunity directory and detailed opportunity profiles.
+- Calls: public calls and setup history, with visibility labels and clear status/price timestamps.
+- Performance: methodology-led reporting with sample size and limitations; keep unavailable or unverified metrics hidden.
+- Research: educational/editorial library and article details.
+- About / Contact / Risk disclosure: real brand information and verified official channels only.
+
+### Admin product scope
+
+- Manage opportunities and token identity separately from trading setups.
+- Create, review, publish, amend and close calls; record setup number, horizon, audience visibility, entry plan, targets, invalidation/stop logic, timestamps and evidence.
+- Add live-trade updates without overwriting the original signal.
+- Record outcomes and evidence through an independently reviewed performance workflow.
+- Retain the existing article/project editorial CMS, identity controls, role checks, immutable revisions, audit history and source library.
+
+### Product boundaries and non-goals
+
+- No wallet custody, order execution, exchange account connection or automated trade placement.
+- No live market-data claims until a provider, license/terms, update cadence, outage behavior and source attribution are approved.
+- No member-only data on public pages. Admin authentication is not a subscriber entitlement system; an Alpha Plus paywall requires a separate, reviewed identity/entitlement decision.
+- No invented token metadata, token images, contract addresses, prices, calls, authors, community links or performance numbers. Clearly label illustrative examples.
+- Keep the Telegram bot and its database isolated. Any future sync requires explicit approval, a documented contract, source provenance and least-privilege integration.
 
 ## 2. Non-negotiable engineering rules
 
@@ -36,17 +65,26 @@ Build a credible research publication and content platform for MEMELAND. Earn tr
 15. CI is the quality gate: deterministic install, formatting/lint, typecheck, unit/integration tests, production build, and security/dependency checks as appropriate.
 16. Test behavior and trust boundaries, not implementation details; critical authorization and publication rules require negative tests.
 17. Fail safely: validate configuration and external input at boundaries, return non-sensitive errors, and never leak secrets or internal stack traces.
-18. Measure before optimizing; avoid speculative caching, premature services, and unnecessary client-side JavaScript.
+18. Measure before optimizing; avoid speculative caching, premature services, and unnecessary client-side JavaScript.## 3. Product and design direction
 
-## 3. Product and design direction
+**Positioning:** MEMELAND is a DEX opportunity-intelligence brand and trading community. Research, Calls, analysis and transparent performance support that core activity; they are not the brand's sole identity.
 
-**Positioning:** independent digital-asset research and market intelligence.  
-**Visual direction:** dark premium, restrained, editorial, high-trust. Avoid casino/crypto-hype aesthetics.
+**Visual direction:** advanced dark trading technology with a playful, ownable meme-culture layer. Preserve the current near-black and mint foundations, but evolve the identity with carefully controlled accent colours, market-data visualisations, token/network motifs and expressive micro-interactions. Target roughly 80% polished product/terminal clarity and 20% playful meme personality; avoid casino, pump-and-dump and generic exchange-template aesthetics.
+
+### Visual identity rules
+
+- Build a reusable token/card language for tickers, chains, contract addresses, opportunity types, setup numbers, horizon, status and visibility.
+- Use emoji and meme symbols as deliberate accents, not as the only meaning-bearing icon. Use a consistent small vocabulary (for example 💎 discovery, 🐳 whale activity, 🧠 AI, ⚡ live, 🐸 meme culture) with text labels and accessible names.
+- Prefer custom SVG/CSS symbols and a future brand mascot/coin asset over random emoji mixtures. Do not invent or replace the official logo/mascot without a supplied or approved brand asset.
+- Use motion sparingly: subtle ticker/card feedback, live-status indicators and small coin/motif movement. Respect reduced-motion preferences and never imply live data when data is static.
+- Token imagery, chain marks and market charts must come from verified/approved sources or be clearly marked as illustrative. Never fabricate logos or charts for real tokens.
+- Select fonts only after confirming license and Persian glyph coverage. The current Arial stack is a temporary baseline, not the finished brand typography.
+- Maintain excellent legibility for contract addresses, tickers, price precision, timestamps and risk labels. Mobile layouts are first-class.
 
 ### Reference studies — principles, not copies
 - Stripe: disciplined typography, consistent spacing, deliberate hierarchy. https://stripe.design/
 - Linear: restraint, precision, clear information hierarchy, low-noise interaction. https://linear.app/
-- Coinbase Institutional: research taxonomy, publication cadence, institutional credibility, context around market data. https://www.coinbase.com/institutional/research-insights
+- TradingView: clear chart annotation and precise market-data hierarchy. https://www.tradingview.com/
 - Next.js / Vercel: performance, accessibility, security, observability and release discipline. https://nextjs.org/docs/app/guides/production-checklist and https://vercel.com/docs/production-checklist
 
 Adapt the principles; keep MEMELAND's own identity. Do not copy layouts, text, assets, or proprietary systems.
@@ -171,64 +209,42 @@ Treat discoverability as a product and architecture concern from the first route
 
 **Structural quality gates:** domain unit tests; SQLite integration tests for constraints/triggers/migrations/DAL filtering; end-to-end visitor/editor journeys; negative security tests that call actions/handlers/DAL directly; failure-path tests for malformed input, expired sessions, denied roles, stale writes, duplicate imports, DB/provider outage, revocation and cache leakage. Add architecture-boundary tests when modules exist (no Prisma in UI/routes, no cross-module private imports), without building a custom dependency framework prematurely. CI retains deterministic install, full audit, schema validation/generation, lint, typecheck, tests and build; add migration/browser E2E jobs as those capabilities arrive.
 
-### Phase 1 audit findings — 2026-12-03
+### Current implementation facts — inspected 2026-12-05
 
-**Verified implementation facts (not assumptions):**
-- The runtime environment parser previously allowed optional values but was not marked server-only; the root layout independently read `NEXT_PUBLIC_SITE_URL`. The current change centralizes site metadata on validated `APP_URL`, marks the config module server-only, and adds a regression test against direct `process.env` reads in `src/`.
-- The merged MVP uses the same 21-model domain on SQLite with a local file, the `better-sqlite3` adapter, WAL mode, a 5-second busy timeout and explicit enum/locale/lifecycle/JSON/slug/immutability triggers. The active migration chain is SQLite-only. CI replays the committed baseline on an empty file and requires zero Prisma-visible drift.
-- `/api/health` is dependency-independent liveness. `/api/health/ready` performs a bounded database query and returns 503 when database access is unavailable; neither endpoint exposes internal errors.
-- Public routes are editorial shells; research, project and track-record content is intentionally empty. The home page is a large single component and should receive a later focused UX refactor, not be mixed into this data/security task.
+- The application uses Next.js App Router, React, TypeScript, Tailwind CSS, Prisma 7.10.1 and a single-instance SQLite MVP via `better-sqlite3`. The current runtime is not PrismaPg.
+- Restricted Better Auth sign-in, OWNER/EDITOR/ANALYST authorization, admin session controls, article/project CMS workflows, immutable revisions, source references, server-side public DAL and published-only routes are implemented in the inspected source tree.
+- The public site is still editorial/research-first. The home page describes independent digital-asset research; shared page navigation only exposes Research, Projects, Track Record and About.
+- Existing `Project` / `ProjectTranslation` records are editorial research profiles with name, summary, thesis, risks, catalysts and sources. They are not yet a full token/opportunity model and do not store chain, contract address, ticker or DEX identity.
+- There is no dedicated Call/Signal entity, no multiple-setup lifecycle, no public/private signal-visibility enforcement, no member-facing Alpha Plus identity/entitlement system, and no live DEX market-data integration.
+- `ProjectUpdate` is a separately reviewed editorial update associated with a project. It is not a time-stamped live-trade event or an immutable signal amendment system.
+- Performance storage has exact-decimal TEXT foundations and shared decimal-string validators. The methodology proposal remains DRAFT; evidence-backed ingestion, fill/event accounting, field-specific contracts, calculation, reviewer/correction/revocation workflows and public performance reporting are not implemented.
+- The repository contains no committed public brand assets (logo, mascot, token icons, fonts or social preview images). No production host or persistent SQLite disk is configured.
+- The latest inspected main tree was `c315f4ab800e598ea21f277aafbe23faab18cc1d`. Its combined status endpoint returned no status records; do not infer a successful CI run for that commit.
 
-### Phase 1 domain-model decisions — 2026-12-03
+### Product domain decisions — approval required before schema migration
 
-The logical model remains in `prisma/schema.prisma`. Prisma provider and committed migration baseline are SQLite. PostgreSQL-era migrations remain historical Git commits only. Schema validity, clean replay and zero Prisma-visible drift are verified against a fresh SQLite file in PR CI.
+**Opportunity identity**
+- Treat an opportunity as the durable subject being researched: meme token, protocol, product, ecosystem or narrative. Not every opportunity has a token/contract.
+- Keep chain, contract address, ticker, DEX and verified external links as structured fields when applicable; identity is chain-aware. A contract address alone is not globally unique.
+- Preserve the existing Project tables during the first design pass. Decide whether to extend/rename them or introduce an Opportunity identity only after a migration map and backward-compatibility review.
 
-**Content identity and localization**
-- `Article` and `Project` are stable, language-neutral identities. `ArticleTranslation`, `ProjectTranslation`, and `ProjectUpdateTranslation` own locale-specific copy, slug, SEO metadata, review/publication state, and timestamps.
-- Store locale as a canonical BCP 47 string validated against one centralized allow-list (initially `en`; Persian `fa` is planned), not a database enum. Enforce one translation per identity/locale and unique slugs per locale. Every translation is reviewed and published independently; never silently fall back to another language.
-- Localized categories have stable identities and translated labels. Start with one category per article; defer tags and category hierarchies until actual editorial needs justify them.
+**Call / Signal identity**
+- A call is a time-stamped setup linked to one opportunity. One opportunity can have multiple calls/setups (for example FIONA setup 1 and setup 2); never overwrite one setup with another.
+- Model three independent axes: delivery type (community call, personal analysis, live-trade update), horizon (short-term, mid-term), and visibility (public, Alpha Plus). Do not collapse these into one status enum.
+- Proposed setup data includes creator/source, issued-at time, chain/token reference, entry price or range, target levels, invalidation/stop rules, risk label, status, source evidence and all subsequent amendments.
+- Live-trade commentary is an append-only event stream linked to a setup. It must not rewrite the originally issued entry/targets.
 
-**Editorial workflow and history**
-- Translation lifecycle: `DRAFT → IN_REVIEW → APPROVED → PUBLISHED → ARCHIVED`. A request for changes returns the translation to draft and is retained in the audit history. Approval and publication are distinct actions with reviewer/publisher identity and timestamps.
-- Each content translation has immutable, sequential revisions containing a versioned snapshot, actor, and creation time. A normal edit creates a new revision; it never overwrites the only historical copy.
-- Project research status is separate from editorial publication status. Project updates are individually attributed and revisioned. Projects are archived rather than hard-deleted; historical updates and audit records must not disappear through cascading deletion.
+**Performance classes**
+- Keep maximum subsequent price movement, rule-based paper-signal outcome and actual execution/account return distinct in schema, queries, UI and copy.
+- A public result requires a defined timestamp, price source, execution assumptions, costs/slippage where applicable, sample denominator, calculation version, review state and clear limitations.
+- Do not use the existing generic PerformanceRecord fields as proof of realised member ROI. The existing methodology document remains the governing draft until explicit owner approval.
 
-**Research sources and performance integrity**
-- Use normalized, reusable source references with canonical URL, publisher/title, source publication time where known, and retrieval time. Attach them explicitly to article/project translations; no unsupported source or author data is fabricated.
-- Performance records remain private until approved. Keep record workflow state separate from outcome: approval/revocation is not the same thing as win/loss/open/cancelled. Preserve source evidence and revision history; every material correction to an approved record requires renewed review. Public queries include approved records only.
-- Store source observations separately from normalized performance records. Do not define aggregate-return formulas or publish summary metrics until Phase 4 locks rules for fees, leverage, partial exits, stop changes, cancellations, open positions, and benchmarks.
+**Membership and visibility**
+- Public and Alpha Plus are separate audiences. The current website has admin authentication only; it has no subscriber accounts, subscription billing or member entitlement enforcement.
+- Until a reviewed member-access design exists, keep Alpha Plus content off public routes and let public CTA links be added only after the official destination is confirmed.
 
-**Identity, sessions, and audit**
-- Admin email is normalized (trimmed and lowercase) before persistence and is unique in canonical form. Deactivate accounts instead of deleting identities referenced by content or audit history.
-- An admin session stores only a cryptographic hash of its opaque token, plus expiry, revocation, and activity timestamps; raw session tokens are never persisted.
-- Audit events are append-only and use stable namespaced action names, actor type/identity, target identity, correlation ID, timestamp, and schema-versioned safe metadata. Never store passwords, session tokens, raw secrets, or unnecessary personal data in audit metadata.
-
-**Database enforcement and migration policy**
-- Enforce referential integrity, uniqueness and core business invariants with SQLite foreign keys and supplemental triggers. SQLite stores Prisma enums as text, so keep enum allow-lists in triggers and Zod. Validate JSON document shapes at runtime with versioned Zod schemas; TypeScript types alone are not validation.
-- Use restrictive delete behavior for authors, projects, revisions, source evidence, and audit history. Cascade only disposable join/association rows where deleting the parent must remove the association and not the historical record.
-- Index only actual public/admin query paths (for example status + publication time, locale + slug, and parent + creation time); review query plans after real query shapes exist.
-- Generate migrations as reviewable SQL, test replay from an empty SQLite file, and run `prisma migrate deploy` in CI. Never use `db push` as a production migration strategy.
-
-### Verified Phase 1 implementation — 2026-12-03
-
-- Stable `Article`/`Project` identities have locale-specific translations; category labels/slugs are localized independently. The centralized supported-locale list contains `en` and `fa`; Persian routes/content are not launched.
-- Article, project, project-update and performance revisions have schema versions and sequential revision numbers. SQLite triggers reject UPDATE/DELETE on revision history and audit events.
-- Editorial states separate draft, review, approval, publication and archival. Reviewer/publisher identities and timestamps are modeled; database CHECK constraints reject incomplete approval/publication states.
-- Performance outcome is separate from review status. Records are private by default, approval/revocation metadata is explicit, source references are traceable, and raw observations are stored separately with payload hashes.
-- Admin sessions store a SHA-256 token hash, expiry and revocation timestamps. Email is required to be lowercase/trimmed by a database CHECK.
-- SQLite MVP migration `20261203220000_sqlite_mvp` replaces the PostgreSQL migration chain. PR CI run `47196457267` applies it to a new file and runs `prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script --exit-code`; zero Prisma-visible drift was verified.
-- `src/lib/prisma.ts` creates a server-only PrismaPg client with bounded pool size and explicit connection/idle timeouts. Liveness and readiness are separate.
-
-### Remaining boundaries — schema is not completed product behavior
-
-1. No application DAL/use cases yet: no code currently guarantees that every content edit creates a revision or that only an authorized reviewer can transition states. Those rules must be enforced in the application layer and tested through direct server-action/DAL calls.
-2. Hashed session storage exists in the schema, but login, token generation/verification, secure cookies, rotation, expiry enforcement, revocation workflows and RBAC are not implemented.
-3. Rich-content, risks/catalysts and observation payloads still require versioned Zod validators at write boundaries.
-4. Database triggers protect against ordinary UPDATE/DELETE statements; they are not a substitute for restricted database roles, backups, retention policy or privileged-access controls.
-5. No production storage host or persistent-disk target has been selected. Backup/restore runbook, seed strategy and restore rehearsal remain pending.
-6. No editorial UI/CMS, approved public content, performance calculation policy, media storage or publication-triggered IndexNow workflow exists.
-
-**Next priority:** select a single-instance Node.js host with a persistent disk, define encrypted SQLite backup/export and restore procedures, then test a real non-production deployment. Upgrade to managed SQLite-compatible storage or PostgreSQL only when concurrency, availability or operational requirements exceed the MVP model.
+**Content classification**
+- Opportunities describe what an asset/project is. Calls describe a specific trading setup. Updates describe changes to an opportunity. Research articles teach or analyse broader topics. Performance records describe outcomes. These are related but non-interchangeable content types.
 
 ### Ownership boundary
 Website SQLite owns website admins, articles, projects, revisions, approval state and audit events. Bot SQLite continues to own bot operational, Telegram, VIP and subscription data in its own separate file/storage. Never share, mount or copy the bot database into the website. Bot integration stays disabled until a separately reviewed adapter and contract exist.
@@ -302,266 +318,219 @@ Add folders only when real code needs them. Do not create planning documents unl
 ## 7. Current implementation status
 
 ### Verified
-- [x] Next.js App Router, React, TypeScript, Tailwind and responsive public route shells.
-- [x] Node 22 toolchain, committed npm lockfile v3, deterministic `npm ci`, CI quality gates.
-- [x] Prisma 7.10.1 + SQLite `better-sqlite3` driver adapter; schema validation and client generation.
-- [x] SQLite MVP CI: deterministic `npm ci`, dependency audit, Prisma validation/generation, committed SQLite baseline replay, SQLite trigger tests, zero Prisma-visible drift, TypeScript, lint, 23 tests and production build (PR CI `47196457267`).
-- [x] Feature-first modular-monolith and OWASP ASVS 5.0 Level 2 security contracts documented.
-- [x] Versioned V1 rich-text JSON contract and fail-closed React renderer; strict allow-list, validated URL targets, raw HTML exclusion and payload bounds are tested and wired to article/project-update write APIs and published public detail routes.
-- [x] Server-only environment validation; canonical site origin comes from validated `APP_URL`.
-- [x] SQLite MVP baseline migration generated, committed and reviewed; fresh-file replay and zero Prisma-visible drift verified in PR CI (`47196457267`).
-- [x] Local SQLite file, ignored database/WAL/SHM files, WAL mode, foreign-key enforcement, busy timeout and single-file local runbook configured.
-- [x] SEO/GEO/AEO technical baseline: canonical metadata, Open Graph/Twitter, Organization/WebSite JSON-LD, robots policy, curated sitemap, placeholder noindex, production APP_URL validation; merged as `ccd7233` and CI-verified.
+- [x] Next.js App Router, React, TypeScript, Tailwind and public route shells.
+- [x] Node 22 toolchain, committed npm lockfile, deterministic CI scripts and test suite.
+- [x] Prisma 7.10.1 + SQLite `better-sqlite3` adapter, committed migrations, WAL, foreign keys, integrity triggers and encrypted backup/restore utilities.
+- [x] Restricted Better Auth admin sign-in, trusted OWNER provisioning, database-backed sessions and login throttling.
+- [x] Deny-by-default OWNER/EDITOR/ANALYST permissions and authenticated admin workflows.
+- [x] Article CMS, categories, source library, rich-text validation/rendering, immutable revisions and independent OWNER review.
+- [x] Project and Project Update CMS, immutable revisions, independent OWNER review, publish/archive transitions and published-only public detail pages.
+- [x] Server-only public DAL with minimal DTOs; public pages and sitemap expose only published content.
+- [x] Canonical metadata, Open Graph/Twitter metadata, Organization/WebSite, Article/Report JSON-LD and crawler policy foundation.
+- [x] Exact-decimal TEXT storage for the existing PerformanceRecord decimal fields and shared canonical decimal-string validation primitives.
 
-### Remaining implementation / verification
-- [x] Encrypted SQLite backup/export and non-destructive restore-to-new-file utilities, with migration-backed restore and failure tests added to CI. Off-instance scheduling and provider-level recovery drills remain pending.
-- [x] Server-only public DAL for published article/project summaries, explicit minimal DTOs, locale and pagination validation, and source URL validation.
-- [x] Admin authentication foundation: restricted Better Auth sign-in, disabled public registration, database-backed sessions, login throttling, inactive/ban checks, trusted OWNER provisioning and audit coverage.
-- [x] Deny-by-default OWNER/EDITOR/ANALYST permission policy and authenticated article workflow with immutable revisions, independent OWNER review, publish/archive transitions and audit events.
-- [x] Article CMS workbench: article list/create/edit/review UI, OWNER category setup, source-reference management, published-only research list/detail routes, Article JSON-LD and publication-aware sitemap.
-- [x] Project and project-update workflows: validated drafts, authenticated role/ownership checks, immutable revisions, independent OWNER review, publish/archive transitions, append-only audit events, admin authoring/review UI, published-only public pages and publication-aware sitemap. Verified by HTTP smoke tests.
-- [x] Exact decimal storage foundation: the five `PerformanceRecord` price/return/fee fields now map to Prisma `String` / SQLite `TEXT`. Migration `20261204210000_performance_decimal_text` preserves linked revisions and source observations; integration tests verify foreign-key integrity and exact round-trip of values with more than 16 significant digits.
-- [x] Shared canonical decimal-string validation primitives: reject exponent/whitespace/plus signs/redundant zeros, bound technical input length/scale, and expose positive/non-negative variants; unit tests cover precise round trips and malformed values. This primitive is not yet wired to a performance write API.
-- [ ] Performance-record domain/write contracts, evidence-backed fills/events, ingestion/idempotency, methodology calculation, reviewer authorization, correction/revocation operations and public reporting. Keep publication blocked until methodology decisions and the full pipeline are approved and implemented.
-- [x] Dynamic article/project metadata, Article/Report structured data, canonical URLs and publication-aware article/project sitemap entries.
-- [ ] Verified author/reviewer profile pages, media/OG assets and publication-triggered IndexNow.
-- [ ] Full accessibility, responsive, Core Web Vitals and search-console validation.
-- [ ] Single-instance production hosting/domain with persistent disk, off-instance encrypted backup scheduling, monitoring and provider-level restore/rollback drill.
-- [ ] Real approved editorial content, verified organizational/contact details and legal review.
+### Remaining product implementation / verification
+- [ ] Align public product positioning, page navigation and copy with DEX opportunity intelligence and trading-community activity.
+- [ ] Define and implement Opportunity/token identity (chain, contract address, symbol, category/narrative, verified links and token metadata provenance).
+- [ ] Define and implement a distinct Call/Signal model supporting multiple setups per opportunity, time-stamped entry plans, targets, invalidation, risk, visibility and immutable amendments.
+- [ ] Add public Opportunities and Calls directories/details with useful filters, mobile-first cards and clear status/visibility labels.
+- [ ] Add admin workflows for opportunities, calls, setup updates and live-trade events without breaking existing article/project editorial controls.
+- [ ] Approve the performance methodology and implement evidence-backed ingestion, exact calculations, independent review, correction/revocation and public reporting. Keep all performance claims disabled until the full pipeline passes.
+- [ ] Define the Alpha Plus public CTA and member-access model only after official links, scope and entitlement requirements are verified.
+- [ ] Implement verified brand assets, visual identity, token/network marks, responsive navigation and accessible motion.
+- [ ] Implement Persian/English routing, translations and RTL/LTR QA; supported-locale identifiers exist but public routes still resolve English.
+- [ ] Add verified social preview assets, media handling and publication-triggered IndexNow if justified.
+- [ ] Complete accessibility, responsive, Core Web Vitals and search-console validation.
+- [ ] Select single-instance production hosting with persistent disk, off-instance encrypted backup scheduling, monitoring and a provider-level restore/rollback drill.
+- [ ] Publish only real, approved content and verified organizational/contact/risk disclosures.
 - [ ] Bot integration; requires separate explicit approval.
 
 ## 8. Decisions and open questions
 
 ### Fixed
-- Standalone public website; bot is not part of this repository.
-- English first, Persian later.
-- Dark Premium visual language.
-- Custom CMS is part of MVP.
-- Separate SQLite file for website MVP; never share bot storage.
-- Public performance data requires explicit review/approval.
+- MEMELAND's core positioning is DEX opportunity intelligence and trading community; research and performance transparency support that activity.
+- A durable Opportunity and an individual Call/Signal are different entities. One opportunity can have multiple setups.
+- Delivery type, trading horizon and audience visibility are separate dimensions.
+- Performance categories must distinguish maximum price movement, paper-signal outcome and actual execution return.
+- The existing website remains a standalone application. Telegram bot storage and credentials remain isolated.
+- Keep SQLite single-instance for the MVP until measured requirements justify a reviewed migration.
+- Preserve Better Auth, role permissions, audit events, immutable revisions, source provenance and the current article/project CMS.
+- Public performance data requires explicit methodology, evidence, independent approval and visible limitations.
+- No real token, market or performance data may be fabricated.
 
 ### Open — do not silently assume
-- Single-instance Node.js hosting provider and persistent-disk location. No account or production resource has been created.
-- Official domain and verified contact address.
+- Whether existing Project tables are extended into Opportunity profiles or mapped through a new Opportunity identity; decide after a field and migration map.
+- Exact Call/Signal lifecycle, state names, edit/amendment policy, stop/target semantics and supported trading horizons.
+- Which DEX networks/chains are first-class in V1 and which token metadata/price providers may be used under their terms.
+- Official MEMELAND logo, mascot, social URLs, public Telegram channel, Alpha Plus destination, membership scope and pricing.
+- Whether the site will eventually host subscriber accounts and enforce paid access or only direct users to an external Telegram subscription flow.
+- Whether public calls include every Alpha Plus call or only separately approved public items.
+- Performance methodology approval: V1 population, source evidence, price/entry/exit rules, costs, partial fills, benchmark, timezone and reporting denominator.
+- Single-instance Node.js hosting provider, persistent disk, official domain, verified contact address and production retention policy.
+- Persian/English URL strategy and launch sequence.
 - Whether to enable GPTBot access for potential model training; currently disallowed while OAI-SearchBot remains allowed.
-- Actual editorial owners/authors and publication categories.
-- Exact bot-side public data fields and event lifecycle.
-- Performance methodology: owner approval is pending for the design proposal at `docs/performance-methodology-v0.1.md`; V1 population, supported instruments, return/capital basis, costs, partial fills, amendments, lifecycle disclosure, benchmark, timezone and publication gate remain explicit decisions. Do not implement calculation or public reporting by assumption.
+- Bot integration fields and event lifecycle; requires separate approval.
 
 ### SQLite MVP deployment decision — 2026-12-03
 
 **Decision for MVP:** keep the application on one Node.js instance with one website-owned SQLite file. Prisma 7 uses `@prisma/adapter-better-sqlite3`. Production must set an absolute `DATABASE_URL` beneath persistent storage, for example `file:/var/data/memeland.db`; relative paths are development-only.
 
-- The application enables WAL, foreign keys and a 5-second busy timeout during readiness.
+- The application enables WAL, foreign keys and a bounded busy timeout during readiness.
 - Run a single application instance; SQLite file writes serialize. Do not point multiple application replicas at the same file or deploy the database on an ephemeral/serverless filesystem.
 - Use the committed Online Backup API utility and AES-256-GCM format; keep the 32-byte key separate from database/backups, store artifacts off-instance, and perform provider-level restore drills.
-- A future move to Turso/libSQL or PostgreSQL is a separate, reviewed migration triggered by measured capacity/availability requirements.
+- A future move to managed SQLite-compatible storage or PostgreSQL is a separate, reviewed migration triggered by measured capacity/availability requirements.
 
-**Hosting provider remains open.** Evaluate a single-instance Node.js host with a paid persistent disk, backup/export capability and EU region. Do not choose a serverless host with ephemeral function storage for a local SQLite file.
+**Hosting provider remains open.** Evaluate a single-instance Node.js host with persistent disk, backup/export capability and EU region. Do not choose a serverless host with ephemeral function storage for a local SQLite file.
 
-## 9. MVP delivery roadmap
+## 9. MEMELAND product-alignment and delivery roadmap
 
-The MVP is complete only when a real visitor can discover trustworthy research and a permitted editor can safely create, review, publish, update, and revoke it. A green build alone is not product completion. Foundational SEO/GEO/AEO rules apply from Phase 1; Phase 7 completes content-aware SEO, accessibility and performance verification.
+A phase is complete only when its acceptance gate passes. The existing security, authentication, editorial CMS, SQLite and public-content foundation must be preserved while the product is reshaped around the real brand.
 
 ### Delivery rules
-- Execute phases in order. A phase is not complete because its code exists; its acceptance gate must pass.
-- Each mission is a substantial, coherent delivery: inspect → design → implement → test → review → update this file.
-- Keep changes focused, but do not split one mission into premature micro-tasks or stop at a superficial UI shell.
-- Never fabricate editorial content, performance figures, authors, credentials, legal claims, or contact details.
-- Use real provider documentation and current cost/operational facts before selecting hosting, database, email, or storage vendors.
-- Bot integration remains excluded from MVP and requires a separately approved project.
+- Work on `main` as requested; inspect the current tree and relevant dependencies before each coherent change.
+- Keep one complete product slice per change set: inspect → design → implement → test → review → update this file.
+- Never add fake token data, market prices, performance records, member content, official URLs or brand assets.
+- No live provider or Telegram integration until ownership, source contract, limits, failure behavior and terms are reviewed.
+- No paid/member-only content may be exposed before entitlement enforcement exists.
+- Report actual checks and commit IDs; no claim of production readiness without deployment evidence.
 
-### Phase 0 — Deterministic engineering foundation
-**Status: COMPLETE — final CI run `47114934986` passed.**
-
-**Goal:** make every later change reproducible and verifiable.
+### Phase 0 — Brand truth and product contract
+**Status: IN PROGRESS**
 
 Scope:
-1. Generate a genuine `package-lock.json` using the declared Node/npm toolchain; commit it.
-2. Switch CI to `npm ci`; verify clean install, Prisma generation, lint, typecheck, tests, and production build; classify and gate any known dependency advisories.
-3. Review Node/npm versions, `.npmrc`, environment validation, scripts, ignore rules, and CI permissions.
-4. Add only high-value repository checks; avoid dependency churn and speculative tooling.
+1. Replace the old research-publication positioning across project documentation with DEX opportunity-intelligence positioning.
+2. Define Opportunity, Call/Signal, Live Update, Research Article and Performance as distinct product concepts.
+3. Establish public vs Alpha Plus visibility boundaries and prohibit public exposure of paid content.
+4. Define performance language and prevent maximum token price movement from being presented as member profit or actual execution return.
+5. Record verified unknowns: official logo/mascot, social links, Alpha Plus access flow, price/market providers and performance methodology approval.
 
 Acceptance:
-- Clean checkout installs deterministically with `npm ci`.
-- CI passes all build, type, lint, test, and Prisma generation checks.
-- Known dependency advisories are classified and explicitly gated before database work; do not claim the full audit is clean.
-- No secrets or generated local artifacts are tracked.
-- Lockfile and toolchain are consistent.
+- README and this control file describe the same real product.
+- No implementation task assumes an unverified brand link, member entitlement, market feed or performance rule.
+- The next code change has a file-level scope and migration compatibility plan.
 
-**Exit artifact:** reproducible repository and verified CI baseline.
+**Exit artifact:** approved product contract and sequenced implementation plan.
 
-### Phase 1 — Architecture, product model, data contracts, and database readiness
-**Goal:** establish safe extension boundaries and the correct domain before building CMS screens.
+### Phase 1 — Brand visual system and public navigation
+**Status: NOT STARTED**
 
 Scope:
-1. [x] Upgrade the unsupported Prisma 6 toolchain to maintained Prisma 7.10.1; use the official SQLite driver adapter, Prisma config and ESM generated client. Do not adopt Prisma 8 release candidates for production.
-2. [x] Complete the initial configuration, route, data-access, health-check and client/server boundary audit; record remaining implementation gaps above.
-3. [x] Define feature-first module ownership, dependency rules and the security baseline before adding real capabilities.
-4. [x] Define the logical entities and ownership: AdminUser/Session, stable Article and Project identities with locale-specific translations, immutable revisions, category/source references, ProjectUpdate history, PerformanceRecord/evidence/approval, and append-only AuditEvent.
-5. [x] Define editorial and performance state machines, independent review/publication decisions, approval/revocation attribution, and public visibility rules.
-6. [x] Define stable content identity, per-locale slug uniqueness, BCP 47 locale values, revision numbering/schema versions, timestamps, author/reviewer attribution, source provenance, and publication metadata.
-7. [x] Audit and implement `prisma/schema.prisma`; add reviewed constraints, indexes, restrictive deletion behavior, and ownership boundaries.
-8. Use a single-instance SQLite file for MVP. Select Node.js hosting only after verifying persistent disk, EU region, backup/export and recovery support.
-9. Create and review the SQLite baseline migration; verify clean replay and schema drift against a new SQLite file in CI. A production seed strategy remains pending.
-10. [x] Document local SQLite file, migration commands, ignored DB/WAL/SHM files, safe local reset, encrypted backup export and restore-to-new-file verification. Off-instance scheduling and production recovery drills remain pending.
-11. [x] Implement and verify the foundational SEO/GEO/AEO contract: canonical origin validation, crawl/index policy, sitemap, truthful site structured data, and noindex for empty placeholder routes.
+1. Create a MEMELAND design system based on the existing dark/mint foundation, adding a restrained meme-culture vocabulary and consistent market-data treatment.
+2. Build shared site header, responsive navigation, footer, badges, token identity, status, network and address components.
+3. Establish accessible iconography and controlled emoji use; no emoji-only status meaning.
+4. Define typography and brand asset requirements; do not invent the official logo or mascot.
+5. Rebuild the homepage around Opportunities, Calls, Narratives, Performance methodology, Research and Community.
+6. Update public navigation and shared PageFrame without regressions to admin routes.
 
 Acceptance:
-- Domain rules are documented and reflected in schema constraints.
-- Migration is committed and reproducible from an empty database.
-- No production schema push; no bot database access.
-- Database connection and migration behavior are verified against a real SQLite file before claiming DB readiness.
+- Public pages express DEX opportunity intelligence rather than generic research publishing.
+- Desktop, tablet and mobile navigation work; keyboard focus and reduced motion are respected.
+- No fake live tickers, token prices, calls or performance numbers appear.
+- Existing admin authentication and workflows remain unchanged.
 
-**Exit artifact:** reviewed domain model, migrations, and verified database workflow.
+**Exit artifact:** coherent brand system, shared public shell and new homepage.
 
-### Phase 2 — Visual system and public experience foundation
-**Goal:** turn the current page shells into a coherent, high-trust product.
+### Phase 2 — Opportunity domain and public discovery
+**Status: NOT STARTED**
 
 Scope:
-1. Study selected editorial/research references and translate principles into MEMELAND's own visual language.
-2. Define restrained dark-premium tokens: color, typography, spacing, widths, borders, elevation, focus, motion.
-3. Build a small shared set of semantic components: site header/navigation, footer, page container, buttons, links, cards, badges, metadata, form controls, empty/error states.
-4. Implement responsive navigation and layouts for mobile, tablet, and desktop.
-5. Establish accessible keyboard/focus behavior, contrast, reduced motion, semantic landmarks, and clear interaction states.
-6. Preserve RTL-safe CSS logical properties and the future English/Persian locale contract; do not prematurely implement translations.
+1. Map current Project/ProjectTranslation fields and references before changing the schema.
+2. Define Opportunity identity, optional token identity, chain-aware contract uniqueness, category/narrative, verified external links and asset provenance.
+3. Decide whether to extend current Project tables or introduce an Opportunity aggregate; choose the smallest safe migration and preserve old content/history.
+4. Implement server validation, admin CRUD/review workflow, published-only DAL and opportunity list/detail pages.
+5. Add filters only for fields that are persisted and have real data.
+6. Add verified token/logo/network marks only through known assets or approved data sources.
 
 Acceptance:
-- All existing public routes share one consistent visual system.
-- No dead links, fake metrics, placeholder claims, or decorative controls pretending to work.
-- Responsive and keyboard checks pass on representative viewports.
-- Components remain small and reusable; no unnecessary client-side state.
+- One opportunity can represent a token, protocol, product or narrative; token-only fields stay optional.
+- No duplicate token identity across the same chain/contract pair.
+- Old article/project data and audit/revision history survive migrations.
+- Public queries expose only approved, published opportunities.
 
-**Exit artifact:** production-quality public shell and reusable design primitives.
+**Exit artifact:** working opportunity directory and detail pages.
 
-### Phase 3 — Public research and project publishing
-**Goal:** deliver the core editorial product using database-backed content.
+### Phase 3 — Calls, setups and live updates
+**Status: NOT STARTED**
 
 Scope:
-1. Implement Research listing, filtering/pagination where justified, and article detail pages.
-2. Implement Projects listing and project detail pages with update history.
-3. Build server-side data access that exposes only published/approved content.
-4. Add content validation, safe rich-text rendering, stable URLs, related content, author/reviewer and source metadata.
-5. Implement loading, empty, not-found, and error states.
-6. Remove mock editorial data; show honest empty states until real approved content exists.
+1. Design a separate Call/Signal aggregate linked to an Opportunity.
+2. Model independent axes for delivery type, horizon and visibility; define a versioned lifecycle with timestamped state transitions.
+3. Support multiple numbered setups per opportunity, entry ranges, targets, invalidation/stop logic, risk labels and source evidence.
+4. Preserve original terms and append every material amendment; do not silently rewrite an issued call.
+5. Model live-trade commentary as attributed, timestamped events linked to a setup.
+6. Build Quick Call creation, review/publish, list/detail, filters and public/private authorization.
+7. Keep Alpha Plus records hidden unless a real entitlement/access check exists.
 
 Acceptance:
-- Public pages read approved content through the server-only DAL from SQLite, not hardcoded/mock arrays.
-- Draft, review, archived, and revoked content never leaks through public routes or metadata.
-- Slugs, pagination/filtering, invalid input, and missing content behave predictably.
-- Content remains readable and responsive on mobile.
+- A token can have multiple independent calls/setups without overwriting prior history.
+- Original issue time, entry terms and all changes are auditable.
+- Public endpoints cannot return Alpha Plus-only data, including metadata, search, sitemap or related-content queries.
+- Manual creation works without a live market provider.
 
-**Exit artifact:** functioning public research and project publication experience.
+**Exit artifact:** complete calls and live-update workflow.
 
-### Phase 4 — Methodology and trustworthy track record
-**Goal:** make performance reporting defensible, auditable, and resistant to selective presentation.
+### Phase 4 — Trustworthy performance and reporting
+**Status: BLOCKED ON METHODOLOGY APPROVAL**
 
 Scope:
-1. Define the reporting policy before implementing aggregate figures: inclusion rules, fees, leverage, partial exits, stop changes, cancellations, open positions, revisions, benchmark, time zone, and calculation windows.
-2. Define the source/provenance and evidence required for each record.
-3. Implement private-by-default records and a review/approval/revocation lifecycle.
-4. Separate raw imported observations from normalized and publicly approved records.
-5. Prevent duplicate imports and preserve immutable history of material corrections.
-6. Publish methodology, limitations, and clear risk disclosures beside relevant reporting.
-7. If verified performance data is unavailable, show methodology and an honest unavailable state—not invented results.
+1. Obtain explicit owner approval/amendment of `docs/performance-methodology-v0.1.md`.
+2. Define paper-signal records separately from actual executions and raw price movements.
+3. Implement evidence-backed entry/exit observations, exact decimal calculations, fees/slippage policies, partial exits, cancellation, open/closed/revoked lifecycles and idempotent imports.
+4. Require independent reviewer approval and visible correction/revocation history.
+5. Build admin reporting and public summaries only from approved calculations.
+6. Show sample size, period, record class, source timestamp, method version and limitations beside every aggregate.
 
 Acceptance:
-- Every public figure can be traced to approved source records and a documented calculation.
-- Open, closed, cancelled, losing, revised, and revoked records follow explicit rules.
-- Unauthorized or unapproved records cannot affect public totals.
-- Negative tests cover leakage, duplicate ingestion, approval bypass, and revocation.
+- Every public metric is reproducible from preserved evidence and a versioned methodology.
+- Maximum price movement is never labelled as member profit or actual ROI.
+- Losing, cancelled, open, incomplete and revoked records follow the approved inclusion policy.
+- Alpha Plus outcomes are not exposed through public endpoints.
 
-**Exit artifact:** transparent methodology and controlled track-record publication.
+**Exit artifact:** auditable performance ledger and methodology-led public reporting.
 
-### Phase 5 — Admin identity, sessions, authorization, and audit
-**Goal:** secure the administrative boundary before exposing content management.
+### Phase 5 — Editorial, community and integration refinement
+**Status: NOT STARTED**
 
 Scope:
-1. Implement secure admin sign-in and session lifecycle using a maintained, reviewed approach.
-2. Define OWNER, EDITOR, and ANALYST permissions as server-enforced policies.
-3. Add secure HttpOnly/SameSite cookies, session rotation/revocation, password hashing, login throttling, and safe error responses.
-4. Protect every admin route, server action, and data mutation; UI hiding is not authorization.
-5. Add audit events for sign-in failures/success, role changes, edits, approvals, publication, imports, and revocations.
-6. Define initial owner provisioning without hardcoded credentials or public self-registration.
+1. Reposition Research as Research & Insights while retaining the existing article workflow and source library.
+2. Add verified About, Contact, Risk Disclosure and Community paths.
+3. Add Alpha Plus CTA only with owner-confirmed official destination and accurate description.
+4. Evaluate optional Telegram publishing/import synchronization only after a separate data-contract and security review.
+5. Evaluate DEX/token metadata and price providers against source reliability, licensing, rate limits, timestamp quality and outage behavior.
+6. Implement Persian/English routing, translation dictionaries and RTL/LTR visual QA.
+7. Complete SEO, accessibility, responsive, security and field-performance checks.
 
 Acceptance:
-- Anonymous users cannot access admin data or mutations.
-- Role checks are enforced at every server trust boundary.
-- Session expiry/revocation and login throttling are tested.
-- Audit events are attributable and do not store passwords, tokens, or unnecessary sensitive data.
-- Critical authorization paths have positive and negative tests.
+- Articles remain separate from calls and opportunities.
+- Every external link is official and owner-verified.
+- No subscriber-only content is exposed without server-side entitlement checks.
+- No integration is described as live before it is deployed and monitored.
 
-**Exit artifact:** verified admin security foundation.
+**Exit artifact:** integrated, bilingual-ready MEMELAND public experience.
 
-### Phase 6 — CMS and editorial operations
-**Goal:** enable the team to operate the publication without direct database edits.
-
-Scope:
-1. Build admin dashboard with useful status summaries, not vanity metrics.
-2. Implement article/category/tag authoring, editing, preview, review, publish, archive, and revision history.
-3. Implement project management and project update history.
-4. Implement reviewer assignment/approval and clear validation feedback.
-5. Implement controlled media handling only if needed: file type/size validation, safe storage, access policy, and metadata.
-6. Add performance-record import, validation, duplicate detection, review, approval, correction, and revocation workflows.
-7. Make every consequential action auditable and provide recoverable failure states.
-
-Acceptance:
-- An authorized editor can complete the editorial lifecycle end-to-end.
-- An unauthorized role cannot perform restricted actions, even by direct requests.
-- Preview and public publication are separate; drafts are never indexed or publicly accessible.
-- Revision history and audit trail explain who changed/approved what and when.
-- Forms are usable, validated, accessible, and resilient to errors.
-
-**Exit artifact:** operational custom CMS for the MVP content types.
-
-### Phase 7 — SEO, localization readiness, accessibility, and performance
-**Goal:** make the public product discoverable, usable, and technically polished.
+### Phase 6 — Production operations
+**Status: NOT STARTED**
 
 Scope:
-1. Extend the initial SEO baseline to database-backed articles/projects: unique editorial metadata, canonical URLs, Article/Report and BreadcrumbList JSON-LD where accurate, OG image handling, stable redirects, and publication-aware sitemap updates.
-2. Enforce draft/preview/private exclusion from indexing and sitemap at the DAL, route metadata and publication lifecycle boundaries.
-3. Verify semantic HTML, keyboard-only flows, visible focus, contrast, reduced motion, and screen-reader labels.
-4. Run responsive visual QA across representative mobile/tablet/desktop sizes.
-5. Audit bundle size, server/client boundaries, image handling, caching, and Core Web Vitals; optimize measured bottlenecks only.
-6. Validate the planned i18n architecture: centralized locale identifiers, route strategy, translation boundaries, locale metadata, and RTL-safe layout. Actual Persian launch can follow MVP unless explicitly brought into scope.
-
-Acceptance:
-- SEO output is correct and contains no private/draft content.
-- Accessibility review has no known critical blockers; WCAG 2.2 AA is the target.
-- No major responsive defects or broken keyboard flows.
-- Performance decisions are based on measurements, not speculative caching.
-
-**Exit artifact:** discoverable, accessible, responsive, performance-reviewed public site.
-
-### Phase 8 — Production launch and operational readiness
-**Goal:** launch safely and prove the system can be operated and recovered.
-
-Scope:
-1. Select and configure single-instance Node.js hosting with persistent SQLite storage, domain, TLS, environment secrets and media storage.
-2. Set production migrations and release/rollback procedure.
-3. Configure security headers/CSP, rate limits, CSRF defenses where applicable, logging, monitoring, and alerting.
-4. Configure automated backups and perform a restore drill.
-5. Verify health checks, error handling, dependency/security review, and least-privilege provider access.
-6. Complete content, legal/risk disclosure, contact-channel, and ownership verification.
-7. Run end-to-end smoke tests on production and document incident/rollback steps.
+1. Select a single-instance Node.js host with persistent storage and a verified EU region.
+2. Configure production domain, TLS, secrets, migrations and rollback.
+3. Set backup scheduling, off-instance encrypted storage, monitoring and a demonstrated restore drill.
+4. Validate health/readiness, rate limits, security headers, logging, privacy and retention.
+5. Verify real editorial content, official brand links, legal/risk disclosures and ownership.
+6. Complete production smoke tests and incident/rollback documentation.
 
 Acceptance:
 - Production deployment is repeatable and rollback is understood.
-- Backup restore is demonstrated, not merely configured.
-- Admin and public journeys pass production smoke tests.
+- Backup restore is demonstrated from off-instance storage.
+- Public, admin, opportunity and call journeys pass production tests.
 - No unresolved critical/high security issue; all known limitations are recorded.
-- Real contact/legal/editorial details are verified before public launch.
 
-**Exit artifact:** launched and operational MVP with documented recovery.
+**Exit artifact:** deployed and operational MEMELAND platform.
 
 ### MVP completion definition
-MVP is accepted only when Phases 0–8 meet their exit criteria, public content is real and approved, CMS operations are usable, track-record claims are governed by a documented methodology, security and accessibility reviews have no critical blockers, and production backup/restore plus rollback have been demonstrated.
+The MEMELAND MVP is accepted only when the brand identity is clear, visitors can discover real opportunities and calls, public/member visibility is enforced, performance statements are methodologically governed, the CMS is operable, admin/security controls remain intact, bilingual/accessibility needs are addressed to the agreed scope, and production backup/restore plus rollback have been demonstrated.
 
-**Explicitly post-MVP:** Persian content launch (architecture readiness is required now), public user accounts, subscriptions/payments, live market feeds, exchange/trading features, and all bot synchronization. Bot work requires a separate approval and security/data-contract review.
-
-**Current execution position:** Phase 5 identity and Phase 6 article/project editorial foundations are implemented on `main`. PR #15 (`5f4271b`) established SQLite; PR #16 (`621e881`) added encrypted online backup and safe restore-to-new-file; PR #17 (`9b0d3e9`) added V1 rich-text validation and rendering; PR #18 (`7d95c40`) added deny-by-default OWNER/EDITOR/ANALYST permissions; PR #19 (`861575d`) added restricted Better Auth sign-in and trusted OWNER provisioning; PR #20 (`6f2b82b`) added authenticated article workflow, immutable revisions and independent OWNER review; PR #21 (`516d845`) added the article CMS, source/category management, published-only research pages and Article JSON-LD. Project and Project Update services, API routes, admin editing/review pages, published-only public pages, Report JSON-LD and sitemap integration were then committed directly to `main`; the implementation is covered by contract tests and a two-OWNER HTTP smoke test. CI run `47355483872` passed for Commit `aa25ab3f51baa862d9e3b113d54faa5f1559e9ac`. A performance methodology proposal is recorded in `docs/performance-methodology-v0.1.md` and remains DRAFT pending owner approval. The existing five `PerformanceRecord` decimal fields have been migrated from SQLite `DECIMAL`/`NUMERIC` affinity to `TEXT` through `20261204210000_performance_decimal_text`; the migration preserves dependent revision/observation rows and its test verifies precise string round-trips and foreign-key integrity. Shared canonical decimal-string schemas and negative tests are now present in `src/modules/content/performance-contracts.ts` and `tests/performance-decimal-contracts.test.mjs`; they are not yet wired to a performance write API. CI run `47369389106` passed for the decimal-storage migration Commit `9621055b96e304045d70f48062dec475f3fe7525`. CI run `47370100324` passed for Commit `eb691cf0ca9d4b10d00844438cc8b142cc7e29cd` with the canonical decimal contract tests included (Prisma validation/generation, SQLite migration replay and zero drift, TypeScript, lint, all tests, production build and admin/auth smoke test). Performance domain/write contracts, evidence-backed ingestion, methodology calculations, reviewer/correction/revocation workflows and public reporting remain unimplemented and blocked on owner methodology decisions. Production hosting/persistent disk, off-instance backup scheduling and a provider-level recovery drill remain pending. No production deployment, PostgreSQL migration or bot integration has occurred.
-
-**Next task:** obtain explicit OWNER review/approval or amendments to `docs/performance-methodology-v0.1.md`. Exact TEXT-backed decimal storage and shared canonical decimal validation primitives are complete; the primitives are not yet exposed through performance write endpoints. After the methodology decisions are recorded, wire field-specific positive/non-negative/signed decimal contracts into a private draft/ingestion API, then implement the evidence-backed fill/event model, idempotent imports, independent review/revocation workflow and calculation engine. Keep public performance reporting disabled until replay, approval-bypass, correction and revocation tests pass and every public figure is reproducible from approved evidence. In parallel, research a single-instance Node.js host with persistent EU storage and verifiable backup/export/recovery support, but do not provision production resources without an approved provider and budget. Keep media/OG, IndexNow, accessibility and field performance QA on the remaining Phase 7 list.
+**Explicitly not assumed for MVP:** wallet connection, custody, automated execution, exchange integrations, paid subscriber accounts, in-site payment processing, live market feeds, guaranteed returns or automatic Telegram synchronization.
 
 ## 10. Protocol for every future AI session
 
@@ -574,4 +543,4 @@ MVP is accepted only when Phases 0–8 meet their exit criteria, public content 
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** review and explicitly approve or amend `docs/performance-methodology-v0.1.md`. Then implement the non-policy foundation: migrate performance decimals to exact TEXT storage with a data-preserving SQLite migration, strict string validation and round-trip precision tests. Only after the methodology decisions are recorded should the performance event/fill model, ingestion, independent review/revocation workflow, calculation engine and public Track Record be implemented. Keep public performance reporting disabled until the entire pipeline passes evidence, replay, approval-bypass, correction, and revocation tests. In parallel, research—but do not provision—single-instance Node.js hosting with persistent EU storage and off-instance encrypted backup/recovery. Finish media/OG assets, IndexNow delivery, accessibility, responsive and field Core Web Vitals validation before production launch. Preserve i18n/RTL and never expose drafts or unapproved records.
+**Next task:** complete Phase 0 by committing the product-aligned file plan, then begin Phase 1 with shared navigation/design primitives and a redesigned homepage. Before changing the content schema, map existing Project records and all relations; keep performance publication blocked until the methodology is explicitly approved. Preserve admin security, editorial workflows, immutable revisions, source evidence and SQLite backup/restore boundaries.
