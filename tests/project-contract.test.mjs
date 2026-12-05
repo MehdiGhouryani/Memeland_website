@@ -249,6 +249,9 @@ test("CI captures actual desktop and phone browser screenshots and uploads the a
   assert.ok(workflow.includes("memeland-main-ui-screenshots"));
   assert.ok(smoke.includes("capturePublicScreenshots"));
   assert.ok(smoke.includes("width: 1440, height: 1000"));
+  assert.ok(smoke.includes("width: 820, height: 1180"));
+  assert.ok(smoke.includes('name: "tablet"'));
+  assert.ok(smoke.includes('viewport.name === "tablet"'));
   assert.ok(smoke.includes("width: 390, height: 844"));
   assert.ok(smoke.includes('name: "home"'));
   assert.ok(smoke.includes('name: "updates-search"'));

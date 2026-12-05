@@ -116,6 +116,7 @@ async function capturePublicScreenshots({ projectSlug, cookieHeader }) {
   try {
     for (const viewport of [
       { name: "desktop", width: 1440, height: 1000, isMobile: false },
+      { name: "tablet", width: 820, height: 1180, isMobile: false },
       { name: "mobile", width: 390, height: 844, isMobile: true },
     ]) {
       const context = await browser.newContext({
@@ -127,6 +128,9 @@ async function capturePublicScreenshots({ projectSlug, cookieHeader }) {
 
       for (const target of targets) {
         if (viewport.name === "mobile" && !["home", "opportunities", "opportunity-detail", "updates"].includes(target.name)) {
+          continue;
+        }
+        if (viewport.name === "tablet" && !["home", "research", "opportunities", "opportunity-detail", "updates", "updates-search"].includes(target.name)) {
           continue;
         }
 

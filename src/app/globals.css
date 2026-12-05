@@ -1214,13 +1214,13 @@ button, input, textarea, select { font: inherit; }
 .home-latest-updates__all { color: var(--accent); font-size: 11px; font-weight: 700; }
 .home-update-list { border-top: 1px solid var(--line); }
 .home-update-row {
-  position: relative; display: block; padding: 16px 38px 16px 0; border-bottom: 1px solid var(--line);
+  position: relative; display: block; padding-block: 16px; padding-inline: 0 38px; border-bottom: 1px solid var(--line);
   transition: background .16s ease;
 }
 .home-update-row:hover h3 { color: var(--accent); }
 .home-update-row__meta { display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 9px; }
 .home-update-row h3 { margin-top: 7px; font-size: 14px; font-weight: 600; line-height: 1.5; }
-.home-update-row__arrow { position: absolute; top: 50%; right: 7px; color: var(--accent); transform: translateY(-50%); }
+.home-update-row__arrow { position: absolute; top: 50%; inset-inline-end: 7px; color: var(--accent); transform: translateY(-50%); }
 .home-updates-empty { padding: 22px; border: 1px solid var(--line); border-radius: 14px; color: var(--muted); font-size: 12px; }
 .home-research-entry {
   display: grid; grid-template-columns: minmax(220px, .7fr) minmax(0, 1.3fr); gap: 30px; align-items: start;
@@ -1320,7 +1320,8 @@ button, input, textarea, select { font: inherit; }
 .research-article__body li { padding-inline-start: .25em; }
 .research-article__body li + li { margin-top: .55em; }
 .research-article__body blockquote {
-  padding: 5px 0 5px 18px;
+  padding-block: 5px;
+  padding-inline: 18px 0;
   border-inline-start: 2px solid var(--accent);
   color: var(--muted);
 }
@@ -1548,4 +1549,34 @@ button, input, textarea, select { font: inherit; }
 @media (max-width: 650px) {
   .updates-search { width: 100%; }
   .updates-search__controls .button-primary { flex: 1 1 100%; }
+}
+
+
+/* Locale-ready RTL foundation. Activated by the document-level dir attribute. */
+html[dir="rtl"] {
+  direction: rtl;
+}
+
+html[dir="rtl"] body {
+  font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+  text-align: start;
+}
+
+html[dir="rtl"] .eyebrow,
+html[dir="rtl"] .site-nav__link,
+html[dir="rtl"] .brand-tagline,
+html[dir="rtl"] .research-article__meta-label {
+  letter-spacing: normal;
+}
+
+html[dir="rtl"] .home-hero__signature-caption,
+html[dir="rtl"] .home-hero__signature-core,
+html[dir="rtl"] pre,
+html[dir="rtl"] code {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+html[dir="rtl"] .research-article__body blockquote {
+  padding-inline: 18px 0;
 }
