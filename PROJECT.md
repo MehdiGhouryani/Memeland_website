@@ -5,8 +5,8 @@
 **Repository:** https://github.com/MehdiGhouryani/Memeland_website  
 **Default branch:** main  
 **Product:** MEMELAND — DEX opportunity intelligence and trading-community platform, with research and performance transparency.  
-**Current phase:** Phase 1 — brand visual system and public navigation.  
-**Verified status:** The existing backend foundation is preserved: Next.js App Router, SQLite/Prisma, restricted Better Auth, OWNER/EDITOR/ANALYST permissions, article/project workflows, immutable revisions, sources, published-only data access and exact-decimal TEXT storage. Brand-alignment documentation, shared public header/footer, a DEX-intelligence homepage, a public Calls & Setups empty-state route, Opportunities/Performance/About copy updates and admin terminology updates are committed directly to `main`. CI passed on commit `5d3eefe36d80566671545eb77c04f60dad338e28` (run `47522084747`): install, audit, Prisma validation/generation, SQLite migrations/drift, TypeScript, ESLint, full tests, production build and admin-auth smoke test. Manual browser/viewport QA has not been performed. There is still no dedicated Opportunity/Token or Call/Signal domain model, member-facing Alpha Plus entitlement system, market-data integration or production deployment/persistent host. Performance methodology remains a draft; calculation, ingestion and public performance reporting remain blocked.
+**Current phase:** Phase 3 — Calls, setups and live updates.  
+**Verified status:** The existing backend foundation is preserved: Next.js App Router, SQLite/Prisma, restricted Better Auth, OWNER/EDITOR/ANALYST permissions, article/project workflows, immutable revisions, sources, published-only data access and exact-decimal TEXT storage. Structured Opportunity identity and a separate multi-setup Call/Signal domain are now implemented on `main`, including immutable revisions, append-only events, role-gated review/publish, quote-asset price units and explicit invalidation rules. Full CI passed at commit `584cd7f86989208977efa73d84a5308372e2be82` (run `47526626835`): audit, Prisma validation/generation, all migrations, drift, TypeScript, ESLint, full tests, production build and admin-auth smoke test. Manual browser/viewport QA has not been performed. There is still no member-facing Alpha Plus entitlement system, live market-data integration or production deployment/persistent host. Performance methodology remains a draft; calculation, ingestion and public performance reporting remain blocked.
 
 ## 1. Product outcome
 
@@ -212,27 +212,35 @@ Treat discoverability as a product and architecture concern from the first route
 ### Current implementation facts — inspected 2026-12-05
 
 - The application uses Next.js App Router, React, TypeScript, Tailwind CSS, Prisma 7.10.1 and a single-instance SQLite MVP via `better-sqlite3`. The current runtime is not PrismaPg.
-- Restricted Better Auth sign-in, OWNER/EDITOR/ANALYST authorization, admin session controls, article/project CMS workflows, immutable revisions, source references, server-side public DAL and published-only routes are implemented in the inspected source tree.
-- The public site is still editorial/research-first. The home page describes independent digital-asset research; shared page navigation only exposes Research, Projects, Track Record and About.
-- Existing `Project` / `ProjectTranslation` records are editorial research profiles with name, summary, thesis, risks, catalysts and sources. They are not yet a full token/opportunity model and do not store chain, contract address, ticker or DEX identity.
-- There is no dedicated Call/Signal entity, no multiple-setup lifecycle, no public/private signal-visibility enforcement, no member-facing Alpha Plus identity/entitlement system, and no live DEX market-data integration.
-- `ProjectUpdate` is a separately reviewed editorial update associated with a project. It is not a time-stamped live-trade event or an immutable signal amendment system.
-- Performance storage has exact-decimal TEXT foundations and shared decimal-string validators. The methodology proposal remains DRAFT; evidence-backed ingestion, fill/event accounting, field-specific contracts, calculation, reviewer/correction/revocation workflows and public performance reporting are not implemented.
-- The repository contains no committed public brand assets (logo, mascot, token icons, fonts or social preview images). No production host or persistent SQLite disk is configured.
-- The latest inspected main tree was `c315f4ab800e598ea21f277aafbe23faab18cc1d`. Its combined status endpoint returned no status records; do not infer a successful CI run for that commit.
+- Restricted Better Auth sign-in, OWNER/EDITOR/ANALYST authorization, admin session controls, article/project CMS workflows, immutable revisions, source references, server-side public DAL and published-only routes are implemented.
+- The brand-aligned public shell, responsive navigation, MEMELAND homepage, Research & Insights, Opportunities, Calls, Performance, About and Contact pages are present. Manual browser/viewport/keyboard QA has not yet been performed.
+- **Opportunity identity is implemented additively on the legacy `Project` root.** `Project` carries `opportunityType` (UNCLASSIFIED/TOKEN/PROTOCOL/PRODUCT/NARRATIVE), optional ticker, chain ID, contract/mint address, DEX URL and official-link fields. A unique chain/address constraint and SQLite validation triggers enforce token identity. Existing Project/ProjectTranslation rows, revisions, source links and updates are preserved; legacy rows become UNCLASSIFIED rather than receiving guessed metadata. The Prisma root remains named `Project` for backward compatibility.
+- The admin opportunity editor, review/detail pages, public Opportunity directory/detail DAL and token identity display are connected. Public Call creation requires a verified TOKEN opportunity with an English-published profile.
+- **Calls/Signals are implemented as a separate domain.** `OpportunityCall` supports multiple numbered setups per opportunity; delivery type, trading horizon and audience visibility are independent dimensions. Entry ranges and targets use exact decimal strings, prices require a quote symbol, and each setup requires an explicit textual invalidation rule. Risk, sources, workflow timestamps and lifecycle are stored separately.
+- `OpportunityCallRevision` stores immutable draft revisions; `OpportunityCallEvent` is an append-only live timeline; source links are attached separately. SQLite triggers enforce the setup lifecycle, unique setup numbers, draft-only revision/source changes, immutable issued terms, published-only event insertion and append-only event/revision records.
+- The Call admin workbench supports creation, draft updates, submission, independent OWNER review, issue/publish, archive and append-only live events. The author cannot approve their own Call; the independent OWNER reviewer may also publish. OWNER-only Alpha Plus visibility is supported as a label on private Call records, but there is no member account, subscription or entitlement system.
+- Public Call list/detail and Opportunity-related Call cards use a dedicated server-only DAL. It exposes only PUBLISHED + PUBLIC Calls whose parent is a published English TOKEN opportunity, whose quote/invalidation metadata is complete and whose records pass validation. Draft, ALPHA_PLUS, archived-parent and legacy placeholder records are excluded from public routes and sitemap.
+- Migration `20261205130000_opportunity_identity` adds structured Opportunity identity without rewriting existing editorial content. Migration `20261205140000_opportunity_calls` creates the Call, revision, event and source models. Migration `20261205150000_call_price_context` adds quote symbol and invalidation-rule requirements; older Call rows are retained with explicit review markers and remain hidden from public output until corrected.
+- Performance storage has exact-decimal TEXT foundations and shared decimal-string validators. The methodology proposal remains DRAFT; evidence-backed ingestion, execution/fill accounting, calculation, reviewer/correction/revocation workflows and public performance reporting are not implemented.
+- The official logo/mascot, typography, approved social destinations and Alpha Plus destination remain unverified. No production host or persistent SQLite deployment has been configured.
+- Full CI passed on commit `584cd7f86989208977efa73d84a5308372e2be82` (GitHub Actions run `47526626835`): dependency install/audit, Prisma validation/generation, all migrations, schema drift, TypeScript, ESLint, full tests, production build and admin-auth smoke test. This is CI evidence, not manual browser QA or production deployment evidence.
 
-### Product domain decisions — approval required before schema migration
+### Product domain decisions — implemented boundaries and remaining approvals
 
 **Opportunity identity**
-- Treat an opportunity as the durable subject being researched: meme token, protocol, product, ecosystem or narrative. Not every opportunity has a token/contract.
-- Keep chain, contract address, ticker, DEX and verified external links as structured fields when applicable; identity is chain-aware. A contract address alone is not globally unique.
-- Preserve the existing Project tables during the first design pass. Decide whether to extend/rename them or introduce an Opportunity identity only after a migration map and backward-compatibility review.
+- An opportunity is a durable subject: meme token, protocol, product, ecosystem or narrative. Token-only fields remain optional for non-token opportunities.
+- Token identity is chain-aware. Ticker, canonical chain ID and contract/mint address are required for TOKEN records; uniqueness is enforced on the chain/address pair.
+- The legacy Project root is retained to preserve old content and relationships. Public/admin terminology uses Opportunity; a renamed database root is not required for the MVP.
+- Public profile content and related Calls are English-published only until the bilingual route strategy is implemented.
 
 **Call / Signal identity**
-- A call is a time-stamped setup linked to one opportunity. One opportunity can have multiple calls/setups (for example FIONA setup 1 and setup 2); never overwrite one setup with another.
-- Model three independent axes: delivery type (community call, personal analysis, live-trade update), horizon (short-term, mid-term), and visibility (public, Alpha Plus). Do not collapse these into one status enum.
-- Proposed setup data includes creator/source, issued-at time, chain/token reference, entry price or range, target levels, invalidation/stop rules, risk label, status, source evidence and all subsequent amendments.
-- Live-trade commentary is an append-only event stream linked to a setup. It must not rewrite the originally issued entry/targets.
+- A Call is a timestamped setup linked to a verified TOKEN opportunity. One opportunity can have multiple independent setup numbers; one setup never overwrites another.
+- V1 separates delivery type (community call or personal analysis), horizon (short-term or mid-term), and visibility (public or Alpha Plus).
+- Entry min/max, target levels, optional invalidation price and all target values are canonical decimal strings. Every price set is denominated in a required quote-asset symbol; the editor does not guess the symbol.
+- Every setup requires an explicit textual invalidation condition even when no fixed stop price is supplied.
+- A submitted setup is independently reviewed. The author cannot approve their own Call. An OWNER reviewer may also issue/publish the Call; a second OWNER account is not required.
+- Once issued, setup terms are immutable. Later commentary, fills, target/stop observations, amendments and close notes are append-only events; they do not rewrite the original entry/targets/invalidation.
+- Legacy Calls missing quote/invalidation context are retained with explicit review markers and excluded from public reads. A reviewed correction is needed before they can become publicly visible.
 
 **Performance classes**
 - Keep maximum subsequent price movement, rule-based paper-signal outcome and actual execution/account return distinct in schema, queries, UI and copy.
@@ -240,14 +248,15 @@ Treat discoverability as a product and architecture concern from the first route
 - Do not use the existing generic PerformanceRecord fields as proof of realised member ROI. The existing methodology document remains the governing draft until explicit owner approval.
 
 **Membership and visibility**
-- Public and Alpha Plus are separate audiences. The current website has admin authentication only; it has no subscriber accounts, subscription billing or member entitlement enforcement.
-- Until a reviewed member-access design exists, keep Alpha Plus content off public routes and let public CTA links be added only after the official destination is confirmed.
+- Public and Alpha Plus are separate audiences. The website has admin authentication only; it has no subscriber accounts, subscription billing or member entitlement enforcement.
+- OWNER can label a Call ALPHA_PLUS. Public DAL, public related-Calls queries and sitemap explicitly exclude it. This is a safe content-classification boundary, not a subscriber paywall.
+- Do not add a public Alpha Plus CTA, payment link or claim of paid access until the official destination, scope, pricing and entitlement authority are confirmed.
 
 **Content classification**
-- Opportunities describe what an asset/project is. Calls describe a specific trading setup. Updates describe changes to an opportunity. Research articles teach or analyse broader topics. Performance records describe outcomes. These are related but non-interchangeable content types.
+- Opportunities describe what an asset/project is. Calls describe individual trading setups. Call events describe subsequent live activity. Research articles teach or analyse broader topics. Performance records describe outcomes. These are related but non-interchangeable content types.
 
 ### Ownership boundary
-Website SQLite owns website admins, articles, projects, revisions, approval state and audit events. Bot SQLite continues to own bot operational, Telegram, VIP and subscription data in its own separate file/storage. Never share, mount or copy the bot database into the website. Bot integration stays disabled until a separately reviewed adapter and contract exist.
+Website SQLite owns website admins, articles, legacy Project/Opportunity profiles, Call/Signal setups, revisions, source references, workflow state, live Call events and audit records. Bot SQLite continues to own bot operational, Telegram, VIP and subscription data in its own separate file/storage. Never share, mount or copy the bot database into the website. Bot integration stays disabled until a separately reviewed adapter and contract exist.
 
 ### Future bot integration contract
 Dedicated authenticated, versioned HTTPS API; allowlisted read-only fields; explicit public approval; stable event IDs; idempotent ingestion; cursor pagination; retries/backoff; tombstones/revocation; provenance; schema validation; timeouts/rate limits; kill switch. Never import Telegram identifiers, private messages, VIP/payment data, credentials, or internal notes. Bot outage must not take down the website.
@@ -324,32 +333,37 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Restricted Better Auth admin sign-in, trusted OWNER provisioning, database-backed sessions and login throttling.
 - [x] Deny-by-default OWNER/EDITOR/ANALYST permissions and authenticated admin workflows.
 - [x] Article CMS, categories, source library, rich-text validation/rendering, immutable revisions and independent OWNER review.
-- [x] Project and Project Update CMS, immutable revisions, independent OWNER review, publish/archive transitions and published-only public detail pages.
-- [x] Server-only public DAL with minimal DTOs; public pages and sitemap expose only published content.
+- [x] Existing Project/ProjectTranslation CMS, Project Update CMS, immutable revisions, independent OWNER review, publish/archive transitions and published-only public detail pages.
+- [x] Additive Opportunity identity on the Project root, including type, optional token identity, chain-aware contract uniqueness, verified-link fields, admin editing and published-only public display.
+- [x] Dedicated Call/Signal schema, exact-decimal price contracts, quote symbol, invalidation rule, multi-setup uniqueness, revision/event/source tables, SQLite lifecycle and append-only triggers.
+- [x] Call admin APIs/pages, role/ownership guards, independent review, Alpha Plus label restriction, public-only Call DAL, public list/detail, related Calls on Opportunity profiles and sitemap integration.
+- [x] Server-only public DALs with minimal DTOs; public pages and sitemap filter publication and audience visibility at data-access level.
 - [x] Canonical metadata, Open Graph/Twitter metadata, Organization/WebSite, Article/Report JSON-LD and crawler policy foundation.
-- [x] Exact-decimal TEXT storage for the existing PerformanceRecord decimal fields and shared canonical decimal-string validation primitives.
+- [x] Exact-decimal TEXT storage for the existing PerformanceRecord fields and canonical decimal-string validation primitives.
+- [x] Full CI passed at commit `584cd7f86989208977efa73d84a5308372e2be82`, run `47526626835`: npm audit, Prisma validation/generation, SQLite migrations/drift, typecheck, lint, test suite, production build and admin-auth smoke test.
 
-### Implemented on main — CI verified; visual QA pending
-- [x] Replaced the outdated product definition in PROJECT.md and README with the DEX opportunity-intelligence and trading-community model.
-- [x] Added a shared responsive public header/footer, controlled meme-culture accents and dark trading-oriented design tokens.
+### Implemented on main — manual visual QA pending
+- [x] Replaced outdated product positioning in PROJECT.md/README and aligned the public brand shell with MEMELAND's DEX opportunity-intelligence identity.
+- [x] Added responsive public header/footer, dark trading-oriented design tokens and controlled meme-culture accents.
 - [x] Rebuilt the home page around discovery, trading setups, mid-term opportunities, process and performance integrity without fabricated market data.
-- [x] Added a truthful public Calls & Setups page that clearly states the signal archive is not yet implemented.
-- [x] Repositioned the existing project directory/detail as Opportunities, and updated Performance, About, Contact and admin navigation terminology.
-- [x] Run full CI on `5d3eefe36d80566671545eb77c04f60dad338e28` (GitHub Actions run `47522084747`): audit, Prisma, migration/drift, typecheck, lint, test suite, production build and admin-auth smoke test passed.
-- [ ] Perform manual browser/viewport, keyboard and reduced-motion QA for the new public shell; this has not been run from the available environment.
+- [x] Added structured Opportunity/token identity while preserving all legacy Project content, revisions and source relationships.
+- [x] Added admin Opportunity identity forms, detail/review display and published-only public identity presentation.
+- [x] Added a separate Call/Signal model supporting multiple numbered setups per opportunity, quote-denominated decimal prices, explicit invalidation rules, source evidence and risk labels.
+- [x] Added Call draft creation/update, independent OWNER review, issue/publish, archive, immutable revisions and append-only live event timeline.
+- [x] Added public Calls directory/detail and related public setup cards on TOKEN Opportunity profiles; Alpha Plus and incomplete legacy Calls are excluded.
+- [x] Added quick Call creation from a published TOKEN Opportunity and shared published-token opportunity selection for authorized Call creators.
+- [x] Added tests for token identity, Call decimal precision, lifecycle, immutable revisions/events, legacy migration markers and public/private visibility.
+- [ ] Perform manual browser/viewport, keyboard and reduced-motion QA for the public and admin workflows; this has not been run from the available environment.
 
 ### Remaining product implementation / verification
-- [ ] Define and implement a distinct Call/Signal model supporting multiple setups per opportunity, time-stamped entry plans, targets, invalidation, risk, visibility and immutable amendments.
-- [ ] Implement a dedicated Opportunity/token model; the current Opportunities directory is still backed by the legacy Project content model and lacks token/chain metadata.
-- [ ] Implement a persisted Call/Signal domain, public calls/details and filters; the current Calls page is an honest empty-state shell only.
-- [ ] Add admin workflows for opportunities, calls, setup updates and live-trade events without breaking existing article/project editorial controls.
+- [ ] Confirm and approve the official logo/mascot, typography, token/network asset sources and verified public/community URLs. The current M mark remains an interim glyph.
+- [ ] Define a real Alpha Plus member identity/entitlement model or verified external membership integration before serving paid-only content to members; current visibility is classification only.
 - [ ] Approve the performance methodology and implement evidence-backed ingestion, exact calculations, independent review, correction/revocation and public reporting. Keep all performance claims disabled until the full pipeline passes.
-- [ ] Define the Alpha Plus public CTA and member-access model only after official links, scope and entitlement requirements are verified.
-- [ ] Finalize approved logo/mascot, typography and token/network asset provenance; the current M mark is a neutral interim brand glyph, not an official logo.
-- [ ] Complete visual QA for responsive navigation, accessibility, focus and reduced motion.
-- [ ] Implement Persian/English routing, translations and RTL/LTR QA; supported-locale identifiers exist but public routes still resolve English.
-- [ ] Add verified social preview assets, media handling and publication-triggered IndexNow if justified.
+- [ ] Select and review DEX/token metadata and price providers; no live market feed or automated price updates are currently connected.
+- [ ] Add useful persisted-field filters and operational views for Opportunities and Calls where they improve discovery; current API pagination/status query support exists, but the full filter UX is not complete.
+- [ ] Implement Persian/English public routing, translations and RTL/LTR QA; public content pages currently resolve English.
 - [ ] Complete accessibility, responsive, Core Web Vitals and search-console validation.
+- [ ] Add verified social preview assets, media handling and publication-triggered IndexNow if justified.
 - [ ] Select single-instance production hosting with persistent disk, off-instance encrypted backup scheduling, monitoring and a provider-level restore/rollback drill.
 - [ ] Publish only real, approved content and verified organizational/contact/risk disclosures.
 - [ ] Bot integration; requires separate explicit approval.
@@ -421,63 +435,64 @@ Acceptance:
 **Exit artifact:** approved product contract and sequenced implementation plan.
 
 ### Phase 1 — Brand visual system and public navigation
-**Status: IN PROGRESS — initial public shell, homepage and admin terminology committed; CI passed, manual browser QA pending**
+**Status: IN PROGRESS — public shell and product language implemented; manual browser QA and approved official brand assets pending**
 
 Scope:
 1. [x] Create the first MEMELAND design-system pass from the existing dark/mint foundation, adding restrained meme-culture tokens and consistent market-data styling.
-2. [x] Build a shared site header, responsive CSS/HTML navigation and footer; token identity, network and address components remain pending the Opportunity model.
+2. [x] Build a shared site header, responsive navigation and footer; Opportunity/token identity components are now provided by the Opportunity profile UI.
 3. [x] Establish controlled emoji accents and text-supported labels; final iconography and keyboard/assistive-technology QA remain pending.
-4. Define typography and brand asset requirements; do not invent the official logo or mascot.
-5. [x] Rebuild the homepage around discovery, calls/setups, mid-term opportunities, performance integrity and Research & Insights; verified community destinations remain pending.
+4. [ ] Confirm official logo/mascot and typography; do not invent brand assets.
+5. [x] Rebuild the homepage around discovery, calls/setups, mid-term opportunities, performance integrity and Research & Insights.
 6. [x] Update public navigation, shared PageFrame and admin terminology while preserving existing admin workflows.
 
 Acceptance:
 - [x] Public page copy expresses DEX opportunity intelligence rather than generic research publishing.
-- [ ] Desktop, tablet and mobile navigation work; keyboard focus and reduced motion are verified through browser QA.
+- [ ] Desktop, tablet and mobile navigation, keyboard focus and reduced motion are verified through browser QA.
 - [x] No fake live tickers, token prices, calls or performance numbers appear.
-- [x] Existing admin authentication smoke test passes after retaining the required admin workspace marker.
-- [ ] Manually inspect complete article/project workflows in the browser after the terminology changes.
+- [x] Existing admin authentication smoke test passes.
+- [ ] Manually inspect complete article, opportunity and Call workflows in the browser.
 
-**Exit artifact:** coherent brand system, shared public shell and new homepage.
+**Exit artifact:** coherent brand system, shared public shell and product-aligned homepage.
 
 ### Phase 2 — Opportunity domain and public discovery
-**Status: NOT STARTED**
+**Status: CORE IMPLEMENTATION COMPLETE — additive migration, admin editing and public published-only profiles are in main; browser QA and discovery refinements remain**
 
 Scope:
-1. Map current Project/ProjectTranslation fields and references before changing the schema.
-2. Define Opportunity identity, optional token identity, chain-aware contract uniqueness, category/narrative, verified external links and asset provenance.
-3. Decide whether to extend current Project tables or introduce an Opportunity aggregate; choose the smallest safe migration and preserve old content/history.
-4. Implement server validation, admin CRUD/review workflow, published-only DAL and opportunity list/detail pages.
-5. Add filters only for fields that are persisted and have real data.
-6. Add verified token/logo/network marks only through known assets or approved data sources.
+1. [x] Map current Project/ProjectTranslation fields, revisions, source links and relationships before schema changes.
+2. [x] Add Opportunity type and optional token identity, chain-aware contract uniqueness, verified links and token metadata provenance fields.
+3. [x] Extend the existing Project root through an additive migration; preserve all old content/history and keep legacy rows UNCLASSIFIED.
+4. [x] Implement server validation, admin create/edit/review workflow, published-only DAL and Opportunity list/detail pages.
+5. [ ] Add polished filters/search for persisted Opportunity fields where useful; do not invent filters for unavailable market data.
+6. [ ] Add verified token/logo/network marks only through known assets or approved data sources.
 
 Acceptance:
-- One opportunity can represent a token, protocol, product or narrative; token-only fields stay optional.
-- No duplicate token identity across the same chain/contract pair.
-- Old article/project data and audit/revision history survive migrations.
-- Public queries expose only approved, published opportunities.
+- [x] One opportunity can represent a token, protocol, product or narrative; token-only fields stay optional.
+- [x] No duplicate token identity across the same chain/contract pair.
+- [x] Old article/project data, revision history and source relationships survive migrations.
+- [x] Public queries expose only approved, published opportunities and never raw drafts.
 
-**Exit artifact:** working opportunity directory and detail pages.
+**Exit artifact:** Opportunity identity, admin workflow and published-only public discovery are implemented.
 
 ### Phase 3 — Calls, setups and live updates
-**Status: NOT STARTED**
+**Status: CORE IMPLEMENTATION COMPLETE — multi-setup Call domain, review/issue workflow, price context, event ledger and public/private boundaries are implemented; manual QA remains**
 
 Scope:
-1. Design a separate Call/Signal aggregate linked to an Opportunity.
-2. Model independent axes for delivery type, horizon and visibility; define a versioned lifecycle with timestamped state transitions.
-3. Support multiple numbered setups per opportunity, entry ranges, targets, invalidation/stop logic, risk labels and source evidence.
-4. Preserve original terms and append every material amendment; do not silently rewrite an issued call.
-5. Model live-trade commentary as attributed, timestamped events linked to a setup.
-6. Build Quick Call creation, review/publish, list/detail, filters and public/private authorization.
-7. Keep Alpha Plus records hidden unless a real entitlement/access check exists.
+1. [x] Design a separate Call/Signal aggregate linked to a TOKEN Opportunity.
+2. [x] Model independent axes for delivery type, horizon and visibility, with an explicit status lifecycle.
+3. [x] Support multiple numbered setups per opportunity, quote-denominated decimal entry/targets, optional invalidation price, required textual invalidation rule, risk labels and source evidence.
+4. [x] Preserve original terms in revision snapshots; issued entry/targets/invalidation/quote context are immutable and later changes use appended events.
+5. [x] Model live-trade commentary as attributed, timestamped append-only events linked to a setup.
+6. [x] Build Call creation/edit, review/request-changes, publish/archive, list/detail, related Opportunity cards and public/private authorization.
+7. [x] Exclude Alpha Plus records from public list/detail, related-content queries and sitemap. OWNER-only classification exists; member entitlement enforcement is still a separate remaining task.
 
 Acceptance:
-- A token can have multiple independent calls/setups without overwriting prior history.
-- Original issue time, entry terms and all changes are auditable.
-- Public endpoints cannot return Alpha Plus-only data, including metadata, search, sitemap or related-content queries.
-- Manual creation works without a live market provider.
+- [x] A token can have multiple independent calls/setups without overwriting prior history.
+- [x] Original issue time, entry terms, quote unit, invalidation rule and all subsequent events are auditable.
+- [x] Public endpoints cannot return Alpha Plus-only data, drafts, incomplete legacy price-context records or Calls whose Opportunity profile is not English-published.
+- [x] Manual creation works without a live market provider.
+- [ ] Manual browser QA of role-based workflow, Call creation, review, issue, events and public exposure remains pending.
 
-**Exit artifact:** complete calls and live-update workflow.
+**Exit artifact:** core Call/Signal CMS, public archive/details and append-only setup timeline are implemented.
 
 ### Phase 4 — Trustworthy performance and reporting
 **Status: BLOCKED ON METHODOLOGY APPROVAL**
@@ -553,4 +568,4 @@ The MEMELAND MVP is accepted only when the brand identity is clear, visitors can
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** complete a manual desktop/mobile/keyboard QA pass for the new shared public shell. Then prepare Phase 2's schema migration map: inspect Project/ProjectTranslation, all foreign keys, revision snapshots, source links, public DAL, sitemap and admin workflows; define Opportunity/Token identity and Call/Signal separately before touching migrations. Keep performance publication blocked until the methodology is explicitly approved. Preserve admin security, editorial workflows, immutable revisions, source evidence and SQLite backup/restore boundaries.
+**Next task:** perform manual desktop/mobile/keyboard QA on the public Opportunity and Calls pages and the Admin create/review/publish/live-event workflows. Then decide the real Alpha Plus entitlement boundary and official community destination; do not expose ALPHA_PLUS content to subscribers until server-side entitlement verification exists. Keep performance publication blocked until the owner explicitly approves `docs/performance-methodology-v0.1.md`. Preserve the legacy Project root, admin security, immutable revisions/events, source evidence and SQLite backup/restore boundaries.
