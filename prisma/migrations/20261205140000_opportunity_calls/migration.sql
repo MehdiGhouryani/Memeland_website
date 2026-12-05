@@ -90,7 +90,7 @@ WHEN NEW."setupNumber"<=0
  OR NEW."horizon" NOT IN ('SHORT_TERM','MID_TERM')
  OR NEW."visibility" NOT IN ('PUBLIC','ALPHA_PLUS')
  OR NEW."riskLevel" NOT IN ('LOW','MEDIUM','HIGH','EXTREME')
- OR NEW."status" NOT IN ('DRAFT','IN_REVIEW','APPROVED','PUBLISHED','ARCHIVED')
+ OR NEW."status"<>'DRAFT'
  OR trim(NEW."slug")=''
  OR length(NEW."slug")>180
  OR trim(NEW."title")=''
@@ -129,7 +129,23 @@ WHEN NEW."setupNumber"<=0
  OR (NEW."status" IN ('IN_REVIEW','APPROVED','PUBLISHED') AND NEW."submittedAt" IS NULL)
  OR (NEW."status" IN ('APPROVED','PUBLISHED') AND (NEW."reviewerId" IS NULL OR NEW."approvedAt" IS NULL))
  OR (NEW."status"='PUBLISHED' AND (NEW."publisherId" IS NULL OR NEW."publishedAt" IS NULL OR NEW."issuedAt" IS NULL))
+ OR (NEW."status"='PUBLISHED' AND (
+      NEW."authorId"=NEW."reviewerId"
+      OR NEW."authorId"=NEW."publisherId"
+      OR NEW."reviewerId"=NEW."publisherId"
+ ))
 BEGIN SELECT RAISE(ABORT,'Invalid Call identity, terms or lifecycle'); END;
+
+CREATE TRIGGER "OpportunityCall_status_transition"
+BEFORE UPDATE OF "status" ON "OpportunityCall"
+WHEN NEW."status"<>OLD."status"
+ AND NOT (
+   (OLD."status"='DRAFT' AND NEW."status"='IN_REVIEW')
+   OR (OLD."status"='IN_REVIEW' AND NEW."status" IN ('DRAFT','APPROVED'))
+   OR (OLD."status"='APPROVED' AND NEW."status"='PUBLISHED')
+   OR (OLD."status"='PUBLISHED' AND NEW."status"='ARCHIVED')
+ )
+BEGIN SELECT RAISE(ABORT,'Invalid Call status transition'); END;
 
 -- Once issued, entry, targets, invalidation, thesis, visibility and setup identity are immutable.
 -- Follow-ups and changes in live conditions must be appended to OpportunityCallEvent.
@@ -159,3 +175,32 @@ CREATE TRIGGER "OpportunityCallEvent_no_update" BEFORE UPDATE ON "OpportunityCal
 BEGIN SELECT RAISE(ABORT,'Call events are append-only'); END;
 CREATE TRIGGER "OpportunityCallEvent_no_delete" BEFORE DELETE ON "OpportunityCallEvent"
 BEGIN SELECT RAISE(ABORT,'Call events are append-only'); END;
+
+CREATE TRIGGER "OpportunityCallRevision_insert"
+BEFORE INSERT ON "OpportunityCallRevision"
+WHEN NEW."revisionNumber"<=0
+ OR NEW."schemaVersion"<>1
+ OR json_valid(NEW."snapshot")=0
+ OR NOT EXISTS (
+   SELECT 1 FROM "OpportunityCall" c
+   WHERE c."id"=NEW."callId" AND c."status"='DRAFT'
+ )
+BEGIN SELECT RAISE(ABORT,'Call revisions can be created only for valid drafts'); END;
+
+CREATE TRIGGER "OpportunityCallSource_insert"
+BEFORE INSERT ON "OpportunityCallSource"
+WHEN NOT EXISTS (
+  SELECT 1 FROM "OpportunityCall" c
+  WHERE c."id"=NEW."callId" AND c."status"='DRAFT'
+)
+BEGIN SELECT RAISE(ABORT,'Call sources can be changed only while the call is a draft'); END;
+CREATE TRIGGER "OpportunityCallSource_no_update"
+BEFORE UPDATE ON "OpportunityCallSource"
+BEGIN SELECT RAISE(ABORT,'Call source links are managed only through draft edits'); END;
+CREATE TRIGGER "OpportunityCallSource_delete"
+BEFORE DELETE ON "OpportunityCallSource"
+WHEN NOT EXISTS (
+  SELECT 1 FROM "OpportunityCall" c
+  WHERE c."id"=OLD."callId" AND c."status"='DRAFT'
+)
+BEGIN SELECT RAISE(ABORT,'Issued Call sources are immutable'); END;
