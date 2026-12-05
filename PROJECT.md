@@ -5,8 +5,8 @@
 **Repository:** https://github.com/MehdiGhouryani/Memeland_website  
 **Default branch:** main  
 **Product:** MEMELAND — DEX opportunity intelligence and trading-community platform, with research and performance transparency.  
-**Current phase:** Phase 0 — brand alignment, product definition and public experience redesign.  
-**Verified status:** The current `main` branch contains a Next.js App Router application, SQLite/Prisma persistence, restricted Better Auth admin access, OWNER/EDITOR/ANALYST permissions, article and project CMS workflows, immutable revisions, source references, published-only public data access, and exact-decimal TEXT storage foundations. The public website still presents an independent digital-asset research publication. There is no dedicated Opportunity/Token or Call/Signal domain model, no member-facing Alpha Plus entitlement system, no market-data integration, and no production deployment/persistent host. Performance decimal storage and shared validators exist, but the performance methodology is still a draft and there is no approved calculation/ingestion/public reporting pipeline. The latest inspected `main` tree is `c315f4ab800e598ea21f277aafbe23faab18cc1d`; no status checks were reported for that commit at inspection time.
+**Current phase:** Phase 1 — brand visual system and public navigation.  
+**Verified status:** The existing backend foundation is preserved: Next.js App Router, SQLite/Prisma, restricted Better Auth, OWNER/EDITOR/ANALYST permissions, article/project workflows, immutable revisions, sources, published-only data access and exact-decimal TEXT storage. Brand-alignment documentation, shared public header/footer, a new DEX-intelligence homepage, a public Calls & Setups empty-state route, and initial Opportunities/Performance/About copy updates have been committed directly to `main`. Those UI commits are awaiting CI and browser/viewport QA. There is still no dedicated Opportunity/Token or Call/Signal domain model, member-facing Alpha Plus entitlement system, market-data integration or production deployment/persistent host. Performance methodology remains a draft; calculation, ingestion and public performance reporting remain blocked.
 
 ## 1. Product outcome
 
@@ -329,15 +329,24 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Canonical metadata, Open Graph/Twitter metadata, Organization/WebSite, Article/Report JSON-LD and crawler policy foundation.
 - [x] Exact-decimal TEXT storage for the existing PerformanceRecord decimal fields and shared canonical decimal-string validation primitives.
 
+### Implemented on main — verification pending
+- [x] Replaced the outdated product definition in PROJECT.md and README with the DEX opportunity-intelligence and trading-community model.
+- [x] Added a shared responsive public header/footer, controlled meme-culture accents and dark trading-oriented design tokens.
+- [x] Rebuilt the home page around discovery, trading setups, mid-term opportunities, process and performance integrity without fabricated market data.
+- [x] Added a truthful public Calls & Setups page that clearly states the signal archive is not yet implemented.
+- [x] Repositioned the existing project directory/detail as Opportunities, and updated Performance, About, Contact and admin navigation terminology.
+- [ ] Run CI and perform browser/viewport, keyboard and reduced-motion QA for the new public shell.
+
 ### Remaining product implementation / verification
-- [ ] Align public product positioning, page navigation and copy with DEX opportunity intelligence and trading-community activity.
 - [ ] Define and implement Opportunity/token identity (chain, contract address, symbol, category/narrative, verified links and token metadata provenance).
 - [ ] Define and implement a distinct Call/Signal model supporting multiple setups per opportunity, time-stamped entry plans, targets, invalidation, risk, visibility and immutable amendments.
-- [ ] Add public Opportunities and Calls directories/details with useful filters, mobile-first cards and clear status/visibility labels.
+- [ ] Implement a dedicated Opportunity/token model; the current Opportunities directory is still backed by the legacy Project content model and lacks token/chain metadata.
+- [ ] Implement a persisted Call/Signal domain, public calls/details and filters; the current Calls page is an honest empty-state shell only.
 - [ ] Add admin workflows for opportunities, calls, setup updates and live-trade events without breaking existing article/project editorial controls.
 - [ ] Approve the performance methodology and implement evidence-backed ingestion, exact calculations, independent review, correction/revocation and public reporting. Keep all performance claims disabled until the full pipeline passes.
 - [ ] Define the Alpha Plus public CTA and member-access model only after official links, scope and entitlement requirements are verified.
-- [ ] Implement verified brand assets, visual identity, token/network marks, responsive navigation and accessible motion.
+- [ ] Finalize approved logo/mascot, typography and token/network asset provenance; the current M mark is a neutral interim brand glyph, not an official logo.
+- [ ] Complete visual QA for responsive navigation, accessibility, focus and reduced motion.
 - [ ] Implement Persian/English routing, translations and RTL/LTR QA; supported-locale identifiers exist but public routes still resolve English.
 - [ ] Add verified social preview assets, media handling and publication-triggered IndexNow if justified.
 - [ ] Complete accessibility, responsive, Core Web Vitals and search-console validation.
@@ -395,7 +404,7 @@ A phase is complete only when its acceptance gate passes. The existing security,
 - Report actual checks and commit IDs; no claim of production readiness without deployment evidence.
 
 ### Phase 0 — Brand truth and product contract
-**Status: IN PROGRESS**
+**Status: COMPLETE — documented in PROJECT.md and README.md**
 
 Scope:
 1. Replace the old research-publication positioning across project documentation with DEX opportunity-intelligence positioning.
@@ -412,21 +421,21 @@ Acceptance:
 **Exit artifact:** approved product contract and sequenced implementation plan.
 
 ### Phase 1 — Brand visual system and public navigation
-**Status: NOT STARTED**
+**Status: IN PROGRESS — initial public shell and homepage committed; CI/browser QA pending**
 
 Scope:
-1. Create a MEMELAND design system based on the existing dark/mint foundation, adding a restrained meme-culture vocabulary and consistent market-data treatment.
-2. Build shared site header, responsive navigation, footer, badges, token identity, status, network and address components.
-3. Establish accessible iconography and controlled emoji use; no emoji-only status meaning.
+1. [x] Create the first MEMELAND design-system pass from the existing dark/mint foundation, adding restrained meme-culture tokens and consistent market-data styling.
+2. [x] Build a shared site header, responsive CSS/HTML navigation and footer; token identity, network and address components remain pending the Opportunity model.
+3. [x] Establish controlled emoji accents and text-supported labels; final iconography and keyboard/assistive-technology QA remain pending.
 4. Define typography and brand asset requirements; do not invent the official logo or mascot.
-5. Rebuild the homepage around Opportunities, Calls, Narratives, Performance methodology, Research and Community.
-6. Update public navigation and shared PageFrame without regressions to admin routes.
+5. [x] Rebuild the homepage around discovery, calls/setups, mid-term opportunities, performance integrity and Research & Insights; verified community destinations remain pending.
+6. [x] Update public navigation, shared PageFrame and admin terminology while preserving existing admin workflows.
 
 Acceptance:
-- Public pages express DEX opportunity intelligence rather than generic research publishing.
-- Desktop, tablet and mobile navigation work; keyboard focus and reduced motion are respected.
-- No fake live tickers, token prices, calls or performance numbers appear.
-- Existing admin authentication and workflows remain unchanged.
+- [x] Public page copy expresses DEX opportunity intelligence rather than generic research publishing.
+- [ ] Desktop, tablet and mobile navigation work; keyboard focus and reduced motion are verified through browser QA.
+- [x] No fake live tickers, token prices, calls or performance numbers appear.
+- [ ] Existing admin authentication and workflows remain unchanged after CI and smoke verification.
 
 **Exit artifact:** coherent brand system, shared public shell and new homepage.
 
@@ -543,4 +552,4 @@ The MEMELAND MVP is accepted only when the brand identity is clear, visitors can
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** complete Phase 0 by committing the product-aligned file plan, then begin Phase 1 with shared navigation/design primitives and a redesigned homepage. Before changing the content schema, map existing Project records and all relations; keep performance publication blocked until the methodology is explicitly approved. Preserve admin security, editorial workflows, immutable revisions, source evidence and SQLite backup/restore boundaries.
+**Next task:** verify the current `main` changes with CI and browser/viewport QA. Fix any build, lint, type or accessibility regressions before expanding the UI. Then complete Phase 1 with refined opportunity/token cards and the approved brand assets. Before changing the content schema, map existing Project records and relations; keep performance publication blocked until the methodology is explicitly approved. Preserve admin security, editorial workflows, immutable revisions, source evidence and SQLite backup/restore boundaries.
