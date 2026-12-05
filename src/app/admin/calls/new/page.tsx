@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { AdminHeader } from "@/components/admin-header";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { listAdminSourceReferences } from "@/modules/content/article-service";
-import { listAdminProjects } from "@/modules/content/project-service";
+import { listCallOpportunities } from "@/modules/content/call-service";
 import { CallEditor } from "@/modules/content/call-editor";
 
 export const dynamic = "force-dynamic";
@@ -19,19 +19,10 @@ export default async function NewCallPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
-  const [projectResult, sources] = await Promise.all([
-    listAdminProjects({ page: 1, pageSize: 50, status: "PUBLISHED", locale: "en" }),
+  const [opportunities, sources] = await Promise.all([
+    listCallOpportunities(),
     listAdminSourceReferences({ page: 1, pageSize: 50 }),
   ]);
-  const opportunities = projectResult.items
-    .filter((item) => item.opportunityType === "TOKEN" && item.projectStatus !== "ARCHIVED")
-    .map((item) => ({
-      projectId: item.projectId,
-      name: item.name,
-      symbol: item.symbol,
-      chainId: item.chainId,
-      contractAddress: item.contractAddress,
-    }));
 
   return (
     <main className="min-h-screen">
