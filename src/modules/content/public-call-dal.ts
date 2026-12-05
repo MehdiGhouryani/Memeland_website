@@ -9,6 +9,8 @@ import {
 } from "./contracts";
 import {
   callEventTypeSchema,
+  callInvalidationRuleSchema,
+  callQuoteSymbolSchema,
   callTargetLevelSchema,
   publicCallListQuerySchema,
   publicCallSlugQuerySchema,
@@ -40,6 +42,7 @@ export type PublicCallSummary = {
   riskLevel: "LOW" | "MEDIUM" | "HIGH" | "EXTREME";
   entryMin: string;
   entryMax: string | null;
+  quoteSymbol: string;
   publishedAt: string;
   issuedAt: string;
   opportunity: {
@@ -55,6 +58,7 @@ export type PublicCallDetail = PublicCallSummary & {
   thesis: string;
   targetLevels: CallTargetLevel[];
   invalidationPrice: string | null;
+  invalidationRule: string;
   sources: PublicCallSource[];
   events: PublicCallEvent[];
   author: { displayName: string };
@@ -96,6 +100,8 @@ const loadPublishedCallSummaries = cache(async (
     where: {
       status: "PUBLISHED",
       visibility: "PUBLIC",
+      quoteSymbol: { not: "UNSPECIFIED" },
+      invalidationRule: { not: "REVIEW REQUIRED: document the condition that invalidates this setup." },
       publishedAt: { not: null },
       issuedAt: { not: null },
       project: {
@@ -117,6 +123,7 @@ const loadPublishedCallSummaries = cache(async (
       riskLevel: true,
       entryMin: true,
       entryMax: true,
+      quoteSymbol: true,
       publishedAt: true,
       issuedAt: true,
       project: {
@@ -293,8 +300,10 @@ const loadPublishedCallDetail = cache(async (slug: string): Promise<PublicCallDe
       riskLevel: true,
       entryMin: true,
       entryMax: true,
+      quoteSymbol: true,
       targetLevels: true,
       invalidationPrice: true,
+      invalidationRule: true,
       publishedAt: true,
       issuedAt: true,
       author: { select: { displayName: true } },
@@ -331,6 +340,8 @@ const loadPublishedCallDetail = cache(async (slug: string): Promise<PublicCallDe
   if (!row?.publishedAt || !row.issuedAt) return null;
   const project = row.project;
   if (!project.symbol || !project.chainId || !project.contractAddress) return null;
+  const quoteSymbol = callQuoteSymbolSchema.safeParse(row.quoteSymbol);
+  const invalidationRule = callInvalidationRuleSchema.safeParse(row.invalidationRule);
   const entryMin = positivePerformanceDecimalSchema.safeParse(row.entryMin);
   const entryMax = row.entryMax === null
     ? { success: true as const, data: null }
@@ -346,7 +357,7 @@ const loadPublishedCallDetail = cache(async (slug: string): Promise<PublicCallDe
       targetLevels.push(parsedTarget.data);
     }
   }
-  if (!entryMin.success || !entryMax.success || !invalidation.success || targetLevels.length === 0) return null;
+  if (!quoteSymbol.success || !invalidationRule.success || !entryMin.success || !entryMax.success || !invalidation.success || targetLevels.length === 0) return null;
 
   const events = row.events.flatMap((event) => {
     const eventType = callEventTypeSchema.safeParse(event.eventType);
@@ -371,8 +382,10 @@ const loadPublishedCallDetail = cache(async (slug: string): Promise<PublicCallDe
     riskLevel: row.riskLevel,
     entryMin: entryMin.data,
     entryMax: entryMax.data,
+    quoteSymbol: quoteSymbol.data,
     targetLevels,
     invalidationPrice: invalidation.data,
+    invalidationRule: invalidationRule.data,
     publishedAt: row.publishedAt.toISOString(),
     issuedAt: row.issuedAt.toISOString(),
     opportunity: {
