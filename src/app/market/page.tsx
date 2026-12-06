@@ -99,7 +99,7 @@ export default async function MarketPage({ searchParams }: PageProps) {
   const activeCalls = channel === "PUBLIC" ? publicCalls : alphaPlusCalls;
 
   return (
-    <PageFrame locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description}>
+    <PageFrame locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description} compact>
       <div className="call-tools">
         <details className="call-filter" open={hasFilters}>
           <summary>
