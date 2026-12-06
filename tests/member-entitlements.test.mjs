@@ -108,6 +108,10 @@ test("member admin UI separates invitation-only provisioning from VIP granting",
   assert.match(manager, /does not grant VIP access/);
   assert.match(manager, /Only an invited member account can receive VIP/);
   assert.match(manager, /INVITED MEMBER EMAIL/);
+  assert.match(manager, /inviteError \? /);
+  assert.match(manager, /inviteNotice \? /);
+  assert.match(manager, /setInviteError\(/);
+  assert.match(manager, /setInviteNotice\(/);
   assert.match(manager, /GRANT VIP TO INVITED MEMBER/);
   assert.match(route, /provisionMemberAccount/);
 });
