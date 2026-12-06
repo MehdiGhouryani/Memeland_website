@@ -60,6 +60,7 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   const footer = await readFile(join(root, "src/components/site-footer.tsx"), "utf8");
   const adminLogin = await readFile(join(root, "src/app/admin/login/page.tsx"), "utf8");
   const home = await readFile(join(root, "src/app/page.tsx"), "utf8");
+  const brandEmptyState = await readFile(join(root, "src/components/brand-empty-state.tsx"), "utf8");
   const rootLayout = await readFile(join(root, "src/app/layout.tsx"), "utf8");
   const detail = await readFile(join(root, "src/app/calls/[slug]/page.tsx"), "utf8");
   const css = await readFile(join(root, "src/app/globals.css"), "utf8");
@@ -93,8 +94,19 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   assert.ok(footer.includes("<BrandMark />"));
   assert.ok(adminLogin.includes("<BrandMark />"));
   assert.ok(home.includes('<BrandMark className="home-hero__signature-core" />'));
-  assert.ok(home.includes('memeland-frog-mascot.svg'));
-  assert.ok(home.includes("home-updates-empty__mascot"));
+  assert.ok(home.includes("<BrandEmptyState"));
+  assert.ok(brandEmptyState.includes('src="/brand/memeland-frog-mascot.svg"'));
+  assert.ok(brandEmptyState.includes('alt=""'));
+  assert.ok(brandEmptyState.includes("brand-empty-state__mascot"));
+  for (const route of [
+    "src/app/research/page.tsx",
+    "src/app/projects/page.tsx",
+    "src/app/updates/page.tsx",
+    "src/modules/calls/call-directory-view.tsx",
+  ]) {
+    const routeSource = await readFile(join(root, route), "utf8");
+    assert.ok(routeSource.includes("<BrandEmptyState"), "missing shared branded empty state in " + route);
+  }
   assert.ok(rootLayout.includes('url: "/brand/memeland-emblem.svg"'));
   assert.ok(emblem.includes('viewBox="0 0 128 128"'));
   assert.ok(emblem.includes('id="coin-rim"'));
@@ -284,6 +296,8 @@ test("Persian and Latin typography uses locally bundled, licensed variable fonts
   assert.match(css, /font-family: var\(--font-estedad\), Tahoma/);
   assert.match(css, /font-variant-numeric: tabular-nums lining-nums/);
   assert.match(css, /html\[dir="rtl"\] :is\(\.display, \.section-title, \.home-hero__title/);
+  assert.match(css, /\.site-mobile-bottom__link[\s\S]*font-size: 11px/);
+  assert.match(css, /\.home-update-row__meta[\s\S]*font-size: 11px/);
 });
 
 

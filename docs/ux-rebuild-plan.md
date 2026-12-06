@@ -158,7 +158,17 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [x] Update the brand rules, project control file, README and emblem regression assertions.
 - [ ] Review the new emblem at 16px favicon, 36px header, Hero, dark surfaces and narrow mobile widths; complete human visual and assistive-technology review.
 
-## 7. Implementation rules
+### Phase 8 — Shared public empty states and readable mobile metadata
+**Status: IMPLEMENTED on main — full browser review of no-content variants remains part of release QA**
+
+- [x] Add one reusable server-rendered BrandEmptyState component with the coordinated frog mascot, semantic heading and optional action.
+- [x] Apply it to Home Updates, Market, Research Articles, Opportunities and Updates without introducing fake content or new translation strings.
+- [x] Normalize empty-state spacing, illustration sizing, action placement and responsive behavior in the shared design system.
+- [x] Increase key mobile navigation labels and Home Updates metadata from 9px to 11px; retain the smaller decorative captions as non-essential details.
+- [x] Add regression coverage for all shared empty-state integrations and the minimum readable metadata sizes.
+- [ ] Capture and manually inspect each empty state with no published content and with active filters on desktop/mobile.
+
+## 9. Implementation rules
 
 - Work on `main` only; use expected-head checks and never force-push.
 - Inspect and preserve current content, stable routes, workflow records, revisions, source links and audit history.
@@ -167,7 +177,7 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - Do not treat successful CI as manual browser QA or production deployment.
 - Report exact Commit SHAs, CI runs and remaining unverified behavior.
 
-## 8. Progress log
+## 10. Progress log
 
 | Date | Phase | Change | Evidence |
 |---|---|---|---|
@@ -181,5 +191,6 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 
 | 2026-12-05 | Updates discovery QA | CI #405 passed for validated project/token search, query-preserving pagination, noindex behavior, published-only server filtering and the live SQLite smoke-test result/empty state | Commit `c2657e3e993f0b233f22bc93106869ac7e02f2c5`; GitHub Actions run `47551327550` |
 | 2026-12-05 | Visual QA / CSS recovery | Restored the missing Tailwind import and original MEMELAND global design tokens/base styles, then captured 13 real Playwright PNG screenshots (desktop and 390px mobile) from the running app with test-only content. Verified representative screenshots; added regression checks for CSS foundation and screenshot pipeline | Commits `077f97e`, `5004db7`, `cead959`; CI #412 run `47552943307` passed; artifact `15946247296` |
-| 2026-12-06 | Phase 7 — Brand identity | Replaced the abstract coin/signal symbol with the original MEMELAND Frog Coin SVG, added its companion mascot asset, integrated the mascot into the honest Home Updates empty state, and updated the brand contract tests and documentation | Direct commit to `main`; CI result recorded after the push |
+| 2026-12-06 | Phase 7 — Brand identity | Replaced the abstract coin/signal symbol with the original MEMELAND Frog Coin SVG, added its companion mascot asset, integrated the mascot into the honest Home Updates empty state, and updated the brand contract tests and documentation | Commit `42cadda`; follow-up test/docs fixes `a3c92c0`, `d0cbeee`; CI #47668246421 passed |
+| 2026-12-06 | Phase 8 — Public empty states | Standardized Home, Market, Research, Opportunities and Updates empty states around a shared server-rendered mascot component; improved mobile navigation and Home update metadata legibility | Direct commit to `main`; CI result recorded after the push |
 

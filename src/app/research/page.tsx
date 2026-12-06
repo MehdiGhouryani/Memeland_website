@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/page-frame";
+import { BrandEmptyState } from "@/components/brand-empty-state";
 import { ResearchSectionNav } from "@/components/research-section-nav";
 import { createPageMetadata } from "@/lib/metadata";
 import { formatDate } from "@/lib/i18n/format";
@@ -47,11 +48,7 @@ export default async function ResearchPage({ searchParams }: PageProps) {
       <ResearchSectionNav active="articles" locale={locale} />
 
       {page.items.length === 0 && pageNumber === 1 ? (
-        <div className="panel p-8 md:p-12">
-          <p className="eyebrow">{copy.articles}</p>
-          <h2 className="mt-5 text-2xl">{copy.noArticles}</h2>
-          <p className="muted mt-3 max-w-xl text-sm leading-7">{copy.noArticlesDescription}</p>
-        </div>
+        <BrandEmptyState eyebrow={copy.articles} title={copy.noArticles} description={copy.noArticlesDescription} />
       ) : page.items.length === 0 ? (
         <div className="panel p-8">
           <h2 className="text-xl">{copy.noMoreArticles}</h2>

@@ -362,13 +362,16 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Added quick Call creation from a published TOKEN Opportunity and shared published-token opportunity selection for authorized Call creators.
 - [x] Added tests for token identity, Call decimal precision, lifecycle, immutable revisions/events, legacy migration markers and public/private visibility.
 - [ ] Perform manual browser/viewport, keyboard and reduced-motion QA for the public and admin workflows; this has not been run from the available environment.
+- [x] Standardize public empty states with the coordinated MEMELAND frog mascot across Home, Market, Research, Opportunities and Updates; automated contracts guard the shared component and mobile metadata legibility.
 - [x] Record and implement the first brand-preserving public UX batches: shared shell, Home hierarchy, five-destination mobile navigation, Public / Alpha Plus Calls tabs, compact cards, UTC grouping, server-side filters and pagination.
 - [x] Add/update public UX and filter contract tests; CI passes at commit `8a6349cc8e823f908bf6c33b0053dc3313551ecd` (run `47544688156`).
 
 ### Remaining product implementation / verification
 - [x] Replace the previous abstract coin/signal symbol with the original Frog Coin SVG at the shared brand-mark path; the existing Header, Footer, Hero, Alpha Plus lock state, admin sign-in and browser favicon now resolve to the new mark without changing route or component contracts.
 - [x] Add a coordinated standalone frog mascot SVG for product guidance and empty states. Keep it separate from the primary logo so the character can be used without forcing the coin frame into every illustration.
-- [ ] Complete visual QA of the new identity at favicon, 36px navigation, Hero and responsive sizes; retain the established dark/mint/gold palette and Estedad + Inter typography.
+- [x] Add a reusable server-rendered BrandEmptyState with the frog mascot to Home, Market, Research, Opportunities and Updates; all displayed copy remains sourced from the existing Persian/English message dictionaries.
+- [x] Improve key mobile navigation labels and Home Updates metadata from 9px to 11px without changing Estedad + Inter or financial numeral handling.
+- [ ] Complete visual QA of the new identity at favicon, 36px navigation, Hero and responsive sizes; inspect every no-content/filtered state and retain the established dark/mint/gold palette and Estedad + Inter typography.
 - [x] Add a separate invitation-only member identity with email OTP, OWNER-managed Alpha Plus grants/expiry/revocation, audit events and server-side private Call access checks. CI proves the complete OTP lifecycle against an isolated Resend mock; configure production mail secrets and complete a live inbox-to-session OTP test before release.
 - [ ] Approve the performance methodology and implement evidence-backed ingestion, exact calculations, independent review, correction/revocation and public reporting. Keep all performance claims disabled until the full pipeline passes.
 - [ ] Select and review DEX/token metadata and price providers; no live market feed or automated price updates are currently connected.

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/page-frame";
+import { BrandEmptyState } from "@/components/brand-empty-state";
 import { ResearchSectionNav } from "@/components/research-section-nav";
 import { createPageMetadata } from "@/lib/metadata";
 import { formatDate } from "@/lib/i18n/format";
@@ -97,14 +98,14 @@ export default async function ProjectsPage({ searchParams }: PageProps) {
       </div>
 
       {projects.items.length === 0 ? (
-        <div className="opportunity-empty panel">
-          <p className="eyebrow">{hasFilters ? copy.noMatchesEyebrow : copy.directoryEyebrow}</p>
-          <h2>{hasFilters ? copy.noMatches : query.page === 1 ? copy.noPublished : copy.noMore}</h2>
-          <p>{hasFilters ? copy.tryAnother : query.page === 1 ? copy.approvedOnly : copy.returnLatest}</p>
-          {hasFilters || query.page > 1 ? (
+        <BrandEmptyState
+          eyebrow={hasFilters ? copy.noMatchesEyebrow : copy.directoryEyebrow}
+          title={hasFilters ? copy.noMatches : query.page === 1 ? copy.noPublished : copy.noMore}
+          description={hasFilters ? copy.tryAnother : query.page === 1 ? copy.approvedOnly : copy.returnLatest}
+          action={hasFilters || query.page > 1 ? (
             <Link href={path} className="button-secondary">{hasFilters ? copy.clearFilters : copy.returnFirstPage}</Link>
-          ) : null}
-        </div>
+          ) : undefined}
+        />
       ) : (
         <>
           <div className="opportunity-card-grid">

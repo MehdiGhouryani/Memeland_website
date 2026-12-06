@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandEmptyState } from "@/components/brand-empty-state";
 import { BrandMark } from "@/components/brand-mark";
 import { formatDate } from "@/lib/i18n/format";
 import { localizePathname, type SupportedLocale } from "@/lib/i18n/locales";
@@ -58,14 +59,14 @@ function PublicCalls({ calls, filtered, locale, messages, audience = "public" }:
 }) {
   if (calls.length === 0) {
     return (
-      <div className="call-empty panel">
-        <p className="eyebrow">{audience === "public" ? messages.publicEyebrow : messages.alphaPlusEyebrow}</p>
-        <h2>{audience === "alphaPlus" ? messages.noAlphaPlusCalls : filtered ? messages.noFilteredCalls : messages.noCalls}</h2>
-        <p className="muted">{audience === "alphaPlus" ? messages.noAlphaPlusDescription : filtered ? messages.tryDifferentFilters : messages.reviewedCallsWillAppear}</p>
-        {audience === "public" ? (filtered
+      <BrandEmptyState
+        eyebrow={audience === "public" ? messages.publicEyebrow : messages.alphaPlusEyebrow}
+        title={audience === "alphaPlus" ? messages.noAlphaPlusCalls : filtered ? messages.noFilteredCalls : messages.noCalls}
+        description={audience === "alphaPlus" ? messages.noAlphaPlusDescription : filtered ? messages.tryDifferentFilters : messages.reviewedCallsWillAppear}
+        action={audience === "public" ? (filtered
           ? <Link href={localizePathname("/market", locale) + "?channel=PUBLIC"} className="button-secondary">{messages.clearFilters}</Link>
-          : <Link href={localizePathname("/projects", locale)} className="button-secondary">{messages.exploreOpportunities} <span aria-hidden="true">↗</span></Link>) : null}
-      </div>
+          : <Link href={localizePathname("/projects", locale)} className="button-secondary">{messages.exploreOpportunities} <span aria-hidden="true">↗</span></Link>) : undefined}
+      />
     );
   }
 

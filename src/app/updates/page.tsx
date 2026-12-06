@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/page-frame";
+import { BrandEmptyState } from "@/components/brand-empty-state";
 import { ResearchSectionNav } from "@/components/research-section-nav";
 import { createPageMetadata } from "@/lib/metadata";
 import { formatDate } from "@/lib/i18n/format";
@@ -91,16 +92,16 @@ export default async function UpdatesPage({ searchParams }: PageProps) {
       </details>
 
       {updates.items.length === 0 ? (
-        <div className="updates-empty panel">
-          <p className="eyebrow">{query.page === 1 ? copy.archive : copy.endArchive}</p>
-          <h2>{hasSearch ? copy.noMatch : query.page === 1 ? copy.noPublished : copy.noMore}</h2>
-          <p>{hasSearch ? copy.tryAnother : query.page === 1 ? copy.reviewedWillAppear : copy.returnLatest}</p>
-          {hasSearch || query.page > 1 ? (
+        <BrandEmptyState
+          eyebrow={query.page === 1 ? copy.archive : copy.endArchive}
+          title={hasSearch ? copy.noMatch : query.page === 1 ? copy.noPublished : copy.noMore}
+          description={hasSearch ? copy.tryAnother : query.page === 1 ? copy.reviewedWillAppear : copy.returnLatest}
+          action={hasSearch || query.page > 1 ? (
             <Link href={localizePathname("/updates", locale)} className="button-secondary">
               {hasSearch ? copy.clearSearch : copy.returnLatest}
             </Link>
-          ) : null}
-        </div>
+          ) : undefined}
+        />
       ) : (
         <>
           <div className="updates-feed">
