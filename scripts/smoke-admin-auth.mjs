@@ -186,8 +186,8 @@ async function capturePublicScreenshots({ projectSlug, projectTranslationId, coo
               marginInlineStart: style.marginInlineStart,
               markWidth: mark instanceof HTMLElement ? getComputedStyle(mark).width : null,
               markHeight: mark instanceof HTMLElement ? getComputedStyle(mark).height : null,
-              imageLoaded: image instanceof HTMLImageElement && image.complete && image.naturalWidth === 64,
-              heroImageLoaded: heroImage instanceof HTMLImageElement && heroImage.complete && heroImage.naturalWidth === 64,
+              imageLoaded: image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0,
+              heroImageLoaded: heroImage instanceof HTMLImageElement && heroImage.complete && heroImage.naturalWidth > 0 && heroImage.naturalHeight > 0,
             };
           });
           assert.equal(brandDirection.direction, target.locale === "fa" ? "rtl" : "ltr");

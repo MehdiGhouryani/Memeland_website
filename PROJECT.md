@@ -441,7 +441,7 @@ Scope:
 2. Define Opportunity, Call/Signal, Live Update, Research Article and Performance as distinct product concepts.
 3. Establish public vs Alpha Plus visibility boundaries and prohibit public exposure of paid content.
 4. Define performance language and prevent maximum token price movement from being presented as member profit or actual execution return.
-5. Record remaining approvals: mascot/illustration family, typography, verified social links, Alpha Plus access destination, price/market providers and performance methodology approval.
+5. Record remaining approvals: verified social links, Alpha Plus access destination, price/market providers and performance methodology approval.
 
 Acceptance:
 - README and this control file describe the same real product.

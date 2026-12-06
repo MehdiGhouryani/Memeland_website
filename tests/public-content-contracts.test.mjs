@@ -65,6 +65,7 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   const css = await readFile(join(root, "src/app/globals.css"), "utf8");
   const emblem = await readFile(join(root, "public/brand/memeland-emblem.svg"), "utf8");
   const mascot = await readFile(join(root, "public/brand/memeland-frog-mascot.svg"), "utf8");
+  const browserSmoke = await readFile(join(root, "scripts/smoke-admin-auth.mjs"), "utf8");
 
   assert.ok(page.includes("getPublishedCallSummaries"));
   assert.ok(page.includes("getAlphaPlusCallSummaries"));
@@ -103,6 +104,9 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   assert.ok(!emblem.includes('id="signal"'));
   assert.ok(mascot.includes('viewBox="0 0 176 184"'));
   assert.ok(mascot.includes('C65 106 75 111 88 111'));
+  assert.ok(browserSmoke.includes("image.naturalWidth > 0 && image.naturalHeight > 0"));
+  assert.ok(browserSmoke.includes("heroImage.naturalWidth > 0 && heroImage.naturalHeight > 0"));
+  assert.ok(!browserSmoke.includes("naturalWidth === 64"));
   assert.ok(view.includes('memberState === "vip"'));
   assert.ok(view.includes("/member/login"));
   assert.ok(!view.includes("invalidationRule"));
