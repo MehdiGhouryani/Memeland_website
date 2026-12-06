@@ -8,7 +8,7 @@ import { localizePathname, type SupportedLocale } from "@/lib/i18n/locales";
 import { getAlphaPlusCallSummaries, getPublishedCallSummaries } from "@/modules/content/public-call-dal";
 import { getCurrentMember } from "@/lib/member-session";
 import { publicCallListQuerySchema } from "@/modules/content/call-contracts";
-import { CallDirectoryView, type MarketChannel } from "@/modules/calls/call-directory-view";
+import { CallAudienceTabs, CallDirectoryView, type MarketChannel } from "@/modules/calls/call-directory-view";
 
 export const dynamic = "force-dynamic";
 
@@ -100,6 +100,13 @@ export default async function MarketPage({ searchParams }: PageProps) {
 
   return (
     <PageFrame locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description} compact>
+      <div className="market-controls">
+        <CallAudienceTabs
+          publicHref={marketHref(query, 1, "PUBLIC", locale)}
+          alphaPlusHref={marketHref(query, 1, "ALPHA_PLUS", locale)}
+          channel={channel}
+          messages={copy}
+        />
       <div className="call-tools">
         <details className="call-filter" open={hasFilters}>
           <summary>
@@ -142,6 +149,7 @@ export default async function MarketPage({ searchParams }: PageProps) {
           </form>
         </details>
       </div>
+      </div>
 
       <CallDirectoryView
         calls={publicCalls?.items ?? []}
@@ -150,8 +158,6 @@ export default async function MarketPage({ searchParams }: PageProps) {
         filtered={hasFilters}
         locale={locale}
         messages={copy}
-        publicHref={marketHref(query, 1, "PUBLIC", locale)}
-        alphaPlusHref={marketHref(query, 1, "ALPHA_PLUS", locale)}
         channel={channel}
       />
 
