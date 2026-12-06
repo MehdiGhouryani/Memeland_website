@@ -1244,25 +1244,46 @@ try {
   const memberDisplayName = "CI OTP Member";
   const memberExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 
-  const provisionMemberResponse = await fetch(`${localOrigin}/api/admin/members`, {
+  const inviteMemberResponse = await fetch(`${localOrigin}/api/admin/members/invite`, {
     method: "POST",
     headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
-    body: JSON.stringify({
-      email: memberEmail,
-      displayName: memberDisplayName,
-      expiresAt: memberExpiry,
-    }),
+    body: JSON.stringify({ email: memberEmail, displayName: memberDisplayName }),
   });
-  const provisionMemberText = await provisionMemberResponse.text();
+  const inviteMemberText = await inviteMemberResponse.text();
   assert.equal(
-    provisionMemberResponse.status,
+    inviteMemberResponse.status,
     201,
-    "OWNER must provision a member and grant Alpha Plus: " + provisionMemberText.slice(0, 1000),
+    "OWNER must provision an invited member without VIP: " + inviteMemberText.slice(0, 1000),
   );
-  const provisionedMember = JSON.parse(provisionMemberText);
+  const invitedMember = JSON.parse(inviteMemberText);
+  assert.equal(invitedMember.email, memberEmail);
+  assert.equal(invitedMember.alphaPlusStatus, "NONE", "invitation must not grant VIP automatically");
+
+  const grantMemberResponse = await fetch(`${localOrigin}/api/admin/members`, {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({ email: memberEmail, expiresAt: memberExpiry }),
+  });
+  const grantMemberText = await grantMemberResponse.text();
+  assert.equal(
+    grantMemberResponse.status,
+    201,
+    "OWNER must grant Alpha Plus only after invitation: " + grantMemberText.slice(0, 1000),
+  );
+  const provisionedMember = JSON.parse(grantMemberText);
   assert.equal(provisionedMember.email, memberEmail);
   assert.equal(provisionedMember.alphaPlusStatus, "ACTIVE");
   assert.equal(provisionedMember.alphaPlusExpiresAt, memberExpiry);
+
+  const inviteAudit = openDatabase();
+  try {
+    const invitedEvent = inviteAudit.prepare(
+      'SELECT COUNT(*) AS count FROM "AuditEvent" WHERE "targetId"=? AND "action"=?',
+    ).get(invitedMember.id, "MEMBER_INVITED");
+    assert.equal(invitedEvent.count, 1, "invitation must be recorded before VIP grant");
+  } finally {
+    inviteAudit.close();
+  }
 
   const anonymousMemberAdminApi = await fetch(`${localOrigin}/api/admin/members`, {
     headers: requestHeaders(),
