@@ -333,9 +333,9 @@ test("root loading and error boundaries provide safe recovery without exposing r
   assert.ok(globalError.includes("<html"));
   assert.ok(globalError.includes("<body"));
   assert.ok(globalError.includes("reset"));
-  assert.ok(view.includes("messages.runtime"));
-  assert.ok(view.includes("messages.runtime.retry"));
-  assert.ok(view.includes("messages.runtime.backHome"));
+  assert.ok(view.includes("getMessages(locale).runtime"));
+  assert.ok(view.includes("copy.retry"));
+  assert.ok(view.includes("copy.backHome"));
   assert.doesNotMatch(view, /error\.message/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*runtime-loading__line/);
 });
