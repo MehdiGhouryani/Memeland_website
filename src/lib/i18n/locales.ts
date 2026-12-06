@@ -5,6 +5,7 @@ export type TextDirection = "ltr" | "rtl";
 
 export const DEFAULT_LOCALE: SupportedLocale = "fa";
 export const LOCALE_HEADER_NAME = "x-memeland-locale";
+export const LOCALE_SIGNATURE_HEADER_NAME = "x-memeland-locale-signature";
 
 export const LOCALE_CONFIG = {
   en: {
