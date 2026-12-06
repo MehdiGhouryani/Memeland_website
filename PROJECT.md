@@ -365,7 +365,8 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Standardize public empty states with the coordinated MEMELAND frog mascot across Home, Market, Research, Opportunities and Updates; automated contracts guard the shared component and mobile metadata legibility.
 - [x] Add localized loading skeletons only to public Market and Updates listing routes; keep root/admin and detail routes outside streaming loading boundaries to preserve authentication redirects and true not-found response semantics.
 - [x] Add route and global error boundaries with safe retry/Home navigation, no raw exception disclosure and reduced-motion-aware skeleton behavior.
-- [ ] Exercise forced application errors and visually review Market/Updates loading states plus error recovery at mobile/desktop sizes; verify unauthenticated admin requests retain an HTTP 307 redirect.
+- [x] Preserve the 307 unauthenticated Admin redirect after scoping loading boundaries; CI #47670337138 passed with 104 tests, production build and Chromium Admin/Auth + Member OTP smoke.
+- [ ] Exercise forced application errors and visually review Market/Updates loading states plus error recovery at mobile/desktop sizes.
 - [x] Record and implement the first brand-preserving public UX batches: shared shell, Home hierarchy, five-destination mobile navigation, Public / Alpha Plus Calls tabs, compact cards, UTC grouping, server-side filters and pagination.
 - [x] Add/update public UX and filter contract tests; CI passes at commit `8a6349cc8e823f908bf6c33b0053dc3313551ecd` (run `47544688156`).
 

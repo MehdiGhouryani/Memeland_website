@@ -169,7 +169,7 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [ ] Capture and manually inspect each empty state with no published content and with active filters on desktop/mobile.
 
 ### Phase 9 — Route loading and recoverable error states
-**Status: IMPLEMENTED on main — failure-injection and visual review remain release QA**
+**Status: IMPLEMENTED on main — CI #47670337138 passed (104 tests, production build, Chromium Admin/Auth + Member OTP smoke); forced-error visual review remains release QA**
 
 - [x] Add accessible localized skeletons to public Market and Updates listing routes. Deliberately omit a root/admin loading boundary so authorization redirects and detail-route not-found statuses are not converted into streamed HTTP 200 responses.
 - [x] Add localized Persian/English route error recovery with a safe generic message, retry action and Home navigation.
@@ -202,5 +202,5 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 | 2026-12-05 | Visual QA / CSS recovery | Restored the missing Tailwind import and original MEMELAND global design tokens/base styles, then captured 13 real Playwright PNG screenshots (desktop and 390px mobile) from the running app with test-only content. Verified representative screenshots; added regression checks for CSS foundation and screenshot pipeline | Commits `077f97e`, `5004db7`, `cead959`; CI #412 run `47552943307` passed; artifact `15946247296` |
 | 2026-12-06 | Phase 7 — Brand identity | Replaced the abstract coin/signal symbol with the original MEMELAND Frog Coin SVG, added its companion mascot asset, integrated the mascot into the honest Home Updates empty state, and updated the brand contract tests and documentation | Commit `42cadda`; follow-up test/docs fixes `a3c92c0`, `d0cbeee`; CI #47668246421 passed |
 | 2026-12-06 | Phase 8 — Public empty states | Standardized Home, Market, Research, Opportunities and Updates empty states around a shared server-rendered mascot component; improved mobile navigation and Home update metadata legibility | Commit `9a2644c`; CI #47669127830 passed |
-| 2026-12-06 | Phase 9 — Runtime recovery | Added localized safe route/global error recovery and reduced-motion-aware skeletons; after Chromium exposed streamed 200 responses for protected admin redirects, scoped loading to Market and Updates only and guarded the expected 307 behavior in CI | Commits `11bd8ad`, `065698f`; corrected CI pending |
+| 2026-12-06 | Phase 9 — Runtime recovery | Added localized safe route/global error recovery and reduced-motion-aware skeletons; after Chromium exposed streamed 200 responses for protected admin redirects, scoped loading to Market and Updates only and guarded the expected 307 behavior in CI | Commits `11bd8ad`, `065698f`, `c0a4aec`; CI #47670337138 passed (104 tests, production build and Chromium smoke) |
 
