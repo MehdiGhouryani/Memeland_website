@@ -102,7 +102,7 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   assert.ok(emblem.includes('stroke="url(#coin-rim)"'));
   assert.ok(!emblem.includes('id="signal"'));
   assert.ok(mascot.includes('viewBox="0 0 176 184"'));
-  assert.ok(mascot.includes('C59 106 75 111 88 111'));
+  assert.ok(mascot.includes('C65 106 75 111 88 111'));
   assert.ok(view.includes('memberState === "vip"'));
   assert.ok(view.includes("/member/login"));
   assert.ok(!view.includes("invalidationRule"));
