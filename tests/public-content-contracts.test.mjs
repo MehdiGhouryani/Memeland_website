@@ -89,7 +89,7 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
 test("Call filters are validated and applied by the public server-side DAL", async () => {
   const contracts = await readFile(join(root, "src/modules/content/call-contracts.ts"), "utf8");
   const dal = await readFile(join(root, "src/modules/content/public-call-dal.ts"), "utf8");
-  const page = await readFile(join(root, "src/app/calls/page.tsx"), "utf8");
+  const page = await readFile(join(root, "src/app/market/page.tsx"), "utf8");
 
   assert.ok(contracts.includes("symbol: z.string()"));
   assert.ok(contracts.includes("horizon: callHorizonSchema.optional()"));
