@@ -1,58 +1,53 @@
-# Bilingual rollout: English and Persian
+# Bilingual rollout: Persian default and English
 
-## Current stage: infrastructure foundation
+**Status:** Implemented on `main`; remaining work is translation coverage and release QA.
 
-The current public experience remains English. This stage prepares shared infrastructure without exposing a partial language switcher or changing existing URLs.
+## Locale contract
 
-Implemented foundation:
-- A typed locale registry for English (en) and Persian (fa).
-- English remains the default locale and keeps the existing unprefixed URL shape.
-- Persian's canonical URL prefix is /fa.
-- A trusted request-header contract for resolving the active locale on the server.
-- A typed English/Persian message catalog for shared navigation, footer and the Home page.
-- Locale-aware date, number, currency and percentage formatters.
-- Document-level lang and dir attributes, with RTL typography and logical CSS properties.
-- Browser screenshot coverage now includes a tablet viewport (820 × 1180).
+- Persian (`fa`) is the default locale and uses unprefixed canonical URLs.
+- English (`en`) uses the stable `/en` prefix.
+- Legacy `/fa/*` URLs redirect permanently to the corresponding unprefixed Persian route.
+- The language switcher preserves the current path when a localized equivalent exists.
+- Admin routes remain English/LTR.
+- Locale is derived only from the canonical request path: `/en` means English; all unprefixed public paths mean Persian.
+- The proxy overwrites the internal `x-memeland-locale` request header. An inbound client-supplied header must never select or override the locale.
+- API routes remain language-neutral.
 
-The language switcher is intentionally not exposed yet. It should appear only after every public destination reachable from the primary navigation has a reviewed translation and route mapping. This avoids mixed-language journeys and untranslated dead ends.
+## Implemented public coverage
 
-## Locale and URL policy
+The Persian-default / English-prefixed UI and locale-aware path helpers are implemented for:
+- Home
+- Research listing and article detail
+- Opportunities listing and detail
+- Updates listing
+- Calls list and detail UI
+- Member sign-in and shared public navigation
 
-- English is the default and remains available at the current URLs.
-- Persian will use an explicit /fa prefix.
-- Locale selection must be explicit; do not silently change a visitor's language from browser preferences.
-- Locale path helpers must strip an existing locale prefix before applying another one, so switching languages never creates nested paths such as /fa/fa/research.
-- API and admin routes remain language-neutral unless a separate product requirement is approved.
+The shared shell, Research sub-navigation, date/number formatting, document `lang`/`dir`, locale switching, metadata and sitemap generation use the typed locale registry and message catalog.
 
-## Content and publishing rules
+## Content-language integrity
 
-- A page presented as Persian must use Persian editorial content where that content is user-authored, not merely translate the surrounding controls.
-- Never silently substitute English editorial content into a Persian page. Missing translations should be treated as unavailable until the product owner approves a clear fallback policy.
-- Translation completeness and editorial approval must be tracked per locale. A source publication does not automatically approve its translation.
-- Existing article, project and update data-access calls already accept locale inputs, but current page routes hard-code English. The public Calls data-access layer also needs a dedicated locale audit before it can be offered in Persian.
-- This foundation does not change the database schema. Any translation-model change must follow a separate schema and migration review.
+- UI translation does not mean editorial content has been translated.
+- Article, Opportunity and Update translations are separately authored and published through the CMS.
+- When a translation is missing, the source-language text may be displayed only with its actual `lang`/`dir` and an explicit source-language notice.
+- The sitemap includes only content genuinely published for the corresponding locale.
+- Never label English source content as Persian or silently imply that an unpublished translation exists.
+- Calls currently localize their surrounding UI; the authoring language of each Call remains the language of its source content.
 
-## SEO requirements before public launch
+## Remaining work
 
-- Each translated page needs a locale-correct canonical URL and reciprocal hreflang alternates only when the counterpart is genuinely published.
-- Sitemaps must list only published, indexable locale variants.
-- Structured data and Open Graph locale metadata must match the rendered language.
-- Search pages, filtered archives and incomplete translations must retain their existing indexing safeguards.
-
-## Rollout sequence
-
-1. **Foundation (complete):** typed locale configuration, message catalog, formatters, request locale adapter, RTL baseline and tablet browser screenshots.
-2. **Shared shell (implementation started):** Header, Footer, mobile navigation, Research sub-navigation, PageFrame and Home now consume the typed message catalog and locale-aware path helper. Existing English labels and URLs remain unchanged.
-3. **Public content routes:** migrate Research, Opportunities and Updates, including pagination, filters, empty states and article/project details. Query the correct published translation for each locale.
-4. **Calls and secondary pages:** audit call-specific data and translate About/Contact/other public routes before exposing them in the language switcher.
-5. **CMS and SEO:** add locale-aware editorial review, reciprocal alternates, canonical metadata, sitemap variants and end-to-end language-switch tests.
-6. **Release gate:** verify no mixed-language navigation, no cross-locale content fallback, RTL layout at phone/tablet/desktop widths, and keyboard/screen-reader behavior in both languages.
+1. Complete locale review of secondary public routes, admin feedback, validation messages and member email templates.
+2. Complete Persian and English editorial translations where the owner wants both languages indexed.
+3. Review canonical, hreflang, Open Graph and structured metadata for every localized route.
+4. Perform browser QA at mobile, tablet and desktop widths in both RTL and LTR.
+5. Verify locale switching, keyboard access, focus visibility, screen-reader labels and mixed Persian/Latin values.
+6. Keep filtered/search result routes and private/member pages out of indexing.
 
 ## Acceptance criteria
 
-- Existing English URLs and content remain unchanged during the rollout.
-- A Persian URL always renders lang="fa" and dir="rtl"; English renders lang="en" and dir="ltr".
-- All user-facing UI strings are sourced from typed catalogs rather than duplicated inline.
-- Dates and numbers use the selected locale while machine-readable timestamps remain ISO/UTC.
-- Language switching preserves the current content identity where a published counterpart exists.
-- No language switcher is enabled until all of its destination routes pass the locale QA gate.
+- A Persian unprefixed public route renders `lang="fa"` and `dir="rtl"`.
+- An `/en` route renders `lang="en"` and `dir="ltr"`.
+- An arbitrary incoming `x-memeland-locale` header cannot change the path-derived locale.
+- Switching language preserves the current content identity when a corresponding route exists.
+- Missing translations are disclosed honestly and are not indexed as translations.
+- Member-only and private Call data is never exposed by localized public routes, metadata or sitemap.
