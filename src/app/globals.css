@@ -769,7 +769,7 @@ button, input, textarea, select { font: inherit; }
   font-weight: 650;
   transition: color .18s ease, background .18s ease, box-shadow .18s ease;
 }
-.call-audience-switch__tab[aria-selected="true"] {
+.call-audience-switch__tab[aria-current="page"] {
   background: var(--accent);
   color: #0b1713;
   box-shadow: 0 4px 16px rgba(117, 197, 163, .12);
