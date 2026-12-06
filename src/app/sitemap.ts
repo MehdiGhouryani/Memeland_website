@@ -57,7 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (result.items.length > 0) {
       if (page === 1) {
         callEntries.push(localizedEntry(
-          "/calls",
+          "/market",
           "en",
           new Date(Math.max(...result.items.map((item) => Date.parse(item.publishedAt)))),
         ));
