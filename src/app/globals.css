@@ -901,6 +901,7 @@ button, input, textarea, select { font: inherit; }
 
 
 /* Collapsed, server-backed Call filters and query-preserving pagination. */
+.market-controls { display: grid; justify-items: start; gap: 12px; }
 .call-tools { display: flex; align-items: center; justify-content: flex-start; }
 .call-filter {
   width: min(100%, 620px);
