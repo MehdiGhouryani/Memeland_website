@@ -84,7 +84,7 @@ The complete phased public UX rebuild plan is maintained in [docs/ux-rebuild-pla
 - Use the approved custom SVG emblem as the MEMELAND logo mark, and prefer custom SVG/CSS symbols over random emoji mixtures. Do not invent a separate mascot/illustration family or token/network brand assets without approval.
 - Use motion sparingly: subtle ticker/card feedback, live-status indicators and small coin/motif movement. Respect reduced-motion preferences and never imply live data when data is static.
 - Token imagery, chain marks and market charts must come from verified/approved sources or be clearly marked as illustrative. Never fabricate logos or charts for real tokens.
-- Select fonts only after confirming license and Persian glyph coverage. The current Arial stack is a temporary baseline, not the finished brand typography.
+- Use locally hosted Estedad Variable for Persian UI and Inter Variable for English/Latin market data. Both bundled fonts retain their SIL Open Font License 1.1 notices. Avoid tracking on Persian text and use tabular numerals for financial columns.
 - Maintain excellent legibility for contract addresses, tickers, price precision, timestamps and risk labels. Mobile layouts are first-class.
 
 ### Reference studies — principles, not copies
@@ -229,7 +229,7 @@ Treat discoverability as a product and architecture concern from the first route
 - Public Call list/detail and Opportunity-related Call cards use a dedicated server-only DAL. It exposes only PUBLISHED + PUBLIC Calls whose parent is a published English TOKEN opportunity, whose quote/invalidation metadata is complete and whose records pass validation. Draft, ALPHA_PLUS, archived-parent and legacy placeholder records are excluded from public routes and sitemap.
 - Migration `20261205130000_opportunity_identity` adds structured Opportunity identity without rewriting existing editorial content. Migration `20261205140000_opportunity_calls` creates the Call, revision, event and source models. Migration `20261205150000_call_price_context` adds quote symbol and invalidation-rule requirements; older Call rows are retained with explicit review markers and remain hidden from public output until corrected.
 - Performance storage has exact-decimal TEXT foundations and shared decimal-string validators. The methodology proposal remains DRAFT; evidence-backed ingestion, execution/fill accounting, calculation, reviewer/correction/revocation workflows and public performance reporting are not implemented.
-- The custom SVG web logo mark is adopted and used consistently. The mascot/illustration family, typography, approved social destinations and Alpha Plus destination remain unverified. No production host or persistent SQLite deployment has been configured.
+- The custom SVG web logo mark and the Estedad + Inter typography system are adopted. The mascot/illustration family, approved social destinations and Alpha Plus destination remain unverified. No production host or persistent SQLite deployment has been configured.
 - Full CI passed on commit `9ebba23bbafaf34443bcb72314471fa19cf09469` (GitHub Actions run `47545312869`): dependency install/audit, Prisma validation/generation, all migrations, schema drift, TypeScript, ESLint, 73 tests, production build and admin-auth smoke test. This is CI evidence, not manual browser QA or production deployment evidence.
 
 ### Product domain decisions — implemented boundaries and remaining approvals
@@ -457,7 +457,7 @@ Scope:
 2. [x] Build a shared site header, responsive navigation and footer; Opportunity/token identity components are now provided by the Opportunity profile UI.
 3. [x] Establish controlled emoji accents and text-supported labels; final iconography and keyboard/assistive-technology QA remain pending.
 4. [x] Adopt the custom scalable SVG emblem as the MEMELAND web logo mark across header, footer, Market lock state, admin sign-in and browser icon.
-5. [ ] Approve the extended mascot/illustration family, typography and verified social/community assets; do not infer them from logo adoption.
+5. [x] Adopt licensed, self-hosted Estedad + Inter typography. [ ] Approve the extended mascot/illustration family and verified social/community assets; do not infer them from logo adoption.
 5. [x] Rebuild the homepage around discovery, calls/setups, mid-term opportunities, performance integrity and Research & Insights.
 6. [x] Update public navigation, shared PageFrame and admin terminology while preserving existing admin workflows.
 

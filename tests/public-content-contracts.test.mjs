@@ -248,3 +248,27 @@ test("Research, Opportunity and Update routes localize every visible control wit
   assert.ok(dal.includes("locale: translation.locale as SupportedLocale"));
   assert.ok(dal.includes("locale: locale,"));
 });
+
+
+test("Persian and Latin typography uses locally bundled, licensed variable fonts", async () => {
+  const layout = await readFile(join(root, "src/app/layout.tsx"), "utf8");
+  const css = await readFile(join(root, "src/app/globals.css"), "utf8");
+  const estedadFont = await readFile(join(root, "public/fonts/Estedad-Variable.woff2"));
+  const interFont = await readFile(join(root, "public/fonts/Inter-Variable.woff2"));
+  const estedadLicense = await readFile(join(root, "public/fonts/OFL-Estedad.txt"), "utf8");
+  const interLicense = await readFile(join(root, "public/fonts/OFL-Inter.txt"), "utf8");
+
+  assert.equal(estedadFont.subarray(0, 4).toString("ascii"), "wOF2", "Estedad must be a valid WOFF2 font");
+  assert.equal(interFont.subarray(0, 4).toString("ascii"), "wOF2", "Inter must be a valid WOFF2 font");
+  assert.match(estedadLicense, /SIL OPEN FONT LICENSE Version 1\.1/);
+  assert.match(interLicense, /SIL OPEN FONT LICENSE Version 1\.1/);
+  assert.match(layout, /from "next\/font\/local"/);
+  assert.ok(layout.includes("Estedad-Variable.woff2"));
+  assert.ok(layout.includes("Inter-Variable.woff2"));
+  assert.ok(layout.includes('weight: "100 900"'));
+  assert.ok(layout.includes("preload: false"));
+  assert.match(css, /font-family: var\(--font-inter\), Arial, Helvetica, sans-serif/);
+  assert.match(css, /font-family: var\(--font-estedad\), Tahoma/);
+  assert.match(css, /font-variant-numeric: tabular-nums lining-nums/);
+  assert.match(css, /html\[dir="rtl"\] :is\(\.display, \.section-title, \.home-hero__title/);
+});

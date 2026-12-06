@@ -249,6 +249,33 @@ async function capturePublicScreenshots({ projectSlug, projectTranslationId, coo
         }
 
         await page.evaluate(() => document.fonts.ready);
+        const typography = await page.evaluate(() => {
+          const direction = document.documentElement.dir;
+          const bodyFont = getComputedStyle(document.body).fontFamily;
+          const latinSample = document.querySelector(".brand-wordmark, .brand-tagline, .admin-header__brand, .call-card__asset");
+          const latinFont = latinSample ? getComputedStyle(latinSample).fontFamily : bodyFont;
+          const firstFamily = (family) => family.split(",")[0].trim();
+          return {
+            bodyFont,
+            latinFont,
+            bodyFontLoaded: document.fonts.check("400 16px " + firstFamily(bodyFont)),
+            latinFontLoaded: document.fonts.check("400 16px " + firstFamily(latinFont)),
+            primaryFont: direction === "rtl" ? "estedad" : "inter",
+          };
+        });
+        assert.ok(
+          typography.bodyFont.toLowerCase().includes(typography.primaryFont),
+          `wrong primary font on ${target.path}: ${typography.bodyFont}`,
+        );
+        assert.ok(
+          typography.bodyFontLoaded,
+          `primary font did not load on ${target.path}: ${typography.bodyFont}`,
+        );
+        const hasLatinSample = await page.locator(".brand-wordmark, .brand-tagline, .admin-header__brand, .call-card__asset").count();
+        if (target.locale === "fa" && hasLatinSample) {
+          assert.ok(typography.latinFont.toLowerCase().includes("inter"), `Latin role must use Inter on ${target.path}: ${typography.latinFont}`);
+          assert.ok(typography.latinFontLoaded, `Inter did not load for Latin data on ${target.path}`);
+        }
         await page.screenshot({
           path: resolve(outputDirectory, `${viewport.name}-${target.name}.png`),
           // Phone and tablet layouts show a fixed bottom navigation; capture their actual viewport.

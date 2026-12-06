@@ -1,9 +1,26 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import { JsonLd } from "@/components/json-ld";
 import { env } from "@/lib/env";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { LOCALE_CONFIG } from "@/lib/i18n/locales";
 import "./globals.css";
+
+const estedad = localFont({
+  src: "../../public/fonts/Estedad-Variable.woff2",
+  variable: "--font-estedad",
+  display: "swap",
+  weight: "100 900",
+  preload: false,
+});
+
+const inter = localFont({
+  src: "../../public/fonts/Inter-Variable.woff2",
+  variable: "--font-inter",
+  display: "swap",
+  weight: "100 900",
+  preload: false,
+});
 
 const siteUrl = new URL("/", env.APP_URL).toString();
 const siteDescription =
@@ -63,7 +80,7 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang={localeConfig.htmlLang} dir={localeConfig.direction}>
+    <html lang={localeConfig.htmlLang} dir={localeConfig.direction} className={`${estedad.variable} ${inter.variable}`}>
       <body>
         <JsonLd data={structuredData} />
         {children}
