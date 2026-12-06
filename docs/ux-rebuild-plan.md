@@ -1,6 +1,6 @@
 # MEMELAND — Client-led UX and Information Architecture Plan
 
-**Status:** Active execution plan  
+**Status:** Active execution plan — superseded information architecture updated for the Market-first brief  
 **Branch:** `main` only  
 **Last product brief:** 2026-12-05  
 **Primary reference:** KarbinFX public Market screenshots previously supplied; behavior and simplicity only  
@@ -10,16 +10,16 @@
 
 The client wants a site that feels simple, calm and professional rather than a crowded dashboard or a directory of equally important sections.
 
-**Research is the only primary content destination.** Articles, public project introductions and frequent Updates are organized inside it as three clear sub-sections. Updates should be easy to reach from the landing page and the Research sub-navigation, but must not compete with Research as a second top-level section.
+**Market is the primary product destination.** Visitors enter the Public channel by default and can switch to Alpha Plus through a shareable URL-backed selector. Research remains the editorial library; Articles, Opportunities and Updates are grouped beneath it.
 
-The homepage should be a strong, focused landing page that explains MEMELAND quickly, previews real recent Updates, and directs visitors into Research. Remove low-value or unfinished items from primary navigation. Fewer, clearer sections are preferred over adding more categories.
+The homepage should explain MEMELAND quickly, make Market the dominant action, preview real recent Updates and provide a secondary Research entry. Keep the primary navigation focused on Market; keep secondary editorial and utility destinations discoverable without competing.
 
 ## 2. Product decisions for this UX iteration
 
-1. **Research is the sole primary content area.** It contains three clearly named sub-sections: Articles, Opportunities and Updates. Keep the stable routes `/research`, `/projects` and `/updates`; connect them with one shared sub-navigation.
+1. **Market is the primary product destination.** The stable route is `/market`; public and Alpha Plus channels are selected through the `channel` query parameter. Research remains the editorial library with Articles, Opportunities and Updates under `/research`, `/projects` and `/updates`.
 2. **Updates is a Research sub-section, not a second primary destination.** `/updates` is a chronological index of existing, owner-approved, published Project Updates. Each update remains attached to its published Opportunity and links back to that context.
 3. **No new content system in this batch.** The current `ProjectUpdateTranslation` workflow already supports draft → independent review → publish/archive. Reuse it. Do not import Telegram messages, invent source posts, or create a generic channel-post model without an explicit product decision.
-4. **Calls remain a separate domain.** Keep `/calls`, all public detail URLs, audience visibility and data contracts intact. Remove Calls from the primary navigation; link to public Calls contextually from Updates and relevant Opportunity pages.
+4. **Calls remain the underlying signal domain.** Preserve `/calls/:slug` detail URLs and all data contracts. The old `/calls` listing redirects to `/market`; listing links use `/market?channel=PUBLIC` or `/market?channel=ALPHA_PLUS`.
 5. **Performance is not a primary destination yet.** The methodology and reporting pipeline are not approved/complete. Remove Performance from the homepage and primary/footer navigation for now. Keep `/track-record` stable and non-indexable until real methodology-backed reporting exists.
 6. **About and Contact are utility pages.** Keep them in the footer, not as equal primary navigation destinations.
 7. **Membership is not a homepage section.** Do not show pricing, checkout, member account controls or unsupported Alpha Plus claims until member identity, entitlement, benefit and payment decisions are approved.
@@ -30,20 +30,21 @@ The homepage should be a strong, focused landing page that explains MEMELAND qui
 | Priority | Destination | Role | Existing/new |
 |---|---|---|---|
 | Landing | `/` | Brand promise + two clear paths + a small preview of latest updates | Rebuild existing |
-| Primary | `/research` | Main library for durable research articles | Rework existing |
+| Primary | `/market` | Public and VIP signal market with URL-backed audience channels | New primary entry, existing Call data |
 | Research sub-section | `/projects` | Public Opportunity profiles and research coverage | Keep route, add shared sub-nav |
 | Research sub-section | `/updates` | Chronological feed of published Project Updates | New route, existing CMS data |
-| Contextual | `/calls` | Public/private structured trading setups | Keep route, de-emphasize in navigation |
+| Detail | `/calls/:slug` | Published Call/Signal details | Preserve existing stable detail URLs |
 | Utility | `/about`, `/contact` | Verified brand/contact information | Footer only |
 | Deferred | `/track-record` | Performance methodology and reporting | Keep route, no primary links/noindex |
 | Deferred | Membership/account | Subscription and member-only access | Blocked on owner decisions |
 
 ### Navigation contract
 
-- Desktop primary navigation: **Research** only. The brand mark links Home.
-- Mobile bottom navigation: **Home**, **Research**.
+- Desktop primary navigation: **Market**. The brand mark links Home; Research remains discoverable from Home and the footer.
+- Mobile bottom navigation: **Home**, **Market**.
+- Market channel selector: **Public**, **Alpha Plus**; selection is URL-backed and shareable.
 - Research sub-navigation: **Articles**, **Opportunities**, **Updates**.
-- Calls, About, Contact and legal/risk links remain discoverable contextually or in the footer, but do not compete for primary attention.
+- About, Contact and legal/risk links remain in the footer.
 - Every visible destination must resolve to a working route. Do not show disabled or placeholder navigation items.
 
 ## 4. Updates feed data boundary
