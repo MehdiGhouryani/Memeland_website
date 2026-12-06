@@ -223,7 +223,7 @@ Treat discoverability as a product and architecture concern from the first route
 - The admin opportunity editor, review/detail pages, public Opportunity directory/detail DAL and token identity display are connected. Public Call creation requires a verified TOKEN opportunity with an English-published profile.
 - **Calls/Signals are implemented as a separate domain.** `OpportunityCall` supports multiple numbered setups per opportunity; delivery type, trading horizon and audience visibility are independent dimensions. Entry ranges and targets use exact decimal strings, prices require a quote symbol, and each setup requires an explicit textual invalidation rule. Risk, sources, workflow timestamps and lifecycle are stored separately.
 - `OpportunityCallRevision` stores immutable draft revisions; `OpportunityCallEvent` is an append-only live timeline; source links are attached separately. SQLite triggers enforce the setup lifecycle, unique setup numbers, draft-only revision/source changes, immutable issued terms, published-only event insertion and append-only event/revision records.
-- The Call admin workbench supports creation, draft updates, submission, independent OWNER review, issue/publish, archive and append-only live events. The author cannot approve their own Call; the independent OWNER reviewer may also publish. OWNER-only Alpha Plus visibility is supported as a label on private Call records, but there is no member account, subscription or entitlement system.
+- The Call admin workbench supports creation, draft updates, submission, independent OWNER review, issue/publish, archive and append-only live events. The author cannot approve their own Call; the independent OWNER reviewer may also publish. OWNER-only Alpha Plus visibility is enforced separately from Member identity: provisioned invited members can sign in with OTP, and private Calls require a current server-side ALPHA_PLUS entitlement. Billing and self-service upgrades are not implemented.
 - Public Call list/detail and Opportunity-related Call cards use a dedicated server-only DAL. It exposes only PUBLISHED + PUBLIC Calls whose parent is a published English TOKEN opportunity, whose quote/invalidation metadata is complete and whose records pass validation. Draft, ALPHA_PLUS, archived-parent and legacy placeholder records are excluded from public routes and sitemap.
 - Migration `20261205130000_opportunity_identity` adds structured Opportunity identity without rewriting existing editorial content. Migration `20261205140000_opportunity_calls` creates the Call, revision, event and source models. Migration `20261205150000_call_price_context` adds quote symbol and invalidation-rule requirements; older Call rows are retained with explicit review markers and remain hidden from public output until corrected.
 - Performance storage has exact-decimal TEXT foundations and shared decimal-string validators. The methodology proposal remains DRAFT; evidence-backed ingestion, execution/fill accounting, calculation, reviewer/correction/revocation workflows and public performance reporting are not implemented.
@@ -284,7 +284,7 @@ Dedicated authenticated, versioned HTTPS API; allowlisted read-only fields; expl
 - **OWNER:** full article, Opportunity, Call/Signal, performance, admin-account, audit and platform-settings access. May assign ALPHA_PLUS visibility. Authors may not approve their own content; an independent OWNER reviewer may also publish a Call.
 - **EDITOR:** read private articles, Opportunity drafts and own Call drafts; create, update and submit articles, Opportunities, Calls and their draft updates for review. Cannot request changes, approve, publish, archive, manage admins, view/change performance records, or read the audit log.
 - **ANALYST:** same article, Opportunity and Call draft workflow as EDITOR, plus read/create/update/submit performance records. Cannot request changes, approve, publish, archive, revoke performance records, manage admins, or read the audit log.
-- **Call visibility:** only OWNER may assign ALPHA_PLUS. Non-OWNER Call reads are restricted by service-level ownership checks; all public DALs exclude ALPHA_PLUS. This is classification, not a member entitlement.
+- **Call visibility:** only OWNER may assign ALPHA_PLUS. Public DALs exclude ALPHA_PLUS. Member-facing DALs require a valid Member session and a current, unexpired and unrevoked ALPHA_PLUS entitlement. The visibility label and the member entitlement are separate controls.
 - **Approval and publication:** OWNER-only. The Call author cannot approve their own Call; the independent reviewer may publish it. The author/reviewer separation and lifecycle state are enforced inside the trusted service and by SQLite triggers.
 - The permission matrix is the coarse-grained role gate. Object ownership, audience visibility, workflow transitions, parent Opportunity state, review independence and issued-term immutability are enforced separately in the trusted service/DAL and database triggers; they are never inferred from UI state.
 
@@ -387,7 +387,7 @@ Add folders only when real code needs them. Do not create planning documents unl
 - A Call requires a quote asset symbol for all exact-decimal prices and a written invalidation condition. A numeric invalidation price is optional.
 - Issued Call terms are immutable. Subsequent activity is recorded through append-only events.
 - Public Call reads require PUBLISHED + PUBLIC visibility, a published English TOKEN parent Opportunity, complete quote/invalidation context and valid DTO data.
-- Alpha Plus classification is supported only as a private visibility label; the website has no subscriber account or entitlement enforcement.
+- Alpha Plus is a private Call visibility label backed by a separate Member identity and server-enforced entitlement. Invitation-only Member provisioning, OTP sign-in and OWNER-managed grant/expiry/revocation are implemented; billing is not.
 - Performance categories must distinguish maximum price movement, paper-signal outcome and actual execution return.
 - The existing website remains a standalone application. Telegram bot storage and credentials remain isolated.
 - Keep SQLite single-instance for the MVP until measured requirements justify a reviewed migration.
@@ -495,7 +495,7 @@ Scope:
 4. [x] Preserve original terms in revision snapshots; issued entry/targets/invalidation/quote context are immutable and later changes use appended events.
 5. [x] Model live-trade commentary as attributed, timestamped append-only events linked to a setup.
 6. [x] Build Call creation/edit, review/request-changes, publish/archive, list/detail, related Opportunity cards and public/private authorization.
-7. [x] Exclude Alpha Plus records from public list/detail, related-content queries and sitemap. OWNER-only classification exists; member entitlement enforcement is still a separate remaining task.
+7. [x] Exclude Alpha Plus records from public list/detail, related-content queries and sitemap. [x] Enforce private Call reads through separate invitation-only Member authentication and active server-side Alpha Plus entitlements.
 
 Acceptance:
 - [x] A token can have multiple independent calls/setups without overwriting prior history.
@@ -526,16 +526,16 @@ Acceptance:
 **Exit artifact:** auditable performance ledger and methodology-led public reporting.
 
 ### Phase 5 — Editorial, community and integration refinement
-**Status: NOT STARTED**
+**Status: IN PROGRESS — Persian-default bilingual routing, translated public UI surfaces, invitation-only Member OTP and server-enforced VIP access are implemented; content translation, official destinations, provider selection and final QA remain**
 
 Scope:
-1. Reposition Research as Research & Insights while retaining the existing article workflow and source library.
-2. Add verified About, Contact, Risk Disclosure and Community paths.
-3. Add Alpha Plus CTA only with owner-confirmed official destination and accurate description.
-4. Evaluate optional Telegram publishing/import synchronization only after a separate data-contract and security review.
-5. Evaluate DEX/token metadata and price providers against source reliability, licensing, rate limits, timestamp quality and outage behavior.
-6. Implement Persian/English routing, translation dictionaries and RTL/LTR visual QA.
-7. Complete SEO, accessibility, responsive, security and field-performance checks.
+1. [x] Keep Research as the primary content destination and retain the existing article workflow and source library.
+2. [ ] Add verified About, Contact, Risk Disclosure and Community paths only after owner-approved content and destinations exist.
+3. [ ] Add an Alpha Plus CTA only with an owner-confirmed official destination and accurate description.
+4. [ ] Evaluate optional Telegram publishing/import synchronization only after a separate data-contract and security review.
+5. [ ] Evaluate DEX/token metadata and price providers against source reliability, licensing, rate limits, timestamp quality and outage behavior.
+6. [x] Implement Persian-default routing, English `/en`, locale dictionaries, language switching and the RTL/LTR baseline. [ ] Complete translation of all remaining secondary/admin/email surfaces and editorial CMS content.
+7. [ ] Complete SEO, accessibility, responsive, security and field-performance checks.
 
 Acceptance:
 - Articles remain separate from calls and opportunities.
@@ -580,4 +580,4 @@ The MEMELAND MVP is accepted only when the brand identity is clear, visitors can
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** select and configure the Production host/domain with persistent storage and a verified email sender. The repository has no deployment workflow or hosting configuration, and Production deployment is not yet recorded; therefore, the live OTP test remains blocked. After deployment, set `MEMBER_AUTH_SECRET`, `RESEND_API_KEY` and a verified `MEMBER_EMAIL_FROM` in the host's secret manager (never commit or share the values), then verify one real inbox-to-session OTP with an approved test member. Complete screen-reader, reduced-motion and page-by-page visual QA, including Opportunity filters/cards; the admin Update evidence workflow and responsive role-aware admin menu already pass CI. Review the [CI #456 screenshots](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/47575737874) as the current visual baseline. Verify persistent storage, off-instance encrypted backup/restore and rollback before release. Keep Calls contextual and Performance non-indexable; payment integration remains deferred.
+**Next task:** verify the current invitation-only Member flow and route-derived locale fix in CI, including a real browser check that inbound locale headers cannot override Persian default. The OWNER panel now has a separate member-provisioning action that creates an invited account without VIP; VIP granting remains a distinct operation. Then continue the client-led Market/Signals UX implementation using the KarbinFX reference for interaction principles while preserving MEMELAND identity and existing data contracts. Before Production, select a single-instance Node.js host with persistent storage, configure HTTPS and a verified email sender, set `MEMBER_AUTH_SECRET`, `RESEND_API_KEY` and `MEMBER_EMAIL_FROM` in the host secret manager, and complete a live inbox-to-session OTP test. Also complete screen-reader, reduced-motion and page-by-page visual QA; verify off-instance encrypted backup/restore and rollback. Keep Performance non-indexable until its methodology is approved; payments and bot synchronization remain deferred.
