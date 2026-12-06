@@ -62,6 +62,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   const channel = parseChannel(params.channel);
   const query = parseCallQuery(params);
   const copy = getMessages(locale).calls;
+  const validChannel = !params.channel || params.channel === "PUBLIC" || params.channel === "ALPHA_PLUS";
 
   if (channel === "ALPHA_PLUS") {
     return {
@@ -77,7 +78,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
     title: copy.title,
     description: copy.description,
     path: localizePathname("/market", locale),
-    indexable: locale === "en" && !hasCallFilters(query) && query.page === 1 && calls.items.length > 0,
+    indexable: validChannel && locale === "en" && !hasCallFilters(query) && query.page === 1 && calls.items.length > 0,
   });
 }
 
@@ -135,7 +136,7 @@ export default async function MarketPage({ searchParams }: PageProps) {
             <div className="call-filter__actions">
               <button type="submit" className="button-primary">{copy.applyFilters}</button>
               {hasFilters ? (
-                <Link href={marketHref(query, 1, channel, locale)} className="call-filter__clear">{copy.clear}</Link>
+                <Link href={localizePathname("/market", locale) + "?channel=" + channel} className="call-filter__clear">{copy.clear}</Link>
               ) : null}
             </div>
           </form>
@@ -149,7 +150,8 @@ export default async function MarketPage({ searchParams }: PageProps) {
         filtered={hasFilters}
         locale={locale}
         messages={copy}
-        marketPath={localizePathname("/market", locale)}
+        publicHref={marketHref(query, 1, "PUBLIC", locale)}
+        alphaPlusHref={marketHref(query, 1, "ALPHA_PLUS", locale)}
         channel={channel}
       />
 
