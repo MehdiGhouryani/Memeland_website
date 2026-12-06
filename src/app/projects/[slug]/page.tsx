@@ -130,7 +130,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                   <h2 className="section-title text-3xl">{copy.callsFor} <bdi dir="ltr">{project.opportunity.symbol}</bdi></h2>
                   <p className="muted mt-3 text-xs">{copy.onlyPublicSetups}</p>
                 </div>
-                <Link href={localizePathname("/calls", locale)} className="text-link">{copy.allPublicCalls} ↗</Link>
+                <Link href={localizePathname("/market", locale) + "?channel=PUBLIC"} className="text-link">{copy.allPublicCalls} ↗</Link>
               </div>
               <div className="mt-7 grid gap-4 md:grid-cols-2">
                 {calls.map((call) => (
