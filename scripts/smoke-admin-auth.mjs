@@ -177,6 +177,7 @@ async function capturePublicScreenshots({ projectSlug, projectTranslationId, coo
             const style = getComputedStyle(element);
             const mark = document.querySelector(".brand-mark");
             const image = mark?.querySelector("img");
+            const heroImage = document.querySelector(".home-hero__signature .brand-mark img");
             return {
               direction: style.direction,
               borderInlineStartWidth: style.borderInlineStartWidth,
@@ -186,6 +187,7 @@ async function capturePublicScreenshots({ projectSlug, projectTranslationId, coo
               markWidth: mark instanceof HTMLElement ? getComputedStyle(mark).width : null,
               markHeight: mark instanceof HTMLElement ? getComputedStyle(mark).height : null,
               imageLoaded: image instanceof HTMLImageElement && image.complete && image.naturalWidth === 64,
+              heroImageLoaded: heroImage instanceof HTMLImageElement && heroImage.complete && heroImage.naturalWidth === 64,
             };
           });
           assert.equal(brandDirection.direction, target.locale === "fa" ? "rtl" : "ltr");
@@ -196,6 +198,7 @@ async function capturePublicScreenshots({ projectSlug, projectTranslationId, coo
           assert.equal(brandDirection.markWidth, "36px", "shared brand emblem must retain its compact header size");
           assert.equal(brandDirection.markHeight, "36px", "shared brand emblem must retain its compact header size");
           assert.equal(brandDirection.imageLoaded, true, "shared SVG brand emblem must load in the browser");
+          assert.equal(brandDirection.heroImageLoaded, true, "homepage signature must use the shared SVG brand emblem");
         }
 
         if (viewport.name === "mobile" && (target.name === "home-fa" || target.name === "home-en")) {
