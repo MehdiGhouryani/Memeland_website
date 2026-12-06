@@ -59,6 +59,7 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   const header = await readFile(join(root, "src/components/site-header.tsx"), "utf8");
   const footer = await readFile(join(root, "src/components/site-footer.tsx"), "utf8");
   const adminLogin = await readFile(join(root, "src/app/admin/login/page.tsx"), "utf8");
+  const home = await readFile(join(root, "src/app/page.tsx"), "utf8");
   const rootLayout = await readFile(join(root, "src/app/layout.tsx"), "utf8");
   const detail = await readFile(join(root, "src/app/calls/[slug]/page.tsx"), "utf8");
   const css = await readFile(join(root, "src/app/globals.css"), "utf8");
@@ -89,6 +90,7 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   assert.ok(header.includes("<BrandMark />"));
   assert.ok(footer.includes("<BrandMark />"));
   assert.ok(adminLogin.includes("<BrandMark />"));
+  assert.ok(home.includes('<BrandMark className="home-hero__signature-core" />'));
   assert.ok(rootLayout.includes('url: "/brand/memeland-emblem.svg"'));
   assert.ok(emblem.includes('viewBox="0 0 64 64"'));
   assert.ok(emblem.includes('stroke="url(#signal)"'));
