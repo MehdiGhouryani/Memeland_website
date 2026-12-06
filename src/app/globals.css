@@ -698,7 +698,7 @@ button, input, textarea, select { font: inherit; }
     padding-block: 64px 44px;
   }
   .home-hero__signature { width: min(64vw, 270px); }
-   .home-hero__signature-core { width: 72px; height: 72px; }
+  .home-hero__signature-core { width: 72px; height: 72px; }
   .home-areas { padding-bottom: 58px; }
   .home-areas__heading { align-items: start; flex-direction: column; gap: 10px; }
   .home-membership-hint { margin-bottom: 58px; }
