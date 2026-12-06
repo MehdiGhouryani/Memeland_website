@@ -26,7 +26,7 @@ const messageCatalog = {
   en: {
     language: { name: "English", switchLabel: "Language", contentEnglish: "Original content is in English.", contentPersian: "Original content is in Persian." },
     navigation: {
-      home: "Home", research: "Research", opportunities: "Opportunities", updates: "Updates",
+      home: "Home", market: "Market", research: "Research", opportunities: "Opportunities", updates: "Updates",
       publicCalls: "Public Calls", about: "About", contact: "Contact",
       main: "Main navigation", mobile: "Primary mobile navigation", footer: "Footer navigation", memberLogin: "Member sign in", menu: "Open menu",
     },
@@ -44,7 +44,7 @@ const messageCatalog = {
       eyebrow: "MEMELAND · DEX MARKET INSIGHTS", titleLead: "Research the opportunity.",
       titleAccent: "Follow what changes.",
       description: "Public project research, clear context and a running record of material updates across DEX markets.",
-      exploreResearch: "Explore Research", latestUpdates: "Latest updates",
+      exploreResearch: "Explore Research", exploreMarket: "Explore Market", latestUpdates: "Latest updates",
       whatIsChanging: "WHAT IS CHANGING", allUpdates: "All updates",
       updatesEmpty: "Reviewed project updates will appear here after publication.",
       researchLibrary: "THE RESEARCH LIBRARY", researchTitle: "The work behind the market.",
@@ -205,8 +205,8 @@ const messageCatalog = {
       disclaimer: "This material is provided for informational and educational purposes only. It is not investment advice, an offer, or a recommendation to buy or sell any asset. Digital assets involve substantial risk; verify primary sources and consider the stated limitations independently.",
     },
     calls: {
-      eyebrow: "CALLS & SETUPS", title: "Market ideas, with context.",
-      description: "Explore published MEMELAND setups and their original trading terms. Each Call has its own timestamp, risk context and invalidation condition.",
+      eyebrow: "MEMELAND MARKET", title: "The DEX signal market.",
+      description: "Browse published public signals, review their context and discover the member-only Alpha Plus channel. Private signal data is available only to members with an active VIP entitlement.",
       filters: "Filters", active: "Active", tokenSymbol: "Token symbol", symbolPlaceholder: "e.g. ETH",
       timeHorizon: "Time horizon", allHorizons: "All horizons", shortTerm: "Short term", midTerm: "Mid term",
       riskLevel: "Risk level", allRiskLevels: "All risk levels", low: "Low", medium: "Medium",
@@ -248,7 +248,7 @@ const messageCatalog = {
   fa: {
     language: { name: "فارسی", switchLabel: "زبان", contentEnglish: "متن اصلی به زبان انگلیسی منتشر شده است.", contentPersian: "متن اصلی به زبان فارسی منتشر شده است." },
     navigation: {
-      home: "خانه", research: "پژوهش", opportunities: "فرصت‌ها", updates: "به‌روزرسانی‌ها",
+      home: "خانه", market: "بازار", research: "پژوهش", opportunities: "فرصت‌ها", updates: "به‌روزرسانی‌ها",
       publicCalls: "سیگنال‌های عمومی", about: "درباره ما", contact: "تماس",
       main: "ناوبری اصلی", mobile: "ناوبری اصلی موبایل", footer: "پیوندهای پایین صفحه", memberLogin: "ورود اعضا", menu: "باز کردن منو",
     },
@@ -266,7 +266,7 @@ const messageCatalog = {
       eyebrow: "مم‌لند · بینش بازار DEX", titleLead: "فرصت را با پژوهش بشناسید.",
       titleAccent: "تغییرات را دنبال کنید.",
       description: "پژوهش عمومی پروژه‌ها، زمینه روشن و سابقه‌ای پیوسته از تغییرات مهم در بازارهای DEX.",
-      exploreResearch: "مشاهده پژوهش‌ها", latestUpdates: "آخرین به‌روزرسانی‌ها",
+      exploreResearch: "مشاهده پژوهش‌ها", exploreMarket: "ورود به بازار", latestUpdates: "آخرین به‌روزرسانی‌ها",
       whatIsChanging: "چه چیزی در حال تغییر است", allUpdates: "همه به‌روزرسانی‌ها",
       updatesEmpty: "به‌روزرسانی‌های بررسی‌شده پس از انتشار در این بخش نمایش داده می‌شوند.",
       researchLibrary: "کتابخانه پژوهش", researchTitle: "پژوهش پشت پرده بازار.",
@@ -427,8 +427,8 @@ const messageCatalog = {
       disclaimer: "این مطلب صرفاً با هدف اطلاع‌رسانی و آموزش ارائه شده و توصیه سرمایه‌گذاری، پیشنهاد یا دعوت به خریدوفروش هیچ دارایی نیست. دارایی‌های دیجیتال ریسک قابل‌توجهی دارند؛ منابع اولیه و محدودیت‌های ذکرشده را مستقلاً بررسی کنید.",
     },
     calls: {
-      eyebrow: "سیگنال‌ها و موقعیت‌ها", title: "ایده‌های معاملاتی، همراه با شواهد.",
-      description: "سیگنال‌های منتشرشده مم‌لند را همراه با شرایط اولیه، زمان انتشار، سطح ریسک و شرط ابطال بررسی کنید.",
+      eyebrow: "بازار مم‌لند", title: "بازار سیگنال‌های DEX.",
+      description: "سیگنال‌های عمومی منتشرشده را بررسی کنید و کانال خصوصی آلفا پلاس را بشناسید. اطلاعات سیگنال‌های خصوصی فقط برای اعضای دارای مجوز VIP فعال در دسترس است.",
       filters: "فیلترها", active: "فعال", tokenSymbol: "نماد دارایی", symbolPlaceholder: "مثلاً ETH",
       timeHorizon: "بازه زمانی", allHorizons: "همه بازه‌ها", shortTerm: "کوتاه‌مدت", midTerm: "میان‌مدت",
       riskLevel: "سطح ریسک", allRiskLevels: "همه سطوح ریسک", low: "کم", medium: "متوسط",
