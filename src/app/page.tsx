@@ -25,6 +25,7 @@ export default async function Home() {
   const locale = await getRequestLocale();
   const messages = getMessages(locale);
   const homeMessages = messages.home;
+  const marketHref = localizePathname("/market", locale);
   const researchHref = localizePathname("/research", locale);
   const updatesHref = localizePathname("/updates", locale);
   const latestUpdates = await getPublishedProjectUpdateSummaries({
@@ -46,8 +47,8 @@ export default async function Home() {
           </h1>
           <p className="home-hero__description" dir="auto">{homeMessages.description}</p>
           <div className="home-hero__actions">
-            <Link href={researchHref} className="button-primary">
-              {homeMessages.exploreResearch} <span aria-hidden="true">↗</span>
+            <Link href={marketHref} className="button-primary">
+              {homeMessages.exploreMarket} <span aria-hidden="true">↗</span>
             </Link>
             <Link href={updatesHref} className="button-secondary">
               {homeMessages.latestUpdates}
