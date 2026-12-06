@@ -2,7 +2,7 @@ import { BrandMark } from "@/components/brand-mark";
 import { getMessages } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
 
-export default async function Loading() {
+export async function RouteLoadingView() {
   const locale = await getRequestLocale();
   const copy = getMessages(locale).runtime;
 

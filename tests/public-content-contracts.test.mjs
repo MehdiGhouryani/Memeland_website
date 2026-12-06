@@ -314,17 +314,25 @@ test("market price values use tabular Inter numerals in signal and opportunity d
 });
 
 
-test("root loading and error boundaries provide safe recovery without exposing raw errors", async () => {
-  const loading = await readFile(join(root, "src/app/loading.tsx"), "utf8");
+test("scoped public loading and error boundaries preserve protected redirects and safe recovery", async () => {
+  const marketLoading = await readFile(join(root, "src/app/market/loading.tsx"), "utf8");
+  const updatesLoading = await readFile(join(root, "src/app/updates/loading.tsx"), "utf8");
+  const routeLoading = await readFile(join(root, "src/components/route-loading-view.tsx"), "utf8");
   const error = await readFile(join(root, "src/app/error.tsx"), "utf8");
   const globalError = await readFile(join(root, "src/app/global-error.tsx"), "utf8");
   const view = await readFile(join(root, "src/components/runtime-error-view.tsx"), "utf8");
   const css = await readFile(join(root, "src/app/globals.css"), "utf8");
 
-  assert.ok(loading.includes("getRequestLocale"));
-  assert.ok(loading.includes("getMessages"));
-  assert.ok(loading.includes("aria-busy"));
-  assert.ok(loading.includes("role=\"status\""));
+  await assert.rejects(() => readFile(join(root, "src/app/loading.tsx"), "utf8"));
+  await assert.rejects(() => readFile(join(root, "src/app/admin/loading.tsx"), "utf8"));
+  await assert.rejects(() => readFile(join(root, "src/app/research/loading.tsx"), "utf8"));
+  await assert.rejects(() => readFile(join(root, "src/app/projects/loading.tsx"), "utf8"));
+  assert.ok(marketLoading.includes("<RouteLoadingView"));
+  assert.ok(updatesLoading.includes("<RouteLoadingView"));
+  assert.ok(routeLoading.includes("getRequestLocale"));
+  assert.ok(routeLoading.includes("getMessages"));
+  assert.ok(routeLoading.includes("aria-busy"));
+  assert.ok(routeLoading.includes("role=\"status\""));
   assert.ok(error.includes('"use client"'));
   assert.ok(error.includes("reset"));
   assert.ok(error.includes("useEffect"));
@@ -338,4 +346,6 @@ test("root loading and error boundaries provide safe recovery without exposing r
   assert.ok(view.includes("copy.backHome"));
   assert.doesNotMatch(view, /error\.message/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*runtime-loading__line/);
+  const smoke = await readFile(join(root, "scripts/smoke-admin-auth.mjs"), "utf8");
+  assert.ok(smoke.includes("assert.equal(staleAdminPage.status, 307)"));
 });
