@@ -27,6 +27,12 @@ test("invitation-only member provisioning creates an account without granting VI
   assert.match(service, /vipGranted: false/);
   assert.match(service, /entitlements: \[\]/);
   assert.match(service, /MEMBER_ALREADY_EXISTS/);
+  const grantStart = service.indexOf("export async function grantAlphaPlusAccess");
+  const grantEnd = service.indexOf("export async function revokeAlphaPlusAccess", grantStart);
+  const grant = service.slice(grantStart, grantEnd);
+  assert.match(grant, /if \(!member\)/);
+  assert.match(grant, /MEMBER_NOT_FOUND/);
+  assert.doesNotMatch(grant, /memberUser\.upsert|memberUser\.create/);
   assert.match(route, /provisionMemberAccount/);
   assert.doesNotMatch(route, /grantAlphaPlusAccess/);
 });
@@ -100,7 +106,9 @@ test("member admin UI separates invitation-only provisioning from VIP granting",
   assert.match(manager, /\/api\/admin\/members\/invite/);
   assert.match(manager, /CREATE INVITED MEMBER/);
   assert.match(manager, /does not grant VIP access/);
-  assert.match(manager, /SAVE MEMBER & GRANT VIP/);
+  assert.match(manager, /Only an invited member account can receive VIP/);
+  assert.match(manager, /INVITED MEMBER EMAIL/);
+  assert.match(manager, /GRANT VIP TO INVITED MEMBER/);
   assert.match(route, /provisionMemberAccount/);
 });
 
