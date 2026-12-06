@@ -18,6 +18,28 @@ test("member authentication is separate, invitation-only, OTP-only and rate limi
   assert.match(route, /prepareDatabase/);
 });
 
+test("invitation-only member provisioning creates an account without granting VIP", async () => {
+  const service = await read("src/modules/identity/member-service.ts");
+  const route = await read("src/app/api/admin/members/invite/route.ts");
+  assert.match(service, /export async function provisionMemberAccount/);
+  assert.match(service, /requireAdminPermission\("members", "create"\)/);
+  assert.match(service, /action: "MEMBER_INVITED"/);
+  assert.match(service, /vipGranted: false/);
+  assert.match(service, /entitlements: \[\]/);
+  assert.match(service, /MEMBER_ALREADY_EXISTS/);
+  assert.match(route, /provisionMemberAccount/);
+  assert.doesNotMatch(route, /grantAlphaPlusAccess/);
+});
+
+test("member authentication remains invitation-only and provisioned members may sign in with OTP", async () => {
+  const auth = await read("src/lib/member-auth.ts");
+  const service = await read("src/modules/identity/member-service.ts");
+  assert.match(auth, /disableSignUp: true/);
+  assert.match(auth, /if \(!user \|\| !user\.isActive \|\| activeBan\) return/);
+  assert.match(service, /export async function provisionMemberAccount/);
+  assert.match(service, /emailVerified: false/);
+});
+
 test("only OWNER can manage member accounts and Alpha Plus entitlements", async () => {
   const permissions = await read("src/modules/identity/permissions.ts");
   const service = await read("src/modules/identity/member-service.ts");
@@ -70,4 +92,14 @@ test("CI-only mail transport intercepts Resend only inside the isolated browser 
   assert.match(smoke, /hashed member OTP verification must be persisted/);
   assert.match(smoke, /incorrect OTP must not create a member session/);
   assert.match(smoke, /correct OTP must create a member session/);
+});
+
+test("member admin UI separates invitation-only provisioning from VIP granting", async () => {
+  const manager = await read("src/modules/identity/member-manager.tsx");
+  const route = await read("src/app/api/admin/members/invite/route.ts");
+  assert.match(manager, /\/api\/admin\/members\/invite/);
+  assert.match(manager, /CREATE INVITED MEMBER/);
+  assert.match(manager, /does not grant VIP access/);
+  assert.match(manager, /SAVE MEMBER & GRANT VIP/);
+  assert.match(route, /provisionMemberAccount/);
 });
