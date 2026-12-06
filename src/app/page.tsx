@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { BrandMark } from "@/components/brand-mark";
 import { createPageMetadata } from "@/lib/metadata";
 import { getMessages } from "@/lib/i18n/messages";
 import { formatDate } from "@/lib/i18n/format";
@@ -58,7 +59,7 @@ export default async function Home() {
         <div className="home-hero__signature" aria-hidden="true">
           <span className="home-hero__signature-orbit home-hero__signature-orbit--outer" />
           <span className="home-hero__signature-orbit home-hero__signature-orbit--inner" />
-          <span className="home-hero__signature-core">M</span>
+          <BrandMark className="home-hero__signature-core" />
           <span className="home-hero__signature-caption">MEMELAND / DEX INTELLIGENCE</span>
         </div>
       </section>
