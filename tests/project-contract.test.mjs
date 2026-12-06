@@ -241,7 +241,7 @@ test("global stylesheet preserves the Tailwind entrypoint and MEMELAND design fo
     assert.ok(css.includes(token), `missing core design token ${token}`);
   }
   assert.match(css, /body\s*\{/);
-  assert.match(css, /font-family:\s*Arial/);
+  assert.match(css, /font-family:\s*var\(--font-inter\),\s*Arial/);
   assert.match(css, /\.container\s*\{/);
   assert.match(css, /\.display\s*\{/);
   assert.match(css, /\.panel\s*\{/);
