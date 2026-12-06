@@ -55,6 +55,11 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   const page = await readFile(join(root, "src/app/market/page.tsx"), "utf8");
   const dal = await readFile(join(root, "src/modules/content/public-call-dal.ts"), "utf8");
   const view = await readFile(join(root, "src/modules/calls/call-directory-view.tsx"), "utf8");
+  const brand = await readFile(join(root, "src/components/brand-mark.tsx"), "utf8");
+  const header = await readFile(join(root, "src/components/site-header.tsx"), "utf8");
+  const footer = await readFile(join(root, "src/components/site-footer.tsx"), "utf8");
+  const adminLogin = await readFile(join(root, "src/app/admin/login/page.tsx"), "utf8");
+  const rootLayout = await readFile(join(root, "src/app/layout.tsx"), "utf8");
   const detail = await readFile(join(root, "src/app/calls/[slug]/page.tsx"), "utf8");
   const css = await readFile(join(root, "src/app/globals.css"), "utf8");
   const emblem = await readFile(join(root, "public/brand/memeland-emblem.svg"), "utf8");
@@ -78,8 +83,13 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   assert.ok(page.indexOf("<CallAudienceTabs") < page.indexOf('<div className="call-tools">'));
   assert.match(css, /\.market-controls \{ display: grid; justify-items: start; gap: 12px; \}/);
   assert.ok(view.includes("messages.memberOnly"));
-  assert.ok(view.includes('src="/brand/memeland-emblem.svg"'));
-  assert.ok(view.includes('import Image from "next/image"'));
+  assert.ok(view.includes('<BrandMark className="call-locked-panel__icon" />'));
+  assert.ok(brand.includes('src="/brand/memeland-emblem.svg"'));
+  assert.ok(brand.includes('import Image from "next/image"'));
+  assert.ok(header.includes("<BrandMark />"));
+  assert.ok(footer.includes("<BrandMark />"));
+  assert.ok(adminLogin.includes("<BrandMark />"));
+  assert.ok(rootLayout.includes('url: "/brand/memeland-emblem.svg"'));
   assert.ok(emblem.includes('viewBox="0 0 64 64"'));
   assert.ok(emblem.includes('stroke="url(#signal)"'));
   assert.ok(view.includes('memberState === "vip"'));
