@@ -44,14 +44,19 @@ test("trusted proxy derives locale only from the canonical route and overrides i
 test("language switcher and Calls list use locale-aware paths and labels", async () => {
   const switcher = await source("src/components/language-switcher.tsx");
   const header = await source("src/components/site-header.tsx");
-  const page = await source("src/app/calls/page.tsx");
+  const page = await source("src/app/market/page.tsx");
   const view = await source("src/modules/calls/call-directory-view.tsx");
   assert.match(switcher, /usePathname/);
   assert.match(header, /LanguageSwitcher locale=\{locale\}/);
   assert.match(header, /messages\.navigation\.memberLogin/);
   assert.ok((await source("src/lib/i18n/messages.ts")).includes("ورود اعضا"));
   assert.match(page, /getMessages/);
+  assert.match(page, /channel: string/);
   assert.match(view, /formatDate\(locale/);
+  const messages = await source("src/lib/i18n/messages.ts");
+  assert.match(messages, /market: "Market"/);
+  assert.match(messages, /market: "بازار"/);
+  assert.match(page, /localizePathname\("\/market", locale\)/);
   assert.match(view, /localizePathname/);
   assert.match(view, /memberState/);
   assert.match(header, /localizePathname\("\/member\/login", locale\)/);
