@@ -175,14 +175,17 @@ async function capturePublicScreenshots({ projectSlug, projectTranslationId, coo
         if (target.name === "home-fa" || target.name === "home-en") {
           const brandDirection = await page.locator(".brand-tagline").evaluate((element) => {
             const style = getComputedStyle(element);
-            const orbit = document.querySelector(".brand-mark__orbit");
+            const mark = document.querySelector(".brand-mark");
+            const image = mark?.querySelector("img");
             return {
               direction: style.direction,
               borderInlineStartWidth: style.borderInlineStartWidth,
               borderInlineEndWidth: style.borderInlineEndWidth,
               paddingInlineStart: style.paddingInlineStart,
               marginInlineStart: style.marginInlineStart,
-              orbitInlineEnd: orbit instanceof HTMLElement ? getComputedStyle(orbit).insetInlineEnd : null,
+              markWidth: mark instanceof HTMLElement ? getComputedStyle(mark).width : null,
+              markHeight: mark instanceof HTMLElement ? getComputedStyle(mark).height : null,
+              imageLoaded: image instanceof HTMLImageElement && image.complete && image.naturalWidth === 64,
             };
           });
           assert.equal(brandDirection.direction, target.locale === "fa" ? "rtl" : "ltr");
@@ -190,7 +193,9 @@ async function capturePublicScreenshots({ projectSlug, projectTranslationId, coo
           assert.equal(brandDirection.borderInlineEndWidth, "0px", "brand divider must not remain on the physical left");
           assert.equal(brandDirection.paddingInlineStart, "12px");
           assert.equal(brandDirection.marginInlineStart, "2px");
-          assert.equal(brandDirection.orbitInlineEnd, "-2px", "brand orbit must follow the logical inline end");
+          assert.equal(brandDirection.markWidth, "36px", "shared brand emblem must retain its compact header size");
+          assert.equal(brandDirection.markHeight, "36px", "shared brand emblem must retain its compact header size");
+          assert.equal(brandDirection.imageLoaded, true, "shared SVG brand emblem must load in the browser");
         }
 
         if (viewport.name === "mobile" && (target.name === "home-fa" || target.name === "home-en")) {
