@@ -1244,6 +1244,20 @@ try {
   const memberDisplayName = "CI OTP Member";
   const memberExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 
+  const prematureGrantResponse = await fetch(`${localOrigin}/api/admin/members`, {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({ email: memberEmail, expiresAt: memberExpiry }),
+  });
+  assert.equal(prematureGrantResponse.status, 404, "VIP must not create an uninvited member account");
+  const preInviteDatabase = openDatabase();
+  try {
+    const count = preInviteDatabase.prepare('SELECT COUNT(*) AS count FROM "MemberUser" WHERE "email"=?').get(memberEmail).count;
+    assert.equal(count, 0, "a rejected VIP grant must not implicitly create a member");
+  } finally {
+    preInviteDatabase.close();
+  }
+
   const inviteMemberResponse = await fetch(`${localOrigin}/api/admin/members/invite`, {
     method: "POST",
     headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
