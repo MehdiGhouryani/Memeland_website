@@ -20,7 +20,6 @@ export class MemberManagementError extends Error {
 
 const grantSchema = z.object({
   email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
-  displayName: z.string().trim().min(1).max(80),
   expiresAt: z.string().datetime({ offset: true }).nullable().optional(),
 }).strict().superRefine((value, context) => {
   if (value.expiresAt && new Date(value.expiresAt) <= new Date()) {
@@ -155,26 +154,32 @@ export async function grantAlphaPlusAccess(input: unknown) {
   const expiresAt = parsed.expiresAt ? new Date(parsed.expiresAt) : null;
 
   return prisma.$transaction(async (tx) => {
-    const existing = await tx.memberUser.findUnique({
+    const member = await tx.memberUser.findUnique({
       where: { email: parsed.email },
-      select: { id: true, isActive: true, banned: true, banExpires: true },
+      select: {
+        id: true,
+        email: true,
+        displayName: true,
+        isActive: true,
+        banned: true,
+        banExpires: true,
+        createdAt: true,
+      },
     });
-    const activeBan = existing?.banned === true &&
-      (existing.banExpires === null || existing.banExpires > now);
-    if (existing && (!existing.isActive || activeBan)) {
-      throw new MemberManagementError(409, "MEMBER_DISABLED", "This member account is disabled and cannot receive access.");
+
+    if (!member) {
+      throw new MemberManagementError(
+        404,
+        "MEMBER_NOT_FOUND",
+        "Invite this email address before granting Alpha Plus access.",
+      );
     }
 
-    const member = await tx.memberUser.upsert({
-      where: { email: parsed.email },
-      create: {
-        email: parsed.email,
-        displayName: parsed.displayName,
-        emailVerified: false,
-      },
-      update: { displayName: parsed.displayName },
-      select: { id: true, email: true, displayName: true, isActive: true, createdAt: true },
-    });
+    const activeBan = member.banned === true &&
+      (member.banExpires === null || member.banExpires > now);
+    if (!member.isActive || activeBan) {
+      throw new MemberManagementError(409, "MEMBER_DISABLED", "This member account is disabled and cannot receive access.");
+    }
 
     const entitlement = await tx.memberEntitlement.upsert({
       where: { memberUserId_key: { memberUserId: member.id, key: "ALPHA_PLUS" } },
@@ -209,7 +214,7 @@ export async function grantAlphaPlusAccess(input: unknown) {
 
     return {
       ...serializeMember({ ...member, entitlements: [entitlement] }, now),
-      createdOrUpdated: existing ? "updated" : "created",
+      createdOrUpdated: "updated" as const,
     };
   });
 }
