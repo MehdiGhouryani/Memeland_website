@@ -81,7 +81,8 @@ Opportunity management (implemented on the legacy Project data model):
 - `/admin/projects/:id/updates/new` — draft an opportunity update under the selected profile.
 - `/admin/project-updates/:id` and `/admin/project-updates/:id/edit` — inspect or edit an opportunity-update draft and manage its independent review lifecycle.
 - `/projects` and `/projects/:slug` — public Opportunity directory/profile with structured opportunity type and optional token identity. The persistence root remains named `Project` for backward compatibility; existing revisions and source relations are preserved.
-- `/calls` and `/calls/:slug` — public published Call/Setup directory and details. Only PUBLISHED + PUBLIC setups appear; Alpha Plus and drafts are excluded from public reads and sitemap.
+- `/market?channel=PUBLIC` and `/market?channel=ALPHA_PLUS` — bilingual Market listing with URL-backed audience selection. The old `/calls` listing redirects here. Only PUBLISHED + PUBLIC setups appear in public reads and sitemap.
+- `/calls/:slug` — stable published Call/Setup detail URLs. Public detail reads expose only PUBLISHED + PUBLIC setups; Alpha Plus details require a valid member session and active, unexpired, unrevoked VIP entitlement.
 - `/admin/calls` — private Call/Setup workbench with role-checked creation, review, approval, issue, archive and append-only live events.
 - `/admin/calls/new` — create a separate setup under a published TOKEN opportunity; multiple setup numbers are supported.
 - `/admin/calls/:id` and `/admin/calls/:id/edit` — inspect workflow state, exact price plan, quote asset, explicit invalidation condition, sources, revision history and event ledger; only drafts can be edited.
@@ -155,7 +156,7 @@ Do not mount the same SQLite file into multiple independently running applicatio
 
 ## MEMELAND product alignment
 
-MEMELAND is a DEX opportunity-intelligence and trading-community platform. Research & Insights supports discovery and market context; Opportunities and Calls/Signals are separate persisted product records.
+MEMELAND is a Market-first DEX opportunity-intelligence and trading-community platform. Market is the primary signal destination; Research & Insights supports discovery and context. Opportunities and Calls/Signals remain separate persisted product records.
 
 - Opportunity identity is implemented on the legacy `Project` database root for backward compatibility. It supports token, protocol, product, narrative or unclassified records; TOKEN entries require ticker, canonical chain ID and contract/mint address. Existing content, revisions, updates and sources are retained.
 - Calls/Signals are separate setup records linked to TOKEN opportunities. One opportunity can carry multiple numbered setups. Delivery type, trading horizon and audience visibility are independent dimensions.
