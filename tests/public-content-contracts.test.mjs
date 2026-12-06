@@ -349,3 +349,30 @@ test("scoped public loading and error boundaries preserve protected redirects an
   const smoke = await readFile(join(root, "scripts/smoke-admin-auth.mjs"), "utf8");
   assert.ok(smoke.includes("assert.equal(staleAdminPage.status, 307)"));
 });
+
+
+test("functional financial, research and update metadata remains readable at compact sizes", async () => {
+  const css = await readFile(join(root, "src/app/globals.css"), "utf8");
+
+  for (const selector of [
+    ".call-card__metadata",
+    ".call-card__setup",
+    ".opportunity-card__topline",
+    ".research-card__meta",
+    ".updates-entry__meta",
+    ".home-update-row__meta",
+  ]) {
+    const start = css.indexOf(selector);
+    assert.notEqual(start, -1, "missing typography selector " + selector);
+    const block = css.slice(start, start + 360);
+    assert.match(block, /font-size: 11px/, selector + " should use readable 11px metadata");
+  }
+
+  assert.match(css, /\.opportunity-card__type[\s\S]{0,100}font-size: 10px/);
+  assert.match(css, /\.updates-entry__project-type[\s\S]{0,100}font-size: 10px/);
+  assert.match(css, /\.research-article__meta-label[\s\S]{0,120}font-size: 10px/);
+  assert.match(css, /\.site-mobile-bottom__link[\s\S]*font-size: 11px/);
+  assert.match(css, /\.home-hero__signature \{ width: min\(48vw, 184px\); \}/);
+  assert.match(css, /\.home-hero__signature-core \{ width: 64px; height: 64px; \}/);
+  assert.match(css, /\.home-hero__signature-caption \{ font-size: 8px; \}/);
+});
