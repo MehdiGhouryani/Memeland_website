@@ -11,7 +11,7 @@ import {
 
 const destinations = [
   { path: "/", key: "home", icon: "home" },
-  { path: "/research", key: "research", icon: "book" },
+  { path: "/market", key: "market", icon: "chart" },
 ] as const;
 
 type IconName = (typeof destinations)[number]["icon"];
@@ -30,8 +30,8 @@ function NavigationIcon({ name }: { name: IconName }) {
   switch (name) {
     case "home":
       return <svg {...common}><path d="m3.5 10 8.5-7 8.5 7" /><path d="M5.5 9.5V21h13V9.5" /><path d="M9.5 21v-7h5v7" /></svg>;
-    case "book":
-      return <svg {...common}><path d="M5 4.5h11.5A2.5 2.5 0 0 1 19 7v13H7a3 3 0 0 1-3-3V6a1.5 1.5 0 0 1 1-1.5Z" /><path d="M4 17a3 3 0 0 1 3-3h12" /><path d="M8 8h7M8 11h7" /></svg>;
+    case "chart":
+      return <svg {...common}><path d="M4 19.5h16" /><path d="M6.5 16V10" /><path d="M12 16V5" /><path d="M17.5 16v-8" /><path d="m5 7 5-3 5 2 4-3" /></svg>;
   }
 }
 
