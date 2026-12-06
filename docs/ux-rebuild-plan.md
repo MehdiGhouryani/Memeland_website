@@ -178,7 +178,7 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [ ] Exercise forced server/component failures and inspect recovery screens at desktop/mobile sizes.
 
 ### Phase 10 — Typography legibility and mobile Hero fit
-**Status: IMPLEMENTED on main — Chromium visual spot-check and cross-viewport QA remain**
+**Status: IMPLEMENTED on main — CI #47670924417 passed (105 tests, production build and Chromium screenshots); deeper cross-viewport and assistive-technology QA remain**
 
 - [x] Raise functional Call, Opportunity, Research, Update, source and filter metadata from 9–10px to 10–11px; retain 11px minimum for key card metadata and mobile navigation labels.
 - [x] Keep Estedad for Persian, Inter for Latin/market data and tabular numerals for financial values; no font replacement or licensing change.
@@ -212,5 +212,5 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 | 2026-12-06 | Phase 7 — Brand identity | Replaced the abstract coin/signal symbol with the original MEMELAND Frog Coin SVG, added its companion mascot asset, integrated the mascot into the honest Home Updates empty state, and updated the brand contract tests and documentation | Commit `42cadda`; follow-up test/docs fixes `a3c92c0`, `d0cbeee`; CI #47668246421 passed |
 | 2026-12-06 | Phase 8 — Public empty states | Standardized Home, Market, Research, Opportunities and Updates empty states around a shared server-rendered mascot component; improved mobile navigation and Home update metadata legibility | Commit `9a2644c`; CI #47669127830 passed |
 | 2026-12-06 | Phase 9 — Runtime recovery | Added localized safe route/global error recovery and reduced-motion-aware skeletons; after Chromium exposed streamed 200 responses for protected admin redirects, scoped loading to Market and Updates only and guarded the expected 307 behavior in CI | Commits `11bd8ad`, `065698f`, `c0a4aec`; CI #47670337138 passed (104 tests, production build and Chromium smoke) |
-| 2026-12-06 | Phase 10 — Typography | Increased functional metadata and filter label sizes across Calls, Opportunities, Research and Updates; tightened the mobile Home Hero brand orbit to avoid fixed-navigation overlap; added typography regression tests | Direct commit to `main`; CI result recorded after the push |
+| 2026-12-06 | Phase 10 — Typography | Increased functional metadata and filter label sizes across Calls, Opportunities, Research and Updates; tightened the mobile Home Hero brand orbit to avoid fixed-navigation overlap; added typography regression tests | Commit `a3cf221`; CI #47670924417 passed (105 tests, production build and Chromium screenshot/Auth smoke) |
 
