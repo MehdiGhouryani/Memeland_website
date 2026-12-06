@@ -155,3 +155,17 @@ test("CMS fallback language is visibly disclosed instead of presenting English a
   assert.match(sitemap, /result\.items\.filter\(\(project\) => project\.locale === locale\)/);
   assert.match(sitemap, /updates\.items\.filter\(\(item\) => item\.locale === locale\)/);
 });
+
+
+test("runtime loading and error recovery messages are localized in Persian and English", async () => {
+  const messages = await source("src/lib/i18n/messages.ts");
+  for (const phrase of [
+    "Preparing MEMELAND…",
+    "This page could not be loaded.",
+    "Try again",
+    "مم‌لند در حال آماده‌سازی است…",
+    "بارگذاری این صفحه ممکن نشد.",
+    "تلاش دوباره",
+  ]) assert.ok(messages.includes(phrase), "missing runtime message " + phrase);
+  assert.match(messages, /runtime: Record<string, string>/);
+});

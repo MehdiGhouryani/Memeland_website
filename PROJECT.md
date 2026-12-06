@@ -363,6 +363,8 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Added tests for token identity, Call decimal precision, lifecycle, immutable revisions/events, legacy migration markers and public/private visibility.
 - [ ] Perform manual browser/viewport, keyboard and reduced-motion QA for the public and admin workflows; this has not been run from the available environment.
 - [x] Standardize public empty states with the coordinated MEMELAND frog mascot across Home, Market, Research, Opportunities and Updates; automated contracts guard the shared component and mobile metadata legibility.
+- [x] Add localized root loading, route error and global error boundaries with safe retry/Home navigation, no raw exception disclosure and reduced-motion-aware skeleton behavior.
+- [ ] Exercise forced application errors and visually review loading/recovery states across public and admin routes at mobile/desktop sizes.
 - [x] Record and implement the first brand-preserving public UX batches: shared shell, Home hierarchy, five-destination mobile navigation, Public / Alpha Plus Calls tabs, compact cards, UTC grouping, server-side filters and pagination.
 - [x] Add/update public UX and filter contract tests; CI passes at commit `8a6349cc8e823f908bf6c33b0053dc3313551ecd` (run `47544688156`).
 

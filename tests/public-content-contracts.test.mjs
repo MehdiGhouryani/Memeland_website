@@ -312,3 +312,30 @@ test("market price values use tabular Inter numerals in signal and opportunity d
   assert.match(opportunityDetail, /font-numeric[^"]*["'][^>]*>\{call\.entryMin\}/);
   assert.match(css, /font-variant-numeric: tabular-nums lining-nums/);
 });
+
+
+test("root loading and error boundaries provide safe recovery without exposing raw errors", async () => {
+  const loading = await readFile(join(root, "src/app/loading.tsx"), "utf8");
+  const error = await readFile(join(root, "src/app/error.tsx"), "utf8");
+  const globalError = await readFile(join(root, "src/app/global-error.tsx"), "utf8");
+  const view = await readFile(join(root, "src/components/runtime-error-view.tsx"), "utf8");
+  const css = await readFile(join(root, "src/app/globals.css"), "utf8");
+
+  assert.ok(loading.includes("getRequestLocale"));
+  assert.ok(loading.includes("getMessages"));
+  assert.ok(loading.includes("aria-busy"));
+  assert.ok(loading.includes("role=\"status\""));
+  assert.ok(error.includes('"use client"'));
+  assert.ok(error.includes("reset"));
+  assert.ok(error.includes("useEffect"));
+  assert.ok(error.includes("getLocaleFromPathname"));
+  assert.ok(globalError.includes('"use client"'));
+  assert.ok(globalError.includes("<html"));
+  assert.ok(globalError.includes("<body"));
+  assert.ok(globalError.includes("reset"));
+  assert.ok(view.includes("messages.runtime"));
+  assert.ok(view.includes("messages.runtime.retry"));
+  assert.ok(view.includes("messages.runtime.backHome"));
+  assert.doesNotMatch(view, /error\.message/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*runtime-loading__line/);
+});

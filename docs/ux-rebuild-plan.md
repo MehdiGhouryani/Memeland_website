@@ -168,7 +168,16 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [x] Add regression coverage for all shared empty-state integrations and the minimum readable metadata sizes.
 - [ ] Capture and manually inspect each empty state with no published content and with active filters on desktop/mobile.
 
-## 9. Implementation rules
+### Phase 9 — Route loading and recoverable error states
+**Status: IMPLEMENTED on main — failure-injection and visual review remain release QA**
+
+- [x] Add an accessible root loading fallback with a responsive skeleton and reduced-motion behavior.
+- [x] Add localized Persian/English route error recovery with a safe generic message, retry action and Home navigation.
+- [x] Add a global error fallback for root-layout failures; never render raw exception messages or stack traces to visitors.
+- [x] Keep the loading and error copy in the shared locale catalog and protect the boundary behavior with regression tests.
+- [ ] Exercise forced server/component failures and inspect recovery screens at desktop/mobile sizes.
+
+## 10. Implementation rules
 
 - Work on `main` only; use expected-head checks and never force-push.
 - Inspect and preserve current content, stable routes, workflow records, revisions, source links and audit history.
@@ -177,7 +186,7 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - Do not treat successful CI as manual browser QA or production deployment.
 - Report exact Commit SHAs, CI runs and remaining unverified behavior.
 
-## 10. Progress log
+## 11. Progress log
 
 | Date | Phase | Change | Evidence |
 |---|---|---|---|
@@ -192,5 +201,6 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 | 2026-12-05 | Updates discovery QA | CI #405 passed for validated project/token search, query-preserving pagination, noindex behavior, published-only server filtering and the live SQLite smoke-test result/empty state | Commit `c2657e3e993f0b233f22bc93106869ac7e02f2c5`; GitHub Actions run `47551327550` |
 | 2026-12-05 | Visual QA / CSS recovery | Restored the missing Tailwind import and original MEMELAND global design tokens/base styles, then captured 13 real Playwright PNG screenshots (desktop and 390px mobile) from the running app with test-only content. Verified representative screenshots; added regression checks for CSS foundation and screenshot pipeline | Commits `077f97e`, `5004db7`, `cead959`; CI #412 run `47552943307` passed; artifact `15946247296` |
 | 2026-12-06 | Phase 7 — Brand identity | Replaced the abstract coin/signal symbol with the original MEMELAND Frog Coin SVG, added its companion mascot asset, integrated the mascot into the honest Home Updates empty state, and updated the brand contract tests and documentation | Commit `42cadda`; follow-up test/docs fixes `a3c92c0`, `d0cbeee`; CI #47668246421 passed |
-| 2026-12-06 | Phase 8 — Public empty states | Standardized Home, Market, Research, Opportunities and Updates empty states around a shared server-rendered mascot component; improved mobile navigation and Home update metadata legibility | Direct commit to `main`; CI result recorded after the push |
+| 2026-12-06 | Phase 8 — Public empty states | Standardized Home, Market, Research, Opportunities and Updates empty states around a shared server-rendered mascot component; improved mobile navigation and Home update metadata legibility | Commit `9a2644c`; CI #47669127830 passed |
+| 2026-12-06 | Phase 9 — Runtime recovery | Added localized root loading and error boundaries, a global fallback for root-layout failures, safe retry/Home recovery, and reduced-motion-aware skeleton styling | Direct commit to `main`; CI result recorded after the push |
 
