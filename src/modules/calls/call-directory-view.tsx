@@ -1,13 +1,10 @@
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
 import { formatDate } from "@/lib/i18n/format";
 import { localizePathname, type SupportedLocale } from "@/lib/i18n/locales";
 import type { CallsMessages } from "@/lib/i18n/messages";
 import type { PublicCallSummary } from "@/modules/content/public-call-dal";
 
-type Audience = "public" | "alpha-plus";
+export type MarketChannel = "PUBLIC" | "ALPHA_PLUS";
 
 function groupCallsByIssueDay(calls: PublicCallSummary[]) {
   const groups = new Map<string, PublicCallSummary[]>();
@@ -65,7 +62,7 @@ function PublicCalls({ calls, filtered, locale, messages, audience = "public" }:
         <h2>{audience === "alphaPlus" ? messages.noAlphaPlusCalls : filtered ? messages.noFilteredCalls : messages.noCalls}</h2>
         <p className="muted">{audience === "alphaPlus" ? messages.noAlphaPlusDescription : filtered ? messages.tryDifferentFilters : messages.reviewedCallsWillAppear}</p>
         {audience === "public" ? (filtered
-          ? <Link href={localizePathname("/calls", locale)} className="button-secondary">{messages.clearFilters}</Link>
+          ? <Link href={localizePathname("/market", locale) + "?channel=PUBLIC"} className="button-secondary">{messages.clearFilters}</Link>
           : <Link href={localizePathname("/projects", locale)} className="button-secondary">{messages.exploreOpportunities} <span aria-hidden="true">↗</span></Link>) : null}
       </div>
     );
@@ -85,52 +82,57 @@ function PublicCalls({ calls, filtered, locale, messages, audience = "public" }:
   );
 }
 
-export function CallDirectoryView({ calls, alphaPlusCalls, filtered = false, locale, messages, memberState }: {
+export function CallDirectoryView({ calls, alphaPlusCalls, filtered = false, locale, messages, memberState, marketPath, channel }: {
   calls: PublicCallSummary[];
   alphaPlusCalls: PublicCallSummary[];
   filtered?: boolean;
   locale: SupportedLocale;
   messages: CallsMessages;
   memberState: "guest" | "member" | "vip";
+  marketPath: string;
+  channel: MarketChannel;
 }) {
-  const [audience, setAudience] = useState<Audience>("public");
+  const publicHref = marketPath + "?channel=PUBLIC";
+  const alphaPlusHref = marketPath + "?channel=ALPHA_PLUS";
 
   return (
     <section className="call-directory" aria-label={messages.audience}>
-      <div className="call-audience-switch" role="group" aria-label={messages.audience}>
-        <button type="button" id="calls-public-tab" aria-pressed={audience === "public"}
-          aria-controls="public-calls-panel" className="call-audience-switch__tab"
-          onClick={() => setAudience("public")}>{messages.public}</button>
-        <button type="button" id="calls-alpha-plus-tab" aria-pressed={audience === "alpha-plus"}
-          aria-controls="alpha-plus-panel" className="call-audience-switch__tab"
-          onClick={() => setAudience("alpha-plus")}>{messages.alphaPlus}</button>
-      </div>
-      <div id="public-calls-panel" aria-label={messages.publicCalls} hidden={audience !== "public"}>
-        <PublicCalls calls={calls} filtered={filtered} locale={locale} messages={messages} />
-      </div>
-      <div id="alpha-plus-panel" aria-label={messages.alphaPlus} hidden={audience !== "alpha-plus"}>
-        {memberState === "vip" ? (
-          <PublicCalls calls={alphaPlusCalls} filtered={false} locale={locale} messages={messages} audience="alphaPlus" />
-        ) : (
-          <section className="call-locked-panel panel">
-            <div className="call-locked-panel__icon" aria-hidden="true">M+</div>
-            <div className="call-locked-panel__copy">
-              <p className="eyebrow">{messages.alphaPlusEyebrow}</p>
-              <h2>{messages.memberOnly}</h2>
-              <p>{messages.alphaPlusDescription}</p>
-              <span className="call-locked-panel__note"><span aria-hidden="true">◈</span> {messages.privateAnalysis}</span>
-              {memberState === "guest" ? (
-                <Link href={localizePathname("/member/login", locale)} className="call-card__action mt-5 inline-flex">
-                  {messages.signInForVip} <span aria-hidden="true">↗</span>
-                </Link>
-              ) : (
-                <p className="muted mt-4 text-xs leading-6">{messages.memberWithoutVip}</p>
-              )}
-            </div>
-            <span className="call-locked-panel__lock" aria-hidden="true">⌑</span>
-          </section>
-        )}
-      </div>
+      <nav className="call-audience-switch" aria-label={messages.audience}>
+        <Link href={publicHref} className="call-audience-switch__tab"
+          aria-current={channel === "PUBLIC" ? "page" : undefined}>{messages.public}</Link>
+        <Link href={alphaPlusHref} className="call-audience-switch__tab"
+          aria-current={channel === "ALPHA_PLUS" ? "page" : undefined}>{messages.alphaPlus}</Link>
+      </nav>
+
+      {channel === "PUBLIC" ? (
+        <div id="public-calls-panel" aria-label={messages.publicCalls}>
+          <PublicCalls calls={calls} filtered={filtered} locale={locale} messages={messages} />
+        </div>
+      ) : (
+        <div id="alpha-plus-panel" aria-label={messages.alphaPlus}>
+          {memberState === "vip" ? (
+            <PublicCalls calls={alphaPlusCalls} filtered={false} locale={locale} messages={messages} audience="alphaPlus" />
+          ) : (
+            <section className="call-locked-panel panel">
+              <div className="call-locked-panel__icon" aria-hidden="true">M+</div>
+              <div className="call-locked-panel__copy">
+                <p className="eyebrow">{messages.alphaPlusEyebrow}</p>
+                <h2>{messages.memberOnly}</h2>
+                <p>{messages.alphaPlusDescription}</p>
+                <span className="call-locked-panel__note"><span aria-hidden="true">◈</span> {messages.privateAnalysis}</span>
+                {memberState === "guest" ? (
+                  <Link href={localizePathname("/member/login", locale)} className="call-card__action mt-5 inline-flex">
+                    {messages.signInForVip} <span aria-hidden="true">↗</span>
+                  </Link>
+                ) : (
+                  <p className="muted mt-4 text-xs leading-6">{messages.memberWithoutVip}</p>
+                )}
+              </div>
+              <span className="call-locked-panel__lock" aria-hidden="true">⌑</span>
+            </section>
+          )}
+        </div>
+      )}
     </section>
   );
 }
