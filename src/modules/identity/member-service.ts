@@ -80,6 +80,73 @@ export async function listMemberAccounts() {
   return { items: rows.map((row) => serializeMember(row, now)) };
 }
 
+
+const inviteSchema = z.object({
+  email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
+  displayName: z.string().trim().min(1).max(80),
+}).strict();
+
+export async function provisionMemberAccount(input: unknown) {
+  const actor = await requireAdminPermission("members", "create");
+  const parsed = inviteSchema.parse(input);
+  const prisma = await prepareDatabase();
+  const now = new Date();
+
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const existing = await tx.memberUser.findUnique({
+        where: { email: parsed.email },
+        select: { id: true },
+      });
+      if (existing) {
+        throw new MemberManagementError(409, "MEMBER_ALREADY_EXISTS", "A member account already exists for this email address.");
+      }
+
+      const member = await tx.memberUser.create({
+        data: {
+          email: parsed.email,
+          displayName: parsed.displayName,
+          emailVerified: false,
+        },
+        select: {
+          id: true,
+          email: true,
+          displayName: true,
+          isActive: true,
+          createdAt: true,
+        },
+      });
+
+      await tx.auditEvent.create({
+        data: {
+          actorType: "ADMIN",
+          actorAdminId: actor.id,
+          action: "MEMBER_INVITED",
+          targetType: "MemberUser",
+          targetId: member.id,
+          metadata: {
+            email: member.email,
+            vipGranted: false,
+          } satisfies Prisma.InputJsonObject,
+        },
+      });
+
+      return {
+        ...serializeMember({ ...member, entitlements: [] }, now),
+        createdOrUpdated: "created" as const,
+      };
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      throw new MemberManagementError(409, "MEMBER_ALREADY_EXISTS", "A member account already exists for this email address.");
+    }
+    throw error;
+  }
+}
+
 export async function grantAlphaPlusAccess(input: unknown) {
   const actor = await requireAdminPermission("members", "create");
   const parsed = grantSchema.parse(input);
