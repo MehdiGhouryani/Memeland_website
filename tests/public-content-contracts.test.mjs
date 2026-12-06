@@ -56,6 +56,7 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   const dal = await readFile(join(root, "src/modules/content/public-call-dal.ts"), "utf8");
   const view = await readFile(join(root, "src/modules/calls/call-directory-view.tsx"), "utf8");
   const detail = await readFile(join(root, "src/app/calls/[slug]/page.tsx"), "utf8");
+  const css = await readFile(join(root, "src/app/globals.css"), "utf8");
 
   assert.ok(page.includes("getPublishedCallSummaries"));
   assert.ok(page.includes("getAlphaPlusCallSummaries"));
