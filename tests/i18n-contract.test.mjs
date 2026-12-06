@@ -20,14 +20,16 @@ test("dictionaries include Persian and English Calls labels", async () => {
   for (const phrase of ["Explore Research", "مشاهده پژوهش‌ها", "تمامی حقوق محفوظ است", "اعمال فیلترها"]) assert.ok(messages.includes(phrase));
 });
 
-test("trusted proxy resolves default Persian and prefixed English without changing admin routes", async () => {
+test("trusted proxy derives locale only from the canonical route and overrides inbound headers", async () => {
   const proxy = await source("src/proxy.ts");
   assert.match(proxy, /NextResponse\.rewrite/);
   assert.match(proxy, /NextResponse\.redirect/);
   assert.match(proxy, /LOCALE_HEADER_NAME/);
   assert.match(proxy, /isAdminPath/);
-  assert.match(proxy, /const forwardedLocale = request\.headers\.get\(LOCALE_HEADER_NAME\)/);
-  assert.match(proxy, /isSupportedLocale\(forwardedLocale\)/);
+  assert.match(proxy, /const locale = isAdminPath\s*\?\s*"en"\s*:\s*isEnglishPath\s*\?\s*"en"\s*:\s*DEFAULT_LOCALE/);
+  assert.match(proxy, /requestHeaders\.set\(LOCALE_HEADER_NAME, locale\)/);
+  assert.doesNotMatch(proxy, /request\.headers\.get\(LOCALE_HEADER_NAME\)/);
+  assert.doesNotMatch(proxy, /isSupportedLocale\(forwardedLocale\)/);
 });
 
 test("language switcher and Calls list use locale-aware paths and labels", async () => {
