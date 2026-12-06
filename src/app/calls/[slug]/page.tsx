@@ -124,7 +124,7 @@ export default async function PublicCallDetailPage({ params }: PageProps) {
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               <div>
                 <p className="muted text-[10px]">{copy.entryRange} · {call.quoteSymbol}</p>
-                <p className="mt-2 font-mono text-lg" dir="ltr">{call.entryMin}{call.entryMax ? ` – ${call.entryMax}` : ""}</p>
+                <p className="mt-2 text-lg font-numeric" dir="ltr">{call.entryMin}{call.entryMax ? ` – ${call.entryMax}` : ""}</p>
               </div>
               <div>
                 <p className="muted text-[10px]">{copy.invalidationPrice} · {call.quoteSymbol}</p>
@@ -141,7 +141,7 @@ export default async function PublicCallDetailPage({ params }: PageProps) {
                 {call.targetLevels.map((target, index) => (
                   <li key={index} className="flex items-center justify-between gap-4 text-sm">
                     <span lang="en" dir="ltr">{target.label}</span>
-                    <code dir="ltr">{target.price}</code>
+                    <code dir="ltr" className="font-numeric">{target.price}</code>
                   </li>
                 ))}
               </ol>

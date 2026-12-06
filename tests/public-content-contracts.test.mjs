@@ -272,3 +272,16 @@ test("Persian and Latin typography uses locally bundled, licensed variable fonts
   assert.match(css, /font-variant-numeric: tabular-nums lining-nums/);
   assert.match(css, /html\[dir="rtl"\] :is\(\.display, \.section-title, \.home-hero__title/);
 });
+
+
+test("market price values use tabular Inter numerals in signal and opportunity details", async () => {
+  const callDetail = await readFile(join(root, "src/app/calls/[slug]/page.tsx"), "utf8");
+  const opportunityDetail = await readFile(join(root, "src/app/projects/[slug]/page.tsx"), "utf8");
+  const css = await readFile(join(root, "src/app/globals.css"), "utf8");
+
+  assert.match(callDetail, /font-numeric[^"]*["'][^>]*>\{call\.entryMin\}/);
+  assert.match(callDetail, /font-numeric[^"]*["'][^>]*>\{call\.invalidationPrice/);
+  assert.match(callDetail, /className="font-numeric">\{target\.price\}/);
+  assert.match(opportunityDetail, /font-numeric[^"]*["'][^>]*>\{call\.entryMin\}/);
+  assert.match(css, /font-variant-numeric: tabular-nums lining-nums/);
+});

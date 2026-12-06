@@ -143,7 +143,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                       <Link href={localizePathname("/calls/" + call.slug, locale)} className="transition-colors hover:text-[var(--accent)]">{call.title}</Link>
                     </h3>
                     <div className="mt-5 grid grid-cols-2 gap-3 border-y border-[var(--line)] py-4">
-                      <div><p className="muted text-[10px]">{copy.entryRange} · {call.quoteSymbol}</p><p className="mt-1 font-mono text-xs">{call.entryMin}{call.entryMax ? ` – ${call.entryMax}` : ""}</p></div>
+                      <div><p className="muted text-[10px]">{copy.entryRange} · {call.quoteSymbol}</p><p className="mt-1 text-xs font-numeric">{call.entryMin}{call.entryMax ? ` – ${call.entryMax}` : ""}</p></div>
                       <div><p className="muted text-[10px]">{copy.issued}</p><p className="mt-1 text-xs">{formatDate(locale, call.issuedAt, { dateStyle: "medium" })}</p></div>
                     </div>
                     <Link href={localizePathname("/calls/" + call.slug, locale)} className="text-link mt-5 inline-flex">{copy.viewSetup} ↗</Link>
