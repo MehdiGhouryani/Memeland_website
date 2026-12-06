@@ -26,7 +26,8 @@ test("trusted proxy derives locale only from the canonical route and overrides i
   assert.match(proxy, /NextResponse\.redirect/);
   assert.match(proxy, /LOCALE_HEADER_NAME/);
   assert.match(proxy, /isAdminPath/);
-  assert.match(proxy, /const inheritedLocale = readTrustedLocale\(request\.headers\)/);\n  assert.match(proxy, /const locale = isAdminPath\s*\?\s*"en"\s*:\s*isEnglishPath\s*\?\s*"en"\s*:\s*inheritedLocale \?\? DEFAULT_LOCALE/);
+  assert.match(proxy, /const inheritedLocale = readTrustedLocale\(request\.headers\)/);
+  assert.match(proxy, /const locale = isAdminPath\s*\?\s*"en"\s*:\s*isEnglishPath\s*\?\s*"en"\s*:\s*inheritedLocale \?\? DEFAULT_LOCALE/);
   assert.match(proxy, /readTrustedLocale\(request\.headers\)/);
   assert.match(proxy, /requestHeaders\.set\(LOCALE_HEADER_NAME, locale\)/);
   assert.match(proxy, /requestHeaders\.set\(LOCALE_SIGNATURE_HEADER_NAME, signLocale\(locale\)\)/);
