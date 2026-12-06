@@ -82,27 +82,34 @@ function PublicCalls({ calls, filtered, locale, messages, audience = "public" }:
   );
 }
 
-export function CallDirectoryView({ calls, alphaPlusCalls, filtered = false, locale, messages, memberState, publicHref, alphaPlusHref, channel }: {
+export function CallAudienceTabs({ publicHref, alphaPlusHref, channel, messages }: {
+  publicHref: string;
+  alphaPlusHref: string;
+  channel: MarketChannel;
+  messages: CallsMessages;
+}) {
+  return (
+    <nav className="call-audience-switch" aria-label={messages.audience}>
+      <Link href={publicHref} className="call-audience-switch__tab"
+        aria-current={channel === "PUBLIC" ? "page" : undefined}>{messages.public}</Link>
+      <Link href={alphaPlusHref} className="call-audience-switch__tab"
+        aria-current={channel === "ALPHA_PLUS" ? "page" : undefined}>{messages.alphaPlus}</Link>
+    </nav>
+  );
+}
+
+export function CallDirectoryView({ calls, alphaPlusCalls, filtered = false, locale, messages, memberState, channel }: {
   calls: PublicCallSummary[];
   alphaPlusCalls: PublicCallSummary[];
   filtered?: boolean;
   locale: SupportedLocale;
   messages: CallsMessages;
   memberState: "guest" | "member" | "vip";
-  publicHref: string;
-  alphaPlusHref: string;
   channel: MarketChannel;
 }) {
 
   return (
     <section className="call-directory" aria-label={messages.audience}>
-      <nav className="call-audience-switch" aria-label={messages.audience}>
-        <Link href={publicHref} className="call-audience-switch__tab"
-          aria-current={channel === "PUBLIC" ? "page" : undefined}>{messages.public}</Link>
-        <Link href={alphaPlusHref} className="call-audience-switch__tab"
-          aria-current={channel === "ALPHA_PLUS" ? "page" : undefined}>{messages.alphaPlus}</Link>
-      </nav>
-
       {channel === "PUBLIC" ? (
         <div id="public-calls-panel" aria-label={messages.publicCalls}>
           <PublicCalls calls={calls} filtered={filtered} locale={locale} messages={messages} />
