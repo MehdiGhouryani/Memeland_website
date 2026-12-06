@@ -167,6 +167,6 @@ MEMELAND is a Market-first DEX opportunity-intelligence and trading-community pl
 - Performance figures stay unpublished until the owner approves the methodology in `docs/performance-methodology-v0.1.md` and the evidence-backed calculation/review pipeline is implemented. Maximum price movement, paper-signal outcomes and actual execution returns must remain separate.
 - No live DEX price feed, Telegram sync, official Alpha Plus destination or payment processing is connected. Use only verified official brand, social and community URLs; never guess them.
 
-Visual direction remains premium dark trading intelligence with a controlled meme-culture personality. Emoji are supporting cues, never the sole meaning-bearing label or a substitute for verified brand assets.
+Visual direction remains premium dark trading intelligence with a controlled meme-culture personality. The primary MEMELAND mark is the original Frog Coin emblem at `public/brand/memeland-emblem.svg`; the coordinated supporting character is `public/brand/memeland-frog-mascot.svg`. The shared `BrandMark` component remains the integration point for the primary logo. Emoji are supporting cues, never the sole meaning-bearing label or a substitute for verified brand assets.
 
 See the product-aligned plan, constraints and staged roadmap in [PROJECT.md](./PROJECT.md).

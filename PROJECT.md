@@ -81,7 +81,7 @@ The complete phased public UX rebuild plan is maintained in [docs/ux-rebuild-pla
 
 - Build a reusable token/card language for tickers, chains, contract addresses, opportunity types, setup numbers, horizon, status and visibility.
 - Use emoji and meme symbols as deliberate accents, not as the only meaning-bearing icon. Use a consistent small vocabulary (for example 💎 discovery, 🐳 whale activity, 🧠 AI, ⚡ live, 🐸 meme culture) with text labels and accessible names.
-- Use the approved custom SVG emblem as the MEMELAND logo mark, and prefer custom SVG/CSS symbols over random emoji mixtures. Do not invent a separate mascot/illustration family or token/network brand assets without approval.
+- Use the original MEMELAND Frog Coin SVG as the single primary logo mark. The coin-framed frog head carries a restrained M signature; the companion frog mascot is a supporting character for empty, loading and guidance states. Keep both assets visually related and original; do not imitate existing meme-coin characters or use random emoji as logo substitutes.
 - Use motion sparingly: subtle ticker/card feedback, live-status indicators and small coin/motif movement. Respect reduced-motion preferences and never imply live data when data is static.
 - Token imagery, chain marks and market charts must come from verified/approved sources or be clearly marked as illustrative. Never fabricate logos or charts for real tokens.
 - Use locally hosted Estedad Variable for Persian UI and Inter Variable for English/Latin market data. Both bundled fonts retain their SIL Open Font License 1.1 notices. Avoid tracking on Persian text and use tabular numerals for financial columns.
@@ -229,7 +229,7 @@ Treat discoverability as a product and architecture concern from the first route
 - Public Call list/detail and Opportunity-related Call cards use a dedicated server-only DAL. It exposes only PUBLISHED + PUBLIC Calls whose parent is a published English TOKEN opportunity, whose quote/invalidation metadata is complete and whose records pass validation. Draft, ALPHA_PLUS, archived-parent and legacy placeholder records are excluded from public routes and sitemap.
 - Migration `20261205130000_opportunity_identity` adds structured Opportunity identity without rewriting existing editorial content. Migration `20261205140000_opportunity_calls` creates the Call, revision, event and source models. Migration `20261205150000_call_price_context` adds quote symbol and invalidation-rule requirements; older Call rows are retained with explicit review markers and remain hidden from public output until corrected.
 - Performance storage has exact-decimal TEXT foundations and shared decimal-string validators. The methodology proposal remains DRAFT; evidence-backed ingestion, execution/fill accounting, calculation, reviewer/correction/revocation workflows and public performance reporting are not implemented.
-- The custom SVG web logo mark and the Estedad + Inter typography system are adopted. The mascot/illustration family, approved social destinations and Alpha Plus destination remain unverified. No production host or persistent SQLite deployment has been configured.
+- The original Frog Coin SVG emblem and coordinated frog mascot asset are adopted as the shared web identity, alongside the locally hosted Estedad + Inter typography system. Approved social destinations and the Alpha Plus destination remain unverified. No production host or persistent SQLite deployment has been configured.
 - Full CI passed on commit `9ebba23bbafaf34443bcb72314471fa19cf09469` (GitHub Actions run `47545312869`): dependency install/audit, Prisma validation/generation, all migrations, schema drift, TypeScript, ESLint, 73 tests, production build and admin-auth smoke test. This is CI evidence, not manual browser QA or production deployment evidence.
 
 ### Product domain decisions — implemented boundaries and remaining approvals
@@ -366,8 +366,9 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Add/update public UX and filter contract tests; CI passes at commit `8a6349cc8e823f908bf6c33b0053dc3313551ecd` (run `47544688156`).
 
 ### Remaining product implementation / verification
-- [x] Adopt the custom scalable SVG emblem as the shared web brand mark across the public header/footer, Alpha Plus lock state, admin sign-in and browser favicon; retain the MEMELAND wordmark and existing dark/mint/gold palette.
-- [ ] Approve the extended identity system (mascot/illustration family, typography, token/network asset sources and verified public/community URLs); logo adoption does not imply approval of these separate assets.
+- [x] Replace the previous abstract coin/signal symbol with the original Frog Coin SVG at the shared brand-mark path; the existing Header, Footer, Hero, Alpha Plus lock state, admin sign-in and browser favicon now resolve to the new mark without changing route or component contracts.
+- [x] Add a coordinated standalone frog mascot SVG for product guidance and empty states. Keep it separate from the primary logo so the character can be used without forcing the coin frame into every illustration.
+- [ ] Complete visual QA of the new identity at favicon, 36px navigation, Hero and responsive sizes; retain the established dark/mint/gold palette and Estedad + Inter typography.
 - [x] Add a separate invitation-only member identity with email OTP, OWNER-managed Alpha Plus grants/expiry/revocation, audit events and server-side private Call access checks. CI proves the complete OTP lifecycle against an isolated Resend mock; configure production mail secrets and complete a live inbox-to-session OTP test before release.
 - [ ] Approve the performance methodology and implement evidence-backed ingestion, exact calculations, independent review, correction/revocation and public reporting. Keep all performance claims disabled until the full pipeline passes.
 - [ ] Select and review DEX/token metadata and price providers; no live market feed or automated price updates are currently connected.
@@ -400,7 +401,7 @@ Add folders only when real code needs them. Do not create planning documents unl
 
 ### Open — do not silently assume
 - Which DEX networks/chains are first-class in V1 and which token metadata/price providers may be used under their terms.
-- Official MEMELAND logo, mascot, typography, social URLs, public Telegram channel, Alpha Plus destination, membership scope and pricing.
+- Verified MEMELAND social URLs, public Telegram channel, Alpha Plus destination, membership scope and pricing. The Frog Coin emblem, supporting mascot asset and Estedad + Inter typography are now adopted.
 - Site entitlement source is fixed for the initial release: the website database with OWNER-managed grants and expiry. It is intentionally not connected to bot subscriptions, an external membership provider or online payment.
 - Performance methodology approval: V1 population, source evidence, price/entry/exit rules, costs, partial fills, benchmark, timezone and reporting denominator.
 - Single-instance Node.js hosting provider, persistent disk, official domain, verified contact address and production retention policy.
@@ -450,16 +451,17 @@ Acceptance:
 **Exit artifact:** approved product contract and sequenced implementation plan.
 
 ### Phase 1 — Brand visual system and public navigation
-**Status: IN PROGRESS — responsive public and admin navigation, mobile member/language access and keyboard-operable role-aware admin menu are implemented; CI validates RTL/LTR, keyboard focus and viewport overflow; broader human visual/screen-reader QA and approved official brand assets remain pending**
+**Status: IN PROGRESS — responsive public/admin navigation and the original Frog Coin identity are implemented; CI validates RTL/LTR, keyboard focus and viewport overflow; broader human visual/screen-reader QA and approved public/community destinations remain pending**
 
 Scope:
 1. [x] Create the first MEMELAND design-system pass from the existing dark/mint foundation, adding restrained meme-culture tokens and consistent market-data styling.
 2. [x] Build a shared site header, responsive navigation and footer; Opportunity/token identity components are now provided by the Opportunity profile UI.
 3. [x] Establish controlled emoji accents and text-supported labels; final iconography and keyboard/assistive-technology QA remain pending.
-4. [x] Adopt the custom scalable SVG emblem as the MEMELAND web logo mark across header, footer, Market lock state, admin sign-in and browser icon.
-5. [x] Adopt licensed, self-hosted Estedad + Inter typography. [ ] Approve the extended mascot/illustration family and verified social/community assets; do not infer them from logo adoption.
-5. [x] Rebuild the homepage around discovery, calls/setups, mid-term opportunities, performance integrity and Research & Insights.
-6. [x] Update public navigation, shared PageFrame and admin terminology while preserving existing admin workflows.
+4. [x] Replace the previous abstract coin/signal emblem with the original Frog Coin SVG, used through the shared BrandMark integration in Header, Footer, Hero, Alpha Plus lock state, admin sign-in and browser favicon.
+5. [x] Add the coordinated standalone frog mascot asset and use it in the Home Updates empty state without fabricating content.
+6. [x] Adopt licensed, self-hosted Estedad + Inter typography and preserve the existing dark/mint/gold design foundation.
+7. [x] Rebuild the homepage around discovery, calls/setups, mid-term opportunities, performance integrity and Research & Insights.
+8. [x] Update public navigation, shared PageFrame and admin terminology while preserving existing admin workflows.
 
 Acceptance:
 - [x] Public page copy expresses DEX opportunity intelligence rather than generic research publishing.

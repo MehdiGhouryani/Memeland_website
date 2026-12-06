@@ -64,6 +64,7 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   const detail = await readFile(join(root, "src/app/calls/[slug]/page.tsx"), "utf8");
   const css = await readFile(join(root, "src/app/globals.css"), "utf8");
   const emblem = await readFile(join(root, "public/brand/memeland-emblem.svg"), "utf8");
+  const mascot = await readFile(join(root, "public/brand/memeland-frog-mascot.svg"), "utf8");
 
   assert.ok(page.includes("getPublishedCallSummaries"));
   assert.ok(page.includes("getAlphaPlusCallSummaries"));
@@ -91,9 +92,17 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   assert.ok(footer.includes("<BrandMark />"));
   assert.ok(adminLogin.includes("<BrandMark />"));
   assert.ok(home.includes('<BrandMark className="home-hero__signature-core" />'));
+  assert.ok(home.includes('memeland-frog-mascot.svg'));
+  assert.ok(home.includes("home-updates-empty__mascot"));
   assert.ok(rootLayout.includes('url: "/brand/memeland-emblem.svg"'));
-  assert.ok(emblem.includes('viewBox="0 0 64 64"'));
-  assert.ok(emblem.includes('stroke="url(#signal)"'));
+  assert.ok(emblem.includes('viewBox="0 0 128 128"'));
+  assert.ok(emblem.includes('id="coin-rim"'));
+  assert.ok(emblem.includes('id="frog-head"'));
+  assert.ok(emblem.includes('id="frog-signature"'));
+  assert.ok(emblem.includes('stroke="url(#coin-rim)"'));
+  assert.ok(!emblem.includes('id="signal"'));
+  assert.ok(mascot.includes('viewBox="0 0 176 184"'));
+  assert.ok(mascot.includes('C59 106 75 111 88 111'));
   assert.ok(view.includes('memberState === "vip"'));
   assert.ok(view.includes("/member/login"));
   assert.ok(!view.includes("invalidationRule"));

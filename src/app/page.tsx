@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site-footer";
@@ -100,7 +101,16 @@ export default async function Home() {
             ))}
           </div>
         ) : (
-          <div className="home-updates-empty">{homeMessages.updatesEmpty}</div>
+          <div className="home-updates-empty">
+            <Image
+              src="/brand/memeland-frog-mascot.svg"
+              alt=""
+              width={80}
+              height={84}
+              className="home-updates-empty__mascot"
+            />
+            <p>{homeMessages.updatesEmpty}</p>
+          </div>
         )}
       </section>
 
