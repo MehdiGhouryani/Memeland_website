@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getMessages } from "@/lib/i18n/messages";
 import { localizePathname, type SupportedLocale } from "@/lib/i18n/locales";
+import { BrandMark } from "./brand-mark";
 
 export function SiteFooter({ locale }: { locale: SupportedLocale }) {
   const messages = getMessages(locale);
@@ -18,10 +19,7 @@ export function SiteFooter({ locale }: { locale: SupportedLocale }) {
       <div className="container">
         <div className="site-footer__top">
           <Link href={localizePathname("/", locale)} className="brand-lockup" aria-label={"MEMELAND · " + messages.navigation.home}>
-            <span aria-hidden="true" className="brand-mark">
-              <span className="brand-mark__core">M</span>
-              <span className="brand-mark__orbit" />
-            </span>
+            <BrandMark />
             <span className="brand-wordmark">MEMELAND</span>
           </Link>
           <nav className="site-footer__links" aria-label={messages.navigation.footer}>
