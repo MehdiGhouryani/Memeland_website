@@ -195,7 +195,7 @@ test("local SQLite uses one persistent file and deployment guards", async () => 
 test("public positioning reflects MEMELAND's DEX opportunity model without inventing calls", async () => {
   const home = await readFile(join(root, "src", "app", "page.tsx"), "utf8");
   const layout = await readFile(join(root, "src", "app", "layout.tsx"), "utf8");
-  const calls = await readFile(join(root, "src", "app", "calls", "page.tsx"), "utf8");
+  const calls = await readFile(join(root, "src", "app", "market", "page.tsx"), "utf8");
   const header = await readFile(join(root, "src", "components", "site-header.tsx"), "utf8");
 
   assert.match(home, /getMessages/);
@@ -206,14 +206,16 @@ test("public positioning reflects MEMELAND's DEX opportunity model without inven
   assert.match(messageCatalog, /فرصت را با پژوهش بشناسید/);
   assert.match(layout, /public DEX opportunity research and reviewed updates/);
   assert.doesNotMatch(layout, /Independent Digital Asset Research/);
-  assert.match(header, /localizePathname\("\/research", locale\)/);
+  assert.match(header, /localizePathname\("\/market", locale\)/);
   assert.doesNotMatch(header, /href: "\/updates"|href: "\/calls"|track-record|href: "\/about"/);
   const callsView = await readFile(join(root, "src", "modules", "calls", "call-directory-view.tsx"), "utf8");
   const mobileNav = await readFile(join(root, "src", "components", "mobile-bottom-nav.tsx"), "utf8");
   const updatesPage = await readFile(join(root, "src", "app", "updates", "page.tsx"), "utf8");
   const researchNav = await readFile(join(root, "src", "components", "research-section-nav.tsx"), "utf8");
-  assert.match(calls, /indexable: !hasFilters && query\.page === 1 && calls\.items\.length > 0/);
+  assert.match(calls, /indexable: validChannel && locale === "en"/);
   assert.match(calls, /CallDirectoryView/);
+  assert.match(calls, /channel === "ALPHA_PLUS" && member\?\.hasAlphaPlus/);
+  assert.match(calls, /marketHref\(query, 1, "PUBLIC", locale\)/);
   assert.ok(callsView.includes("messages.alphaPlus"));
   assert.match(messageCatalog, /alphaPlus: "Alpha Plus"/);
   assert.match(updatesPage, /getPublishedProjectUpdateSummaries/);
@@ -222,7 +224,7 @@ test("public positioning reflects MEMELAND's DEX opportunity model without inven
   assert.match(researchNav, /messages\.navigation\.opportunities/);
   assert.match(researchNav, /messages\.navigation\.updates/);
   assert.match(mobileNav, /key: "home"/);
-  assert.match(mobileNav, /key: "research"/);
+  assert.match(mobileNav, /key: "market"/);
   assert.match(mobileNav, /messages\.navigation\[destination\.key\]/);
   assert.doesNotMatch(mobileNav, /Updates|Opportunities|Calls|About/);
   assert.doesNotMatch(home, /Performance|Alpha Plus/);
