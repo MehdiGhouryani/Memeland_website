@@ -27,9 +27,17 @@ test("trusted proxy derives locale only from the canonical route and overrides i
   assert.match(proxy, /LOCALE_HEADER_NAME/);
   assert.match(proxy, /isAdminPath/);
   assert.match(proxy, /const locale = isAdminPath\s*\?\s*"en"\s*:\s*isEnglishPath\s*\?\s*"en"\s*:\s*DEFAULT_LOCALE/);
+  assert.match(proxy, /readTrustedLocale\(request\.headers\)/);
   assert.match(proxy, /requestHeaders\.set\(LOCALE_HEADER_NAME, locale\)/);
+  assert.match(proxy, /requestHeaders\.set\(LOCALE_SIGNATURE_HEADER_NAME, signLocale\(locale\)\)/);
   assert.doesNotMatch(proxy, /request\.headers\.get\(LOCALE_HEADER_NAME\)/);
-  assert.doesNotMatch(proxy, /isSupportedLocale\(forwardedLocale\)/);
+  const trusted = await source("src/lib/i18n/trusted-locale.ts");
+  assert.match(trusted, /createHmac/);
+  assert.match(trusted, /timingSafeEqual/);
+  assert.match(trusted, /AUTH_SECRET/);
+  assert.match(trusted, /isSupportedLocale\(locale\)/);
+  const request = await source("src/lib/i18n/request.ts");
+  assert.match(request, /readTrustedLocale\(await headers\(\)\)/);
 });
 
 test("language switcher and Calls list use locale-aware paths and labels", async () => {
