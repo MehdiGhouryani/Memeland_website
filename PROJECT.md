@@ -366,7 +366,8 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Add/update public UX and filter contract tests; CI passes at commit `8a6349cc8e823f908bf6c33b0053dc3313551ecd` (run `47544688156`).
 
 ### Remaining product implementation / verification
-- [ ] Confirm and approve the official logo/mascot, typography, token/network asset sources and verified public/community URLs. The current M mark remains an interim glyph.
+- [x] Adopt the custom scalable SVG emblem as the shared web brand mark across the public header/footer, Alpha Plus lock state, admin sign-in and browser favicon; retain the MEMELAND wordmark and existing dark/mint/gold palette.
+- [ ] Approve the extended identity system (mascot/illustration family, typography, token/network asset sources and verified public/community URLs); logo adoption does not imply approval of these separate assets.
 - [x] Add a separate invitation-only member identity with email OTP, OWNER-managed Alpha Plus grants/expiry/revocation, audit events and server-side private Call access checks. CI proves the complete OTP lifecycle against an isolated Resend mock; configure production mail secrets and complete a live inbox-to-session OTP test before release.
 - [ ] Approve the performance methodology and implement evidence-backed ingestion, exact calculations, independent review, correction/revocation and public reporting. Keep all performance claims disabled until the full pipeline passes.
 - [ ] Select and review DEX/token metadata and price providers; no live market feed or automated price updates are currently connected.
