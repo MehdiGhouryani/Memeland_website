@@ -25,7 +25,6 @@ export function MemberManager({ members }: { members: MemberRow[] }) {
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteName, setInviteName] = useState("");
   const [email, setEmail] = useState("");
-  const [displayName, setDisplayName] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,7 +73,6 @@ export function MemberManager({ members }: { members: MemberRow[] }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: email.trim().toLowerCase(),
-          displayName: displayName.trim(),
           expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
         }),
       });
@@ -84,9 +82,8 @@ export function MemberManager({ members }: { members: MemberRow[] }) {
         return;
       }
       setEmail("");
-      setDisplayName("");
       setExpiresAt("");
-      setNotice("The member account and Alpha Plus access have been saved.");
+      setNotice("Alpha Plus access has been granted to the invited member.");
       router.refresh();
     } catch {
       setError("Network error. Please try again.");
@@ -148,16 +145,11 @@ export function MemberManager({ members }: { members: MemberRow[] }) {
           <p className="eyebrow">ALPHA PLUS ENTITLEMENT</p>
           <h2 className="mt-2 text-xl font-semibold">Grant VIP access</h2>
           <p className="muted mt-2 text-sm leading-6">
-            Grant access to an existing member or create the account and grant VIP together. Leaving expiry empty grants ongoing access until revoked.
+            Only an invited member account can receive VIP. Create the member in the invitation form above first. Leaving expiry empty grants ongoing access until revoked.
           </p>
         </div>
-        <label className="block">
-          <span className="eyebrow">DISPLAY NAME</span>
-          <input required maxLength={80} value={displayName} onChange={(event) => setDisplayName(event.target.value)}
-            className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
-        </label>
-        <label className="block">
-          <span className="eyebrow">EMAIL</span>
+        <label className="block md:col-span-2">
+          <span className="eyebrow">INVITED MEMBER EMAIL</span>
           <input required type="email" maxLength={254} autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)}
             className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
         </label>
@@ -171,7 +163,7 @@ export function MemberManager({ members }: { members: MemberRow[] }) {
         <div className="md:col-span-2">
           <button type="submit" disabled={pending}
             className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713] disabled:opacity-60">
-            {pending ? "SAVING…" : "SAVE MEMBER & GRANT VIP"}
+            {pending ? "SAVING…" : "GRANT VIP TO INVITED MEMBER"}
           </button>
         </div>
       </form>
