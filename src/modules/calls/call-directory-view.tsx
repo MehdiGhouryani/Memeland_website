@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { BrandMark } from "@/components/brand-mark";
 import { formatDate } from "@/lib/i18n/format";
 import { localizePathname, type SupportedLocale } from "@/lib/i18n/locales";
 import type { CallsMessages } from "@/lib/i18n/messages";
@@ -121,9 +121,7 @@ export function CallDirectoryView({ calls, alphaPlusCalls, filtered = false, loc
             <PublicCalls calls={alphaPlusCalls} filtered={false} locale={locale} messages={messages} audience="alphaPlus" />
           ) : (
             <section className="call-locked-panel panel">
-              <span className="call-locked-panel__icon" aria-hidden="true">
-                <Image src="/brand/memeland-emblem.svg" width={52} height={52} alt="" />
-              </span>
+              <BrandMark className="call-locked-panel__icon" />
               <div className="call-locked-panel__copy">
                 <p className="eyebrow">{messages.alphaPlusEyebrow}</p>
                 <h2>{messages.memberOnly}</h2>
