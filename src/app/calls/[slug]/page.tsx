@@ -128,7 +128,7 @@ export default async function PublicCallDetailPage({ params }: PageProps) {
               </div>
               <div>
                 <p className="muted text-[10px]">{copy.invalidationPrice} · {call.quoteSymbol}</p>
-                <p className="mt-2 font-mono text-lg" dir="ltr">{call.invalidationPrice ?? copy.notSpecified}</p>
+                <p className="mt-2 text-lg font-numeric" dir="ltr">{call.invalidationPrice ?? copy.notSpecified}</p>
               </div>
             </div>
             <div className="mt-6 border-t border-[var(--line)] pt-5">
