@@ -74,6 +74,7 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   assert.ok(view.includes('aria-current={channel === "ALPHA_PLUS" ? "page" : undefined}'));
   assert.ok(page.includes("<CallAudienceTabs"));
   assert.ok(page.indexOf("<CallAudienceTabs") < page.indexOf('<div className="call-tools">'));
+  assert.match(css, /\.market-controls \{ display: grid; justify-items: start; gap: 12px; \}/);
   assert.ok(view.includes("messages.memberOnly"));
   assert.ok(view.includes('memberState === "vip"'));
   assert.ok(view.includes("/member/login"));
