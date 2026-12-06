@@ -52,13 +52,15 @@ test("admin content UI uses protected API routes and contains no direct database
 
 
 test("public and Alpha Plus Calls use separate server-side visibility gates", async () => {
-  const page = await readFile(join(root, "src/app/calls/page.tsx"), "utf8");
+  const page = await readFile(join(root, "src/app/market/page.tsx"), "utf8");
   const dal = await readFile(join(root, "src/modules/content/public-call-dal.ts"), "utf8");
   const view = await readFile(join(root, "src/modules/calls/call-directory-view.tsx"), "utf8");
   const detail = await readFile(join(root, "src/app/calls/[slug]/page.tsx"), "utf8");
 
   assert.ok(page.includes("getPublishedCallSummaries"));
   assert.ok(page.includes("getAlphaPlusCallSummaries"));
+  assert.ok(page.includes('channel === "ALPHA_PLUS" && member?.hasAlphaPlus'));
+  assert.ok(page.includes('robots: { index: false, follow: false }'));
   assert.ok(page.includes("getCurrentMember"));
   assert.ok(page.includes("memberState={memberState}"));
   assert.ok(page.includes("alphaPlusCalls={alphaPlusCalls?.items ?? []}"));
@@ -67,8 +69,9 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   assert.ok(dal.includes('loadPublishedCallSummaries(\n    "ALPHA_PLUS"'));
   assert.ok(dal.includes("await requireAlphaPlusMember()"));
   assert.ok(dal.includes('loadPublishedCallDetail(query.slug, "ALPHA_PLUS")'));
-  assert.ok(view.includes('role="group"'));
-  assert.ok(view.includes('aria-pressed={audience === "public"}'));
+  assert.ok(view.includes('className="call-audience-switch"'));
+  assert.ok(view.includes('aria-current={channel === "PUBLIC" ? "page" : undefined}'));
+  assert.ok(view.includes('aria-current={channel === "ALPHA_PLUS" ? "page" : undefined}'));
   assert.ok(view.includes("messages.memberOnly"));
   assert.ok(view.includes('memberState === "vip"'));
   assert.ok(view.includes("/member/login"));
@@ -97,8 +100,11 @@ test("Call filters are validated and applied by the public server-side DAL", asy
   assert.ok(page.includes('name="symbol"'));
   assert.ok(page.includes('name="horizon"'));
   assert.ok(page.includes('name="riskLevel"'));
-  assert.ok(page.includes('action={callsPath} method="get"'));
-  assert.ok(page.includes("calls.hasMore"));
+  assert.ok(page.includes('action={localizePathname("/market", locale)} method="get"'));
+  assert.ok(page.includes('name="channel"'));
+  assert.ok(page.includes("activeCalls.hasMore"));
+  assert.ok(page.includes('marketHref(query, 1, "PUBLIC", locale)'));
+  assert.ok(page.includes('marketHref(query, 1, "ALPHA_PLUS", locale)'));
 });
 
 
