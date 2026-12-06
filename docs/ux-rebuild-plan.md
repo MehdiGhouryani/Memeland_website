@@ -83,20 +83,20 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [x] Record implementation plan in the repository.
 
 ### Phase 1 — Simplify navigation and content hierarchy
-**Status: IMPLEMENTED — primary navigation reduced to Research; nested content navigation in place; manual viewport QA pending**
+**Status: IMPLEMENTED — Market is the primary destination with URL-backed Public / Alpha Plus channels; Research retains nested editorial navigation; Market viewport QA pending**
 
-- [x] Reduce desktop primary navigation to Research only.
-- [x] Reduce mobile navigation to Home and Research.
+- [x] Set desktop primary navigation to Market.
+- [x] Set mobile navigation to Home and Market.
 - [x] Add a shared Articles / Opportunities / Updates sub-navigation to the three Research routes.
 - [x] Move About and Contact to footer-only navigation.
-- [x] Remove Calls and Performance from primary navigation; retain their routes and contextual access.
+- [x] Move the Calls listing to `/market` while preserving `/calls/:slug` detail routes; keep Performance deferred and non-indexable.
 - [x] Remove unsupported membership promotion from the homepage.
 
 ### Phase 2 — Strong, uncluttered landing page
-**Status: IMPLEMENTED — manual browser/viewport QA remains**
+**Status: IMPLEMENTED — Market is the primary Home action; manual browser/viewport QA remains**
 
 - [x] Rebuild the homepage around one concise MEMELAND value proposition.
-- [x] Make Research the primary CTA and Updates a secondary entry into the Research sub-section.
+- [x] Make Market the primary CTA and Updates / Research secondary discovery paths.
 - [x] Show up to three real, recently published project updates; show a useful empty state when none exist.
 - [x] Add a small Research entry area that links to Articles and Opportunities.
 - [x] Remove the four-card equal-weight directory, the performance card and the generic membership panel.
@@ -127,11 +127,12 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [x] Keep all stable URLs and canonical metadata.
 
 ### Phase 5 — Deferred product decisions
-**Status: BLOCKED ON OWNER DECISIONS — channel-post scope, community destination, membership identity/benefits and payment policy remain unresolved**
+**Status: PARTIALLY BLOCKED — invitation-only member identity and OWNER-managed VIP entitlement are implemented; channel-post scope, official community destination, VIP benefits and payment policy still require owner decisions**
 
 - [ ] Decide whether Updates should remain Opportunity-linked or later accept general channel posts.
 - [ ] Confirm the official public channel/community destinations before linking externally.
-- [ ] Approve the actual Alpha Plus benefits, member identity authority and entitlement source.
+- [x] Fix the initial member identity authority as invitation-only Member accounts, with OWNER-managed VIP entitlements separate from login.
+- [ ] Approve the exact Alpha Plus benefits and public description before promoting them.
 - [ ] Approve the payment provider, checkout, refunds, expiry, cancellation and reconciliation rules before implementing subscription payment.
 - [ ] Approve performance methodology before making any performance claims or reactivating Performance navigation.
 
@@ -161,7 +162,8 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 | Date | Phase | Change | Evidence |
 |---|---|---|---|
 | 2026-12-05 | 0–4 | Existing Research/Opportunity/Calls architecture, CMS workflows, filters and public-only DAL boundaries reviewed | Main inspected at `184a38b8d88c260c8ad8a03a7dda631e1eae0e79` |
-| 2026-12-05 | Client brief | Research confirmed as the only primary content destination; Articles, Opportunities and Updates nested beneath it | Employer feedback supplied in conversation |
+| 2026-12-05 | Client brief | Research confirmed as the editorial library with Articles, Opportunities and Updates | Employer feedback supplied in conversation |
+| 2026-12-06 | Product direction | Market promoted to the primary destination; Public / Alpha Plus channel selection moved to shareable `/market?channel=...` URLs; legacy Call detail routes preserved | GitHub main implementation and CI browser smoke pending |
 | 2026-12-05 | Phase 4 | Narrowed article reading measure; clarified publication/author/source metadata; structured source references and integrated Research sub-navigation into article detail | Commit `710ec5f1780865e5c14ec7a1ac5bb360a9beff2e`; CI pending |
 | 2026-12-05 | Client evidence requirement | Added an Update-specific relation to the shared SourceReference library; source IDs are stored in immutable revisions, visible to reviewers and public readers, and required for new Update review/approval/publication. Existing Updates are not automatically assigned project-level sources | Migration `20261205160000_project_update_sources`; Commits `c5cc6c3`, `298a6c8`, `6940f9d`, `cf2f422`, `9fdb75a`; CI pending |
 | 2026-12-05 | Phases 1–3 | Reduced desktop/mobile navigation to Research (mobile also Home), nested Articles / Opportunities / Updates under Research, rebuilt Home around Research + latest updates, and added a published-only central Updates feed from existing CMS records | Commits `eb4c492`, `3d73a19`, `ed315e5`, `5f74ad3`, `d7c0efd`, `ad69cde`, `b48879f`, `2add134`, `3478d66` |
