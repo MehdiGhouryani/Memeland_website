@@ -22,7 +22,7 @@ Set these server-only environment variables:
 
 Production startup requires all three values to be configured in the deployment secret manager. Local development can start without Resend configured, but member email sign-in will not complete until both Resend variables are set correctly. Never commit these values or expose them through `NEXT_PUBLIC_*`.
 
-An OWNER can create a member record and grant Alpha Plus indefinitely or until a selected expiry. The same OWNER-only page can revoke an active grant. Grant and revoke events are recorded in the existing audit log. Alpha Plus records are loaded through separate server-side data access functions that require a valid member session and a current entitlement. Public Calls, related-Call queries and sitemap continue to return PUBLIC records only. No pricing, payment or automatic renewal is implemented.
+An OWNER can provision an invitation-only member account without VIP, or grant Alpha Plus to an invited account indefinitely or until a selected expiry. The member must use the provisioned email address to request a six-digit OTP; unknown, disabled and banned addresses do not receive a code. The OWNER-only page can grant, expire or revoke VIP access, and all invitation/grant/revoke actions are audited. Alpha Plus records are loaded only through server-side data access functions that require a valid member session and a current entitlement. Public Calls, related-Call queries and sitemap return PUBLIC records only; Alpha Plus content is excluded. No public self-registration, pricing, payment or automatic renewal is implemented.
 
 ## Local development
 
@@ -162,7 +162,7 @@ MEMELAND is a DEX opportunity-intelligence and trading-community platform. Resea
 - Every Call price is an exact decimal string denominated in an explicit quote asset symbol. Each Call also requires a written invalidation condition; an optional numeric invalidation/stop price does not replace that rule.
 - Issued setup terms are immutable. Revisions preserve draft changes and later live-trade commentary, fills, target/stop observations and amendments are append-only events.
 - Public Calls are returned only when the Call is PUBLISHED + PUBLIC, its parent TOKEN opportunity has an English published profile, and quote/invalidation context is complete. Alpha Plus records, drafts and legacy placeholder records are excluded from public pages and sitemap.
-- OWNER can classify a Call as ALPHA_PLUS, but this is not a website subscriber paywall: there are no member accounts or server-side subscriber entitlements yet. Do not send private content to a public page or expose it via search, related content or sitemap.
+- OWNER can classify a Call as ALPHA_PLUS. Access requires a separately provisioned Member account plus a current, unexpired and unrevoked ALPHA_PLUS entitlement. Public pages, public DALs, related-content queries and sitemap must never expose Alpha Plus content. Do not treat the visibility label alone as proof of member access.
 - Performance figures stay unpublished until the owner approves the methodology in `docs/performance-methodology-v0.1.md` and the evidence-backed calculation/review pipeline is implemented. Maximum price movement, paper-signal outcomes and actual execution returns must remain separate.
 - No live DEX price feed, Telegram sync, official Alpha Plus destination or payment processing is connected. Use only verified official brand, social and community URLs; never guess them.
 
