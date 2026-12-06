@@ -82,18 +82,17 @@ function PublicCalls({ calls, filtered, locale, messages, audience = "public" }:
   );
 }
 
-export function CallDirectoryView({ calls, alphaPlusCalls, filtered = false, locale, messages, memberState, marketPath, channel }: {
+export function CallDirectoryView({ calls, alphaPlusCalls, filtered = false, locale, messages, memberState, publicHref, alphaPlusHref, channel }: {
   calls: PublicCallSummary[];
   alphaPlusCalls: PublicCallSummary[];
   filtered?: boolean;
   locale: SupportedLocale;
   messages: CallsMessages;
   memberState: "guest" | "member" | "vip";
-  marketPath: string;
+  publicHref: string;
+  alphaPlusHref: string;
   channel: MarketChannel;
 }) {
-  const publicHref = marketPath + "?channel=PUBLIC";
-  const alphaPlusHref = marketPath + "?channel=ALPHA_PLUS";
 
   return (
     <section className="call-directory" aria-label={messages.audience}>
