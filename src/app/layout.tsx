@@ -16,6 +16,10 @@ export const metadata: Metadata = {
     template: "%s | MEMELAND",
   },
   description: siteDescription,
+  icons: {
+    icon: [{ url: "/brand/memeland-emblem.svg", type: "image/svg+xml" }],
+    shortcut: "/brand/memeland-emblem.svg",
+  },
   openGraph: {
     type: "website",
     siteName: "MEMELAND",
