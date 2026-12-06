@@ -73,7 +73,7 @@ export default async function UpdatesPage({ searchParams }: PageProps) {
       <ResearchSectionNav active="updates" locale={locale} />
       <div className="updates-page-tools">
         <p className="updates-page-tools__note">{copy.publishedOnly}</p>
-        <Link href={localizePathname("/calls", locale)} className="updates-page-tools__secondary">
+        <Link href={localizePathname("/market", locale) + "?channel=PUBLIC"} className="updates-page-tools__secondary">
           {copy.publicCalls} <span aria-hidden="true">↗</span>
         </Link>
       </div>
