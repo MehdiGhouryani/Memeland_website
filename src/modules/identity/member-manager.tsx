@@ -29,12 +29,14 @@ export function MemberManager({ members }: { members: MemberRow[] }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [inviteError, setInviteError] = useState<string | null>(null);
+  const [inviteNotice, setInviteNotice] = useState<string | null>(null);
 
   async function invite(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
-    setError(null);
-    setNotice(null);
+    setInviteError(null);
+    setInviteNotice(null);
 
     try {
       const response = await fetch("/api/admin/members/invite", {
@@ -47,15 +49,15 @@ export function MemberManager({ members }: { members: MemberRow[] }) {
       });
       const result = await response.json().catch(() => null);
       if (!response.ok) {
-        setError(result?.message ?? "The member invitation could not be created.");
+        setInviteError(result?.message ?? "The member invitation could not be created.");
         return;
       }
       setInviteEmail("");
       setInviteName("");
-      setNotice("Member account created without VIP access. The invited address can now request an email code.");
+      setInviteNotice("Member account created without VIP access. The invited address can now request an email code.");
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setInviteError("Network error. Please try again.");
     } finally {
       setPending(false);
     }
@@ -138,6 +140,8 @@ export function MemberManager({ members }: { members: MemberRow[] }) {
             {pending ? "SAVING…" : "CREATE INVITED MEMBER"}
           </button>
         </div>
+        {inviteError ? <p role="alert" className="text-sm text-red-300 md:col-span-2">{inviteError}</p> : null}
+        {inviteNotice ? <p role="status" className="text-sm text-[var(--accent)] md:col-span-2">{inviteNotice}</p> : null}
       </form>
 
       <form onSubmit={submit} className="panel grid gap-4 p-6 md:grid-cols-2 md:p-8">
