@@ -15,7 +15,7 @@ function BrandMark() {
 
 export function SiteHeader({ locale }: { locale: SupportedLocale }) {
   const messages = getMessages(locale);
-  const researchHref = localizePathname("/research", locale);
+  const marketHref = localizePathname("/market", locale);
 
   return (
     <>
@@ -27,8 +27,8 @@ export function SiteHeader({ locale }: { locale: SupportedLocale }) {
             <span className="brand-tagline">DEX MARKET INSIGHTS</span>
           </Link>
           <div className="site-nav__links">
-            <Link href={researchHref} className="site-nav__link">
-              {messages.navigation.research}
+            <Link href={marketHref} className="site-nav__link">
+              {messages.navigation.market}
             </Link>
             <Link href={localizePathname("/member/login", locale)} className="site-nav__link">
               {messages.navigation.memberLogin}
