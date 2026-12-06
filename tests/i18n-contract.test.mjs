@@ -51,7 +51,7 @@ test("language switcher and Calls list use locale-aware paths and labels", async
   assert.match(header, /messages\.navigation\.memberLogin/);
   assert.ok((await source("src/lib/i18n/messages.ts")).includes("ورود اعضا"));
   assert.match(page, /getMessages/);
-  assert.match(page, /channel: string/);
+  assert.match(page, /channel\?: string/);
   assert.match(view, /formatDate\(locale/);
   const messages = await source("src/lib/i18n/messages.ts");
   assert.match(messages, /market: "Market"/);
