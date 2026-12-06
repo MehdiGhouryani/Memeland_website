@@ -109,14 +109,15 @@ async function capturePublicScreenshots({ projectSlug, projectTranslationId, coo
     { name: "opportunities-fa", path: "/projects", locale: "fa" },
     { name: "opportunity-detail-fa", path: "/projects/" + projectSlug, locale: "fa" },
     { name: "updates-fa", path: "/updates", locale: "fa" },
-    { name: "calls-fa", path: "/calls", locale: "fa" },
+    { name: "market-fa", path: "/market?channel=PUBLIC", locale: "fa", expectedChannel: "PUBLIC" },
+    { name: "market-private-locked-fa", path: "/market?channel=ALPHA_PLUS", locale: "fa", expectedChannel: "ALPHA_PLUS", locked: true },
     { name: "member-login-fa", path: "/member/login", locale: "fa" },
     { name: "updates-search-fa", path: "/updates?q=" + encodeURIComponent("CI Project Workflow Coverage"), locale: "fa" },
     { name: "research-en", path: "/en/research", locale: "en" },
     { name: "opportunities-en", path: "/en/projects", locale: "en" },
     { name: "opportunity-detail-en", path: "/en/projects/" + projectSlug, locale: "en" },
     { name: "updates-en", path: "/en/updates", locale: "en" },
-    { name: "calls-en", path: "/en/calls", locale: "en" },
+    { name: "market-en", path: "/en/market?channel=PUBLIC", locale: "en", expectedChannel: "PUBLIC" },
     { name: "member-login-en", path: "/en/member/login", locale: "en" },
     { name: "admin-login", path: "/admin/login", locale: "en" },
   ];
@@ -137,8 +138,8 @@ async function capturePublicScreenshots({ projectSlug, projectTranslationId, coo
       for (const target of targets) {
         const mobileTargets = [
           "home-fa", "home-en", "research-fa", "opportunities-fa", "opportunity-detail-fa",
-          "updates-fa", "calls-fa", "member-login-fa", "research-en", "opportunities-en",
-          "updates-en", "calls-en",
+          "updates-fa", "market-fa", "market-private-locked-fa", "member-login-fa", "research-en", "opportunities-en",
+          "updates-en", "market-en",
         ];
         const tabletTargets = [...mobileTargets, "opportunity-detail-en", "member-login-en"];
         if (viewport.name === "mobile" && !mobileTargets.includes(target.name)) continue;
@@ -160,6 +161,13 @@ async function capturePublicScreenshots({ projectSlug, projectTranslationId, coo
         }));
         assert.equal(documentState.lang, target.locale, `wrong document language at ${target.path}`);
         assert.equal(documentState.direction, target.locale === "fa" ? "rtl" : "ltr", `wrong text direction at ${target.path}`);
+        if (target.expectedChannel) {
+          const activeChannelHref = await page.locator('.call-audience-switch a[aria-current="page"]').getAttribute("href");
+          assert.ok(activeChannelHref?.includes("channel=" + target.expectedChannel), `wrong Market channel at ${target.path}`);
+        }
+        if (target.locked) {
+          assert.equal(await page.locator(".call-locked-panel").count(), 1, "non-VIP Alpha Plus channel must show the locked state");
+        }
         assert.ok(
           documentState.documentWidth <= documentState.viewportWidth + 2,
           `horizontal overflow at ${target.path} / ${viewport.name}: ${documentState.documentWidth}px document in ${documentState.viewportWidth}px viewport`,
