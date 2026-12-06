@@ -3,15 +3,7 @@ import { getMessages } from "@/lib/i18n/messages";
 import { localizePathname, type SupportedLocale } from "@/lib/i18n/locales";
 import { LanguageSwitcher } from "./language-switcher";
 import { MobileBottomNav } from "./mobile-bottom-nav";
-
-function BrandMark() {
-  return (
-    <span aria-hidden="true" className="brand-mark">
-      <span className="brand-mark__core">M</span>
-      <span className="brand-mark__orbit" />
-    </span>
-  );
-}
+import { BrandMark } from "./brand-mark";
 
 export function SiteHeader({ locale }: { locale: SupportedLocale }) {
   const messages = getMessages(locale);
