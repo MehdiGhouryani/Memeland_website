@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
   DEFAULT_LOCALE,
-  isSupportedLocale,
   LOCALE_HEADER_NAME,
   stripLocalePrefix,
 } from "./lib/i18n/locales";
@@ -11,14 +10,11 @@ export function proxy(request: NextRequest) {
   const isEnglishPath = /^\/en(?:\/|$)/.test(pathname);
   const isPersianAlias = /^\/fa(?:\/|$)/.test(pathname);
   const isAdminPath = /^\/admin(?:\/|$)/.test(pathname);
-  const forwardedLocale = request.headers.get(LOCALE_HEADER_NAME);
   const locale = isAdminPath
     ? "en"
     : isEnglishPath
       ? "en"
-      : isSupportedLocale(forwardedLocale)
-        ? forwardedLocale
-        : DEFAULT_LOCALE;
+      : DEFAULT_LOCALE;
 
   if (isPersianAlias) {
     const canonicalUrl = request.nextUrl.clone();
