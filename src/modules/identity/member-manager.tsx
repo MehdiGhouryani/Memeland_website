@@ -22,12 +22,45 @@ const statusLabel: Record<MemberRow["alphaPlusStatus"], string> = {
 
 export function MemberManager({ members }: { members: MemberRow[] }) {
   const router = useRouter();
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteName, setInviteName] = useState("");
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  async function invite(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPending(true);
+    setError(null);
+    setNotice(null);
+
+    try {
+      const response = await fetch("/api/admin/members/invite", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: inviteEmail.trim().toLowerCase(),
+          displayName: inviteName.trim(),
+        }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) {
+        setError(result?.message ?? "The member invitation could not be created.");
+        return;
+      }
+      setInviteEmail("");
+      setInviteName("");
+      setNotice("Member account created without VIP access. The invited address can now request an email code.");
+      router.refresh();
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -84,12 +117,38 @@ export function MemberManager({ members }: { members: MemberRow[] }) {
 
   return (
     <div className="space-y-10">
+      <form onSubmit={invite} className="panel grid gap-4 p-6 md:grid-cols-2 md:p-8">
+        <div className="md:col-span-2">
+          <p className="eyebrow">INVITATION-ONLY MEMBER</p>
+          <h2 className="mt-2 text-xl font-semibold">Create a member account</h2>
+          <p className="muted mt-2 text-sm leading-6">
+            Only this pre-approved email address can request a sign-in code. Creating the account does not grant VIP access.
+          </p>
+        </div>
+        <label className="block">
+          <span className="eyebrow">DISPLAY NAME</span>
+          <input required maxLength={80} value={inviteName} onChange={(event) => setInviteName(event.target.value)}
+            className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
+        </label>
+        <label className="block">
+          <span className="eyebrow">EMAIL</span>
+          <input required type="email" maxLength={254} autoComplete="email" value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)}
+            className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
+        </label>
+        <div className="md:col-span-2">
+          <button type="submit" disabled={pending}
+            className="rounded-full border border-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent)] disabled:opacity-60">
+            {pending ? "SAVING…" : "CREATE INVITED MEMBER"}
+          </button>
+        </div>
+      </form>
+
       <form onSubmit={submit} className="panel grid gap-4 p-6 md:grid-cols-2 md:p-8">
         <div className="md:col-span-2">
-          <p className="eyebrow">CREATE MEMBER / GRANT VIP</p>
-          <h2 className="mt-2 text-xl font-semibold">Add an approved member</h2>
+          <p className="eyebrow">ALPHA PLUS ENTITLEMENT</p>
+          <h2 className="mt-2 text-xl font-semibold">Grant VIP access</h2>
           <p className="muted mt-2 text-sm leading-6">
-            Accounts are created by an OWNER. Leaving the expiry empty grants ongoing access until it is revoked.
+            Grant access to an existing member or create the account and grant VIP together. Leaving expiry empty grants ongoing access until revoked.
           </p>
         </div>
         <label className="block">
