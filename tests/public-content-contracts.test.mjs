@@ -69,9 +69,11 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   assert.ok(dal.includes('loadPublishedCallSummaries(\n    "ALPHA_PLUS"'));
   assert.ok(dal.includes("await requireAlphaPlusMember()"));
   assert.ok(dal.includes('loadPublishedCallDetail(query.slug, "ALPHA_PLUS")'));
-  assert.ok(view.includes('className="call-audience-switch"'));
+  assert.ok(view.includes("export function CallAudienceTabs"));
   assert.ok(view.includes('aria-current={channel === "PUBLIC" ? "page" : undefined}'));
   assert.ok(view.includes('aria-current={channel === "ALPHA_PLUS" ? "page" : undefined}'));
+  assert.ok(page.includes("<CallAudienceTabs"));
+  assert.ok(page.indexOf("<CallAudienceTabs") < page.indexOf('<div className="call-tools">'));
   assert.ok(view.includes("messages.memberOnly"));
   assert.ok(view.includes('memberState === "vip"'));
   assert.ok(view.includes("/member/login"));
