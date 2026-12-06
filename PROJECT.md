@@ -81,7 +81,7 @@ The complete phased public UX rebuild plan is maintained in [docs/ux-rebuild-pla
 
 - Build a reusable token/card language for tickers, chains, contract addresses, opportunity types, setup numbers, horizon, status and visibility.
 - Use emoji and meme symbols as deliberate accents, not as the only meaning-bearing icon. Use a consistent small vocabulary (for example 💎 discovery, 🐳 whale activity, 🧠 AI, ⚡ live, 🐸 meme culture) with text labels and accessible names.
-- Prefer custom SVG/CSS symbols and a future brand mascot/coin asset over random emoji mixtures. Do not invent or replace the official logo/mascot without a supplied or approved brand asset.
+- Use the approved custom SVG emblem as the MEMELAND logo mark, and prefer custom SVG/CSS symbols over random emoji mixtures. Do not invent a separate mascot/illustration family or token/network brand assets without approval.
 - Use motion sparingly: subtle ticker/card feedback, live-status indicators and small coin/motif movement. Respect reduced-motion preferences and never imply live data when data is static.
 - Token imagery, chain marks and market charts must come from verified/approved sources or be clearly marked as illustrative. Never fabricate logos or charts for real tokens.
 - Select fonts only after confirming license and Persian glyph coverage. The current Arial stack is a temporary baseline, not the finished brand typography.
@@ -229,7 +229,7 @@ Treat discoverability as a product and architecture concern from the first route
 - Public Call list/detail and Opportunity-related Call cards use a dedicated server-only DAL. It exposes only PUBLISHED + PUBLIC Calls whose parent is a published English TOKEN opportunity, whose quote/invalidation metadata is complete and whose records pass validation. Draft, ALPHA_PLUS, archived-parent and legacy placeholder records are excluded from public routes and sitemap.
 - Migration `20261205130000_opportunity_identity` adds structured Opportunity identity without rewriting existing editorial content. Migration `20261205140000_opportunity_calls` creates the Call, revision, event and source models. Migration `20261205150000_call_price_context` adds quote symbol and invalidation-rule requirements; older Call rows are retained with explicit review markers and remain hidden from public output until corrected.
 - Performance storage has exact-decimal TEXT foundations and shared decimal-string validators. The methodology proposal remains DRAFT; evidence-backed ingestion, execution/fill accounting, calculation, reviewer/correction/revocation workflows and public performance reporting are not implemented.
-- The official logo/mascot, typography, approved social destinations and Alpha Plus destination remain unverified. No production host or persistent SQLite deployment has been configured.
+- The custom SVG web logo mark is adopted and used consistently. The mascot/illustration family, typography, approved social destinations and Alpha Plus destination remain unverified. No production host or persistent SQLite deployment has been configured.
 - Full CI passed on commit `9ebba23bbafaf34443bcb72314471fa19cf09469` (GitHub Actions run `47545312869`): dependency install/audit, Prisma validation/generation, all migrations, schema drift, TypeScript, ESLint, 73 tests, production build and admin-auth smoke test. This is CI evidence, not manual browser QA or production deployment evidence.
 
 ### Product domain decisions — implemented boundaries and remaining approvals
@@ -440,7 +440,7 @@ Scope:
 2. Define Opportunity, Call/Signal, Live Update, Research Article and Performance as distinct product concepts.
 3. Establish public vs Alpha Plus visibility boundaries and prohibit public exposure of paid content.
 4. Define performance language and prevent maximum token price movement from being presented as member profit or actual execution return.
-5. Record verified unknowns: official logo/mascot, social links, Alpha Plus access flow, price/market providers and performance methodology approval.
+5. Record remaining approvals: mascot/illustration family, typography, verified social links, Alpha Plus access destination, price/market providers and performance methodology approval.
 
 Acceptance:
 - README and this control file describe the same real product.
@@ -456,7 +456,8 @@ Scope:
 1. [x] Create the first MEMELAND design-system pass from the existing dark/mint foundation, adding restrained meme-culture tokens and consistent market-data styling.
 2. [x] Build a shared site header, responsive navigation and footer; Opportunity/token identity components are now provided by the Opportunity profile UI.
 3. [x] Establish controlled emoji accents and text-supported labels; final iconography and keyboard/assistive-technology QA remain pending.
-4. [ ] Confirm official logo/mascot and typography; do not invent brand assets.
+4. [x] Adopt the custom scalable SVG emblem as the MEMELAND web logo mark across header, footer, Market lock state, admin sign-in and browser icon.
+5. [ ] Approve the extended mascot/illustration family, typography and verified social/community assets; do not infer them from logo adoption.
 5. [x] Rebuild the homepage around discovery, calls/setups, mid-term opportunities, performance integrity and Research & Insights.
 6. [x] Update public navigation, shared PageFrame and admin terminology while preserving existing admin workflows.
 
