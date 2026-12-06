@@ -86,6 +86,17 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
 
 
 
+test("Market uses a compact product header while preserving shared PageFrame defaults", async () => {
+  const market = await readFile(join(root, "src/app/market/page.tsx"), "utf8");
+  const frame = await readFile(join(root, "src/components/page-frame.tsx"), "utf8");
+  const css = await readFile(join(root, "src/app/globals.css"), "utf8");
+  assert.match(market, /description=\{copy\.description\} compact/);
+  assert.match(frame, /compact\?: boolean/);
+  assert.match(frame, /page-intro--compact/);
+  assert.match(css, /\.page-intro--compact \.display/);
+  assert.match(css, /@media \(max-width: 600px\)[\s\S]*\.page-intro--compact/);
+});
+
 test("Call filters are validated and applied by the public server-side DAL", async () => {
   const contracts = await readFile(join(root, "src/modules/content/call-contracts.ts"), "utf8");
   const dal = await readFile(join(root, "src/modules/content/public-call-dal.ts"), "utf8");
