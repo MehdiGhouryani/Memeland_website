@@ -205,7 +205,7 @@ test("Call service enforces private ownership, independent review, public token 
 test("public Call DAL and sitemap fail closed for drafts and Alpha Plus calls", async () => {
   const dal = await readFile(join(root, "src/modules/content/public-call-dal.ts"), "utf8");
   const sitemap = await readFile(join(root, "src/app/sitemap.ts"), "utf8");
-  const page = await readFile(join(root, "src/app/calls/page.tsx"), "utf8");
+  const page = await readFile(join(root, "src/app/market/page.tsx"), "utf8");
   const detail = await readFile(join(root, "src/app/calls/[slug]/page.tsx"), "utf8");
 
   assert.ok((dal.match(/status: "PUBLISHED"/g) ?? []).length >= 3);
@@ -214,8 +214,11 @@ test("public Call DAL and sitemap fail closed for drafts and Alpha Plus calls", 
   assert.ok(dal.includes("richTextDocumentSchema.safeParse(event.body)"));
   assert.ok(sitemap.includes("getPublishedCallSummaries"));
   assert.ok(sitemap.includes('localizedEntry("/calls/" + call.slug, "en"'));
+  assert.ok(sitemap.includes('"/market",'));
   assert.ok(sitemap.includes("SUPPORTED_LOCALES"));
-  assert.ok(page.includes("indexable: !hasFilters && query.page === 1 && calls.items.length > 0"));
+  assert.ok(page.includes("indexable: validChannel && locale === \"en\" && !hasCallFilters(query) && query.page === 1 && calls.items.length > 0"));
+  assert.ok(page.includes('channel === "ALPHA_PLUS"'));
+  assert.ok(page.includes('robots: { index: false, follow: false }'));
   assert.ok(detail.includes("getPublishedCallDetail"));
   assert.ok(detail.includes("notFound()"));
   assert.ok(detail.includes("copy.liveActivity"));
