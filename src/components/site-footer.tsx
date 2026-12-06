@@ -8,7 +8,7 @@ export function SiteFooter({ locale }: { locale: SupportedLocale }) {
     { href: "/research", label: messages.navigation.research },
     { href: "/projects", label: messages.navigation.opportunities },
     { href: "/updates", label: messages.navigation.updates },
-    { href: "/calls", label: messages.navigation.publicCalls },
+    { href: "/market", label: messages.navigation.market },
     { href: "/about", label: messages.navigation.about },
     { href: "/contact", label: messages.navigation.contact },
   ];
