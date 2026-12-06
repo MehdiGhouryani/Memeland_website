@@ -103,3 +103,21 @@ test("member admin UI separates invitation-only provisioning from VIP granting",
   assert.match(manager, /SAVE MEMBER & GRANT VIP/);
   assert.match(route, /provisionMemberAccount/);
 });
+
+test("VIP grants are only possible after a separate invitation-only member provisioning step", async () => {
+  const service = await read("src/modules/identity/member-service.ts");
+  const manager = await read("src/modules/identity/member-manager.tsx");
+  const grant = service.slice(
+    service.indexOf("export async function grantAlphaPlusAccess"),
+    service.indexOf("export async function revokeAlphaPlusAccess"),
+  );
+  assert.match(grant, /tx\.memberUser\.findUnique/);
+  assert.match(grant, /if \(!member\)/);
+  assert.match(grant, /MEMBER_NOT_FOUND/);
+  assert.match(grant, /Invite this email address before granting Alpha Plus access/);
+  assert.doesNotMatch(grant, /memberUser\.upsert|memberUser\.create/);
+  assert.match(manager, /Only an invited member account can receive VIP/);
+  assert.match(manager, /INVITED MEMBER EMAIL/);
+  assert.match(manager, /GRANT VIP TO INVITED MEMBER/);
+  assert.doesNotMatch(manager, /SAVE MEMBER & GRANT VIP|create the account and grant VIP together/);
+});
