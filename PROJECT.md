@@ -596,3 +596,13 @@ The MEMELAND MVP is accepted only when the brand identity is clear, visitors can
 8. Never claim deployment, integration, or production readiness without evidence.
 
 **Next task:** complete page-by-page Market UX review against the client's reference principles, then add direct DAL/integration tests proving non-VIP members cannot read Alpha Plus DTOs and that private results are never shared through cache. The current CI run `47652324495` passed the full audit, Prisma validation/generation, SQLite migration and drift checks, TypeScript, ESLint, all tests, production build and Chromium smoke (including Market Public/locked states and the strict invite → VIP → OTP → revoke flow). Before Production, configure branch protection for `main` without disrupting the agreed delivery workflow, select a single-instance Node.js host with persistent storage, configure HTTPS and a verified email sender, set `MEMBER_AUTH_SECRET`, `RESEND_API_KEY` and `MEMBER_EMAIL_FROM` in the host secret manager, and complete a live inbox-to-session OTP test. Also complete screen-reader, reduced-motion and page-by-page responsive QA; verify scheduled off-instance encrypted backups, restore and rollback. Keep live market prices and Performance reporting blocked until providers and methodology are approved; payments and bot synchronization remain deferred.
+
+## Brand strategy and implementation roadmap (2026-12-07)
+
+The owner-supplied brand/product brief has been consolidated into:
+- [`docs/brand-product-strategy.md`](./docs/brand-product-strategy.md) — brand identity, product promise, target pages, content contracts, Calls, Track Record, Hall of Fame, Community/Rewards, admin scope and explicit non-goals.
+- [`docs/implementation-roadmap.md`](./docs/implementation-roadmap.md) — phased implementation sequence, priorities, dependencies, acceptance gates and first implementation task.
+
+These documents supplement rather than replace this control file and the existing [`docs/ux-rebuild-plan.md`](./docs/ux-rebuild-plan.md). Keep the current Market-first navigation, Persian-default/English-`/en` locale contract, existing Opportunity/Call domains, immutable issued Call history, invitation-only Alpha Plus access and server-side publication boundaries unless the owner explicitly approves a change.
+
+The proposed 25% contributor reward pool, subscription billing, public self-registration, live market-data integration and public performance calculations are not implemented or approved for implementation. Performance methodology remains a draft. Do not expose unsupported statistics, Hall of Fame multipliers or reward promises. Implement in small phases on `main`, preserving data and routes; update these documents with evidence after each completed phase.
