@@ -179,7 +179,8 @@ async function capturePublicScreenshots({ projectSlug, callSlug, projectTranslat
           assert.equal(await detail.locator(".call-detail__timeline").count(), 1, "the appended event must appear in the Call timeline");
           assert.equal(await detail.locator(".call-detail__sources li").count(), 1, "the attached source must appear in Call evidence");
           const detailText = await detail.innerText();
-          assert.ok(detailText.includes("CI Browser QA · Published Call Detail"), "the issued Call title must be visible");
+          const pageTitle = await page.locator("h1").first().innerText();
+          assert.ok(pageTitle.includes("CI Browser QA · Published Call Detail"), "the issued Call page title must be visible");
           assert.ok(detailText.includes("CI browser smoke commentary"), "the appended event body must be visible");
           assert.ok(detailText.includes("0.0012"), "the issued entry range must be visible without numeric coercion");
           assert.ok(detailText.includes("0.0015"), "the issued targets must be visible without numeric coercion");
