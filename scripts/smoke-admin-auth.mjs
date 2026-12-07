@@ -171,7 +171,7 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
         if (target.name === "about-fa" || target.name === "about-en") {
           assert.equal(await frogCoinImage.count(), 1, "frog coin must render only in the dedicated About meme-culture section");
           const frogCoinState = await frogCoinImage.evaluate((image) => ({
-            loaded: image instanceof HTMLImageElement && image.complete && image.naturalWidth === 512 && image.naturalHeight === 512,
+            loaded: image instanceof HTMLImageElement && image.complete && image.naturalWidth === 288 && image.naturalHeight === 288,
             alt: image.getAttribute("alt"),
           }));
           assert.equal(frogCoinState.loaded, true, "transparent frog coin must load at its source dimensions");

@@ -2210,7 +2210,7 @@ html[dir="rtl"] .page-intro--compact .display {
 }
 .about-meme-culture__art {
   justify-self: center;
-  width: min(100%, 340px);
+  width: min(100%, 288px);
   display: grid;
   justify-items: center;
   gap: 12px;
@@ -2226,6 +2226,6 @@ html[dir="rtl"] .page-intro--compact .display {
 .about-meme-culture__caption { color: var(--muted); font-size: 9px; letter-spacing: .16em; line-height: 1.5; text-align: center; }
 @media (max-width: 720px) {
   .about-meme-culture { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 23px; }
-  .about-meme-culture__art { width: min(62vw, 260px); }
+  .about-meme-culture__art { width: min(62vw, 240px); }
   .about-meme-culture__description { font-size: 13px; }
 }

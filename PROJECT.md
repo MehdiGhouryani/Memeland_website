@@ -628,7 +628,7 @@ A follow-up Opportunity integrity pass canonicalizes EVM (`eip155:*`) contract a
 
 ## 2026-12-08 — Complementary MEMELAND brand asset family
 
-The existing geometric M ribbon and Home Hero artwork remain unchanged. Added two original transparent WebP supporting assets: a 512×512 engraved frog coin (about 16 KB) for the About page's meme-culture editorial section only, and a 128×128 radar motif (about 3.2 KB) for the Market filter control only. The frog illustration is not a token identity, endorsement or trading signal. It is not present in the global header, footer, shared BrandMark or generic empty states.
+The existing geometric M ribbon and Home Hero artwork remain unchanged. Added two original transparent WebP supporting assets: a 288×288 engraved frog coin (about 7.2 KB) for the About page's meme-culture editorial section only, and a 128×128 radar motif (about 3.2 KB) for the Market filter control only. The frog illustration is not a token identity, endorsement or trading signal. It is not present in the global header, footer, shared BrandMark or generic empty states.
 
 The About page now uses the existing Persian-default / English `/en` locale contract for its supporting copy. Browser smoke coverage checks both locales at 360, 390, 768, 1024 and 1440 CSS pixels, verifies both images load with their expected intrinsic dimensions, and asserts the assets stay on their approved routes. A separate asset contract test checks WebP signatures, dimensions, alpha transparency, file-size budgets and source-code placement.
 

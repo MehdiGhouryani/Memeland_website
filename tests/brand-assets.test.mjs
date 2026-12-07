@@ -43,12 +43,12 @@ async function sourceFiles(directory) {
   return result;
 }
 
-test("frog coin is a compact transparent 512px WebP", async () => {
+test("frog coin is a compact transparent 288px WebP", async () => {
   const asset = await inspectWebp(join(brandDirectory, "memeland-frog-coin.webp"));
-  assert.equal(asset.width, 512);
-  assert.equal(asset.height, 512);
+  assert.equal(asset.width, 288);
+  assert.equal(asset.height, 288);
   assert.equal(asset.hasAlpha, true, "frog coin must preserve its transparent background");
-  assert.ok(asset.bytes < 24 * 1024, `frog coin exceeds the 24 KB budget: ${asset.bytes}`);
+  assert.ok(asset.bytes < 8 * 1024, `frog coin exceeds the 8 KB budget: ${asset.bytes}`);
 });
 
 test("Market radar is a compact transparent 128px WebP", async () => {

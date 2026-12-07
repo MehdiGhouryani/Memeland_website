@@ -513,6 +513,7 @@ const messageCatalog = {
   navigation: Record<string, string>;
   footer: Record<string, string>;
   notFound: Record<string, string>;
+  about: Record<string, string>;
   runtime: Record<string, string>;
   home: Record<string, string>;
   member: Record<string, string>;

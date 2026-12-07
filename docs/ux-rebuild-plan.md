@@ -253,7 +253,7 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 
 - [x] Preserve the geometric M ribbon as the only primary site-wide brand mark.
 - [x] Preserve the existing DEX discovery artwork as the Home Hero visual.
-- [x] Add an original, transparent 512×512 frog coin for the existing About page's meme-culture editorial section only.
+- [x] Add an original, transparent 288×288 frog coin for the existing About page's meme-culture editorial section only.
 - [x] Add a transparent 128×128 radar mark as a compact decorative accent in the Market filter control only.
 - [x] Keep text, labels and descriptions in the bilingual HTML/message catalog; no image-baked copy.
 - [x] Add regression coverage for transparent WebP format, dimensions, size budgets and approved code locations.

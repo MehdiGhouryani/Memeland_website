@@ -317,7 +317,7 @@ Do not start Community rewards, public performance reporting, billing or market-
 ### 2026-12-08 — Complementary visual identity implementation
 
 - [x] Re-inspected the current `main` HEAD, approved M emblem, Home Hero artwork, existing route structure and prior CI result before making changes.
-- [x] Created an original transparent 512×512 engraved frog-coin WebP and a 128×128 transparent radar WebP; both are optimized for their placement.
+- [x] Created an original transparent 288×288 engraved frog-coin WebP and a 128×128 transparent radar WebP; both are optimized for their placement.
 - [x] Scoped the frog coin to the existing About page meme-culture section, and the radar mark to the Market filter summary.
 - [x] Preserved the shared geometric M identity, Home Hero artwork, Persian-default and English `/en` routes, data and permission contracts.
 - [x] Added asset-signature/dimension/transparency/size tests and extended real Chromium smoke checks to both locales and 360/390/768/1024/1440 CSS-pixel viewports.

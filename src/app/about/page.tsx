@@ -26,7 +26,7 @@ export default async function AboutPage() {
         </div>
         <figure className="about-meme-culture__art">
           <Image src="/brand/memeland-frog-coin.webp" alt={copy.imageAlt}
-            width={512} height={512} sizes="(max-width: 720px) 62vw, 340px" />
+            width={288} height={288} sizes="(max-width: 720px) 62vw, 288px" />
           <figcaption className="about-meme-culture__caption">{copy.caption}</figcaption>
         </figure>
       </section>
