@@ -645,3 +645,8 @@ No data model, migration, access rule, URL or Opportunity workflow was changed i
 The first read-only dependency/reference pass checked the Better Auth configuration and CLI adapter, signed locale flow, public/admin route boundaries, decimal and Opportunity/Call contracts, loading/error boundaries, SQLite backup/restore scripts, CI mail mock and SQLite trigger extras. These all have live runtime, test, CLI or documented integrity uses; none was removed.
 
 The global stylesheet contains many repeated selectors because its current rules layer shared tokens over earlier component styling and responsive breakpoints. Those differing declarations were retained. Two exact duplicate declarations inside the same media queries were removed only after verifying identical selector, context and value: one redundant `.site-mobile-menu { display: block; }` and one redundant mobile `.home-update-row { padding-block: 14px; }`. Regression assertions now enforce a single declaration for each. No file was deleted, no package was removed, and no DOM/style behavior was intentionally changed.
+
+
+### Priority 2 — stylesheet deduplication follow-up
+
+A declaration-level CSS pass identified 19 repeated same-value properties after the first two exact duplicate rules were removed. The repeated properties were checked for matching selector + media context and for any intervening conflicting declaration. The second occurrence was removed only where the earlier declaration still supplies the same value and no later conflicting value is bypassed. Responsive values with different breakpoints and selectors remain untouched. Tests now guard the two exact duplicate rules and two representative late-layer duplicates. No component, DOM structure, route or data contract changed.

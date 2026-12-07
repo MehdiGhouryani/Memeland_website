@@ -1203,7 +1203,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric) {
 
 /* Client-approved information architecture: two primary destinations, one Research sub-navigation. */
 .site-nav__links { gap: clamp(24px, 4vw, 46px); }
-.site-nav__link { font-size: 12px; }
+
 .site-nav__link:hover { color: var(--accent); }
 
 .research-section-nav {
@@ -1304,7 +1304,6 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric) {
 .home-research-card__action { margin-top: 17px; color: var(--accent); font-size: 11px; font-weight: 700; }
 
 @media (max-width: 850px) {
-  .site-mobile-bottom { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-hero--client { min-height: auto; padding-block: 58px 42px; }
   .home-research-entry { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-bottom: 58px; }
   .research-card-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1899,7 +1898,6 @@ html {
 
 .container {
   width: min(var(--content-max), calc(100% - var(--page-gutter) - var(--page-gutter)));
-  margin-inline: auto;
 }
 
 .site-nav {
@@ -1908,8 +1906,8 @@ html {
 }
 
 .brand-lockup { gap: 10px; }
-.brand-mark { width: 36px; height: 36px; }
-.brand-wordmark { font-size: 13px; }
+
+
 .site-nav__links { gap: clamp(16px, 2.4vw, 30px); }
 .site-nav__link {
   min-height: 44px;
@@ -1957,7 +1955,7 @@ html {
 }
 .home-hero__signature { width: min(100%, 320px); }
 .home-hero__signature-core { width: 84px; height: 84px; }
-.home-hero__actions { gap: 12px; margin-top: 28px; }
+.home-hero__actions { margin-top: 28px; }
 .button-primary, .button-secondary {
   min-height: 48px;
   padding-inline: 20px;
@@ -1974,7 +1972,6 @@ html {
 }
 .home-research-entry__intro > p:last-child {
   font-size: var(--type-secondary);
-  line-height: 1.9;
 }
 .home-research-grid { gap: 14px; }
 .home-research-card {
@@ -1985,12 +1982,11 @@ html {
 .home-research-card__eyebrow,
 .home-research-card__action { font-size: 11px; }
 .home-research-card__title { margin-top: 16px; font-size: 18px; line-height: 1.45; }
-.home-research-card__description { font-size: 13px; line-height: 1.8; }
+.home-research-card__description { font-size: 13px; }
 
 .research-section-nav {
   gap: 4px;
   margin-bottom: 24px;
-  padding: 4px;
 }
 .research-section-nav__link {
   min-height: 44px;
@@ -2014,8 +2010,6 @@ html {
   body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   .site-nav { min-height: var(--header-height); }
   .home-hero--focused {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
     padding-block: 52px 38px;
   }
   .home-hero--client { padding-block: 52px 38px; }
@@ -2038,7 +2032,7 @@ html {
   .site-nav { gap: 12px; }
   .brand-lockup { gap: 8px; }
   .brand-mark { width: 34px; height: 34px; }
-  .brand-wordmark { font-size: 12px; letter-spacing: .18em; }
+  .brand-wordmark { letter-spacing: .18em; }
   .page-intro { padding-block: 42px 58px; }
   .page-intro--compact { padding-block: 32px 48px; }
   .page-intro--compact .display {
@@ -2067,21 +2061,21 @@ html {
   .home-hero__signature { width: min(52vw, 188px); }
   .home-hero__signature-core { width: 60px; height: 60px; }
   .home-latest-updates { padding-block: 8px 42px; }
-  .home-latest-updates__heading { align-items: center; gap: 12px; }
+  .home-latest-updates__heading { gap: 12px; }
   .home-latest-updates__all { flex: none; font-size: 12px; }
   .home-update-row { padding-block: 14px; }
   .home-update-row__meta { font-size: 11px; }
   .home-update-row h3 { font-size: 14px; }
   .home-research-entry { gap: 16px; padding-bottom: 52px; }
-  .home-research-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .home-research-grid { gap: 10px; }
   .home-research-card { min-height: 0; padding: 18px; }
   .home-research-card__title { margin-top: 12px; font-size: 17px; }
   .home-research-card__description { font-size: 13px; }
-  .research-section-nav { display: flex; width: 100%; }
-  .research-section-nav__link { min-width: 0; flex: 1; padding-inline: 8px; font-size: 11px; }
-  .research-article__body { font-size: 14px; line-height: 1.95; }
+  .research-section-nav { display: flex; }
+  .research-section-nav__link { min-width: 0; padding-inline: 8px; font-size: 11px; }
+  .research-article__body { line-height: 1.95; }
   .site-footer__top, .site-footer__bottom { align-items: flex-start; }
-  .site-footer__links { gap: 14px 18px; font-size: 12px; }
+  .site-footer__links { font-size: 12px; }
 }
 
 html[dir="rtl"] .home-hero--focused .home-hero__title,

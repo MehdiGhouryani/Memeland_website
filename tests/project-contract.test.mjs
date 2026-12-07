@@ -299,6 +299,9 @@ test("shared public design system defines consistent sizing, reading width and r
   assert.ok(css.includes("page-intro--market"));
   assert.equal(css.split(".site-mobile-menu { display: block; }").length - 1, 1);
   assert.equal(css.split(".home-update-row { padding-block: 14px; }").length - 1, 1);
+  assert.equal(css.split(".site-mobile-bottom {").length - 1, 2, "one base hide rule and one mobile layout rule are expected");
+  assert.doesNotMatch(css, /\.brand-mark \{ width: 36px; height: 36px; \}/);
+  assert.doesNotMatch(css, /\.site-nav__link \{ font-size: 12px; \}/);
 });
 
 
