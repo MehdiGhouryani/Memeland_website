@@ -246,3 +246,17 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [ ] Inspect desktop, tablet and mobile Home Hero screenshots in Persian and English, including image load and cropping.
 - [ ] Inspect admin Opportunity pagination with more than 20 fixture records and keyboard navigation.
 
+
+
+### Phase 13 — Complementary visual identity family
+**Status: IMPLEMENTED ON MAIN — awaiting CI and real-browser screenshot review / owner acceptance**
+
+- [x] Preserve the geometric M ribbon as the only primary site-wide brand mark.
+- [x] Preserve the existing DEX discovery artwork as the Home Hero visual.
+- [x] Add an original, transparent 512×512 frog coin for the existing About page's meme-culture editorial section only.
+- [x] Add a transparent 128×128 radar mark as a compact decorative accent in the Market filter control only.
+- [x] Keep text, labels and descriptions in the bilingual HTML/message catalog; no image-baked copy.
+- [x] Add regression coverage for transparent WebP format, dimensions, size budgets and approved code locations.
+- [x] Extend Chromium route/screenshot checks for About and Market in Persian and English at 360px, 390px, 768px, 1024px and 1440px.
+- [ ] Review the CI screenshot artifact for composition, cropping, legibility, RTL/LTR balance and mobile spacing.
+- [ ] Complete the owner acceptance gate before starting the repository-wide cleanup phase.

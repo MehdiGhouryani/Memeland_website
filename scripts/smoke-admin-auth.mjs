@@ -105,6 +105,8 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
   const targets = [
     { name: "home-fa", path: "/", locale: "fa" },
     { name: "home-en", path: "/en", locale: "en" },
+    { name: "about-fa", path: "/about", locale: "fa" },
+    { name: "about-en", path: "/en/about", locale: "en" },
     { name: "research-fa", path: "/research", locale: "fa" },
     { name: "opportunities-fa", path: "/projects", locale: "fa" },
     { name: "opportunity-detail-fa", path: "/projects/" + projectSlug, locale: "fa" },
@@ -141,7 +143,7 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
 
       for (const target of targets) {
         const mobileTargets = [
-          "home-fa", "home-en", "research-fa", "opportunities-fa", "opportunity-detail-fa",
+          "home-fa", "home-en", "about-fa", "about-en", "research-fa", "opportunities-fa", "opportunity-detail-fa",
           "updates-fa", "market-fa", "market-private-locked-fa", "member-login-fa", "research-en", "opportunities-en",
           "updates-en", "market-en", "calls-detail-fa", "calls-detail-en",
         ];
@@ -165,6 +167,30 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
         }));
         assert.equal(documentState.lang, target.locale, `wrong document language at ${target.path}`);
         assert.equal(documentState.direction, target.locale === "fa" ? "rtl" : "ltr", `wrong text direction at ${target.path}`);
+        const frogCoinImage = page.locator(".about-meme-culture__art img");
+        if (target.name === "about-fa" || target.name === "about-en") {
+          assert.equal(await frogCoinImage.count(), 1, "frog coin must render only in the dedicated About meme-culture section");
+          const frogCoinState = await frogCoinImage.evaluate((image) => ({
+            loaded: image instanceof HTMLImageElement && image.complete && image.naturalWidth === 512 && image.naturalHeight === 512,
+            alt: image.getAttribute("alt"),
+          }));
+          assert.equal(frogCoinState.loaded, true, "transparent frog coin must load at its source dimensions");
+          assert.ok(frogCoinState.alt?.length, "frog coin must have localized alternative text");
+        } else {
+          assert.equal(await frogCoinImage.count(), 0, "frog coin must not appear on unrelated routes");
+        }
+        const marketRadarImage = page.locator(".call-filter__summary-icon img");
+        if (target.expectedChannel) {
+          assert.equal(await marketRadarImage.count(), 1, "radar motif must appear in Market's filter control");
+          const radarState = await marketRadarImage.evaluate((image) => ({
+            loaded: image instanceof HTMLImageElement && image.complete && image.naturalWidth === 128 && image.naturalHeight === 128,
+            alt: image.getAttribute("alt"),
+          }));
+          assert.equal(radarState.loaded, true, "transparent radar motif must load");
+          assert.equal(radarState.alt, "", "radar motif is decorative and must be hidden from assistive technology");
+        } else {
+          assert.equal(await marketRadarImage.count(), 0, "radar motif must remain scoped to Market");
+        }
         if (target.expectedChannel) {
           const activeChannelHref = await page.locator('.call-audience-switch a[aria-current="page"]').getAttribute("href");
           assert.ok(activeChannelHref?.includes("channel=" + target.expectedChannel), `wrong Market channel at ${target.path}`);

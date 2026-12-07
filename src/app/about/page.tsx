@@ -1,5 +1,8 @@
+import Image from "next/image";
 import { PageFrame } from "@/components/page-frame";
 import { createPageMetadata } from "@/lib/metadata";
+import { getMessages } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
 
 export const metadata = createPageMetadata({
   title: "About",
@@ -7,21 +10,26 @@ export const metadata = createPageMetadata({
   path: "/about",
 });
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const locale = await getRequestLocale();
+  const copy = getMessages(locale).about;
+
   return (
-    <PageFrame
-      eyebrow="ABOUT MEMELAND"
-      title="Meme culture. Market curiosity."
-      description="MEMELAND is a DEX market research brand exploring opportunities, calls and ideas across the wider ecosystem."
-    >
-      <div className="panel max-w-3xl p-8 md:p-10">
-        <p className="text-base leading-8">
-          The aim is simple: present market topics clearly, add useful context and keep uncertainty in view.
-        </p>
-        <p className="muted mt-5 text-sm leading-7">
-          This website is an introduction to MEMELAND and the areas the brand focuses on.
-        </p>
-      </div>
+    <PageFrame locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description}>
+      <section className="about-meme-culture" lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}
+        aria-labelledby="about-meme-culture-title">
+        <div className="about-meme-culture__copy">
+          <p className="eyebrow">{copy.memeEyebrow}</p>
+          <h2 className="about-meme-culture__title" id="about-meme-culture-title">{copy.memeTitle}</h2>
+          <p className="about-meme-culture__description">{copy.memeDescription}</p>
+          <p className="about-meme-culture__note">{copy.memeNote}</p>
+        </div>
+        <figure className="about-meme-culture__art">
+          <Image src="/brand/memeland-frog-coin.webp" alt={copy.imageAlt}
+            width={512} height={512} sizes="(max-width: 720px) 62vw, 340px" />
+          <figcaption className="about-meme-culture__caption">{copy.caption}</figcaption>
+        </figure>
+      </section>
     </PageFrame>
   );
 }

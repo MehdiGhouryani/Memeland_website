@@ -312,3 +312,14 @@ Do not start Community rewards, public performance reporting, billing or market-
 - Updated `docs/ux-rebuild-plan.md` with the exact implementation and remaining visual QA.
 - **Not yet verified:** production build, full CI, real browser screenshot review and manual viewport/accessibility QA. Do not mark the phase complete until these checks pass.
 
+
+
+### 2026-12-08 — Complementary visual identity implementation
+
+- [x] Re-inspected the current `main` HEAD, approved M emblem, Home Hero artwork, existing route structure and prior CI result before making changes.
+- [x] Created an original transparent 512×512 engraved frog-coin WebP and a 128×128 transparent radar WebP; both are optimized for their placement.
+- [x] Scoped the frog coin to the existing About page meme-culture section, and the radar mark to the Market filter summary.
+- [x] Preserved the shared geometric M identity, Home Hero artwork, Persian-default and English `/en` routes, data and permission contracts.
+- [x] Added asset-signature/dimension/transparency/size tests and extended real Chromium smoke checks to both locales and 360/390/768/1024/1440 CSS-pixel viewports.
+- [ ] Review the new CI result and uploaded screenshot artifact; complete owner approval of this visual identity phase.
+- [ ] Only after this phase is accepted, start the broad repository code/file audit and then the Opportunity author/reviewer UX pass.

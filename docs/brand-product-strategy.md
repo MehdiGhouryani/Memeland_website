@@ -239,7 +239,7 @@ All state-changing operations must be authorised server-side, validated at bound
 
 ## 13. Visual and interaction direction
 
-Preserve MEMELAND's near-black surfaces, mint accent, deep-teal/gold geometric M ribbon emblem and approved DEX discovery artwork (WebP), Estedad Persian font and Inter Latin/market font. Keep the visual balance premium research/market intelligence with a restrained meme-culture personality; avoid cartoon mascots and emoji-based marks.
+Preserve MEMELAND's near-black surfaces, mint accent, deep-teal/gold geometric M ribbon emblem and approved DEX discovery artwork (WebP), Estedad Persian font and Inter Latin/market font. The M ribbon remains the one primary brand mark. A purpose-limited frog-coin illustration may appear only in the About page's meme-culture editorial section; it must never become a site-wide mascot, token identity or endorsement. A minimal radar motif may support the Market filter control. Keep the visual balance premium research/market intelligence with a restrained meme-culture personality; avoid cartoon mascots and emoji-based marks.
 
 Priorities:
 - Clear information hierarchy and readable financial data
@@ -265,3 +265,13 @@ Unless separately approved, MEMELAND website does not:
 - Sell subscriptions or issue automatic renewals
 - Pay rewards or make financial transfers
 - Fabricate contributors, teams, token facts or community numbers
+
+
+### Approved complementary asset family — 2026-12-08
+
+- **Primary identity:** `public/brand/memeland-emblem.webp`, the existing owner-approved geometric M ribbon. Retain it in shared BrandMark, header/footer and generic brand states.
+- **Home signature:** `public/brand/memeland-hero.webp`, the existing decorative DEX discovery artwork. Keep page copy and calls to action in HTML.
+- **Meme-culture accent:** `public/brand/memeland-frog-coin.webp`, original 512×512 transparent WebP. Use only in the existing About page's meme-culture editorial panel. The art is illustrative and does not depict a real token or imply endorsement or market coverage.
+- **Analytical accent:** `public/brand/memeland-market-radar.webp`, 128×128 transparent WebP. Use as a small decorative image in the Market filter summary control; do not promote it to a second logo.
+
+All four assets share the existing dark, mint, deep-teal and restrained warm-metal visual language. Supporting accents are optional context cues, not substitutes for the M identity. No logo text, product copy, data or CTA is embedded in the images.

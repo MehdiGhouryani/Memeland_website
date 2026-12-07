@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { PageFrame } from "@/components/page-frame";
 import { createPageMetadata } from "@/lib/metadata";
 import { getMessages } from "@/lib/i18n/messages";
@@ -110,7 +111,9 @@ export default async function MarketPage({ searchParams }: PageProps) {
       <div className="call-tools">
         <details className="call-filter" open={hasFilters}>
           <summary>
-            <span className="call-filter__summary-icon" aria-hidden="true">⌁</span>
+            <span className="call-filter__summary-icon" aria-hidden="true">
+              <Image src="/brand/memeland-market-radar.webp" alt="" width={128} height={128} sizes="22px" />
+            </span>
             <span>{copy.filters}</span>
             {hasFilters ? <span className="call-filter__active">{copy.active}</span> : null}
             <span className="call-filter__chevron" aria-hidden="true">⌄</span>

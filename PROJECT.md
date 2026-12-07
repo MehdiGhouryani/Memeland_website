@@ -1,7 +1,7 @@
 # MEMELAND — Project Control File
 > Single source of truth for every AI model, developer, and future chat. Read this file before changing code. Update it with every meaningful implementation task. Keep it concise, factual, and current.
 
-**Last updated:** 2026-12-06  
+**Last updated:** 2026-12-08  
 **Repository:** https://github.com/MehdiGhouryani/Memeland_website  
 **Default branch:** main  
 **Product:** MEMELAND — DEX opportunity intelligence and trading-community platform, with research and performance transparency.  
@@ -81,7 +81,7 @@ The complete phased public UX rebuild plan is maintained in [docs/ux-rebuild-pla
 
 - Build a reusable token/card language for tickers, chains, contract addresses, opportunity types, setup numbers, horizon, status and visibility.
 - Use emoji and meme symbols as deliberate accents, not as the only meaning-bearing icon. Use a consistent small vocabulary (for example 💎 discovery, 🐳 whale activity, 🧠 AI, ⚡ live, 🐸 meme culture) with text labels and accessible names.
-- Use the owner-approved geometric M ribbon WebP as the single primary MEMELAND mark at `public/brand/memeland-emblem.webp`. Use `public/brand/memeland-hero.webp` as decorative DEX discovery artwork in the Home Hero; keep all text and calls to action as selectable, localized HTML. Do not retain cartoon mascots or use random emoji as logo substitutes.
+- Keep the owner-approved geometric M ribbon WebP at `public/brand/memeland-emblem.webp` as the single primary MEMELAND mark. Keep `public/brand/memeland-hero.webp` as decorative DEX discovery artwork in the Home Hero, with all text and calls to action in selectable, localized HTML. Supporting visual assets have deliberately narrow roles: the transparent `memeland-frog-coin.webp` belongs only to the About page's meme-culture editorial section; the transparent `memeland-market-radar.webp` is a small decorative motif in the Market filter control. Neither supporting asset replaces the M mark or becomes a global header/footer/empty-state logo. Do not use cartoon mascots or random emoji as logo substitutes.
 - Use motion sparingly: subtle ticker/card feedback, live-status indicators and small coin/motif movement. Respect reduced-motion preferences and never imply live data when data is static.
 - Token imagery, chain marks and market charts must come from verified/approved sources or be clearly marked as illustrative. Never fabricate logos or charts for real tokens.
 - Use locally hosted Estedad Variable for Persian UI and Inter Variable for English/Latin market data. Both bundled fonts retain their SIL Open Font License 1.1 notices. Avoid tracking on Persian text and use tabular numerals for financial columns.
@@ -596,7 +596,7 @@ The MEMELAND MVP is accepted only when the brand identity is clear, visitors can
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** complete page-by-page Market UX review against the client's reference principles, then add direct DAL/integration tests proving non-VIP members cannot read Alpha Plus DTOs and that private results are never shared through cache. The current CI run `47652324495` passed the full audit, Prisma validation/generation, SQLite migration and drift checks, TypeScript, ESLint, all tests, production build and Chromium smoke (including Market Public/locked states and the strict invite → VIP → OTP → revoke flow). Before Production, configure branch protection for `main` without disrupting the agreed delivery workflow, select a single-instance Node.js host with persistent storage, configure HTTPS and a verified email sender, set `MEMBER_AUTH_SECRET`, `RESEND_API_KEY` and `MEMBER_EMAIL_FROM` in the host secret manager, and complete a live inbox-to-session OTP test. Also complete screen-reader, reduced-motion and page-by-page responsive QA; verify scheduled off-instance encrypted backups, restore and rollback. Keep live market prices and Performance reporting blocked until providers and methodology are approved; payments and bot synchronization remain deferred.
+**Next task:** complete acceptance review of the complementary brand asset family using the bilingual real-browser screenshots and asset-scope regression checks added in this batch. After that phase is approved, begin the requested repository-wide code/file audit with reference/dependency tracing before any cleanup; then continue the existing Market UX and non-VIP DAL test backlog. Keep live market prices and Performance reporting blocked until providers and methodology are approved; payments and bot synchronization remain deferred.
 
 ## Brand strategy and implementation roadmap (2026-12-07)
 
@@ -624,3 +624,12 @@ The admin Opportunity directory now consumes the service's existing pagination c
 ## 2026-12-08 — Canonical EVM opportunity identity
 
 A follow-up Opportunity integrity pass canonicalizes EVM (`eip155:*`) contract addresses to lowercase in the application schema and enforces that form with SQLite triggers. The additive migration normalizes existing EVM records in place; if two historical records collide after normalization, the unique index makes migration fail closed instead of silently merging or deleting either record. Case-sensitive Base58 identities such as Solana addresses remain unchanged. The database integration tests cover legacy normalization, rejected mixed-case EVM writes, duplicate detection and distinct case-sensitive Solana addresses.
+
+
+## 2026-12-08 — Complementary MEMELAND brand asset family
+
+The existing geometric M ribbon and Home Hero artwork remain unchanged. Added two original transparent WebP supporting assets: a 512×512 engraved frog coin (about 16 KB) for the About page's meme-culture editorial section only, and a 128×128 radar motif (about 3.2 KB) for the Market filter control only. The frog illustration is not a token identity, endorsement or trading signal. It is not present in the global header, footer, shared BrandMark or generic empty states.
+
+The About page now uses the existing Persian-default / English `/en` locale contract for its supporting copy. Browser smoke coverage checks both locales at 360, 390, 768, 1024 and 1440 CSS pixels, verifies both images load with their expected intrinsic dimensions, and asserts the assets stay on their approved routes. A separate asset contract test checks WebP signatures, dimensions, alpha transparency, file-size budgets and source-code placement.
+
+**Verification status:** this batch must pass the new GitHub Actions run and its uploaded Chromium screenshot artifact before the visual-identity phase is marked complete. Automated screenshot coverage is not production deployment or a full manual accessibility review. No data model, migration, access rule, URL or Opportunity workflow was changed.
