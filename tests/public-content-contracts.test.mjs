@@ -64,8 +64,8 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   const rootLayout = await readFile(join(root, "src/app/layout.tsx"), "utf8");
   const detail = await readFile(join(root, "src/app/calls/[slug]/page.tsx"), "utf8");
   const css = await readFile(join(root, "src/app/globals.css"), "utf8");
-  const emblem = await readFile(join(root, "public/brand/memeland-emblem.svg"), "utf8");
-  const mascot = await readFile(join(root, "public/brand/memeland-frog-mascot.svg"), "utf8");
+  const emblem = await readFile(join(root, "public/brand/memeland-emblem.webp"));
+  const heroArtwork = await readFile(join(root, "public/brand/memeland-hero.webp"));
   const browserSmoke = await readFile(join(root, "scripts/smoke-admin-auth.mjs"), "utf8");
 
   assert.ok(page.includes("getPublishedCallSummaries"));
@@ -88,16 +88,17 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   assert.match(css, /\.market-controls \{ display: grid; justify-items: start; gap: 12px; \}/);
   assert.ok(view.includes("messages.memberOnly"));
   assert.ok(view.includes('<BrandMark className="call-locked-panel__icon" />'));
-  assert.ok(brand.includes('src="/brand/memeland-emblem.svg"'));
+  assert.ok(brand.includes('src="/brand/memeland-emblem.webp"'));
   assert.ok(brand.includes('import Image from "next/image"'));
   assert.ok(header.includes("<BrandMark />"));
   assert.ok(footer.includes("<BrandMark />"));
   assert.ok(adminLogin.includes("<BrandMark />"));
-  assert.ok(home.includes('<BrandMark className="home-hero__signature-core" />'));
+  assert.ok(home.includes('src="/brand/memeland-hero.webp"'));
+  assert.ok(home.includes("home-hero__signature-image"));
   assert.ok(home.includes("<BrandEmptyState"));
-  assert.ok(brandEmptyState.includes('src="/brand/memeland-frog-mascot.svg"'));
-  assert.ok(brandEmptyState.includes('alt=""'));
-  assert.ok(brandEmptyState.includes("brand-empty-state__mascot"));
+  assert.ok(brandEmptyState.includes("<BrandMark"));
+  assert.ok(brandEmptyState.includes("brand-empty-state__emblem"));
+  assert.doesNotMatch(brandEmptyState, /frog|mascot/i);
   for (const route of [
     "src/app/research/page.tsx",
     "src/app/projects/page.tsx",
@@ -107,15 +108,15 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
     const routeSource = await readFile(join(root, route), "utf8");
     assert.ok(routeSource.includes("<BrandEmptyState"), "missing shared branded empty state in " + route);
   }
-  assert.ok(rootLayout.includes('url: "/brand/memeland-emblem.svg"'));
-  assert.ok(emblem.includes('viewBox="0 0 128 128"'));
-  assert.ok(emblem.includes('id="coin-rim"'));
-  assert.ok(emblem.includes('id="frog-head"'));
-  assert.ok(emblem.includes('id="frog-signature"'));
-  assert.ok(emblem.includes('stroke="url(#coin-rim)"'));
-  assert.ok(!emblem.includes('id="signal"'));
-  assert.ok(mascot.includes('viewBox="0 0 176 184"'));
-  assert.ok(mascot.includes('C65 106 75 111 88 111'));
+  assert.ok(rootLayout.includes('url: "/brand/memeland-emblem.webp"'));
+  assert.equal(emblem.toString("ascii", 0, 4), "RIFF");
+  assert.equal(emblem.toString("ascii", 8, 12), "WEBP");
+  assert.equal(heroArtwork.toString("ascii", 0, 4), "RIFF");
+  assert.equal(heroArtwork.toString("ascii", 8, 12), "WEBP");
+  assert.ok(emblem.length > 4_000 && emblem.length < 20_000);
+  assert.ok(heroArtwork.length > 10_000 && heroArtwork.length < 60_000);
+  await assert.rejects(readFile(join(root, "public/brand/memeland-emblem.svg")));
+  await assert.rejects(readFile(join(root, "public/brand/memeland-frog-mascot.svg")));
   assert.ok(browserSmoke.includes("image.naturalWidth > 0 && image.naturalHeight > 0"));
   assert.ok(browserSmoke.includes("heroImage.naturalWidth > 0 && heroImage.naturalHeight > 0"));
   assert.ok(!browserSmoke.includes("naturalWidth === 64"));

@@ -314,3 +314,17 @@ test("public Update search validates query and keeps useful two-character minimu
     await cleanup();
   }
 });
+
+
+test("admin Opportunity directory paginates beyond the first batch and handles invalid pages safely", async () => {
+  const page = await readFile(join(root, "src/app/admin/projects/page.tsx"), "utf8");
+  assert.match(page, /searchParams: Promise/);
+  assert.match(page, /function parsePage/);
+  assert.ok(page.includes("listAdminProjects({ page, pageSize })"));
+  assert.match(page, /const pageSize = 20/);
+  assert.ok(page.includes("result.hasMore"));
+  assert.match(page, /rel="prev"/);
+  assert.match(page, /rel="next"/);
+  assert.doesNotMatch(page, /pageSize: 50/);
+  assert.doesNotMatch(page, /pagination is available through the API/i);
+});

@@ -19,10 +19,24 @@ const statusLabel: Record<string, string> = {
   ARCHIVED: "Archived",
 };
 
-export default async function AdminProjectsPage() {
+type PageProps = {
+  searchParams: Promise<{ page?: string | string[] }>;
+};
+
+function parsePage(value: string | string[] | undefined): number {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (!raw || !/^\d{1,5}$/.test(raw)) return 1;
+  const page = Number(raw);
+  return Number.isSafeInteger(page) && page >= 1 ? Math.min(page, 10_000) : 1;
+}
+
+export default async function AdminProjectsPage({ searchParams }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
-  const result = await listAdminProjects({ page: 1, pageSize: 50 });
+  const query = await searchParams;
+  const page = parsePage(query.page);
+  const pageSize = 20;
+  const result = await listAdminProjects({ page, pageSize });
 
   return (
     <main className="min-h-screen">
@@ -37,12 +51,19 @@ export default async function AdminProjectsPage() {
           <Link href="/admin/projects/new" className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713]">NEW OPPORTUNITY</Link>
         </div>
         {result.items.length === 0 ? (
-          <div className="panel p-8 md:p-12">
-            <p className="eyebrow">NO OPPORTUNITIES YET</p>
-            <h2 className="mt-5 text-2xl">Start with an opportunity draft.</h2>
-            <p className="muted mt-3 max-w-xl text-sm leading-7">Create an opportunity profile and research thesis, document material risks, attach source evidence, and submit it for independent OWNER review.</p>
-            <Link href="/admin/projects/new" className="mt-7 inline-flex rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713]">CREATE FIRST OPPORTUNITY</Link>
-          </div>
+          page === 1 ? (
+            <div className="panel p-8 md:p-12">
+              <p className="eyebrow">NO OPPORTUNITIES YET</p>
+              <h2 className="mt-5 text-2xl">Start with an opportunity draft.</h2>
+              <p className="muted mt-3 max-w-xl text-sm leading-7">Create an opportunity profile and research thesis, document material risks, attach source evidence, and submit it for independent OWNER review.</p>
+              <Link href="/admin/projects/new" className="mt-7 inline-flex rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713]">CREATE FIRST OPPORTUNITY</Link>
+            </div>
+          ) : (
+            <div className="panel p-7">
+              <p className="eyebrow">END OF RESULTS</p>
+              <p className="muted mt-3 text-sm">There are no opportunities on this page.</p>
+            </div>
+          )
         ) : (
           <div className="overflow-hidden rounded-2xl border border-[var(--line)]">
             <div className="hidden grid-cols-[minmax(0,1.8fr)_130px_160px_120px] gap-4 border-b border-[var(--line)] bg-[#101720] px-6 py-4 text-[10px] tracking-wider text-[var(--muted)] md:grid">
@@ -58,13 +79,25 @@ export default async function AdminProjectsPage() {
                   </div>
                   <span className="w-fit rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wide">{statusLabel[project.status] ?? project.status}</span>
                   <span className="muted text-xs">{project.author.displayName}</span>
-                  <time className="muted text-xs" dateTime={project.updatedAt}>{new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(project.updatedAt))}</time>
+                  <time className="muted text-xs" dateTime={project.updatedAt}>{new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(project.updatedAt))} UTC</time>
                 </Link>
               ))}
             </div>
           </div>
         )}
-        {result.hasMore ? <p className="muted mt-4 text-xs">Showing the first 50 opportunities. Pagination is available through the API.</p> : null}
+        {result.items.length > 0 || page > 1 ? (
+          <nav className="mt-8 flex flex-wrap items-center justify-between gap-4" aria-label="Opportunity pagination">
+            <p className="muted text-xs">Page {page} · {result.items.length} shown</p>
+            <div className="flex items-center gap-3">
+              {page > 1 ? (
+                <Link href={page === 2 ? "/admin/projects" : `/admin/projects?page=${page - 1}`} rel="prev" className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold hover:border-[var(--accent)]">PREVIOUS</Link>
+              ) : null}
+              {result.hasMore ? (
+                <Link href={`/admin/projects?page=${page + 1}`} rel="next" className="rounded-full bg-[var(--accent)] px-5 py-3 text-xs font-bold text-[#0b1713]">NEXT</Link>
+              ) : null}
+            </div>
+          </nav>
+        ) : null}
         <div className="mt-10 flex flex-wrap gap-3">
           <Link href="/admin/articles" className="text-xs text-[var(--accent)]">← Research</Link>
         </div>

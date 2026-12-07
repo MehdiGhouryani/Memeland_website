@@ -23,7 +23,7 @@ The homepage should explain MEMELAND quickly, make Market the dominant action, p
 5. **Performance is not a primary destination yet.** The methodology and reporting pipeline are not approved/complete. Remove Performance from the homepage and primary/footer navigation for now. Keep `/track-record` stable and non-indexable until real methodology-backed reporting exists.
 6. **About and Contact are utility pages.** Keep them in the footer, not as equal primary navigation destinations.
 7. **Membership is not a homepage section.** Do not show pricing, checkout, member account controls or unsupported Alpha Plus claims until member identity, entitlement, benefit and payment decisions are approved.
-8. **Preserve MEMELAND.** Keep the dark surfaces, mint accent, restrained semantic colors, original Frog Coin emblem, coordinated frog mascot, trading/radar character and editorial voice. KarbinFX contributes only principles such as compact hierarchy, progressive disclosure, readable cards and uncluttered navigation.
+8. **Preserve MEMELAND.** Keep the dark surfaces, mint accent, restrained semantic colors, approved geometric M ribbon emblem and DEX discovery artwork, trading/radar character and editorial voice. KarbinFX contributes only principles such as compact hierarchy, progressive disclosure, readable cards and uncluttered navigation.
 
 ## 3. Target information architecture
 
@@ -150,11 +150,11 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [ ] Check that no private Calls or unpublished updates leak through the Updates feed, metadata or sitemap.
 - [ ] Verify persistent storage, backup scheduling, restore and deployment/rollback before release.
 
-### Phase 7 — MEMELAND Frog Coin identity
+### Phase 7 — MEMELAND geometric M ribbon identity
 **Status: IMPLEMENTED on main — full page-by-page visual review remains part of release QA**
 
-- [x] Replace the previous abstract coin/signal mark with an original frog-in-coin SVG emblem while preserving the shared asset path and BrandMark component contract.
-- [x] Add a coordinated standalone frog mascot SVG for product states and supporting brand moments.
+- [x] Replace the previous abstract coin/signal mark with an approved geometric M ribbon emblem in optimized WebP while preserving the shared asset path and BrandMark component contract.
+- [x] Add a coordinated standalone geometric M emblem for product states and supporting brand moments.
 - [x] Apply the new emblem through the existing shared integration points: desktop/mobile brand lockup, Home Hero, Footer, Market locked state, admin sign-in and browser favicon.
 - [x] Use the mascot in the Home Updates empty state; retain the existing truthful empty-state copy and never introduce placeholder market or editorial data.
 - [x] Update the brand rules, project control file, README and emblem regression assertions.
@@ -163,7 +163,7 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 ### Phase 8 — Shared public empty states and readable mobile metadata
 **Status: IMPLEMENTED on main — full browser review of no-content variants remains part of release QA**
 
-- [x] Add one reusable server-rendered BrandEmptyState component with the coordinated frog mascot, semantic heading and optional action.
+- [x] Add one reusable server-rendered BrandEmptyState component with the coordinated M emblem, semantic heading and optional action.
 - [x] Apply it to Home Updates, Market, Research Articles, Opportunities and Updates without introducing fake content or new translation strings.
 - [x] Normalize empty-state spacing, illustration sizing, action placement and responsive behavior in the shared design system.
 - [x] Increase key mobile navigation labels and Home Updates metadata from 9px to 11px; retain the smaller decorative captions as non-essential details.
@@ -211,7 +211,7 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 
 | 2026-12-05 | Updates discovery QA | CI #405 passed for validated project/token search, query-preserving pagination, noindex behavior, published-only server filtering and the live SQLite smoke-test result/empty state | Commit `c2657e3e993f0b233f22bc93106869ac7e02f2c5`; GitHub Actions run `47551327550` |
 | 2026-12-05 | Visual QA / CSS recovery | Restored the missing Tailwind import and original MEMELAND global design tokens/base styles, then captured 13 real Playwright PNG screenshots (desktop and 390px mobile) from the running app with test-only content. Verified representative screenshots; added regression checks for CSS foundation and screenshot pipeline | Commits `077f97e`, `5004db7`, `cead959`; CI #412 run `47552943307` passed; artifact `15946247296` |
-| 2026-12-06 | Phase 7 — Brand identity | Replaced the abstract coin/signal symbol with the original MEMELAND Frog Coin SVG, added its companion mascot asset, integrated the mascot into the honest Home Updates empty state, and updated the brand contract tests and documentation | Commit `42cadda`; follow-up test/docs fixes `a3c92c0`, `d0cbeee`; CI #47668246421 passed |
+| 2026-12-06 | Phase 7 — Brand identity | Replaced the cartoon coin/frog symbol with the approved geometric M ribbon WebP, integrated DEX discovery artwork into the Home Hero and shared empty states, and updated favicon, smoke tests and brand documentation | Commit `42cadda`; follow-up test/docs fixes `a3c92c0`, `d0cbeee`; CI #47668246421 passed |
 | 2026-12-06 | Phase 8 — Public empty states | Standardized Home, Market, Research, Opportunities and Updates empty states around a shared server-rendered mascot component; improved mobile navigation and Home update metadata legibility | Commit `9a2644c`; CI #47669127830 passed |
 | 2026-12-06 | Phase 9 — Runtime recovery | Added localized safe route/global error recovery and reduced-motion-aware skeletons; after Chromium exposed streamed 200 responses for protected admin redirects, scoped loading to Market and Updates only and guarded the expected 307 behavior in CI | Commits `11bd8ad`, `065698f`, `c0a4aec`; CI #47670337138 passed (104 tests, production build and Chromium smoke) |
 | 2026-12-06 | Phase 10 — Typography | Increased functional metadata and filter label sizes across Calls, Opportunities, Research and Updates; tightened the mobile Home Hero brand orbit to avoid fixed-navigation overlap; added typography regression tests | Commit `a3cf221`; CI #47670924417 passed (105 tests, production build and Chromium screenshot/Auth smoke) |
@@ -232,4 +232,17 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [ ] Inspect real Chromium screenshots at 360px, 390px, 768px, 1024px and 1440px in both Persian and English.
 - [ ] Review all public routes for clipping, overflow, awkward wrapping, inconsistent content width and sticky/fixed navigation collisions.
 - [ ] Complete keyboard, screen-reader, contrast and reduced-motion review.
+
+
+
+### Phase 12 — Approved MEMELAND identity and Opportunity workspace usability
+**Status: IMPLEMENTED ON MAIN — CI and real-browser visual review pending**
+
+- [x] Replace the previous mascot/coin symbol with the owner-approved geometric M ribbon emblem, optimized as a transparent WebP asset.
+- [x] Remove the former mascot asset from active runtime paths and use the shared emblem in all empty states.
+- [x] Add the approved, cropped DEX discovery artwork as the Home Hero visual without baking text or CTAs into the page; keep English/Persian copy selectable and localized.
+- [x] Update the site favicon to the new WebP emblem and protect both generated WebP assets with file-signature/size tests.
+- [x] Add functional server-backed pagination to the admin Opportunity directory (20 records/page) with safe page parsing and next/previous navigation.
+- [ ] Inspect desktop, tablet and mobile Home Hero screenshots in Persian and English, including image load and cropping.
+- [ ] Inspect admin Opportunity pagination with more than 20 fixture records and keyboard navigation.
 

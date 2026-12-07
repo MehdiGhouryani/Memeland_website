@@ -5,7 +5,7 @@ export function BrandMark({ className = "" }: { className?: string }) {
 
   return (
     <span aria-hidden="true" className={classes}>
-      <Image src="/brand/memeland-emblem.svg" width={36} height={36} alt="" />
+      <Image src="/brand/memeland-emblem.webp" width={36} height={36} alt="" />
     </span>
   );
 }

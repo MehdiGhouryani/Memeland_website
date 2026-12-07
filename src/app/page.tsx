@@ -1,8 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { BrandMark } from "@/components/brand-mark";
 import { BrandEmptyState } from "@/components/brand-empty-state";
 import { createPageMetadata } from "@/lib/metadata";
 import { getMessages } from "@/lib/i18n/messages";
@@ -57,10 +57,15 @@ export default async function Home() {
             </Link>
           </div>
         </div>
-        <div className="home-hero__signature" aria-hidden="true">
-          <span className="home-hero__signature-orbit home-hero__signature-orbit--outer" />
-          <span className="home-hero__signature-orbit home-hero__signature-orbit--inner" />
-          <BrandMark className="home-hero__signature-core" />
+        <div className="home-hero__signature home-hero__signature--art" aria-hidden="true">
+          <Image
+            src="/brand/memeland-hero.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 850px) 80vw, 360px"
+            className="home-hero__signature-image"
+          />
           <span className="home-hero__signature-caption">MEMELAND / DEX INTELLIGENCE</span>
         </div>
       </section>

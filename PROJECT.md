@@ -81,7 +81,7 @@ The complete phased public UX rebuild plan is maintained in [docs/ux-rebuild-pla
 
 - Build a reusable token/card language for tickers, chains, contract addresses, opportunity types, setup numbers, horizon, status and visibility.
 - Use emoji and meme symbols as deliberate accents, not as the only meaning-bearing icon. Use a consistent small vocabulary (for example 💎 discovery, 🐳 whale activity, 🧠 AI, ⚡ live, 🐸 meme culture) with text labels and accessible names.
-- Use the original MEMELAND Frog Coin SVG as the single primary logo mark. The coin-framed frog head carries a restrained M signature; the companion frog mascot is a supporting character for empty, loading and guidance states. Keep both assets visually related and original; do not imitate existing meme-coin characters or use random emoji as logo substitutes.
+- Use the owner-approved geometric M ribbon WebP as the single primary MEMELAND mark at `public/brand/memeland-emblem.webp`. Use `public/brand/memeland-hero.webp` as decorative DEX discovery artwork in the Home Hero; keep all text and calls to action as selectable, localized HTML. Do not retain cartoon mascots or use random emoji as logo substitutes.
 - Use motion sparingly: subtle ticker/card feedback, live-status indicators and small coin/motif movement. Respect reduced-motion preferences and never imply live data when data is static.
 - Token imagery, chain marks and market charts must come from verified/approved sources or be clearly marked as illustrative. Never fabricate logos or charts for real tokens.
 - Use locally hosted Estedad Variable for Persian UI and Inter Variable for English/Latin market data. Both bundled fonts retain their SIL Open Font License 1.1 notices. Avoid tracking on Persian text and use tabular numerals for financial columns.
@@ -229,7 +229,7 @@ Treat discoverability as a product and architecture concern from the first route
 - Public Call list/detail and Opportunity-related Call cards use a dedicated server-only DAL. It exposes only PUBLISHED + PUBLIC Calls whose parent is a published English TOKEN opportunity, whose quote/invalidation metadata is complete and whose records pass validation. Draft, ALPHA_PLUS, archived-parent and legacy placeholder records are excluded from public routes and sitemap.
 - Migration `20261205130000_opportunity_identity` adds structured Opportunity identity without rewriting existing editorial content. Migration `20261205140000_opportunity_calls` creates the Call, revision, event and source models. Migration `20261205150000_call_price_context` adds quote symbol and invalidation-rule requirements; older Call rows are retained with explicit review markers and remain hidden from public output until corrected. Migration `20261207190000_call_revision_schema_v2` aligns the SQLite draft-revision guard with the V2 snapshots written by the Call service and rejects mismatched snapshot versions.
 - Performance storage has exact-decimal TEXT foundations and shared decimal-string validators. The methodology proposal remains DRAFT; evidence-backed ingestion, execution/fill accounting, calculation, reviewer/correction/revocation workflows and public performance reporting are not implemented.
-- The original Frog Coin SVG emblem and coordinated frog mascot asset are adopted as the shared web identity, alongside the locally hosted Estedad + Inter typography system. Approved social destinations and the Alpha Plus destination remain unverified. No production host or persistent SQLite deployment has been configured.
+- The approved geometric M ribbon WebP emblem and coordinated DEX discovery artwork are adopted as the shared web identity, alongside the locally hosted Estedad + Inter typography system. Approved social destinations and the Alpha Plus destination remain unverified. No production host or persistent SQLite deployment has been configured.
 - Full CI passed on commit `9ebba23bbafaf34443bcb72314471fa19cf09469` (GitHub Actions run `47545312869`): dependency install/audit, Prisma validation/generation, all migrations, schema drift, TypeScript, ESLint, 73 tests, production build and admin-auth smoke test. This is CI evidence, not manual browser QA or production deployment evidence.
 
 ### Product domain decisions — implemented boundaries and remaining approvals
@@ -362,7 +362,7 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Added quick Call creation from a published TOKEN Opportunity and shared published-token opportunity selection for authorized Call creators.
 - [x] Added tests for token identity, Call decimal precision, lifecycle, immutable revisions/events, legacy migration markers and public/private visibility.
 - [ ] Perform manual browser/viewport, keyboard and reduced-motion QA for the public and admin workflows; this has not been run from the available environment.
-- [x] Standardize public empty states with the coordinated MEMELAND frog mascot across Home, Market, Research, Opportunities and Updates; automated contracts guard the shared component and mobile metadata legibility.
+- [x] Standardize public empty states with the approved geometric M emblem across Home, Market, Research, Opportunities and Updates; automated contracts guard the shared component and mobile metadata legibility.
 - [x] Add localized loading skeletons only to public Market and Updates listing routes; keep root/admin and detail routes outside streaming loading boundaries to preserve authentication redirects and true not-found response semantics.
 - [x] Add route and global error boundaries with safe retry/Home navigation, no raw exception disclosure and reduced-motion-aware skeleton behavior.
 - [x] Preserve the 307 unauthenticated Admin redirect after scoping loading boundaries; CI #47670337138 passed with 104 tests, production build and Chromium Admin/Auth + Member OTP smoke.
@@ -371,9 +371,9 @@ Add folders only when real code needs them. Do not create planning documents unl
 - [x] Add/update public UX and filter contract tests; CI passes at commit `8a6349cc8e823f908bf6c33b0053dc3313551ecd` (run `47544688156`).
 
 ### Remaining product implementation / verification
-- [x] Replace the previous abstract coin/signal symbol with the original Frog Coin SVG at the shared brand-mark path; the existing Header, Footer, Hero, Alpha Plus lock state, admin sign-in and browser favicon now resolve to the new mark without changing route or component contracts.
-- [x] Add a coordinated standalone frog mascot SVG for product guidance and empty states. Keep it separate from the primary logo so the character can be used without forcing the coin frame into every illustration.
-- [x] Add a reusable server-rendered BrandEmptyState with the frog mascot to Home, Market, Research, Opportunities and Updates; all displayed copy remains sourced from the existing Persian/English message dictionaries.
+- [x] Replace the former cartoon coin/frog symbol with the approved geometric M ribbon WebP at the shared BrandMark path; Header, Footer, Hero, Alpha Plus lock state, admin sign-in and browser favicon resolve to the same primary mark without changing route or component contracts.
+- [x] Add the owner-approved DEX discovery artwork in optimized WebP for the Home Hero; keep empty states typographic and uncluttered with the primary geometric M emblem.
+- [x] Add a reusable server-rendered BrandEmptyState with the geometric M emblem to Home, Market, Research, Opportunities and Updates; all displayed copy remains sourced from the existing Persian/English message dictionaries.
 - [x] Improve key mobile navigation labels and Home Updates metadata from 9px to 11px without changing Estedad + Inter or financial numeral handling.
 - [x] Raise functional Call, Opportunity, Research and Update metadata to 10–11px, improve small filter/admin/search labels, and resize the mobile Home brand orbit to fit above the bottom navigation.
 - [x] Verify the typography/mobile Hero update in CI #47670924417: TypeScript, ESLint, all 105 tests, production build and Chromium screenshot/Admin/Auth smoke passed.
@@ -410,7 +410,7 @@ Add folders only when real code needs them. Do not create planning documents unl
 
 ### Open — do not silently assume
 - Which DEX networks/chains are first-class in V1 and which token metadata/price providers may be used under their terms.
-- Verified MEMELAND social URLs, public Telegram channel, Alpha Plus destination, membership scope and pricing. The Frog Coin emblem, supporting mascot asset and Estedad + Inter typography are now adopted.
+- Verified MEMELAND social URLs, public Telegram channel, Alpha Plus destination, membership scope and pricing. The approved geometric M ribbon WebP identity, Hero artwork and Estedad + Inter typography are now adopted.
 - Site entitlement source is fixed for the initial release: the website database with OWNER-managed grants and expiry. It is intentionally not connected to bot subscriptions, an external membership provider or online payment.
 - Performance methodology approval: V1 population, source evidence, price/entry/exit rules, costs, partial fills, benchmark, timezone and reporting denominator.
 - Single-instance Node.js hosting provider, persistent disk, official domain, verified contact address and production retention policy.
@@ -460,14 +460,14 @@ Acceptance:
 **Exit artifact:** approved product contract and sequenced implementation plan.
 
 ### Phase 1 — Brand visual system and public navigation
-**Status: IN PROGRESS — responsive public/admin navigation and the original Frog Coin identity are implemented; CI validates RTL/LTR, keyboard focus and viewport overflow; broader human visual/screen-reader QA and approved public/community destinations remain pending**
+**Status: IN PROGRESS — responsive public/admin navigation and the approved geometric M ribbon WebP identity are implemented; CI validates RTL/LTR, keyboard focus and viewport overflow; broader human visual/screen-reader QA and approved public/community destinations remain pending**
 
 Scope:
 1. [x] Create the first MEMELAND design-system pass from the existing dark/mint foundation, adding restrained meme-culture tokens and consistent market-data styling.
 2. [x] Build a shared site header, responsive navigation and footer; Opportunity/token identity components are now provided by the Opportunity profile UI.
 3. [x] Establish controlled emoji accents and text-supported labels; final iconography and keyboard/assistive-technology QA remain pending.
-4. [x] Replace the previous abstract coin/signal emblem with the original Frog Coin SVG, used through the shared BrandMark integration in Header, Footer, Hero, Alpha Plus lock state, admin sign-in and browser favicon.
-5. [x] Add the coordinated standalone frog mascot asset and use it in the Home Updates empty state without fabricating content.
+4. [x] Replace the previous cartoon identity with the geometric M ribbon WebP, used through the shared BrandMark integration in Header, Footer, Hero, Alpha Plus lock state, admin sign-in and browser favicon.
+5. [x] Add the approved geometric M emblem to shared empty states without fabricating content.
 6. [x] Adopt licensed, self-hosted Estedad + Inter typography and preserve the existing dark/mint/gold design foundation.
 7. [x] Rebuild the homepage around discovery, calls/setups, mid-term opportunities, performance integrity and Research & Insights.
 8. [x] Update public navigation, shared PageFrame and admin terminology while preserving existing admin workflows.
@@ -612,3 +612,10 @@ The proposed 25% contributor reward pool, subscription billing, public self-regi
 ## 2026-12-07 — UX implementation started
 
 The first shared design-system batch is on `main`: centralized responsive layout/spacing/typography/radius tokens, a 1200px public content measure, 740px article reading measure, consistent public header rhythm, refined Home/Research spacing, touch-target sizing and explicit Persian/mobile typography rules. A regression test protects the shared sizing and responsive contract. See `docs/ux-rebuild-plan.md` Phase 11 and `docs/implementation-roadmap.md` implementation log. CI and real-browser viewport review are pending; this is not yet a completed UX phase.
+
+
+## 2026-12-08 — Approved M ribbon identity and Opportunity workspace
+
+The owner approved the generated geometric M ribbon emblem and the DEX discovery artwork. Both are optimized as WebP files and used in the shared BrandMark, favicon, Home Hero and common empty states. The former frog/coin SVG identity and standalone cartoon mascot are removed from the runtime assets. The Home Hero keeps its selectable, locale-aware copy in HTML; only the artwork is an image.
+
+The admin Opportunity directory now consumes the service's existing pagination contract at 20 records per page, with safe page parsing and functional Previous / Next navigation. Its row timestamps are explicitly UTC. Public Opportunity data, publication gates, token identity constraints and independent reviewer workflow are unchanged.

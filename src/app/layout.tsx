@@ -34,8 +34,8 @@ export const metadata: Metadata = {
   },
   description: siteDescription,
   icons: {
-    icon: [{ url: "/brand/memeland-emblem.svg", type: "image/svg+xml" }],
-    shortcut: "/brand/memeland-emblem.svg",
+    icon: [{ url: "/brand/memeland-emblem.webp", type: "image/webp", sizes: "192x192" }],
+    shortcut: "/brand/memeland-emblem.webp",
   },
   openGraph: {
     type: "website",

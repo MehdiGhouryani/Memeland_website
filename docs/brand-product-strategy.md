@@ -239,7 +239,7 @@ All state-changing operations must be authorised server-side, validated at bound
 
 ## 13. Visual and interaction direction
 
-Preserve MEMELAND's own near-black surfaces, mint accent, original Frog Coin emblem, supporting mascot, Estedad Persian font and Inter Latin/market font. Keep the visual balance premium research/market intelligence with a restrained meme-culture personality.
+Preserve MEMELAND's near-black surfaces, mint accent, deep-teal/gold geometric M ribbon emblem and approved DEX discovery artwork (WebP), Estedad Persian font and Inter Latin/market font. Keep the visual balance premium research/market intelligence with a restrained meme-culture personality; avoid cartoon mascots and emoji-based marks.
 
 Priorities:
 - Clear information hierarchy and readable financial data

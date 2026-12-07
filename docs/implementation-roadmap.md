@@ -31,7 +31,7 @@ If a business requirement conflicts with an existing security/data contract, do 
 - Separate Call/Signal domain with multiple setups, exact decimal strings, quote asset, explicit invalidation condition, immutable terms and append-only events.
 - Opportunity Updates with source references, review/publish workflow and published-only public data access.
 - SQLite encrypted backup/restore primitives and CI coverage.
-- Existing dark/mint design foundation, original Frog Coin identity, Estedad and Inter fonts.
+- Existing dark/mint design foundation, approved geometric M ribbon identity, Estedad and Inter fonts.
 - Browser screenshot smoke coverage and responsive checks in CI.
 
 ### Known incomplete or blocked

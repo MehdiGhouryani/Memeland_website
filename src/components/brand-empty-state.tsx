@@ -1,5 +1,5 @@
-import Image from "next/image";
 import { useId, type ReactNode } from "react";
+import { BrandMark } from "./brand-mark";
 
 type BrandEmptyStateProps = {
   eyebrow?: string;
@@ -30,7 +30,7 @@ export function BrandEmptyState({
         </p>
         {action ? <div className="brand-empty-state__action">{action}</div> : null}
       </div>
-      <Image src="/brand/memeland-frog-mascot.svg" alt="" width={112} height={118} className="brand-empty-state__mascot" />
+      <BrandMark className="brand-empty-state__emblem" />
     </section>
   );
 }

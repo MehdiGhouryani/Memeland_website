@@ -222,7 +222,7 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
             const style = getComputedStyle(element);
             const mark = document.querySelector(".brand-mark");
             const image = mark?.querySelector("img");
-            const heroImage = document.querySelector(".home-hero__signature .brand-mark img");
+            const heroImage = document.querySelector(".home-hero__signature-image");
             return {
               direction: style.direction,
               borderInlineStartWidth: style.borderInlineStartWidth,
