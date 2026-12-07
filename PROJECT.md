@@ -606,3 +606,8 @@ The owner-supplied brand/product brief has been consolidated into:
 These documents supplement rather than replace this control file and the existing [`docs/ux-rebuild-plan.md`](./docs/ux-rebuild-plan.md). Keep the current Market-first navigation, Persian-default/English-`/en` locale contract, existing Opportunity/Call domains, immutable issued Call history, invitation-only Alpha Plus access and server-side publication boundaries unless the owner explicitly approves a change.
 
 The proposed 25% contributor reward pool, subscription billing, public self-registration, live market-data integration and public performance calculations are not implemented or approved for implementation. Performance methodology remains a draft. Do not expose unsupported statistics, Hall of Fame multipliers or reward promises. Implement in small phases on `main`, preserving data and routes; update these documents with evidence after each completed phase.
+
+
+## 2026-12-07 — UX implementation started
+
+The first shared design-system batch is on `main`: centralized responsive layout/spacing/typography/radius tokens, a 1200px public content measure, 740px article reading measure, consistent public header rhythm, refined Home/Research spacing, touch-target sizing and explicit Persian/mobile typography rules. A regression test protects the shared sizing and responsive contract. See `docs/ux-rebuild-plan.md` Phase 11 and `docs/implementation-roadmap.md` implementation log. CI and real-browser viewport review are pending; this is not yet a completed UX phase.

@@ -276,3 +276,21 @@ test("CI captures actual desktop and phone browser screenshots and uploads the a
   assert.ok(smoke.includes("Members & Alpha Plus"));
   assert.ok(smoke.includes("admin member page overflows"));
 });
+
+
+test("shared public design system defines consistent sizing, reading width and responsive hierarchy", async () => {
+  const css = await readFile(join(root, "src", "app", "globals.css"), "utf8");
+  assert.match(css, /--content-max:\s*1200px/);
+  assert.match(css, /--reading-max:\s*740px/);
+  assert.match(css, /--space-1:\s*4px/);
+  assert.match(css, /--space-2:\s*8px/);
+  assert.match(css, /--header-height:\s*72px/);
+  assert.match(css, /--type-body:\s*15px/);
+  assert.match(css, /\.container\s*\{[^}]*var\(--content-max\)/s);
+  assert.match(css, /\.research-article\s*\{[^}]*var\(--reading-max\)/s);
+  assert.match(css, /\.home-hero--focused\s*\{[^}]*grid-template-columns/s);
+  assert.match(css, /@media \(max-width: 850px\)/);
+  assert.match(css, /@media \(max-width: 600px\)/);
+  assert.match(css, /html\[dir="rtl"\] \.home-hero--focused \.home-hero__title/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+});

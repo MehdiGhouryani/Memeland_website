@@ -301,3 +301,14 @@ Start with a bounded **Home + shared public-shell content/UX audit**, not a broa
 - run CI and report exact commit and evidence.
 
 Do not start Community rewards, public performance reporting, billing or market-data integration in the same change set.
+
+
+## 8. Implementation log
+
+### 2026-12-07 — Phase 11, first design-system batch
+- Implemented shared layout/spacing/typography/radius tokens in `src/app/globals.css`.
+- Standardized the public container, page-intro hierarchy, article reading width, Home spacing, navigation touch targets and mobile breakpoints.
+- Added a design-contract regression test to `tests/project-contract.test.mjs`.
+- Updated `docs/ux-rebuild-plan.md` with the exact implementation and remaining visual QA.
+- **Not yet verified:** production build, full CI, real browser screenshot review and manual viewport/accessibility QA. Do not mark the phase complete until these checks pass.
+

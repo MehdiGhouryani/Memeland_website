@@ -214,3 +214,20 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 | 2026-12-06 | Phase 9 — Runtime recovery | Added localized safe route/global error recovery and reduced-motion-aware skeletons; after Chromium exposed streamed 200 responses for protected admin redirects, scoped loading to Market and Updates only and guarded the expected 307 behavior in CI | Commits `11bd8ad`, `065698f`, `c0a4aec`; CI #47670337138 passed (104 tests, production build and Chromium smoke) |
 | 2026-12-06 | Phase 10 — Typography | Increased functional metadata and filter label sizes across Calls, Opportunities, Research and Updates; tightened the mobile Home Hero brand orbit to avoid fixed-navigation overlap; added typography regression tests | Commit `a3cf221`; CI #47670924417 passed (105 tests, production build and Chromium screenshot/Auth smoke) |
 
+
+
+### Phase 11 — Shared sizing, typography and responsive rhythm
+**Status: IMPLEMENTED ON MAIN — automated design-contract regression added; real browser screenshot review and cross-route QA pending**
+
+- [x] Define shared layout, spacing, radius, typography and reading-width tokens in the global design system.
+- [x] Normalize public content width to a 1200px maximum with fluid page gutters.
+- [x] Set a consistent 72px desktop / 68px compact-screen header rhythm.
+- [x] Narrow long-form article reading to a 740px maximum measure.
+- [x] Normalize Home Hero, update list, Research entry cards, Research section navigation and page-intro spacing.
+- [x] Improve key interactive target heights and functional text sizing without enlarging decorative labels indiscriminately.
+- [x] Add dedicated tablet/mobile layout rules and explicit Persian heading line-height behavior.
+- [x] Add automated regression assertions for core tokens and responsive rules.
+- [ ] Inspect real Chromium screenshots at 360px, 390px, 768px, 1024px and 1440px in both Persian and English.
+- [ ] Review all public routes for clipping, overflow, awkward wrapping, inconsistent content width and sticky/fixed navigation collisions.
+- [ ] Complete keyboard, screen-reader, contrast and reduced-motion review.
+
