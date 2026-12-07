@@ -333,3 +333,10 @@ Do not start Community rewards, public performance reporting, billing or market-
 - [x] Changed the tiny Market filter motif to eager loading and made the Chromium smoke test wait for a successful image decode before checking dimensions and accessibility attributes.
 - [ ] Re-run CI and inspect Market screenshots in both locales across 360, 390, 768, 1024 and 1440 CSS-pixel viewport coverage.
 - [ ] Only after visual QA passes, close the visual identity gate and start the repository-wide dependency/reference audit.
+
+
+### 2026-12-08 — Static serving for tiny Market radar
+- [x] The previous wait-based browser check still timed out for the 22px radar image, proving that it was not only an assertion-timing issue.
+- [x] Use the original 128px WebP directly via Next Image `unoptimized` + eager loading; this avoids sending a tiny decorative icon through the image optimizer.
+- [x] Add timeout diagnostics for `src`, `currentSrc`, `srcset`, loading mode and natural dimensions if decoding still fails.
+- [ ] Verify the direct asset loads through Chromium and finish the 5-viewport bilingual screenshot review.

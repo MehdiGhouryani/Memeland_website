@@ -191,14 +191,27 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
         const marketRadarImage = page.locator(".call-filter__summary-icon img");
         if (target.expectedChannel) {
           assert.equal(await marketRadarImage.count(), 1, "radar motif must appear in Market's filter control");
-          await page.waitForFunction(
-            (selector) => {
-              const image = document.querySelector(selector);
-              return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0;
-            },
-            ".call-filter__summary-icon img",
-            { timeout: 10000 },
-          );
+          try {
+            await page.waitForFunction(
+              (selector) => {
+                const image = document.querySelector(selector);
+                return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0;
+              },
+              ".call-filter__summary-icon img",
+              { timeout: 10000 },
+            );
+          } catch (error) {
+            const imageState = await marketRadarImage.evaluate((image) => ({
+              src: image.getAttribute("src"),
+              currentSrc: image.currentSrc,
+              srcSet: image.getAttribute("srcset"),
+              loading: image.getAttribute("loading"),
+              complete: image.complete,
+              naturalWidth: image.naturalWidth,
+              naturalHeight: image.naturalHeight,
+            }));
+            throw new Error(`Market radar did not decode: ${JSON.stringify(imageState)}. ${error instanceof Error ? error.message : String(error)}`);
+          }
           const radarState = await marketRadarImage.evaluate((image) => ({
             loaded: image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0 && image.naturalWidth === image.naturalHeight,
             dimensions: image instanceof HTMLImageElement ? `${image.naturalWidth}×${image.naturalHeight}` : "not-an-image",

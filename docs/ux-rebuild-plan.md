@@ -266,3 +266,9 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [x] Inspected the latest real Chromium screenshots for About / English and About / Persian at desktop width; section hierarchy, localization, RTL ordering and separation from the M ribbon read correctly.
 - [x] Fixed a timing-sensitive Market radar assertion by waiting for the optimized image to decode and setting eager loading for the 22px above-the-fold filter motif.
 - [ ] Complete the new run's 360/390/768/1024/1440 screenshots and visually inspect Market in Persian and English before accepting Phase 13.
+
+
+### Phase 13 — Market radar static delivery
+- [x] Use original static WebP without Next.js resizing for the 22px decorative icon to avoid an optimizer-only failure mode.
+- [x] Add useful browser timeout diagnostics instead of an opaque image-load timeout.
+- [ ] Confirm the image decodes in the next CI run and inspect the resulting Market screenshots.
