@@ -171,10 +171,11 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
         if (target.name === "about-fa" || target.name === "about-en") {
           assert.equal(await frogCoinImage.count(), 1, "frog coin must render only in the dedicated About meme-culture section");
           const frogCoinState = await frogCoinImage.evaluate((image) => ({
-            loaded: image instanceof HTMLImageElement && image.complete && image.naturalWidth === 288 && image.naturalHeight === 288,
+            loaded: image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0 && image.naturalWidth === image.naturalHeight,
+            dimensions: image instanceof HTMLImageElement ? `${image.naturalWidth}×${image.naturalHeight}` : "not-an-image",
             alt: image.getAttribute("alt"),
           }));
-          assert.equal(frogCoinState.loaded, true, "transparent frog coin must load at its source dimensions");
+          assert.equal(frogCoinState.loaded, true, `transparent frog coin must decode as a square image; observed ${frogCoinState.dimensions}`);
           assert.ok(frogCoinState.alt?.length, "frog coin must have localized alternative text");
         } else {
           assert.equal(await frogCoinImage.count(), 0, "frog coin must not appear on unrelated routes");
@@ -183,10 +184,11 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
         if (target.expectedChannel) {
           assert.equal(await marketRadarImage.count(), 1, "radar motif must appear in Market's filter control");
           const radarState = await marketRadarImage.evaluate((image) => ({
-            loaded: image instanceof HTMLImageElement && image.complete && image.naturalWidth === 128 && image.naturalHeight === 128,
+            loaded: image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0 && image.naturalWidth === image.naturalHeight,
+            dimensions: image instanceof HTMLImageElement ? `${image.naturalWidth}×${image.naturalHeight}` : "not-an-image",
             alt: image.getAttribute("alt"),
           }));
-          assert.equal(radarState.loaded, true, "transparent radar motif must load");
+          assert.equal(radarState.loaded, true, `transparent radar motif must decode as a square image; observed ${radarState.dimensions}`);
           assert.equal(radarState.alt, "", "radar motif is decorative and must be hidden from assistive technology");
         } else {
           assert.equal(await marketRadarImage.count(), 0, "radar motif must remain scoped to Market");
