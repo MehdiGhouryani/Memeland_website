@@ -450,6 +450,10 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
           assert.equal(await adminPage.getByText("Append-only live activity", { exact: true }).count(), 1);
           assert.equal(await adminPage.getByText("APPEND LIVE UPDATE", { exact: true }).count(), 1);
           assert.equal(await adminPage.getByRole("button", { name: "ARCHIVE CALL" }).count(), 1);
+          assert.equal(await adminPage.getByText("1 revision", { exact: true }).count(), 1);
+          assert.equal(await adminPage.locator(".admin-call-detail time").count(), 4);
+          const adminCallText = await adminPage.locator(".admin-call-detail").innerText();
+          assert.ok(adminCallText.includes("UTC"), "admin lifecycle and activity timestamps must disclose UTC");
           assert.equal(await adminPage.getByText("CI browser smoke commentary verifies the append-only Call activity timeline.", { exact: true }).count(), 1);
         }
 

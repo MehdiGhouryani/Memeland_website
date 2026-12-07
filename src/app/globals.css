@@ -2140,3 +2140,31 @@ html[dir="rtl"] .page-intro--compact .display {
   .call-detail__target-row { gap: 10px; }
   .call-detail__target-price { max-width: 62%; }
 }
+
+
+/* Authenticated Call workbench: keep long decimal and editorial values inside the content grid. */
+.admin-call-detail { min-width: 0; }
+.admin-call-detail :is(p, li, a, code, time, span) { overflow-wrap: anywhere; }
+.admin-call-detail__title,
+.admin-call-detail__prose { min-width: 0; overflow-wrap: anywhere; }
+.admin-call-detail__numeric {
+  max-width: 100%;
+  font-variant-numeric: tabular-nums lining-nums;
+  overflow-wrap: anywhere;
+}
+.admin-call-detail__target-row { min-width: 0; align-items: flex-start; }
+.admin-call-detail__target-label { min-width: 0; overflow-wrap: anywhere; }
+.admin-call-detail__target-price {
+  display: block;
+  max-width: 70%;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: end;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.admin-call-detail__event-meta > * { min-width: 0; }
+@media (max-width: 600px) {
+  .admin-call-detail__target-row { gap: 10px; }
+  .admin-call-detail__target-price { max-width: 62%; }
+}

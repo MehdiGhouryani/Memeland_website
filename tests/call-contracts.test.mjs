@@ -300,6 +300,7 @@ test("public Call list filters validate supported fields and normalize ticker sy
 
 test("published Call detail is covered by the real-browser fixture in both locales", async () => {
   const detail = await readFile(join(root, "src/app/calls/[slug]/page.tsx"), "utf8");
+  const adminDetail = await readFile(join(root, "src/app/admin/calls/[callId]/page.tsx"), "utf8");
   const css = await readFile(join(root, "src/app/globals.css"), "utf8");
   const smoke = await readFile(join(root, "scripts/smoke-admin-auth.mjs"), "utf8");
 
@@ -330,4 +331,11 @@ test("published Call detail is covered by the real-browser fixture in both local
   assert.ok(smoke.includes('#call-invalidation-rule'));
   assert.ok(smoke.includes('"timeline", ".call-detail__timeline"'));
   assert.ok(smoke.includes('"sources", ".call-detail__sources"'));
+  assert.ok(adminDetail.includes('call.revisions.length === 1 ? "revision" : "revisions"'));
+  assert.ok(adminDetail.includes('timeZone: "UTC"'));
+  assert.ok(adminDetail.includes("formatUtcDate(event.occurredAt)"));
+  assert.ok(adminDetail.includes("formatUtcDate(call.issuedAt)"));
+  assert.ok(css.includes(".admin-call-detail__numeric"));
+  assert.ok(css.includes(".admin-call-detail__target-price"));
+  assert.ok(smoke.includes('getByText("1 revision", { exact: true })'));
 });
