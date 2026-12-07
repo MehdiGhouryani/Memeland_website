@@ -93,7 +93,7 @@ async function stopServer(child) {
   if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
 }
 
-async function capturePublicScreenshots({ projectSlug, projectTranslationId, cookieHeader, reviewerCookieHeader }) {
+async function capturePublicScreenshots({ projectSlug, callSlug, projectTranslationId, cookieHeader, reviewerCookieHeader }) {
   if (process.env.CAPTURE_UI_SCREENSHOTS !== "1") return;
 
   const playwrightModule = process.env.PLAYWRIGHT_MODULE_PATH ?? "playwright";
@@ -108,6 +108,7 @@ async function capturePublicScreenshots({ projectSlug, projectTranslationId, coo
     { name: "research-fa", path: "/research", locale: "fa" },
     { name: "opportunities-fa", path: "/projects", locale: "fa" },
     { name: "opportunity-detail-fa", path: "/projects/" + projectSlug, locale: "fa" },
+    { name: "calls-detail-fa", path: "/calls/" + callSlug, locale: "fa", callDetail: true },
     { name: "updates-fa", path: "/updates", locale: "fa" },
     { name: "market-fa", path: "/market?channel=PUBLIC", locale: "fa", expectedChannel: "PUBLIC" },
     { name: "market-private-locked-fa", path: "/market?channel=ALPHA_PLUS", locale: "fa", expectedChannel: "ALPHA_PLUS", locked: true },
@@ -116,6 +117,7 @@ async function capturePublicScreenshots({ projectSlug, projectTranslationId, coo
     { name: "research-en", path: "/en/research", locale: "en" },
     { name: "opportunities-en", path: "/en/projects", locale: "en" },
     { name: "opportunity-detail-en", path: "/en/projects/" + projectSlug, locale: "en" },
+    { name: "calls-detail-en", path: "/en/calls/" + callSlug, locale: "en", callDetail: true },
     { name: "updates-en", path: "/en/updates", locale: "en" },
     { name: "market-en", path: "/en/market?channel=PUBLIC", locale: "en", expectedChannel: "PUBLIC" },
     { name: "member-login-en", path: "/en/member/login", locale: "en" },
@@ -141,7 +143,7 @@ async function capturePublicScreenshots({ projectSlug, projectTranslationId, coo
         const mobileTargets = [
           "home-fa", "home-en", "research-fa", "opportunities-fa", "opportunity-detail-fa",
           "updates-fa", "market-fa", "market-private-locked-fa", "member-login-fa", "research-en", "opportunities-en",
-          "updates-en", "market-en",
+          "updates-en", "market-en", "calls-detail-fa", "calls-detail-en",
         ];
         const tabletTargets = [...mobileTargets, "opportunity-detail-en", "member-login-en"];
         if (viewport.targetGroup === "mobile" && !mobileTargets.includes(target.name)) continue;
@@ -169,6 +171,18 @@ async function capturePublicScreenshots({ projectSlug, projectTranslationId, coo
         }
         if (target.locked) {
           assert.equal(await page.locator(".call-locked-panel").count(), 1, "non-VIP Alpha Plus channel must show the locked state");
+        }
+        if (target.callDetail) {
+          const detail = page.locator(".call-detail");
+          assert.equal(await detail.count(), 1, "published Call detail must render its semantic content container");
+          assert.equal(await detail.locator(".call-detail__targets li").count(), 2, "both issued target levels must be visible");
+          assert.equal(await detail.locator(".call-detail__timeline").count(), 1, "the appended event must appear in the Call timeline");
+          assert.equal(await detail.locator(".call-detail__sources li").count(), 1, "the attached source must appear in Call evidence");
+          const detailText = await detail.innerText();
+          assert.ok(detailText.includes("CI Browser QA · Published Call Detail"), "the issued Call title must be visible");
+          assert.ok(detailText.includes("CI browser smoke commentary"), "the appended event body must be visible");
+          assert.ok(detailText.includes("0.0012"), "the issued entry range must be visible without numeric coercion");
+          assert.ok(detailText.includes("0.0015"), "the issued targets must be visible without numeric coercion");
         }
         assert.ok(
           documentState.documentWidth <= documentState.viewportWidth + 2,
@@ -973,6 +987,16 @@ try {
     seoTitle: "CI project workflow verification",
     seoDescription: "A test-only project used to verify editorial publication controls.",
     sourceReferenceIds: [],
+    opportunity: {
+      opportunityType: "TOKEN",
+      symbol: "CITEST",
+      chainId: "ci:testnet",
+      contractAddress: "ci_mock_" + randomBytes(10).toString("hex"),
+      dexUrl: null,
+      websiteUrl: null,
+      twitterUrl: null,
+      telegramUrl: null,
+    },
   };
 
   const createProjectResponse = await fetch(localOrigin + "/api/admin/projects", {
@@ -1200,8 +1224,107 @@ try {
   assert.match(publicProjectWithUpdateHtml, /revised update records a specific milestone/);
   assert.match(publicProjectWithUpdateHtml, /CI Update Source Reference/);
 
+  // Test-only Call fixture stored only in the isolated CI SQLite database.
+  const callSlug = "ci-browser-setup-" + randomBytes(8).toString("hex");
+  const createCallResponse = await fetch(localOrigin + "/api/admin/calls", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({
+      projectId: createdProject.projectId,
+      setupNumber: 1,
+      slug: callSlug,
+      deliveryType: "PERSONAL_ANALYSIS",
+      horizon: "MID_TERM",
+      visibility: "PUBLIC",
+      title: "CI Browser QA · Published Call Detail",
+      thesis: "This test-only Call record exists solely to exercise the published Call detail interface in Chromium. It does not represent a market recommendation, a live token setup or a performance claim.",
+      entryMin: "0.001",
+      entryMax: "0.0012",
+      quoteSymbol: "USDC",
+      targetLevels: [
+        { label: "Target 1", price: "0.0015" },
+        { label: "Target 2", price: "0.002" },
+      ],
+      invalidationPrice: "0.0008",
+      invalidationRule: "This test-only setup is invalidated when the test fixture closes below 0.0008 USDC.",
+      riskLevel: "HIGH",
+      sourceReferenceIds: [projectUpdateSource.id],
+    }),
+  });
+  const createCallText = await createCallResponse.text();
+  assert.equal(createCallResponse.status, 201, "OWNER should create the test Call draft: " + createCallText.slice(0, 1000));
+  const createdCall = JSON.parse(createCallText);
+  assert.equal(createdCall.status, "DRAFT");
+  assert.equal(createdCall.visibility, "PUBLIC");
+  assert.equal(createdCall.projectId, createdProject.projectId);
+  assert.equal(createdCall.sources.length, 1);
+
+  const submitCallResponse = await fetch(localOrigin + "/api/admin/calls/" + createdCall.id + "/submit", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader }),
+  });
+  assert.equal(submitCallResponse.status, 200);
+  assert.equal((await submitCallResponse.json()).status, "IN_REVIEW");
+
+  const selfApproveCallResponse = await fetch(localOrigin + "/api/admin/calls/" + createdCall.id + "/approve", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader }),
+  });
+  assert.equal(selfApproveCallResponse.status, 409, "Call authors must not approve their own setup");
+
+  const approveCallResponse = await fetch(localOrigin + "/api/admin/calls/" + createdCall.id + "/approve", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: reviewerCookieHeader }),
+  });
+  assert.equal(approveCallResponse.status, 200);
+  assert.equal((await approveCallResponse.json()).status, "APPROVED");
+
+  const publishCallResponse = await fetch(localOrigin + "/api/admin/calls/" + createdCall.id + "/publish", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: reviewerCookieHeader }),
+  });
+  assert.equal(publishCallResponse.status, 200);
+  const publishedCall = await publishCallResponse.json();
+  assert.equal(publishedCall.status, "PUBLISHED");
+  assert.notEqual(publishedCall.reviewer.id, publishedCall.author.id);
+
+  const appendCallEventResponse = await fetch(localOrigin + "/api/admin/calls/" + createdCall.id + "/events", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({
+      eventType: "COMMENTARY",
+      body: {
+        schemaVersion: 1,
+        blocks: [{
+          type: "paragraph",
+          content: [{
+            type: "text",
+            text: "CI browser smoke commentary verifies the append-only Call activity timeline.",
+          }],
+        }],
+      },
+    }),
+  });
+  assert.equal(appendCallEventResponse.status, 201, "published Calls must accept append-only events");
+  const callWithEvent = await appendCallEventResponse.json();
+  assert.equal(callWithEvent.events.length, 1);
+  assert.equal(callWithEvent.events[0].eventType, "COMMENTARY");
+
+  const publicCallResponse = await fetch(localOrigin + "/calls/" + callSlug, {
+    headers: requestHeaders(),
+    redirect: "manual",
+  });
+  assert.equal(publicCallResponse.status, 200, "published public Call must be readable without member authentication");
+  const publicCallHtml = await publicCallResponse.text();
+  assert.match(publicCallHtml, /CI Browser QA/);
+  assert.match(publicCallHtml, /CI browser smoke commentary/);
+  assert.match(publicCallHtml, /Target 1/);
+  assert.match(publicCallHtml, /CI Update Source Reference/);
+
+
   await capturePublicScreenshots({
     projectSlug: createdProject.slug,
+    callSlug,
     projectTranslationId: createdProject.id,
     cookieHeader,
     reviewerCookieHeader,
