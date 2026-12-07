@@ -9,7 +9,7 @@ export type CallsMessages = {
   public: string; alphaPlus: string; audience: string; publicCalls: string;
   noFilteredCalls: string; noCalls: string; tryDifferentFilters: string;
   reviewedCallsWillAppear: string; clearFilters: string; exploreOpportunities: string;
-  viewSetup: string; riskSuffix: string; entryRange: string; setup: string; communityCall: string;
+  viewSetup: string; riskSuffix: string; cardEntryRange: string; setup: string; communityCall: string;
   personalAnalysis: string; publicEyebrow: string; memberOnly: string;
   alphaPlusDescription: string; privateAnalysis: string; alphaPlusEyebrow: string;
   noAlphaPlusCalls: string; noAlphaPlusDescription: string; signInForVip: string; memberWithoutVip: string;
@@ -227,7 +227,7 @@ const messageCatalog = {
       tryDifferentFilters: "Try a different symbol, time horizon or risk level.",
       reviewedCallsWillAppear: "Published and independently reviewed setups will appear here when available.",
       clearFilters: "Clear filters", exploreOpportunities: "Explore opportunities", viewSetup: "View setup",
-      riskSuffix: "risk", entryRange: "Entry range", setup: "Setup", communityCall: "Community call", personalAnalysis: "Personal analysis",
+      riskSuffix: "risk", cardEntryRange: "Entry range", setup: "Setup", communityCall: "Community call", personalAnalysis: "Personal analysis",
       publicEyebrow: "PUBLIC CALLS", memberOnly: "Member-only analysis",
       alphaPlusDescription: "Alpha Plus content is private and is not included in the public Calls list. Membership access is managed by MEMELAND.",
       privateAnalysis: "Private analysis remains protected.",
@@ -458,7 +458,7 @@ const messageCatalog = {
       tryDifferentFilters: "نماد دارایی، بازه زمانی یا سطح ریسک دیگری را امتحان کنید.",
       reviewedCallsWillAppear: "سیگنال‌های تأیید و منتشرشده در این بخش نمایش داده خواهند شد.",
       clearFilters: "پاک‌کردن فیلترها", exploreOpportunities: "بررسی فرصت‌ها",
-      viewSetup: "مشاهده جزئیات", riskSuffix: "ریسک", entryRange: "محدوده ورود", setup: "موقعیت",
+      viewSetup: "مشاهده جزئیات", riskSuffix: "ریسک", cardEntryRange: "محدوده ورود", setup: "موقعیت",
       communityCall: "سیگنال عمومی جامعه", personalAnalysis: "تحلیل شخصی",
       publicEyebrow: "سیگنال‌های عمومی", memberOnly: "تحلیل ویژه اعضا",
       alphaPlusDescription: "محتوای آلفا پلاس خصوصی است و در فهرست عمومی نمایش داده نمی‌شود. دسترسی اعضا توسط مم‌لند مدیریت می‌شود.",

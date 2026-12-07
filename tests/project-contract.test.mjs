@@ -305,11 +305,11 @@ test("public call cards expose the published entry range in both locales", async
   const messages = await readFile(join(root, "src", "lib", "i18n", "messages.ts"), "utf8");
   const css = await readFile(join(root, "src", "app", "globals.css"), "utf8");
 
-  assert.ok(card.includes("messages.entryRange"));
+  assert.ok(card.includes("messages.cardEntryRange"));
   assert.ok(card.includes("call.entryMin"));
   assert.ok(card.includes("call.entryMax"));
   assert.ok(card.includes('className="call-card__entry-value" dir="ltr"'));
-  assert.ok(messages.includes('entryRange: "Entry range"'));
-  assert.ok(messages.includes('entryRange: "محدوده ورود"'));
+  assert.ok(messages.includes('cardEntryRange: "Entry range"'));
+  assert.ok(messages.includes('cardEntryRange: "محدوده ورود"'));
   assert.ok(css.includes(".call-card__entry-value"));
 });
