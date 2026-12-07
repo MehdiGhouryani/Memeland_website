@@ -825,6 +825,29 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric) {
 .call-card__opportunity { margin-top: 11px; color: var(--muted); font-size: 11px; }
 .call-card__title { margin-top: 10px; font-size: 17px; font-weight: 650; line-height: 1.45; }
 .call-card__title a:hover { color: var(--accent); }
+.call-card__entry {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 16px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(9, 13, 18, .38);
+}
+.call-card__entry-label {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+.call-card__entry-value {
+  color: var(--text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums lining-nums;
+  overflow-wrap: anywhere;
+}
 .call-card__metadata {
   display: flex;
   flex-wrap: wrap;

@@ -35,6 +35,12 @@ function PublicCallCard({ call, locale, messages }: {
       </div>
       <p className="call-card__opportunity">{call.opportunity.name} · <bdi dir="ltr">{call.opportunity.chainId}</bdi></p>
       <h3 className="call-card__title"><Link href={callHref}>{call.title}</Link></h3>
+      <div className="call-card__entry">
+        <span className="call-card__entry-label">{messages.entryRange} · {call.quoteSymbol}</span>
+        <bdi className="call-card__entry-value" dir="ltr">
+          {call.entryMin}{call.entryMax ? ` – ${call.entryMax}` : ""}
+        </bdi>
+      </div>
       <div className="call-card__metadata">
         <span>{horizon}</span><span aria-hidden="true">·</span><span>{delivery}</span>
         <span aria-hidden="true">·</span>

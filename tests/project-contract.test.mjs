@@ -298,3 +298,18 @@ test("shared public design system defines consistent sizing, reading width and r
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
   assert.ok(css.includes("page-intro--market"));
 });
+
+
+test("public call cards expose the published entry range in both locales", async () => {
+  const card = await readFile(join(root, "src", "modules", "calls", "call-directory-view.tsx"), "utf8");
+  const messages = await readFile(join(root, "src", "lib", "i18n", "messages.ts"), "utf8");
+  const css = await readFile(join(root, "src", "app", "globals.css"), "utf8");
+
+  assert.ok(card.includes("messages.entryRange"));
+  assert.ok(card.includes("call.entryMin"));
+  assert.ok(card.includes("call.entryMax"));
+  assert.ok(card.includes('className="call-card__entry-value" dir="ltr"'));
+  assert.ok(messages.includes('entryRange: "Entry range"'));
+  assert.ok(messages.includes('entryRange: "محدوده ورود"'));
+  assert.ok(css.includes(".call-card__entry-value"));
+});
