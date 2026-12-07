@@ -308,7 +308,7 @@ test("market price values use tabular Inter numerals in signal and opportunity d
 
   assert.match(callDetail, /font-numeric[^"]*["'][^>]*>\{call\.entryMin\}/);
   assert.match(callDetail, /font-numeric[^"]*["'][^>]*>\{call\.invalidationPrice/);
-  assert.match(callDetail, /className="font-numeric">\{target\.price\}/);
+  assert.match(callDetail, /className="[^"]*font-numeric[^"]*">\{target\.price\}/);
   assert.match(opportunityDetail, /font-numeric[^"]*["'][^>]*>\{call\.entryMin\}/);
   assert.match(css, /font-variant-numeric: tabular-nums lining-nums/);
 });
