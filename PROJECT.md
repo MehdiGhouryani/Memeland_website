@@ -596,7 +596,7 @@ The MEMELAND MVP is accepted only when the brand identity is clear, visitors can
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** complete acceptance review of the complementary brand asset family using the bilingual real-browser screenshots and asset-scope regression checks added in this batch. After that phase is approved, begin the requested repository-wide code/file audit with reference/dependency tracing before any cleanup; then continue the existing Market UX and non-VIP DAL test backlog. Keep live market prices and Performance reporting blocked until providers and methodology are approved; payments and bot synchronization remain deferred.
+**Next task:** start Priority 2 — repository-wide code and file audit. Inventory all tracked files, trace imports/re-exports/routes and static asset references, inspect dependencies and CSS usage, and produce evidence-backed findings. Do not delete or merge anything until every reference and runtime use is accounted for. After the audit, proceed to the full Opportunity author/reviewer UX review. Keep live market prices and Performance reporting blocked until providers and methodology are approved; payments and bot synchronization remain deferred.
 
 ## Brand strategy and implementation roadmap (2026-12-07)
 
@@ -626,10 +626,15 @@ The admin Opportunity directory now consumes the service's existing pagination c
 A follow-up Opportunity integrity pass canonicalizes EVM (`eip155:*`) contract addresses to lowercase in the application schema and enforces that form with SQLite triggers. The additive migration normalizes existing EVM records in place; if two historical records collide after normalization, the unique index makes migration fail closed instead of silently merging or deleting either record. Case-sensitive Base58 identities such as Solana addresses remain unchanged. The database integration tests cover legacy normalization, rejected mixed-case EVM writes, duplicate detection and distinct case-sensitive Solana addresses.
 
 
-## 2026-12-08 — Complementary MEMELAND brand asset family
+## 2026-12-08 — Complementary MEMELAND brand asset family (verified)
 
-The existing geometric M ribbon and Home Hero artwork remain unchanged. Added two original transparent WebP supporting assets: a 288×288 engraved frog coin (about 7.2 KB) for the About page's meme-culture editorial section only, and a 128×128 radar motif (about 3.2 KB) for the Market filter control only. The frog illustration is not a token identity, endorsement or trading signal. It is not present in the global header, footer, shared BrandMark or generic empty states.
+The existing geometric M ribbon and Home Hero artwork remain unchanged. Two original transparent WebP supporting assets are now in their approved, narrowly scoped placements:
 
-The About page now uses the existing Persian-default / English `/en` locale contract for its supporting copy. Browser smoke coverage checks both locales at 360, 390, 768, 1024 and 1440 CSS pixels, waits for both optimized browser images to decode successfully, and asserts the assets stay on their approved routes. The separate asset contract test verifies the source WebP dimensions and alpha channel. A separate asset contract test checks WebP signatures, dimensions, alpha transparency, file-size budgets and source-code placement.
+- `memeland-frog-coin.webp`: 288×288, 7,316 bytes, transparent. Used only in the About page's meme-culture editorial section. It is not a token identity, endorsement or trading signal, and it is not present in the global header, footer, shared BrandMark or generic empty states.
+- `memeland-market-radar.webp`: 128×128, 3,264 bytes, transparent. Used only as a 22px decorative motif in the Market filter summary. The repository blob was replaced with the exact validated local WebP bytes after Chromium exposed a decode failure in the earlier stored blob; the source file is served directly without Next.js optimization.
 
-**Verification status:** the source-image contract tests and browser decode assertions are implemented. The latest visual run completed Home and About screenshots in both languages but found the Market radar image had not decoded when asserted; the browser test now waits for image decode explicitly; the Market radar is served unoptimized from the exact source WebP. The previous stored blob did not match the valid local image bytes and has been replaced. The next CI run and its uploaded screenshot artifact must pass before the visual-identity phase is marked complete. Automated screenshot coverage is not production deployment or a full manual accessibility review. No data model, migration, access rule, URL or Opportunity workflow was changed.
+About text remains in the bilingual message catalog: Persian is the default and English remains under `/en`. No copy, logos or CTAs are baked into images.
+
+**Verification passed:** GitHub Actions run `47939696040` on commit `3020ad2dbf12c0fdda487d34ff70ed8139849af6` completed successfully. The run passed `npm ci`, `npm audit`, Prisma validation/generation, migrations and drift check, TypeScript, ESLint, all tests, production build, Chromium installation, and Admin/Auth browser smoke. The screenshot artifact contains 131 PNGs covering 360px, 390px, 768px, 1024px and 1440px viewports. Persian and English About/Market screens were inspected; the M mark remains primary and the supporting assets stay route-scoped. Automated CI and screenshot QA do not equal production deployment or a full manual accessibility audit.
+
+No data model, migration, access rule, URL or Opportunity workflow was changed in this identity phase.

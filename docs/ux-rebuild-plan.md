@@ -249,7 +249,7 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 
 
 ### Phase 13 — Complementary visual identity family
-**Status: IMPLEMENTED ON MAIN — awaiting CI and real-browser screenshot review / owner acceptance**
+**Status: IMPLEMENTED AND VERIFIED ON MAIN — CI run 47939696040 passed; bilingual Chromium screenshot QA completed**
 
 - [x] Preserve the geometric M ribbon as the only primary site-wide brand mark.
 - [x] Preserve the existing DEX discovery artwork as the Home Hero visual.
@@ -258,17 +258,24 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [x] Keep text, labels and descriptions in the bilingual HTML/message catalog; no image-baked copy.
 - [x] Add regression coverage for transparent WebP format, dimensions, size budgets and approved code locations.
 - [x] Extend Chromium route/screenshot checks for About and Market in Persian and English at 360px, 390px, 768px, 1024px and 1440px.
-- [ ] Review the CI screenshot artifact for composition, cropping, legibility, RTL/LTR balance and mobile spacing.
-- [ ] Complete the owner acceptance gate before starting the repository-wide cleanup phase.
+- [x] Review the CI screenshot artifact for composition, cropping, legibility, RTL/LTR balance and mobile spacing at 360px, 390px, 768px, 1024px and 1440px.
+- [x] Complete the visual identity gate and begin the repository-wide audit; owner continuation received.
 
 
 ### Phase 13 — Browser verification follow-up
 - [x] Inspected the latest real Chromium screenshots for About / English and About / Persian at desktop width; section hierarchy, localization, RTL ordering and separation from the M ribbon read correctly.
 - [x] Fixed a timing-sensitive Market radar assertion by waiting for the optimized image to decode and setting eager loading for the 22px above-the-fold filter motif.
-- [ ] Complete the new run's 360/390/768/1024/1440 screenshots and visually inspect Market in Persian and English before accepting Phase 13.
+- [x] Complete the new run's 360/390/768/1024/1440 screenshots and visually inspect Market in Persian and English; CI run 47939696040 passed.
 
 
 ### Phase 13 — Market radar static delivery
 - [x] Use original static WebP without Next.js resizing for the 22px decorative icon to avoid an optimizer-only failure mode.
 - [x] Add useful browser timeout diagnostics instead of an opaque image-load timeout.
-- [ ] Confirm the image decodes in the next CI run and inspect the resulting Market screenshots.
+- [x] Confirm the image decodes in Chromium and inspect the resulting Market screenshots; the corrected original WebP passes run 47939696040.
+
+
+### Phase 13 — Final acceptance evidence
+- Successful CI: [run 47939696040](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/47939696040), commit `3020ad2dbf12c0fdda487d34ff70ed8139849af6`.
+- Chromium screenshot artifact: `memeland-main-ui-screenshots`, 131 PNGs, all five configured viewport sizes.
+- Reviewed About / Market in Persian and English; no horizontal overflow was reported by the smoke checks. The fixed mobile bottom navigation retains body safe-area padding so the remaining page content can scroll clear of it.
+- Next phase: evidence-based reference/import/route/asset/dependency audit. Preserve all files until their use and runtime reachability are proven.

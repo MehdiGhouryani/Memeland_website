@@ -321,8 +321,8 @@ Do not start Community rewards, public performance reporting, billing or market-
 - [x] Scoped the frog coin to the existing About page meme-culture section, and the radar mark to the Market filter summary.
 - [x] Preserved the shared geometric M identity, Home Hero artwork, Persian-default and English `/en` routes, data and permission contracts.
 - [x] Added asset-signature/dimension/transparency/size tests and extended real Chromium smoke checks to both locales and 360/390/768/1024/1440 CSS-pixel viewports.
-- [ ] Review the new CI result and uploaded screenshot artifact; complete owner approval of this visual identity phase.
-- [ ] Only after this phase is accepted, start the broad repository code/file audit and then the Opportunity author/reviewer UX pass.
+- [x] Review the successful CI result and the uploaded screenshot artifact; the user continued the work after the visual review.
+- [x] Close the visual identity gate and start the broad repository code/file audit.
 
 
 ### 2026-12-08 — Browser image decode timing correction
@@ -331,12 +331,22 @@ Do not start Community rewards, public performance reporting, billing or market-
 - [x] Confirmed the frog coin renders correctly on About in both desktop locales and remains separate from the primary M identity.
 - [x] Identified that the Market radar assertion sampled the image immediately after DOMContentLoaded, before lazy image loading had completed.
 - [x] Changed the tiny Market filter motif to eager loading and made the Chromium smoke test wait for a successful image decode before checking dimensions and accessibility attributes.
-- [ ] Re-run CI and inspect Market screenshots in both locales across 360, 390, 768, 1024 and 1440 CSS-pixel viewport coverage.
-- [ ] Only after visual QA passes, close the visual identity gate and start the repository-wide dependency/reference audit.
+- [x] Re-run CI and inspect Market screenshots in both locales across 360, 390, 768, 1024 and 1440 CSS-pixel viewport coverage (run `47939696040`, all checks passed).
+- [x] Visual QA passed; close the visual identity gate and start the repository-wide dependency/reference audit.
 
 
 ### 2026-12-08 — Static serving for tiny Market radar
 - [x] The previous wait-based browser check still timed out for the 22px radar image, proving that it was not only an assertion-timing issue.
 - [x] Use the original 128px WebP directly via Next Image `unoptimized` + eager loading; this avoids sending a tiny decorative icon through the image optimizer.
 - [x] Add timeout diagnostics for `src`, `currentSrc`, `srcset`, loading mode and natural dimensions if decoding still fails.
-- [ ] Verify the direct asset loads through Chromium and finish the 5-viewport bilingual screenshot review.
+- [x] Verify the direct asset loads through Chromium and finish the 5-viewport bilingual screenshot review.
+
+
+### 2026-12-08 — Phase 13 visual identity gate closed
+
+- [x] Corrected the Market radar binary using the exact validated local WebP bytes (3,264 bytes; Git blob SHA `7d0c38494ae7f83f5d5357be2985acdba469f197`).
+- [x] The Market radar is served directly from its static path, without Next.js image optimization.
+- [x] CI run `47939696040` passed on `main` commit `3020ad2dbf12c0fdda487d34ff70ed8139849af6`.
+- [x] The browser smoke covered all five viewport sizes in both locales for About and Market; 131 PNGs were uploaded in artifact `16113851099`.
+- [x] Visually reviewed About and Market desktop/mobile layouts, Persian RTL, English LTR, route-scoped artwork and the responsive mobile navigation.
+- [x] Started Priority 2 repository-wide code/file audit. No deletion or merge is authorized until dependency and reference tracing is complete.
