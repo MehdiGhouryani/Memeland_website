@@ -328,6 +328,24 @@ async function capturePublicScreenshots({ projectSlug, callSlug, projectTranslat
           fullPage: viewport.name === "desktop",
           animations: "disabled",
         });
+
+        if (target.callDetail && viewport.targetGroup === "mobile") {
+          const detailSections = [
+            ["price-plan", ".call-detail__price-plan"],
+            ["timeline", ".call-detail__timeline"],
+            ["sources", ".call-detail__sources"],
+          ];
+          for (const [sectionName, selector] of detailSections) {
+            const section = page.locator(selector);
+            assert.equal(await section.count(), 1, `Call detail section must exist before its screenshot: ${selector}`);
+            await section.scrollIntoViewIfNeeded();
+            await page.screenshot({
+              path: resolve(outputDirectory, `${viewport.name}-${target.name}-${sectionName}.png`),
+              fullPage: false,
+              animations: "disabled",
+            });
+          }
+        }
       }
 
       await context.close();

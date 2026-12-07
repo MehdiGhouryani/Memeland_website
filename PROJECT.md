@@ -517,7 +517,7 @@ Acceptance:
 - [x] Original issue time, entry terms, quote unit, invalidation rule and all subsequent events are auditable.
 - [x] Public endpoints cannot return Alpha Plus-only data, drafts, incomplete legacy price-context records or Calls whose Opportunity profile is not English-published.
 - [x] Manual creation works without a live market provider.
-- [x] CI browser smoke now creates a test-only TOKEN Opportunity and Call through the real OWNER/reviewer APIs, rejects self-approval, issues the Call independently, appends a live event and captures Persian/English Call details with terms, targets, event and source checks across desktop/tablet/mobile viewports.
+- [x] CI browser smoke now creates a test-only TOKEN Opportunity and Call through the real OWNER/reviewer APIs, rejects self-approval, issues the Call independently, appends a live event and captures Persian/English Call details with terms, targets, event and source checks across desktop/tablet/mobile viewports; mobile screenshots also capture the price-plan, timeline and source sections after scrolling into view.
 - [ ] Manual human QA of Call authoring, review ergonomics, accessibility and full detail-page visual polish remains pending.
 
 **Exit artifact:** core Call/Signal CMS, public archive/details and append-only setup timeline are implemented.

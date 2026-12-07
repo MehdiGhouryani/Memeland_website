@@ -321,4 +321,8 @@ test("published Call detail is covered by the real-browser fixture in both local
   assert.ok(smoke.includes("assert.notEqual(publishedCall.reviewer.id, publishedCall.author.id)"));
   assert.ok(smoke.includes("appendCallEventResponse.status, 201"));
   assert.ok(smoke.includes('detail.locator(".call-detail__targets li").count()'));
+  assert.ok(smoke.includes('section.scrollIntoViewIfNeeded()'));
+  assert.ok(smoke.includes('"price-plan", ".call-detail__price-plan"'));
+  assert.ok(smoke.includes('"timeline", ".call-detail__timeline"'));
+  assert.ok(smoke.includes('"sources", ".call-detail__sources"'));
 });
