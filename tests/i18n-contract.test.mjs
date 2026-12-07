@@ -15,6 +15,12 @@ test("Persian is the default locale and English has a stable /en URL prefix", as
   assert.match(locales, /export function localizePathname/);
 });
 
+test("shared date formatting remains locale-aware and UTC-normalized", async () => {
+  const format = await source("src/lib/i18n/format.ts");
+  assert.match(format, /export function formatDate/);
+  assert.match(format, /timeZone: "UTC"/);
+});
+
 test("dictionaries include Persian and English Calls labels", async () => {
   const messages = await source("src/lib/i18n/messages.ts");
   for (const phrase of ["Explore Research", "مشاهده پژوهش‌ها", "تمامی حقوق محفوظ است", "اعمال فیلترها"]) assert.ok(messages.includes(phrase));

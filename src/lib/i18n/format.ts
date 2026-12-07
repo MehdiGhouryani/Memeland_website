@@ -10,35 +10,3 @@ export function formatDate(
     ...options,
   }).format(typeof value === "string" ? new Date(value) : value);
 }
-
-export function formatNumber(
-  locale: SupportedLocale,
-  value: number,
-  options?: Intl.NumberFormatOptions,
-): string {
-  return new Intl.NumberFormat(LOCALE_CONFIG[locale].intlLocale, options).format(value);
-}
-
-export function formatCurrency(
-  locale: SupportedLocale,
-  value: number,
-  currency: string,
-  options: Omit<Intl.NumberFormatOptions, "style" | "currency"> = {},
-): string {
-  return new Intl.NumberFormat(LOCALE_CONFIG[locale].intlLocale, {
-    style: "currency",
-    currency,
-    ...options,
-  }).format(value);
-}
-
-export function formatPercent(
-  locale: SupportedLocale,
-  value: number,
-  maximumFractionDigits = 1,
-): string {
-  return new Intl.NumberFormat(LOCALE_CONFIG[locale].intlLocale, {
-    style: "percent",
-    maximumFractionDigits,
-  }).format(value);
-}

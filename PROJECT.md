@@ -655,3 +655,8 @@ A declaration-level CSS pass identified 19 repeated same-value properties after 
 ### Priority 2 — verified duplicate removal
 
 The unreferenced `src/app/admin/sign-out-button.tsx` was an almost byte-for-byte duplicate of the shared `src/components/admin-sign-out-button.tsx`. Repository code search found no importer for the app-local copy; the only consumer is `src/components/admin-header.tsx`, which imports the shared component by its explicit relative path. The app-local file is not a Next.js route entrypoint. The duplicate was removed, and a contract test now asserts that AdminHeader continues to use the shared component and the duplicate path stays absent.
+
+
+### Priority 2 — verified dead exports removed
+
+The repository-wide usage search found no consumers for `formatNumber`, `formatCurrency` or `formatPercent`; each symbol existed only in `src/lib/i18n/format.ts`. They accepted JavaScript `number` values and were not used by the current UI or domain code. Removed these unused exports while retaining the actively used `formatDate` (which normalizes to UTC). No call-price or performance decimal handling was changed; those continue to use canonical decimal strings and the dedicated performance contract.

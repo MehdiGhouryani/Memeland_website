@@ -1,14 +1,9 @@
 undefined
 
-### 2026-12-08 — Priority 2, audit pass 3 (confirmed dead duplicate component)
+### 2026-12-08 — Priority 2, audit pass 4 (unused formatter exports)
 
-- [x] Traced the Admin sign-out symbol and import paths: AdminHeader imports only `src/components/admin-sign-out-button.tsx`.
-- [x] Confirmed `src/app/admin/sign-out-button.tsx` had no source, script, package, route or test consumer; it is not a Next route file and is near-identical duplicate code.
-- [x] Removed the app-local copy, retained the shared component, and added a regression test for the shared import and absent duplicate.
-- [ ] Continue full tracked-file reference audit and review candidate deletions only with explicit evidence.
-- [ ] Finish dependency, CSS usage and asset reference checks; then proceed to Opportunity workflow UX.
-
-
-### 2026-12-08 — CSS audit test assertion correction
-
-The first CI run after the 19-property cleanup found that the new regression test over-counted total `.site-mobile-bottom` blocks: three blocks are intentionally distinct (base hidden state, tablet/mobile fixed layout, and narrow-screen padding adjustment). The CSS is unchanged; the assertion now targets the exact redundant one-line grid-template rule that was removed, leaving all three legitimate selector contexts intact.
+- [x] Searched all repository source, routes, tests and docs for `formatNumber`, `formatCurrency`, `formatPercent` and `formatDate`.
+- [x] Confirmed the first three names occur only in their defining file; retained `formatDate`, which has 10 route/component consumers.
+- [x] Removed the three unused numeric formatters and added a regression check for the retained UTC date formatter.
+- [x] Kept exact-decimal financial values and schemas unchanged; no conversion through JavaScript `number` was introduced.
+- [ ] Continue final repository-wide import/reference and dependency review, then enter the Opportunity author/reviewer UX phase.
