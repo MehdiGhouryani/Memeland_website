@@ -195,8 +195,9 @@ async function capturePublicScreenshots({ projectSlug, projectTranslationId, coo
           assert.equal(brandDirection.borderInlineEndWidth, "0px", "brand divider must not remain on the physical left");
           assert.equal(brandDirection.paddingInlineStart, "12px");
           assert.equal(brandDirection.marginInlineStart, "2px");
-          assert.equal(brandDirection.markWidth, "36px", "shared brand emblem must retain its compact header size");
-          assert.equal(brandDirection.markHeight, "36px", "shared brand emblem must retain its compact header size");
+          const expectedBrandMarkSize = viewport.width <= 600 ? "34px" : "36px";
+          assert.equal(brandDirection.markWidth, expectedBrandMarkSize, `shared brand emblem must retain its compact responsive size at ${viewport.width}px`);
+          assert.equal(brandDirection.markHeight, expectedBrandMarkSize, `shared brand emblem must retain its compact responsive size at ${viewport.width}px`);
           assert.equal(brandDirection.imageLoaded, true, "shared SVG brand emblem must load in the browser");
           assert.equal(brandDirection.heroImageLoaded, true, "homepage signature must use the shared SVG brand emblem");
         }
