@@ -26,6 +26,10 @@ const callPriceContextMigrationPath = new URL(
   "../prisma/migrations/20261205150000_call_price_context/migration.sql",
   import.meta.url,
 );
+const callRevisionV2MigrationPath = new URL(
+  "../prisma/migrations/20261207190000_call_revision_schema_v2/migration.sql",
+  import.meta.url,
+);
 
 test("SQLite migration enforces localized content, lifecycle, enum and append-only invariants", async () => {
   const filename = join(tmpdir(), `memeland-${randomUUID()}.db`);
@@ -76,6 +80,7 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
         now,
       );
     db.exec(await readFile(callPriceContextMigrationPath, "utf8"));
+    db.exec(await readFile(callRevisionV2MigrationPath, "utf8"));
     const legacyCallContext = db.prepare(`SELECT "quoteSymbol","invalidationRule" FROM "OpportunityCall" WHERE "id"=?`).get(legacyCallId);
     assert.deepEqual(legacyCallContext, {
       quoteSymbol: "UNSPECIFIED",
@@ -174,9 +179,21 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
     const callRevisionId = `call_revision_${id}`;
     db.prepare(`INSERT INTO "OpportunityCallRevision"
       ("id","callId","editorId","revisionNumber","schemaVersion","snapshot","createdAt")
-      VALUES (?,?,?,1,1,?,?)`).run(
-        callRevisionId, callId, legacyId, JSON.stringify({ schemaVersion: 1, title: "MEME setup one", entryMin: "0.01" }), now
+      VALUES (?,?,?,1,2,?,?)`).run(
+        callRevisionId, callId, legacyId, JSON.stringify({ schemaVersion: 2, title: "MEME setup one", entryMin: "0.01" }), now
       );
+    assert.throws(() => db.prepare(`INSERT INTO "OpportunityCallRevision"
+      ("id","callId","editorId","revisionNumber","schemaVersion","snapshot","createdAt")
+      VALUES (?,?,?,2,1,?,?)`).run(
+        `call_revision_legacy_schema_${id}`, callId, legacyId,
+        JSON.stringify({ schemaVersion: 1, title: "Legacy snapshot" }), now
+      ));
+    assert.throws(() => db.prepare(`INSERT INTO "OpportunityCallRevision"
+      ("id","callId","editorId","revisionNumber","schemaVersion","snapshot","createdAt")
+      VALUES (?,?,?,3,2,?,?)`).run(
+        `call_revision_mismatched_payload_${id}`, callId, legacyId,
+        JSON.stringify({ schemaVersion: 1, title: "Mismatched snapshot" }), now
+      ));
     assert.throws(() => db.prepare(`UPDATE "OpportunityCallRevision" SET "snapshot"=? WHERE "id"=?`)
       .run(JSON.stringify({ mutated: true }), callRevisionId));
     assert.throws(() => db.prepare(`DELETE FROM "OpportunityCallRevision" WHERE "id"=?`).run(callRevisionId));
