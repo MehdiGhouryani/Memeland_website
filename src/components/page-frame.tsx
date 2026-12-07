@@ -10,6 +10,7 @@ export async function PageFrame({
   children,
   layout = "default",
   compact = false,
+  marketLayout = false,
   locale: requestedLocale,
 }: {
   eyebrow: string;
@@ -18,6 +19,7 @@ export async function PageFrame({
   children: React.ReactNode;
   layout?: "default" | "article";
   compact?: boolean;
+  marketLayout?: boolean;
   locale?: SupportedLocale;
 }) {
   const locale = requestedLocale ?? await getRequestLocale();
@@ -25,7 +27,7 @@ export async function PageFrame({
   return (
     <main className={"min-h-screen page-frame" + (layout === "article" ? " page-frame--article" : "")}>
       <SiteHeader locale={locale} />
-      <section className={"container page-intro" + (compact ? " page-intro--compact" : "")}>
+      <section className={"container page-intro" + (compact ? " page-intro--compact" : "") + (marketLayout ? " page-intro--market" : "")}>
         <header className="page-intro__heading">
           <p className={compact ? "eyebrow page-intro__eyebrow--compact" : "eyebrow mb-5"}>{eyebrow}</p>
           <h1 className="display max-w-4xl" dir="auto">{title}</h1>

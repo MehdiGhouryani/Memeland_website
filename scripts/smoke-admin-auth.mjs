@@ -124,9 +124,11 @@ async function capturePublicScreenshots({ projectSlug, projectTranslationId, coo
 
   try {
     for (const viewport of [
-      { name: "desktop", width: 1440, height: 1000, isMobile: false },
-      { name: "tablet", width: 820, height: 1180, isMobile: false },
-      { name: "mobile", width: 390, height: 844, isMobile: true },
+      { name: "desktop", width: 1440, height: 1000, isMobile: false, targetGroup: "desktop" },
+      { name: "laptop", width: 1024, height: 900, isMobile: false, targetGroup: "desktop" },
+      { name: "tablet", width: 768, height: 1024, isMobile: false, targetGroup: "tablet" },
+      { name: "mobile", width: 390, height: 844, isMobile: true, targetGroup: "mobile" },
+      { name: "narrow-mobile", width: 360, height: 780, isMobile: true, targetGroup: "mobile" },
     ]) {
       const context = await browser.newContext({
         viewport: { width: viewport.width, height: viewport.height },
@@ -142,8 +144,8 @@ async function capturePublicScreenshots({ projectSlug, projectTranslationId, coo
           "updates-en", "market-en",
         ];
         const tabletTargets = [...mobileTargets, "opportunity-detail-en", "member-login-en"];
-        if (viewport.name === "mobile" && !mobileTargets.includes(target.name)) continue;
-        if (viewport.name === "tablet" && !tabletTargets.includes(target.name)) continue;
+        if (viewport.targetGroup === "mobile" && !mobileTargets.includes(target.name)) continue;
+        if (viewport.targetGroup === "tablet" && !tabletTargets.includes(target.name)) continue;
 
         const response = await page.goto(localOrigin + target.path, {
           waitUntil: "domcontentloaded",
@@ -172,6 +174,34 @@ async function capturePublicScreenshots({ projectSlug, projectTranslationId, coo
           documentState.documentWidth <= documentState.viewportWidth + 2,
           `horizontal overflow at ${target.path} / ${viewport.name}: ${documentState.documentWidth}px document in ${documentState.viewportWidth}px viewport`,
         );
+        if (target.name === "market-fa" || target.name === "market-en") {
+          const marketLayout = await page.evaluate(() => {
+            const section = document.querySelector(".page-intro--market");
+            const heading = section?.querySelector(".page-intro__heading");
+            const content = section?.querySelector(".page-intro__content");
+            if (!(section instanceof HTMLElement) || !(heading instanceof HTMLElement) || !(content instanceof HTMLElement)) {
+              return null;
+            }
+            const sectionRect = section.getBoundingClientRect();
+            const headingRect = heading.getBoundingClientRect();
+            const contentRect = content.getBoundingClientRect();
+            return {
+              sectionCenter: sectionRect.left + sectionRect.width / 2,
+              headingCenter: headingRect.left + headingRect.width / 2,
+              contentCenter: contentRect.left + contentRect.width / 2,
+              headingWidth: headingRect.width,
+              contentWidth: contentRect.width,
+            };
+          });
+          assert.ok(marketLayout, "Market must use its dedicated centered content layout");
+          assert.ok(Math.abs(marketLayout.headingCenter - marketLayout.sectionCenter) <= 2,
+            `Market heading must align to the centered content measure at ${viewport.width}px`);
+          assert.ok(Math.abs(marketLayout.contentCenter - marketLayout.sectionCenter) <= 2,
+            `Market controls and results must align to the centered content measure at ${viewport.width}px`);
+          assert.ok(marketLayout.headingWidth <= 962 && marketLayout.contentWidth <= 962,
+            "Market content must respect the 960px desktop measure");
+        }
+
         if (target.name === "home-fa" || target.name === "home-en") {
           const brandDirection = await page.locator(".brand-tagline").evaluate((element) => {
             const style = getComputedStyle(element);

@@ -2072,3 +2072,19 @@ html[dir="rtl"] .page-intro--compact .display {
     transform: none !important;
   }
 }
+
+
+/* Market uses a centered working measure rather than a narrow column pinned
+   to one edge of the wide public container. The same geometry serves RTL/LTR. */
+.page-intro--market > .page-intro__heading,
+.page-intro--market > .page-intro__content {
+  width: min(100%, 960px);
+  margin-inline: auto;
+}
+.page-intro--market .market-controls {
+  justify-items: center;
+}
+.page-intro--market .brand-empty-state,
+.page-intro--market .call-locked-panel {
+  margin-inline: auto;
+}

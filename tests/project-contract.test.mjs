@@ -258,10 +258,13 @@ test("CI captures actual desktop and phone browser screenshots and uploads the a
   assert.ok(workflow.includes("memeland-main-ui-screenshots"));
   assert.ok(smoke.includes("capturePublicScreenshots"));
   assert.ok(smoke.includes("width: 1440, height: 1000"));
-  assert.ok(smoke.includes("width: 820, height: 1180"));
+  assert.ok(smoke.includes("width: 1024, height: 900"));
+  assert.ok(smoke.includes("width: 768, height: 1024"));
   assert.ok(smoke.includes('name: "tablet"'));
-  assert.ok(smoke.includes('viewport.name === "tablet"'));
+  assert.ok(smoke.includes('targetGroup === "tablet"'));
   assert.ok(smoke.includes("width: 390, height: 844"));
+  assert.ok(smoke.includes("width: 360, height: 780"));
+  assert.ok(smoke.includes("Market controls and results must align to the centered content measure"));
   assert.ok(smoke.includes('name: "home-fa"'));
   assert.ok(smoke.includes('name: "research-fa"'));
   assert.ok(smoke.includes('name: "opportunities-fa"'));
@@ -293,4 +296,5 @@ test("shared public design system defines consistent sizing, reading width and r
   assert.match(css, /@media \(max-width: 600px\)/);
   assert.match(css, /html\[dir="rtl"\] \.home-hero--focused \.home-hero__title/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.ok(css.includes("page-intro--market"));
 });
