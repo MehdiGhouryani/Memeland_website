@@ -140,7 +140,7 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 **Status: IN PROGRESS — CSS foundation restored; CI #412 passed with real Chromium screenshots; deeper manual keyboard/editorial QA and release checks remain**
 
 - [x] Capture actual Chromium screenshots from the running Next.js app at desktop (1440px) and narrow-phone (390px) viewports; upload the PNG set as a CI artifact.
-- [x] Extend the real-browser fixture to publish a test-only TOKEN Call through independent OWNER review, append an activity event and check Persian/English Call detail pages (issued entry, invalidation, targets, timeline and source evidence) at desktop, tablet and phone widths; capture separate scrolled phone screenshots for the issued price plan, event timeline and evidence sources.
+- [x] Extend the real-browser fixture to publish a test-only TOKEN Call through independent OWNER review, append an activity event and check Persian/English public Call detail pages at desktop, tablet and phone widths; capture separate scrolled phone screenshots for price plan, timeline and evidence. Also inspect the authenticated admin Call list, new-draft form and published workbench at desktop, tablet and phone widths.
 - [x] Visually inspect representative Home, Opportunities, Updates, Opportunity detail and Admin screenshots; confirm restored dark/mint design tokens, typography, card hierarchy and fixed mobile navigation.
 - [ ] Verify tablet widths and perform a deeper manual pass over all routes.
 - [ ] Verify keyboard navigation, focus, reduced motion and semantic landmarks.

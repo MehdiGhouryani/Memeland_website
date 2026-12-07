@@ -93,7 +93,7 @@ async function stopServer(child) {
   if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
 }
 
-async function capturePublicScreenshots({ projectSlug, callSlug, projectTranslationId, cookieHeader, reviewerCookieHeader }) {
+async function capturePublicScreenshots({ projectSlug, callSlug, callId, projectId, projectTranslationId, cookieHeader, reviewerCookieHeader }) {
   if (process.env.CAPTURE_UI_SCREENSHOTS !== "1") return;
 
   const playwrightModule = process.env.PLAYWRIGHT_MODULE_PATH ?? "playwright";
@@ -375,6 +375,91 @@ async function capturePublicScreenshots({ projectSlug, callSlug, projectTranslat
       });
     } else {
       console.warn("Admin screenshot skipped because the browser session was not accepted.");
+    }
+
+
+    // Inspect the authenticated Call workbench with the published CI fixture.
+    // These are owner-only screens; the public screenshots above use an anonymous context.
+    for (const viewport of [
+      { name: "desktop", width: 1440, height: 1000 },
+      { name: "tablet", width: 820, height: 1180 },
+      { name: "mobile", width: 390, height: 844 },
+    ]) {
+      await adminPage.setViewportSize({ width: viewport.width, height: viewport.height });
+      const targets = [
+        {
+          name: "admin-calls",
+          path: "/admin/calls",
+          title: /Calls & Setups/,
+        },
+        {
+          name: "admin-call-new",
+          path: "/admin/calls/new?opportunityId=" + encodeURIComponent(projectId),
+          title: /Create a call \/ setup/,
+        },
+        {
+          name: "admin-call-detail",
+          path: "/admin/calls/" + callId,
+          title: /CI Browser QA · Published Call Detail/,
+        },
+      ];
+
+      for (const target of targets) {
+        const response = await adminPage.goto(localOrigin + target.path, {
+          waitUntil: "domcontentloaded",
+          timeout: 60000,
+        });
+        assert.ok(response?.ok(), `OWNER must be able to open ${target.name}`);
+        const state = await adminPage.evaluate(() => ({
+          lang: document.documentElement.lang,
+          direction: document.documentElement.dir,
+          viewportWidth: document.documentElement.clientWidth,
+          documentWidth: document.documentElement.scrollWidth,
+          title: document.querySelector("h1")?.textContent ?? "",
+        }));
+        assert.equal(state.lang, "en", `admin Call route must remain English: ${target.name}`);
+        assert.equal(state.direction, "ltr", `admin Call route must remain LTR: ${target.name}`);
+        assert.match(state.title, target.title, `wrong admin Call page title: ${target.name}`);
+        assert.ok(
+          state.documentWidth <= state.viewportWidth + 2,
+          `admin Call route overflows at ${viewport.name}: ${target.name} / ${state.documentWidth}px in ${state.viewportWidth}px`,
+        );
+
+        if (target.name === "admin-calls") {
+          assert.equal(await adminPage.locator(`a[href="/admin/calls/new"]`).count(), 1);
+          assert.equal(await adminPage.getByText("CI Browser QA · Published Call Detail", { exact: true }).count(), 1);
+        } else if (target.name === "admin-call-new") {
+          for (const field of [
+            "#call-opportunity",
+            "#call-setup-number",
+            "#call-title",
+            "#call-slug",
+            "#call-thesis",
+            "#call-quote-symbol",
+            "#call-entry-min",
+            "#call-entry-max",
+            "#call-targets",
+            "#call-invalidation-rule",
+          ]) {
+            assert.equal(await adminPage.locator(field).count(), 1, `missing Call editor field ${field}`);
+          }
+          assert.equal(await adminPage.locator("#call-opportunity").inputValue(), projectId);
+          assert.equal(await adminPage.getByRole("button", { name: "CREATE CALL DRAFT" }).count(), 1);
+        } else {
+          assert.equal(await adminPage.getByText("ISSUED PRICE PLAN", { exact: true }).count(), 1);
+          assert.equal(await adminPage.getByText("Append-only live activity", { exact: true }).count(), 1);
+          assert.equal(await adminPage.getByText("APPEND LIVE UPDATE", { exact: true }).count(), 1);
+          assert.equal(await adminPage.getByRole("button", { name: "ARCHIVE CALL" }).count(), 1);
+          assert.equal(await adminPage.getByText("CI browser smoke commentary verifies the append-only Call activity timeline.", { exact: true }).count(), 1);
+        }
+
+        await adminPage.evaluate(() => document.fonts.ready);
+        await adminPage.screenshot({
+          path: resolve(outputDirectory, `${viewport.name}-${target.name}.png`),
+          fullPage: true,
+          animations: "disabled",
+        });
+      }
     }
 
     for (const viewport of [
@@ -1344,6 +1429,8 @@ try {
   await capturePublicScreenshots({
     projectSlug: createdProject.slug,
     callSlug,
+    callId: createdCall.id,
+    projectId: createdProject.projectId,
     projectTranslationId: createdProject.id,
     cookieHeader,
     reviewerCookieHeader,
