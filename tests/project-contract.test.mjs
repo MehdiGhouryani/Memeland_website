@@ -16,6 +16,16 @@ async function sourceFiles(dir) {
   return files;
 }
 
+test("admin sign-out uses the single shared component", async () => {
+  const header = await readFile(join(root, "src", "components", "admin-header.tsx"), "utf8");
+  const sharedButton = await readFile(join(root, "src", "components", "admin-sign-out-button.tsx"), "utf8");
+  const duplicate = join(root, "src", "app", "admin", "sign-out-button.tsx");
+
+  assert.match(header, /import \{ AdminSignOutButton \} from "\.\/admin-sign-out-button"/);
+  assert.match(sharedButton, /export function AdminSignOutButton/);
+  await assert.rejects(() => readFile(duplicate, "utf8"), { code: "ENOENT" });
+});
+
 test("bot integration stays disabled by default", async () => {
   const env = await readFile(join(root, ".env.example"), "utf8");
   assert.match(env, /^BOT_INTEGRATION_ENABLED="false"$/m);

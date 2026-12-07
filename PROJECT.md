@@ -650,3 +650,8 @@ The global stylesheet contains many repeated selectors because its current rules
 ### Priority 2 — stylesheet deduplication follow-up
 
 A declaration-level CSS pass identified 19 repeated same-value properties after the first two exact duplicate rules were removed. The repeated properties were checked for matching selector + media context and for any intervening conflicting declaration. The second occurrence was removed only where the earlier declaration still supplies the same value and no later conflicting value is bypassed. Responsive values with different breakpoints and selectors remain untouched. Tests now guard the two exact duplicate rules and two representative late-layer duplicates. No component, DOM structure, route or data contract changed.
+
+
+### Priority 2 — verified duplicate removal
+
+The unreferenced `src/app/admin/sign-out-button.tsx` was an almost byte-for-byte duplicate of the shared `src/components/admin-sign-out-button.tsx`. Repository code search found no importer for the app-local copy; the only consumer is `src/components/admin-header.tsx`, which imports the shared component by its explicit relative path. The app-local file is not a Next.js route entrypoint. The duplicate was removed, and a contract test now asserts that AdminHeader continues to use the shared component and the duplicate path stays absent.
