@@ -110,8 +110,22 @@ test("Opportunity identity validates token ticker, chain, address and trusted re
       twitterUrl: "https://x.com/memecoin",
       telegramUrl: null,
     };
-    assert.deepEqual(contracts.projectOpportunitySchema.parse(valid), valid);
+    const parsedEvm = contracts.projectOpportunitySchema.parse(valid);
+    assert.equal(parsedEvm.contractAddress, "0xabcd1234");
+    assert.equal(parsedEvm.chainId, "eip155:1");
     assert.equal(contracts.projectOpportunitySchema.parse({}).opportunityType, "UNCLASSIFIED");
+
+    const solana = {
+      opportunityType: "TOKEN",
+      symbol: "BASE58",
+      chainId: "solana:mainnet",
+      contractAddress: "AbCd1234",
+      dexUrl: null,
+      websiteUrl: null,
+      twitterUrl: null,
+      telegramUrl: null,
+    };
+    assert.deepEqual(contracts.projectOpportunitySchema.parse(solana), solana);
     for (const invalid of [
       { ...valid, symbol: "meme" },
       { ...valid, symbol: "MEME TOKEN" },

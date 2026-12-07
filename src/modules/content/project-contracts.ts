@@ -64,7 +64,11 @@ export const projectOpportunitySchema = z.object({
       });
     }
   }
-});
+}).transform((value) => (
+  value.chainId?.startsWith("eip155:") && value.contractAddress
+    ? { ...value, contractAddress: value.contractAddress.toLowerCase() }
+    : value
+));
 
 export const projectOpportunityPatchSchema = z.object({
   opportunityType: opportunityTypeSchema.optional(),

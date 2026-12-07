@@ -30,6 +30,10 @@ const callRevisionV2MigrationPath = new URL(
   "../prisma/migrations/20261207190000_call_revision_schema_v2/migration.sql",
   import.meta.url,
 );
+const evmContractCaseMigrationPath = new URL(
+  "../prisma/migrations/20261208110000_evm_contract_case_normalization/migration.sql",
+  import.meta.url,
+);
 
 test("SQLite migration enforces localized content, lifecycle, enum and append-only invariants", async () => {
   const filename = join(tmpdir(), `memeland-${randomUUID()}.db`);
@@ -63,6 +67,14 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
       VALUES (?,'RESEARCHING',?,?,?)`).run(legacyProjectId, legacyId, now, now);
 
     db.exec(await readFile(opportunityMigrationPath, "utf8"));
+
+    const legacyEvmProjectId = `legacy_evm_project_${legacyId}`;
+    db.prepare(`INSERT INTO "Project"
+      ("id","status","opportunityType","symbol","chainId","contractAddress","createdById","createdAt","updatedAt")
+      VALUES (?,'RESEARCHING','TOKEN','PREV','eip155:1','0xDeAdBeEF',?,?,?)`).run(
+        legacyEvmProjectId, legacyId, now, now
+      );
+
     db.exec(await readFile(callsMigrationPath, "utf8"));
     const legacyCallId = `legacy_call_${legacyId}`;
     db.prepare(`INSERT INTO "OpportunityCall"
@@ -81,6 +93,14 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
       );
     db.exec(await readFile(callPriceContextMigrationPath, "utf8"));
     db.exec(await readFile(callRevisionV2MigrationPath, "utf8"));
+    db.exec(await readFile(evmContractCaseMigrationPath, "utf8"));
+
+    assert.equal(
+      db.prepare(`SELECT "contractAddress" FROM "Project" WHERE "id"=?`).get(legacyEvmProjectId).contractAddress,
+      "0xdeadbeef",
+      "existing EVM identities must be canonicalized without dropping project history",
+    );
+
     const legacyCallContext = db.prepare(`SELECT "quoteSymbol","invalidationRule" FROM "OpportunityCall" WHERE "id"=?`).get(legacyCallId);
     assert.deepEqual(legacyCallContext, {
       quoteSymbol: "UNSPECIFIED",
@@ -124,7 +144,7 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
     const tokenOpportunityId = `token_opportunity_${id}`;
     db.prepare(`INSERT INTO "Project"
       ("id","status","opportunityType","symbol","chainId","contractAddress","dexUrl","createdById","createdAt","updatedAt")
-      VALUES (?,'RESEARCHING','TOKEN','MEME','eip155:1','0xAbCd1234','https://dexscreener.com/ethereum/0xAbCd1234',?,?,?)`).run(
+      VALUES (?,'RESEARCHING','TOKEN','MEME','eip155:1','0xabcd1234','https://dexscreener.com/ethereum/0xabcd1234',?,?,?)`).run(
         tokenOpportunityId, legacyId, now, now
       );
     const tokenOpportunity = db.prepare(`SELECT "opportunityType","symbol","chainId","contractAddress" FROM "Project" WHERE "id"=?`)
@@ -133,13 +153,38 @@ test("SQLite migration enforces localized content, lifecycle, enum and append-on
       opportunityType: "TOKEN",
       symbol: "MEME",
       chainId: "eip155:1",
-      contractAddress: "0xAbCd1234",
+      contractAddress: "0xabcd1234",
     });
     assert.throws(() => db.prepare(`INSERT INTO "Project"
       ("id","status","opportunityType","symbol","chainId","contractAddress","createdById","createdAt","updatedAt")
-      VALUES (?,'RESEARCHING','TOKEN','OTHER','eip155:1','0xAbCd1234',?,?,?)`).run(
+      VALUES (?,'RESEARCHING','TOKEN','OTHER','eip155:1','0xabcd1234',?,?,?)`).run(
         `duplicate_token_${id}`, legacyId, now, now
       ));
+    assert.throws(() => db.prepare(`INSERT INTO "Project"
+      ("id","status","opportunityType","symbol","chainId","contractAddress","createdById","createdAt","updatedAt")
+      VALUES (?,'RESEARCHING','TOKEN','MIXED','eip155:1','0xAbCdEf12',?,?,?)`).run(
+        `mixed_case_evm_token_${id}`, legacyId, now, now
+      ));
+    assert.throws(() => db.prepare(`UPDATE "Project" SET "contractAddress"='0xAbCd1234' WHERE "id"=?`)
+      .run(tokenOpportunityId));
+
+    const solanaAddress = "AbCd1234";
+    const solanaProjectId = `solana_token_${id}`;
+    db.prepare(`INSERT INTO "Project"
+      ("id","status","opportunityType","symbol","chainId","contractAddress","createdById","createdAt","updatedAt")
+      VALUES (?,'RESEARCHING','TOKEN','SOL1','solana:mainnet',?,?,?,?)`).run(
+        solanaProjectId, solanaAddress, legacyId, now, now
+      );
+    db.prepare(`INSERT INTO "Project"
+      ("id","status","opportunityType","symbol","chainId","contractAddress","createdById","createdAt","updatedAt")
+      VALUES (?,'RESEARCHING','TOKEN','SOL2','solana:mainnet','abCd1234',?,?,?)`).run(
+        `solana_token_case_distinct_${id}`, legacyId, now, now
+      );
+    assert.equal(
+      db.prepare(`SELECT "contractAddress" FROM "Project" WHERE "id"=?`).get(solanaProjectId).contractAddress,
+      solanaAddress,
+      "case-sensitive Base58 addresses must remain unchanged",
+    );
     assert.throws(() => db.prepare(`INSERT INTO "Project"
       ("id","status","opportunityType","symbol","chainId","contractAddress","createdById","createdAt","updatedAt")
       VALUES (?,'RESEARCHING','TOKEN','MISSING',NULL,NULL,?,?,?)`).run(

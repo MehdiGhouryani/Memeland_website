@@ -619,3 +619,8 @@ The first shared design-system batch is on `main`: centralized responsive layout
 The owner approved the generated geometric M ribbon emblem and the DEX discovery artwork. Both are optimized as WebP files and used in the shared BrandMark, favicon, Home Hero and common empty states. The former frog/coin SVG identity and standalone cartoon mascot are removed from the runtime assets. The Home Hero keeps its selectable, locale-aware copy in HTML; only the artwork is an image.
 
 The admin Opportunity directory now consumes the service's existing pagination contract at 20 records per page, with safe page parsing and functional Previous / Next navigation. Its row timestamps are explicitly UTC. Public Opportunity data, publication gates, token identity constraints and independent reviewer workflow are unchanged.
+
+
+## 2026-12-08 — Canonical EVM opportunity identity
+
+A follow-up Opportunity integrity pass canonicalizes EVM (`eip155:*`) contract addresses to lowercase in the application schema and enforces that form with SQLite triggers. The additive migration normalizes existing EVM records in place; if two historical records collide after normalization, the unique index makes migration fail closed instead of silently merging or deleting either record. Case-sensitive Base58 identities such as Solana addresses remain unchanged. The database integration tests cover legacy normalization, rejected mixed-case EVM writes, duplicate detection and distinct case-sensitive Solana addresses.
