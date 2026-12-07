@@ -465,7 +465,6 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric) {
   .admin-header__account { gap: 8px; }
 
   .site-nav__links, .site-nav__action { display: none; }
-  .site-mobile-menu { display: block; }
   .home-hero { grid-template-columns: 1fr; gap: 42px; padding-block: 72px; }
   .radar-panel { width: min(100%, 560px); margin-inline: auto; }
   .section-heading { align-items: start; flex-direction: column; }
@@ -1314,7 +1313,6 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric) {
   .research-section-nav { width: 100%; }
   .research-section-nav__link { flex: 1; }
   .home-latest-updates__heading { align-items: center; }
-  .home-update-row { padding-block: 14px; }
   .home-research-grid { grid-template-columns: minmax(0, 1fr); }
   .home-research-card { min-height: 158px; }
   .updates-page-tools { align-items: start; flex-direction: column; gap: 7px; }

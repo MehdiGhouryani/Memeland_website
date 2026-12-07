@@ -638,3 +638,10 @@ About text remains in the bilingual message catalog: Persian is the default and 
 **Verification passed:** GitHub Actions run `47939696040` on commit `3020ad2dbf12c0fdda487d34ff70ed8139849af6` completed successfully. The run passed `npm ci`, `npm audit`, Prisma validation/generation, migrations and drift check, TypeScript, ESLint, all tests, production build, Chromium installation, and Admin/Auth browser smoke. The screenshot artifact contains 131 PNGs covering 360px, 390px, 768px, 1024px and 1440px viewports. Persian and English About/Market screens were inspected; the M mark remains primary and the supporting assets stay route-scoped. Automated CI and screenshot QA do not equal production deployment or a full manual accessibility audit.
 
 No data model, migration, access rule, URL or Opportunity workflow was changed in this identity phase.
+
+
+## 2026-12-08 — Priority 2 audit, first safe cleanup
+
+The first read-only dependency/reference pass checked the Better Auth configuration and CLI adapter, signed locale flow, public/admin route boundaries, decimal and Opportunity/Call contracts, loading/error boundaries, SQLite backup/restore scripts, CI mail mock and SQLite trigger extras. These all have live runtime, test, CLI or documented integrity uses; none was removed.
+
+The global stylesheet contains many repeated selectors because its current rules layer shared tokens over earlier component styling and responsive breakpoints. Those differing declarations were retained. Two exact duplicate declarations inside the same media queries were removed only after verifying identical selector, context and value: one redundant `.site-mobile-menu { display: block; }` and one redundant mobile `.home-update-row { padding-block: 14px; }`. Regression assertions now enforce a single declaration for each. No file was deleted, no package was removed, and no DOM/style behavior was intentionally changed.

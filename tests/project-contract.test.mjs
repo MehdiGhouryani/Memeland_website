@@ -297,6 +297,8 @@ test("shared public design system defines consistent sizing, reading width and r
   assert.match(css, /html\[dir="rtl"\] \.home-hero--focused \.home-hero__title/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
   assert.ok(css.includes("page-intro--market"));
+  assert.equal(css.split(".site-mobile-menu { display: block; }").length - 1, 1);
+  assert.equal(css.split(".home-update-row { padding-block: 14px; }").length - 1, 1);
 });
 
 
