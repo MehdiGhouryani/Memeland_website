@@ -296,3 +296,29 @@ test("public Call list filters validate supported fields and normalize ticker sy
     await cleanup();
   }
 });
+
+
+test("published Call detail is covered by the real-browser fixture in both locales", async () => {
+  const detail = await readFile(join(root, "src/app/calls/[slug]/page.tsx"), "utf8");
+  const css = await readFile(join(root, "src/app/globals.css"), "utf8");
+  const smoke = await readFile(join(root, "scripts/smoke-admin-auth.mjs"), "utf8");
+
+  for (const selector of [
+    'className="call-detail',
+    "call-detail__meta",
+    "call-detail__thesis",
+    "call-detail__price-plan",
+    "call-detail__targets",
+    "call-detail__timeline",
+    "call-detail__sources",
+  ]) assert.ok(detail.includes(selector), selector);
+  assert.ok(css.includes(".call-detail__numeric"));
+  assert.ok(css.includes(".call-detail__target-price"));
+  assert.ok(smoke.includes('opportunityType: "TOKEN"'));
+  assert.ok(smoke.includes('name: "calls-detail-fa"'));
+  assert.ok(smoke.includes('name: "calls-detail-en"'));
+  assert.ok(smoke.includes("selfApproveCallResponse.status, 409"));
+  assert.ok(smoke.includes("assert.notEqual(publishedCall.reviewer.id, publishedCall.author.id)"));
+  assert.ok(smoke.includes("appendCallEventResponse.status, 201"));
+  assert.ok(smoke.includes('detail.locator(".call-detail__targets li").count()'));
+});
