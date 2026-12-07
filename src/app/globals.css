@@ -2111,3 +2111,32 @@ html[dir="rtl"] .page-intro--compact .display {
 .page-intro--market .call-locked-panel {
   margin-inline: auto;
 }
+
+
+/* Published Call detail: keep exact decimal strings and long editorial text inside the reading measure. */
+.call-detail { width: 100%; min-width: 0; }
+.call-detail__meta > * { min-width: 0; overflow-wrap: anywhere; }
+.call-detail :is(p, li, a, code) { overflow-wrap: anywhere; }
+.call-detail__prose,
+.call-detail__event-body { min-width: 0; overflow-wrap: anywhere; }
+.call-detail__numeric {
+  max-width: 100%;
+  font-variant-numeric: tabular-nums lining-nums;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.call-detail__target-row { min-width: 0; align-items: flex-start; }
+.call-detail__target-label { overflow-wrap: anywhere; }
+.call-detail__target-price {
+  max-width: 70%;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+.call-detail__timeline > ol > li { min-width: 0; }
+@media (max-width: 600px) {
+  .call-detail > .panel { padding: 18px; }
+  .call-detail__target-row { gap: 10px; }
+  .call-detail__target-price { max-width: 62%; }
+}
