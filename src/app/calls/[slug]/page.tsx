@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const canonicalPath = localizePathname("/calls/" + call.slug, locale);
   return createPageMetadata({
     title: call.title,
-    description: `${call.opportunity.symbol} setup #${call.setupNumber} · ${copy.description ?? copy.description}`,
+    description: `${call.opportunity.name} (${call.opportunity.symbol}) · ${copy.setup} #${call.setupNumber}.`,
     path: canonicalPath,
     indexable: !isAlphaPlus,
   });
@@ -83,13 +83,13 @@ export default async function PublicCallDetailPage({ params }: PageProps) {
         title={call.title}
         description={`${call.opportunity.name} (${call.opportunity.symbol}) · ${copy.setup} #${call.setupNumber} · ${horizon}.`}
       >
-        <article className="mx-auto max-w-4xl">
+        <article className="call-detail mx-auto max-w-4xl">
           {isAlphaPlus ? (
             <p className="mb-5 rounded-lg border border-[var(--accent)]/30 bg-[var(--accent)]/5 px-4 py-3 text-xs text-[var(--accent)]">
               {copy.alphaPlusEyebrow}
             </p>
           ) : null}
-          <div className="mb-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-[var(--line)] py-5 text-xs text-[var(--muted)]">
+          <div className="call-detail__meta mb-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-[var(--line)] py-5 text-xs text-[var(--muted)]">
             <time dateTime={call.issuedAt}>{copy.issued}: {formatDate(locale, call.issuedAt, { dateStyle: "long", timeStyle: "short" })} UTC</time>
             <span>{copy.by} {call.author.displayName}</span>
             <span>{deliveryType}</span>
@@ -114,34 +114,34 @@ export default async function PublicCallDetailPage({ params }: PageProps) {
             ) : null}
           </section>
 
-          <section className="mt-12" lang="en" dir="ltr">
+          <section className="call-detail__thesis mt-12" lang="en" dir="ltr">
             <p className="eyebrow mb-4">{copy.originalThesis}</p>
-            <p className="text-base leading-8 text-[var(--text)] whitespace-pre-wrap">{call.thesis}</p>
+            <p className="call-detail__prose text-base leading-8 text-[var(--text)] whitespace-pre-wrap">{call.thesis}</p>
           </section>
 
-          <section className="panel mt-10 p-6 md:p-8">
+          <section className="call-detail__price-plan panel mt-10 p-6 md:p-8">
             <p className="eyebrow">{copy.originalPricePlan}</p>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               <div>
                 <p className="muted text-[10px]">{copy.entryRange} · {call.quoteSymbol}</p>
-                <p className="mt-2 text-lg font-numeric" dir="ltr">{call.entryMin}{call.entryMax ? ` – ${call.entryMax}` : ""}</p>
+                <p className="call-detail__numeric mt-2 text-lg font-numeric" dir="ltr">{call.entryMin}{call.entryMax ? ` – ${call.entryMax}` : ""}</p>
               </div>
               <div>
                 <p className="muted text-[10px]">{copy.invalidationPrice} · {call.quoteSymbol}</p>
-                <p className="mt-2 text-lg font-numeric" dir="ltr">{call.invalidationPrice ?? copy.notSpecified}</p>
+                <p className="call-detail__numeric mt-2 text-lg font-numeric" dir="ltr">{call.invalidationPrice ?? copy.notSpecified}</p>
               </div>
             </div>
             <div className="mt-6 border-t border-[var(--line)] pt-5">
               <p className="muted text-[10px]">{copy.invalidationCondition}</p>
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-6" lang="en" dir="ltr">{call.invalidationRule}</p>
+              <p className="call-detail__prose mt-2 whitespace-pre-wrap text-sm leading-6" lang="en" dir="ltr">{call.invalidationRule}</p>
             </div>
             <div className="mt-6 border-t border-[var(--line)] pt-5">
               <p className="muted text-[10px]">{copy.targetLevels} · {call.quoteSymbol}</p>
-              <ol className="mt-3 space-y-3">
+              <ol className="call-detail__targets mt-3 space-y-3">
                 {call.targetLevels.map((target, index) => (
-                  <li key={index} className="flex items-center justify-between gap-4 text-sm">
-                    <span lang="en" dir="ltr">{target.label}</span>
-                    <code dir="ltr" className="font-numeric">{target.price}</code>
+                  <li key={index} className="call-detail__target-row flex min-w-0 items-center justify-between gap-4 text-sm">
+                    <span className="call-detail__target-label min-w-0" lang="en" dir="ltr">{target.label}</span>
+                    <code dir="ltr" className="call-detail__target-price font-numeric">{target.price}</code>
                   </li>
                 ))}
               </ol>
@@ -149,7 +149,7 @@ export default async function PublicCallDetailPage({ params }: PageProps) {
           </section>
 
           {call.events.length > 0 ? (
-            <section className="mt-14 border-t border-[var(--line)] pt-9">
+            <section className="call-detail__timeline mt-14 border-t border-[var(--line)] pt-9">
               <p className="eyebrow mb-3">{copy.liveActivity}</p>
               <h2 className="section-title text-3xl">{copy.setupTimeline}</h2>
               <ol className="mt-8 space-y-8">
@@ -160,7 +160,7 @@ export default async function PublicCallDetailPage({ params }: PageProps) {
                       <span>{eventLabel(event.eventType)}</span>
                       <span>{copy.by} {event.author.displayName}</span>
                     </div>
-                    <div lang="en" dir="ltr">
+                    <div className="call-detail__event-body min-w-0" lang="en" dir="ltr">
                       <RichTextRenderer document={event.body} className="article-copy mt-4 space-y-4 text-sm leading-7" />
                     </div>
                   </li>
@@ -170,7 +170,7 @@ export default async function PublicCallDetailPage({ params }: PageProps) {
           ) : null}
 
           {call.sources.length > 0 ? (
-            <section className="mt-14 border-t border-[var(--line)] pt-8">
+            <section className="call-detail__sources mt-14 border-t border-[var(--line)] pt-8">
               <h2 className="section-title text-2xl">{copy.sourcesEvidence}</h2>
               <ol className="mt-6 space-y-4">
                 {call.sources.map((source, index) => (
