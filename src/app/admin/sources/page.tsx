@@ -12,10 +12,19 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AdminSourcesPage() {
+type PageProps = { searchParams: Promise<{ page?: string }> };
+
+function parsePage(value: string | undefined) {
+  const page = Number(value ?? "1");
+  return Number.isSafeInteger(page) && page >= 1 && page <= 10_000 ? page : 1;
+}
+
+export default async function AdminSourcesPage({ searchParams }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
-  const sources = await listAdminSourceReferences({ page: 1, pageSize: 50 });
+  const params = await searchParams;
+  const page = parsePage(params.page);
+  const sources = await listAdminSourceReferences({ page, pageSize: 50 });
 
   return (
     <main className="min-h-screen">
@@ -35,9 +44,14 @@ export default async function AdminSourcesPage() {
           <SourceReferenceForm />
         </div>
 
-        <h2 className="mb-4 text-lg">Registered references</h2>
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <h2 className="text-lg">Registered references</h2>
+          <p className="muted text-xs">Page {page} · {sources.items.length} sources shown</p>
+        </div>
         {sources.items.length === 0 ? (
-          <div className="panel p-6"><p className="muted text-sm">No sources have been registered.</p></div>
+          <div className="panel p-6">
+            <p className="muted text-sm">{page === 1 ? "No sources have been registered." : "No references are available on this page."}</p>
+          </div>
         ) : (
           <div className="space-y-3">
             {sources.items.map((source) => (
@@ -53,6 +67,17 @@ export default async function AdminSourcesPage() {
             ))}
           </div>
         )}
+        {(page > 1 || sources.hasMore) ? (
+          <nav className="mt-8 flex items-center justify-between gap-4" aria-label="Source library pagination">
+            {page > 1
+              ? <Link href={`/admin/sources?page=${page - 1}`} rel="prev" className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">← Previous</Link>
+              : <span />}
+            <span className="muted text-xs">Page {page}</span>
+            {sources.hasMore
+              ? <Link href={`/admin/sources?page=${page + 1}`} rel="next" className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">Next →</Link>
+              : <span />}
+          </nav>
+        ) : null}
       </section>
     </main>
   );

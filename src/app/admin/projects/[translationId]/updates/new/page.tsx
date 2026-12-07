@@ -37,7 +37,7 @@ export default async function NewProjectUpdatePage({ params }: PageProps) {
         <p className="eyebrow mb-3 mt-8">OPPORTUNITY UPDATE HISTORY</p>
         <h1 className="section-title mb-3">New opportunity update</h1>
         <p className="muted mb-8 text-sm">{project.name} · {project.locale.toUpperCase()}</p>
-        <ProjectUpdateEditor projectTranslationId={translationId} sources={sources.items} />
+        <ProjectUpdateEditor projectTranslationId={translationId} sources={sources.items} sourcesHasMore={sources.hasMore} />
       </section>
     </main>
   );

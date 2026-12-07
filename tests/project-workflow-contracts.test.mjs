@@ -342,3 +342,40 @@ test("admin Opportunity directory paginates beyond the first batch and handles i
   assert.doesNotMatch(page, /pageSize: 50/);
   assert.doesNotMatch(page, /pagination is available through the API/i);
 });
+
+
+test("Opportunity editors map API validation issues to fields and paginate evidence references", async () => {
+  const editor = await readFile(join(root, "src/modules/content/project-editor.tsx"), "utf8");
+  assert.ok(editor.includes("mapApiValidationIssues"));
+  assert.ok(editor.includes("aria-describedby"));
+  assert.ok(editor.includes('validationProps("opportunity.symbol"'));
+  assert.ok(editor.includes('validationProps("opportunity.chainId"'));
+  assert.ok(editor.includes('validationProps("opportunity.contractAddress"'));
+  assert.ok(editor.includes('<FieldError field="sourceReferenceIds"'));
+  assert.ok(editor.includes("LOAD MORE SOURCES"));
+  assert.ok(editor.includes("/api/admin/sources?page="));
+  assert.ok(editor.includes("sourcesHasMore?: boolean"));
+  assert.ok(editor.includes('clearUpdateFieldError("body")'));
+});
+
+test("Opportunity edit forms retain selected references outside the first page", async () => {
+  const projectEdit = await readFile(join(root, "src/app/admin/projects/[translationId]/edit/page.tsx"), "utf8");
+  const updateEdit = await readFile(join(root, "src/app/admin/project-updates/[translationId]/edit/page.tsx"), "utf8");
+  assert.ok(projectEdit.includes("project.sources"));
+  assert.ok(projectEdit.includes("availableSources.values()"));
+  assert.ok(updateEdit.includes("update.sources"));
+  assert.ok(updateEdit.includes("availableSources.values()"));
+  assert.ok(projectEdit.includes("sourcesHasMore={sources.hasMore}"));
+  assert.ok(updateEdit.includes("sourcesHasMore={sources.hasMore}"));
+});
+
+test("admin Source Library provides safe server-side pagination", async () => {
+  const page = await readFile(join(root, "src/app/admin/sources/page.tsx"), "utf8");
+  assert.match(page, /searchParams: Promise/);
+  assert.match(page, /function parsePage/);
+  assert.ok(page.includes("listAdminSourceReferences({ page, pageSize: 50 })"));
+  assert.ok(page.includes("sources.hasMore"));
+  assert.match(page, /rel="prev"/);
+  assert.match(page, /rel="next"/);
+  assert.match(page, /page <= 10_000/);
+});

@@ -660,3 +660,15 @@ The unreferenced `src/app/admin/sign-out-button.tsx` was an almost byte-for-byte
 ### Priority 2 — verified dead exports removed
 
 The repository-wide usage search found no consumers for `formatNumber`, `formatCurrency` or `formatPercent`; each symbol existed only in `src/lib/i18n/format.ts`. They accepted JavaScript `number` values and were not used by the current UI or domain code. Removed these unused exports while retaining the actively used `formatDate` (which normalizes to UTC). No call-price or performance decimal handling was changed; those continue to use canonical decimal strings and the dedicated performance contract.
+
+
+### Priority 3 — Opportunity authoring UX improvement, first batch
+
+The current Opportunity workflow, reviewer independence, publish gate, audit trail and data contracts remain unchanged. The first UX pass adds:
+- Field-level validation rendering from existing Zod API issue paths, including token ticker, chain identifier, contract/mint address, content fields, URLs, source references and update title/body.
+- Accessible invalid-state metadata via `aria-invalid` and `aria-describedby`; errors are cleared as their corresponding fields are corrected.
+- A paginated “Load more sources” control in the existing Opportunity and Update evidence picker.
+- Edit pages merge already-attached source references into the initial list, so an attachment outside the first 50 remains visible and selected.
+- The admin Source Library now uses its existing page/pageSize API contract for previous/next navigation.
+
+No additional evidence requirement, role, workflow state or commercial behavior has been introduced.

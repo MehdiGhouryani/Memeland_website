@@ -279,3 +279,15 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - Chromium screenshot artifact: `memeland-main-ui-screenshots`, 131 PNGs, all five configured viewport sizes.
 - Reviewed About / Market in Persian and English; no horizontal overflow was reported by the smoke checks. The fixed mobile bottom navigation retains body safe-area padding so the remaining page content can scroll clear of it.
 - Next phase: evidence-based reference/import/route/asset/dependency audit. Preserve all files until their use and runtime reachability are proven.
+
+
+### Phase 14 — Opportunity authoring and evidence UX
+**Status: IMPLEMENTED ON MAIN — awaiting full CI and browser review**
+
+- [x] Render API validation issues inline for core Opportunity fields and token identity fields.
+- [x] Render update title/body/source errors inline and retain form-level errors for unmapped issues.
+- [x] Add incremental loading for evidence references beyond the first 50.
+- [x] Preserve already-selected references outside the first page when editing Opportunities and Updates.
+- [x] Add server-rendered Source Library pagination.
+- [ ] Inspect create/edit forms, update forms and Source Library in Chromium at 360/390/768/1024/1440, including Persian/English public route compatibility.
+- [ ] Validate keyboard access, aria-invalid/aria-describedby, loading/error/empty states, and that author/reviewer permissions remain unchanged.

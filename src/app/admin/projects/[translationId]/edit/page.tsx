@@ -27,6 +27,10 @@ export default async function EditProjectPage({ params }: PageProps) {
   }
   if (project.status !== "DRAFT") redirect(`/admin/projects/${translationId}`);
   const sources = await listAdminSourceReferences({ page: 1, pageSize: 50 });
+  const availableSources = new Map(sources.items.map((source) => [source.id, source] as const));
+  for (const source of project.sources) {
+    availableSources.set(source.id, { id: source.id, title: source.title, publisher: source.publisher });
+  }
 
   return (
     <main className="min-h-screen">
@@ -36,7 +40,8 @@ export default async function EditProjectPage({ params }: PageProps) {
         <p className="eyebrow mb-3 mt-8">REVISION CONTROLLED</p>
         <h1 className="section-title mb-8">Edit opportunity draft</h1>
         <ProjectEditor
-          sources={sources.items}
+          sources={[...availableSources.values()]}
+          sourcesHasMore={sources.hasMore}
           initial={{
             id: project.id,
             locale: project.locale as "en" | "fa",

@@ -28,6 +28,10 @@ export default async function EditProjectUpdatePage({ params }: PageProps) {
   if (update.status !== "DRAFT") redirect(`/admin/project-updates/${translationId}`);
   if (!update.project) notFound();
   const sources = await listAdminSourceReferences({ page: 1, pageSize: 50 });
+  const availableSources = new Map(sources.items.map((source) => [source.id, source] as const));
+  for (const source of update.sources) {
+    availableSources.set(source.id, { id: source.id, title: source.title, publisher: source.publisher });
+  }
 
   return (
     <main className="min-h-screen">
@@ -39,7 +43,8 @@ export default async function EditProjectUpdatePage({ params }: PageProps) {
         <p className="muted mb-8 text-sm">{update.project.name}</p>
         <ProjectUpdateEditor
           projectTranslationId={update.project.id}
-          sources={sources.items}
+          sources={[...availableSources.values()]}
+          sourcesHasMore={sources.hasMore}
           initial={{
             id: update.id,
             title: update.title,

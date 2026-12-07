@@ -25,7 +25,7 @@ export default async function NewProjectPage() {
         <Link href="/admin/projects" className="text-xs text-[var(--accent)]">← OPPORTUNITIES</Link>
         <p className="eyebrow mb-3 mt-8">PRIVATE OPPORTUNITY DRAFT</p>
         <h1 className="section-title mb-8">New opportunity</h1>
-        <ProjectEditor sources={sources.items} />
+        <ProjectEditor sources={sources.items} sourcesHasMore={sources.hasMore} />
       </section>
     </main>
   );
