@@ -112,7 +112,7 @@ export default async function MarketPage({ searchParams }: PageProps) {
         <details className="call-filter" open={hasFilters}>
           <summary>
             <span className="call-filter__summary-icon" aria-hidden="true">
-              <Image src="/brand/memeland-market-radar.webp" alt="" width={128} height={128} sizes="22px" />
+              <Image src="/brand/memeland-market-radar.webp" alt="" width={128} height={128} sizes="22px" loading="eager" />
             </span>
             <span>{copy.filters}</span>
             {hasFilters ? <span className="call-filter__active">{copy.active}</span> : null}

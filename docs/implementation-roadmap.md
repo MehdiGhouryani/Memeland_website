@@ -323,3 +323,13 @@ Do not start Community rewards, public performance reporting, billing or market-
 - [x] Added asset-signature/dimension/transparency/size tests and extended real Chromium smoke checks to both locales and 360/390/768/1024/1440 CSS-pixel viewports.
 - [ ] Review the new CI result and uploaded screenshot artifact; complete owner approval of this visual identity phase.
 - [ ] Only after this phase is accepted, start the broad repository code/file audit and then the Opportunity author/reviewer UX pass.
+
+
+### 2026-12-08 — Browser image decode timing correction
+
+- [x] Reviewed the actual Chromium screenshot artifact for the existing Home and the new About section in English and Persian.
+- [x] Confirmed the frog coin renders correctly on About in both desktop locales and remains separate from the primary M identity.
+- [x] Identified that the Market radar assertion sampled the image immediately after DOMContentLoaded, before lazy image loading had completed.
+- [x] Changed the tiny Market filter motif to eager loading and made the Chromium smoke test wait for a successful image decode before checking dimensions and accessibility attributes.
+- [ ] Re-run CI and inspect Market screenshots in both locales across 360, 390, 768, 1024 and 1440 CSS-pixel viewport coverage.
+- [ ] Only after visual QA passes, close the visual identity gate and start the repository-wide dependency/reference audit.

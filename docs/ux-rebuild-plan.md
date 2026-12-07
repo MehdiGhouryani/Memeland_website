@@ -260,3 +260,9 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [x] Extend Chromium route/screenshot checks for About and Market in Persian and English at 360px, 390px, 768px, 1024px and 1440px.
 - [ ] Review the CI screenshot artifact for composition, cropping, legibility, RTL/LTR balance and mobile spacing.
 - [ ] Complete the owner acceptance gate before starting the repository-wide cleanup phase.
+
+
+### Phase 13 — Browser verification follow-up
+- [x] Inspected the latest real Chromium screenshots for About / English and About / Persian at desktop width; section hierarchy, localization, RTL ordering and separation from the M ribbon read correctly.
+- [x] Fixed a timing-sensitive Market radar assertion by waiting for the optimized image to decode and setting eager loading for the 22px above-the-fold filter motif.
+- [ ] Complete the new run's 360/390/768/1024/1440 screenshots and visually inspect Market in Persian and English before accepting Phase 13.

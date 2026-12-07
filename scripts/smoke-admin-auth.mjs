@@ -170,6 +170,14 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
         const frogCoinImage = page.locator(".about-meme-culture__art img");
         if (target.name === "about-fa" || target.name === "about-en") {
           assert.equal(await frogCoinImage.count(), 1, "frog coin must render only in the dedicated About meme-culture section");
+          await page.waitForFunction(
+            (selector) => {
+              const image = document.querySelector(selector);
+              return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0;
+            },
+            ".about-meme-culture__art img",
+            { timeout: 10000 },
+          );
           const frogCoinState = await frogCoinImage.evaluate((image) => ({
             loaded: image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0 && image.naturalWidth === image.naturalHeight,
             dimensions: image instanceof HTMLImageElement ? `${image.naturalWidth}×${image.naturalHeight}` : "not-an-image",
@@ -183,6 +191,14 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
         const marketRadarImage = page.locator(".call-filter__summary-icon img");
         if (target.expectedChannel) {
           assert.equal(await marketRadarImage.count(), 1, "radar motif must appear in Market's filter control");
+          await page.waitForFunction(
+            (selector) => {
+              const image = document.querySelector(selector);
+              return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0;
+            },
+            ".call-filter__summary-icon img",
+            { timeout: 10000 },
+          );
           const radarState = await marketRadarImage.evaluate((image) => ({
             loaded: image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0 && image.naturalWidth === image.naturalHeight,
             dimensions: image instanceof HTMLImageElement ? `${image.naturalWidth}×${image.naturalHeight}` : "not-an-image",
