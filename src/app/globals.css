@@ -2052,3 +2052,12 @@ html[dir="rtl"] .brand-wordmark{
 @media (max-width: 600px) {
   .brand-wordmark{ font-size: 16px; letter-spacing: -.05em; }
 }
+
+
+/* Responsive Home Hero repair — keep copy readable before artwork on compact screens. */
+@media (max-width: 850px) {
+  .home-hero--client {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+}

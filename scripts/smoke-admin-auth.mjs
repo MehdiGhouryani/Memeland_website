@@ -275,6 +275,25 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
         }
 
         if (target.name === "home-fa" || target.name === "home-en") {
+          if (viewport.width <= 850) {
+            const homeHeroLayout = await page.locator(".home-hero--client").evaluate((hero) => {
+              const copy = hero.querySelector(".home-hero__copy");
+              const signature = hero.querySelector(".home-hero__signature");
+              if (!(copy instanceof HTMLElement) || !(signature instanceof HTMLElement)) return null;
+              const copyRect = copy.getBoundingClientRect();
+              const signatureRect = signature.getBoundingClientRect();
+              return {
+                copyBottom: copyRect.bottom,
+                signatureTop: signatureRect.top,
+              };
+            });
+            assert.ok(homeHeroLayout, "Home Hero copy and artwork must both be present");
+            assert.ok(
+              homeHeroLayout.signatureTop >= homeHeroLayout.copyBottom - 1,
+              `Home Hero must stack copy above artwork at ${viewport.width}px; copy bottom=${homeHeroLayout.copyBottom}px, artwork top=${homeHeroLayout.signatureTop}px`,
+            );
+          }
+
           const brandDirection = await page.locator(".brand-tagline").evaluate((element) => {
             const style = getComputedStyle(element);
             const mark = document.querySelector(".brand-mark");
