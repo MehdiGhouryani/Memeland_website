@@ -311,11 +311,11 @@ test("shared public design system defines consistent sizing, reading width and r
   assert.match(css, /html\[dir="rtl"\] \.home-hero--focused \.home-hero__title/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
   assert.ok(css.includes("page-intro--market"));
-  assert.equal(css.split(".site-mobile-menu { display: block; }").length - 1, 1);
-  assert.equal(css.split(".home-update-row { padding-block: 14px; }").length - 1, 1);
-  assert.equal(css.split(".site-mobile-bottom { grid-template-columns: repeat(2, minmax(0, 1fr)); }").length - 1, 0);
-  assert.doesNotMatch(css, /\.brand-mark \{ width: 36px; height: 36px; \}/);
-  assert.doesNotMatch(css, /\.site-nav__link \{ font-size: 12px; \}/);
+  assert.equal((css.match(/\.site-mobile-menu\s*\{\s*display:\s*block;\s*\}/g) ?? []).length, 1);
+  assert.equal((css.match(/\.home-update-row\s*\{\s*padding-block:\s*14px;\s*\}/g) ?? []).length, 1);
+  assert.equal((css.match(/\.site-mobile-bottom\s*\{\s*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\);\s*\}/g) ?? []).length, 0);
+  assert.doesNotMatch(css, /\.brand-mark\s*\{\s*width:\s*36px;\s*height:\s*36px;\s*\}/);
+  assert.doesNotMatch(css, /\.site-nav__link\s*\{\s*font-size:\s*12px;\s*\}/);
 });
 
 
