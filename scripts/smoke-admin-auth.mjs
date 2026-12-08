@@ -247,6 +247,34 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
           `horizontal overflow at ${target.path} / ${viewport.name}: ${documentState.documentWidth}px document in ${documentState.viewportWidth}px viewport`,
         );
         if (target.name === "market-fa" || target.name === "market-en") {
+          const cardLayout = await page.evaluate(() => {
+            const grid = document.querySelector(".call-card-grid");
+            const card = grid?.querySelector(".call-card");
+            if (!(grid instanceof HTMLElement) || !(card instanceof HTMLElement)) return null;
+            const gridRect = grid.getBoundingClientRect();
+            const cardRect = card.getBoundingClientRect();
+            return {
+              single: grid.classList.contains("call-card-grid--single"),
+              cardCount: grid.querySelectorAll(".call-card").length,
+              gridCenter: gridRect.left + gridRect.width / 2,
+              cardCenter: cardRect.left + cardRect.width / 2,
+              cardWidth: cardRect.width,
+              setupFontSize: Number.parseFloat(getComputedStyle(card.querySelector(".call-card__setup")).fontSize),
+              metadataFontSize: Number.parseFloat(getComputedStyle(card.querySelector(".call-card__metadata")).fontSize),
+              entryLabelFontSize: Number.parseFloat(getComputedStyle(card.querySelector(".call-card__entry-label")).fontSize),
+            };
+          });
+          assert.ok(cardLayout, "Market must render its call card grid");
+          if (cardLayout.cardCount === 1 && viewport.width > 850) {
+            assert.equal(cardLayout.single, true, "a lone Call must use the single-card layout");
+            assert.ok(Math.abs(cardLayout.cardCenter - cardLayout.gridCenter) <= 2,
+              "a lone Call must be centered in the Market content measure");
+            assert.ok(cardLayout.cardWidth <= 562, "a lone Call must keep a readable, bounded desktop width");
+          }
+          assert.ok(cardLayout.setupFontSize >= 12, "Call setup metadata must remain at least 12px");
+          assert.ok(cardLayout.metadataFontSize >= 12, "Call risk and horizon metadata must remain at least 12px");
+          assert.ok(cardLayout.entryLabelFontSize >= 11, "Call entry labels must remain at least 11px");
+
           const marketLayout = await page.evaluate(() => {
             const section = document.querySelector(".page-intro--market");
             const heading = section?.querySelector(".page-intro__heading");

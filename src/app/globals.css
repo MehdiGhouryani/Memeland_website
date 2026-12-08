@@ -2061,3 +2061,26 @@ html[dir="rtl"] .brand-wordmark{
     min-height: 0;
   }
 }
+
+
+/* Market card refinement — center a lone setup and keep functional metadata readable. */
+.call-card-grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.call-card-grid--single .call-card {
+  width: min(100%, 560px);
+  justify-self: center;
+}
+.call-card__setup,
+.call-card__footer time {
+  font-size: 12px;
+}
+.call-card__entry-label {
+  font-size: 11px;
+}
+.call-card__metadata {
+  font-size: 12px;
+}
+.call-card__action {
+  font-size: 12px;
+}

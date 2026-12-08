@@ -81,7 +81,7 @@ function PublicCalls({ calls, filtered, locale, messages, audience = "public" }:
       {groupCallsByIssueDay(calls).map(([day, dayCalls]) => (
         <section className="call-day-group" key={day} aria-label={messages.publicCalls + " · " + formatDate(locale, day, { dateStyle: "long" })}>
           <div className="call-day-divider"><time dateTime={day}>{formatDate(locale, day, { dateStyle: "long" })}</time></div>
-          <div className="call-card-grid">
+          <div className={"call-card-grid" + (dayCalls.length === 1 ? " call-card-grid--single" : "")}>
             {dayCalls.map((call) => <PublicCallCard key={call.slug} call={call} locale={locale} messages={messages} />)}
           </div>
         </section>
