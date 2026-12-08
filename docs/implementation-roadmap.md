@@ -1,3 +1,5 @@
+# MemeLand — Implementation Roadmap
+
 ### 2026-12-08 — Priority 2, audit pass 4 (unused formatter exports)
 
 - [x] Searched all repository source, routes, tests and docs for `formatNumber`, `formatCurrency`, `formatPercent` and `formatDate`.
