@@ -32,7 +32,7 @@ export function createAuthOptions({
   isProduction,
 }: AuthOptionsInput) {
   return {
-    appName: "MEMELAND Admin",
+    appName: "MemeLand Admin",
     baseURL: appUrl,
     basePath: "/api/auth",
     secret,

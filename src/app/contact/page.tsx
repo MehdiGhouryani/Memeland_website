@@ -3,7 +3,7 @@ import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata = createPageMetadata({
   title: "Contact",
-  description: "Contact information for MEMELAND.",
+  description: "Contact information for MemeLand.",
   path: "/contact",
   indexable: false,
 });
@@ -12,7 +12,7 @@ export default function ContactPage() {
   return (
     <PageFrame
       eyebrow="CONTACT"
-      title="Contact MEMELAND."
+      title="Contact MemeLand."
       description="Official contact details will be shared here once they are confirmed."
     >
       <div className="panel max-w-2xl p-8 md:p-10">

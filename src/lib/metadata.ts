@@ -14,7 +14,7 @@ export function createPageMetadata({
   indexable = true,
 }: PageMetadataInput): Metadata {
   const absoluteTitle =
-    path === "/" ? title : `${title} | MEMELAND`;
+    path === "/" ? title : `${title} | MemeLand`;
 
   return {
     title: { absolute: absoluteTitle },
@@ -23,7 +23,7 @@ export function createPageMetadata({
     openGraph: {
       type: "website",
       url: path,
-      siteName: "MEMELAND",
+      siteName: "MemeLand",
       title: absoluteTitle,
       description,
       locale: "en_US",

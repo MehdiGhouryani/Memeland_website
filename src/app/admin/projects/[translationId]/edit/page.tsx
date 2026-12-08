@@ -9,7 +9,7 @@ import { ProjectEditor } from "@/modules/content/project-editor";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Edit opportunity draft | MEMELAND Admin",
+  title: "Edit opportunity draft | MemeLand Admin",
   robots: { index: false, follow: false },
 };
 

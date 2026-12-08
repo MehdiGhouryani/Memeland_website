@@ -18,7 +18,7 @@ Authentication uses a separate Better Auth instance, cookie namespace, session t
 Set these server-only environment variables:
 - `MEMBER_AUTH_SECRET` — an independent random secret of at least 32 characters. Do not reuse `AUTH_SECRET`.
 - `RESEND_API_KEY` — Resend API key for email delivery.
-- `MEMBER_EMAIL_FROM` — a sender identity verified with Resend, for example `MEMELAND <login@your-verified-domain>`.
+- `MEMBER_EMAIL_FROM` — a sender identity verified with Resend, for example `MemeLand <login@your-verified-domain>`.
 
 Production startup requires all three values to be configured in the deployment secret manager. Local development can start without Resend configured, but member email sign-in will not complete until both Resend variables are set correctly. Never commit these values or expose them through `NEXT_PUBLIC_*`.
 

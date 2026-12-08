@@ -11,13 +11,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   openGraph: {
     type: "website",
-    siteName: "MEMELAND",
-    title: "Page not found | MEMELAND",
+    siteName: "MemeLand",
+    title: "Page not found | MemeLand",
     description: "The requested page could not be found.",
   },
   twitter: {
     card: "summary",
-    title: "Page not found | MEMELAND",
+    title: "Page not found | MemeLand",
     description: "The requested page could not be found.",
   },
 };

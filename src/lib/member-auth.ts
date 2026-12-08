@@ -11,7 +11,7 @@ import { sendMemberSignInCode } from "@/lib/member-email";
 const prisma = getPrismaClient();
 
 export const memberAuth = betterAuth({
-  appName: "MEMELAND Members",
+  appName: "MemeLand Members",
   baseURL: env.APP_URL,
   basePath: "/api/member-auth",
   secret: env.MEMBER_AUTH_SECRET ?? "memeland-member-local-secret-never-use-in-production",
@@ -55,7 +55,7 @@ export const memberAuth = betterAuth({
         if (!user || !user.isActive || activeBan) return;
         await sendMemberSignInCode(email.trim().toLowerCase(), otp).catch(() => {
           // Keep the response generic for unknown, disabled and temporarily undeliverable addresses.
-          console.error("MEMELAND member OTP delivery failed.");
+          console.error("MemeLand member OTP delivery failed.");
         });
       },
     }),

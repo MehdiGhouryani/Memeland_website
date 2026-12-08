@@ -10,7 +10,7 @@ import { RichTextRenderer } from "@/modules/content/rich-text-renderer";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Call review | MEMELAND Admin",
+  title: "Call review | MemeLand Admin",
   robots: { index: false, follow: false },
 };
 

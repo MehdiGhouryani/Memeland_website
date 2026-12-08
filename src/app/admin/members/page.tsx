@@ -7,7 +7,7 @@ import { MemberManager } from "@/modules/identity/member-manager";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Members & VIP | MEMELAND Admin",
+  title: "Members & VIP | MemeLand Admin",
   robots: { index: false, follow: false },
 };
 

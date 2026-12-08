@@ -8,7 +8,7 @@ import { MemberLoginForm } from "@/modules/identity/member-login-form";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Member sign in | MEMELAND",
+  title: "Member sign in | MemeLand",
   robots: { index: false, follow: false },
 };
 

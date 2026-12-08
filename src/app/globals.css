@@ -66,7 +66,7 @@ button,  input,  textarea,  select{ font: inherit; }
 }
 
 /* Typography roles: Persian reading/UI, Latin data and financial numerals. */
-html[dir="rtl"] :is([dir="ltr"], [lang^="en"], code, pre, .brand-wordmark, .brand-tagline, .home-hero__signature-caption, .admin-header__brand, .call-card__asset){
+html[dir="rtl"] :is([dir="ltr"], [lang^="en"], code, pre, .brand-tagline, .home-hero__signature-caption, .call-card__asset){
   font-family: var(--font-inter), var(--font-estedad), Arial, sans-serif;
 }
 
@@ -77,7 +77,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   font-feature-settings: "tnum" 1;
 }
 
-/* Shared MEMELAND public shell */
+/* Shared MemeLand public shell */
 .site-header{
   position: relative;
   z-index: 30;
@@ -385,10 +385,10 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
 }
 
 
-/* Current MEMELAND UX rebuild overrides */
+/* Current MemeLand UX rebuild overrides */
 
 
-/* UX rebuild — preserve MEMELAND identity while improving hierarchy and navigation. */
+/* UX rebuild — preserve MemeLand identity while improving hierarchy and navigation. */
 .site-header{
   position: sticky;
   top: 0;
@@ -403,7 +403,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   outline-offset: 4px;
 }
 
-/* Compact home hierarchy: original MEMELAND dark/mint palette and wordmark remain. */
+/* Compact home hierarchy: original MemeLand dark/mint palette and wordmark remain. */
 .home-hero--focused{
   grid-template-columns: minmax(0, 1.08fr) minmax(260px, .72fr);
   min-height: 560px;
@@ -1671,7 +1671,7 @@ html[dir="rtl"] .research-article__body blockquote{
 }
 
 
-/* MEMELAND design system v1 — measured layout, readable type and consistent rhythm. */
+/* MemeLand design system v1 — measured layout, readable type and consistent rhythm. */
 :root{
   --content-max: 1200px;
   --reading-max: 740px;
@@ -1969,7 +1969,7 @@ html[dir="rtl"] .page-intro--compact .display{
 }
 
 
-/* Dedicated MEMELAND meme-culture art; never used as a global brand mark. */
+/* Dedicated MemeLand meme-culture art; never used as a global brand mark. */
 .about-meme-culture{
   width: min(100%, 960px);
   display: grid;
@@ -2020,4 +2020,30 @@ html[dir="rtl"] .page-intro--compact .display{
   .about-meme-culture{ grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 23px; }
   .about-meme-culture__art{ width: min(62vw, 240px); }
   .about-meme-culture__description{ font-size: 13px; }
+}
+
+
+/* MemeLand wordmark uses a dedicated display face; interface and financial data keep their reading fonts. */
+.brand-wordmark{
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0;
+  font-family: var(--font-space-grotesk), var(--font-inter), sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -.055em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.brand-wordmark__accent{ color: var(--accent); }
+.admin-header__brand{
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: inherit;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+@media (max-width: 600px) {
+  .brand-wordmark{ font-size: 16px; letter-spacing: -.05em; }
 }

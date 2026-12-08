@@ -774,7 +774,7 @@ export async function listAdminProjectUpdates(input: unknown = {}) {
         select: {
           projectId: true,
           project: {
-            select: { translations: { where: { locale: query.locale ?? "en" }, select: { name: true, slug: true } } },
+            select: { translations: { select: { locale: true, name: true, slug: true } } },
           },
         },
       },
@@ -790,7 +790,7 @@ export async function listAdminProjectUpdates(input: unknown = {}) {
       id: row.id,
       projectUpdateId: row.projectUpdateId,
       projectId: row.projectUpdate.projectId,
-      project: row.projectUpdate.project.translations[0] ?? null,
+      project: row.projectUpdate.project.translations.find((translation) => translation.locale === row.locale) ?? null,
       locale: row.locale,
       title: row.title,
       status: row.status,

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getMessages } from "@/lib/i18n/messages";
 import { localizePathname, type SupportedLocale } from "@/lib/i18n/locales";
-import { BrandMark } from "./brand-mark";
+import { BrandMark, BrandWordmark } from "./brand-mark";
 
 export function SiteFooter({ locale }: { locale: SupportedLocale }) {
   const messages = getMessages(locale);
@@ -18,9 +18,9 @@ export function SiteFooter({ locale }: { locale: SupportedLocale }) {
     <footer className="site-footer">
       <div className="container">
         <div className="site-footer__top">
-          <Link href={localizePathname("/", locale)} className="brand-lockup" aria-label={"MEMELAND · " + messages.navigation.home}>
+          <Link href={localizePathname("/", locale)} className="brand-lockup" aria-label={"MemeLand · " + messages.navigation.home}>
             <BrandMark />
-            <span className="brand-wordmark">MEMELAND</span>
+            <BrandWordmark />
           </Link>
           <nav className="site-footer__links" aria-label={messages.navigation.footer}>
             {links.map((link) => (
@@ -32,7 +32,7 @@ export function SiteFooter({ locale }: { locale: SupportedLocale }) {
         </div>
         <div className="site-footer__bottom">
           <p>{messages.footer.tagline}</p>
-          <p>© {new Date().getFullYear()} MEMELAND. {messages.footer.rights}</p>
+          <p>© {new Date().getFullYear()} MemeLand. {messages.footer.rights}</p>
         </div>
         <p className="site-footer__disclaimer">{messages.footer.disclaimer}</p>
       </div>

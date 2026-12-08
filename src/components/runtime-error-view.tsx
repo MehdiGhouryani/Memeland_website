@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BrandMark } from "@/components/brand-mark";
+import { BrandMark, BrandWordmark } from "@/components/brand-mark";
 import { getMessages } from "@/lib/i18n/messages";
 import { localizePathname, LOCALE_CONFIG, type SupportedLocale } from "@/lib/i18n/locales";
 
@@ -24,7 +24,7 @@ export function RuntimeErrorView({
       <section className="runtime-error__panel">
         <div className="runtime-error__brand">
           <BrandMark />
-          <span>MEMELAND</span>
+          <BrandWordmark />
         </div>
         <p className="eyebrow">{copy.errorEyebrow}</p>
         <h1 className="runtime-error__title">{copy.errorTitle}</h1>

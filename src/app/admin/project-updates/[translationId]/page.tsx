@@ -10,7 +10,7 @@ import { AdminReviewFeedback } from "@/components/admin-review-feedback";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Opportunity update review | MEMELAND Admin",
+  title: "Opportunity update review | MemeLand Admin",
   robots: { index: false, follow: false },
 };
 

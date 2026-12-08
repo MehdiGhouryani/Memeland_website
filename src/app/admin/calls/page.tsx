@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminHeader } from "@/components/admin-header";
+import { AdminPagination } from "@/components/admin-pagination";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { listAdminCalls } from "@/modules/content/call-service";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Calls & Setups | MEMELAND Admin",
+  title: "Calls & Setups | MemeLand Admin",
   robots: { index: false, follow: false },
 };
 
@@ -19,10 +20,21 @@ const statusLabel: Record<string, string> = {
   ARCHIVED: "Archived",
 };
 
-export default async function AdminCallsPage() {
+type PageProps = { searchParams: Promise<{ page?: string | string[] }> };
+
+function parsePage(value: string | string[] | undefined): number {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (!raw || !/^\d{1,5}$/.test(raw)) return 1;
+  const page = Number(raw);
+  return Number.isSafeInteger(page) && page >= 1 ? Math.min(page, 10_000) : 1;
+}
+
+export default async function AdminCallsPage({ searchParams }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
-  const result = await listAdminCalls({ page: 1, pageSize: 50 });
+  const query = await searchParams;
+  const page = parsePage(query.page);
+  const result = await listAdminCalls({ page, pageSize: 20 });
 
   return (
     <main className="min-h-screen">
@@ -67,7 +79,7 @@ export default async function AdminCallsPage() {
             </div>
           </div>
         )}
-        {result.hasMore ? <p className="muted mt-4 text-xs">Showing the first 50 calls. Pagination is available through the API.</p> : null}
+        <AdminPagination page={page} hasMore={result.hasMore} basePath="/admin/calls" label="Call pagination" />
         <div className="mt-10"><Link href="/admin/projects" className="text-xs text-[var(--accent)]">← OPPORTUNITIES</Link></div>
       </section>
     </main>

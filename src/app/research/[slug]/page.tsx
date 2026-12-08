@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const copy = getMessages(locale).articleDetail;
 
   if (!article) {
-    return { title: copy.notFound + " | MEMELAND", robots: { index: false, follow: false } };
+    return { title: copy.notFound + " | MemeLand", robots: { index: false, follow: false } };
   }
 
   const metadata = createPageMetadata({
@@ -70,7 +70,7 @@ export default async function ResearchArticlePage({ params }: PageProps) {
     dateModified: article.publishedAt,
     mainEntityOfPage: canonicalUrl,
     author: { "@type": "Person", name: article.author.displayName },
-    publisher: { "@type": "Organization", name: "MEMELAND", url: env.APP_URL },
+    publisher: { "@type": "Organization", name: "MemeLand", url: env.APP_URL },
     inLanguage: article.locale,
     ...(article.category ? { articleSection: article.category.label } : {}),
     citation: article.sources.map((source) => ({

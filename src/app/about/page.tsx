@@ -6,7 +6,7 @@ import { getRequestLocale } from "@/lib/i18n/request";
 
 export const metadata = createPageMetadata({
   title: "About",
-  description: "A short introduction to MEMELAND and its perspective on meme culture and DEX markets.",
+  description: "A short introduction to MemeLand and its perspective on meme culture and DEX markets.",
   path: "/about",
 });
 

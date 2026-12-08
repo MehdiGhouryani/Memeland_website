@@ -1,4 +1,4 @@
-import { BrandMark } from "@/components/brand-mark";
+import { BrandMark, BrandWordmark } from "@/components/brand-mark";
 import { getMessages } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
 
@@ -11,7 +11,7 @@ export async function RouteLoadingView() {
       <div className="runtime-loading__content">
         <div className="runtime-loading__brand">
           <BrandMark />
-          <span>MEMELAND</span>
+          <BrandWordmark />
         </div>
         <div className="runtime-loading__status" role="status" aria-live="polite">
           {copy.loadingTitle} <span className="sr-only">{copy.loadingDescription}</span>

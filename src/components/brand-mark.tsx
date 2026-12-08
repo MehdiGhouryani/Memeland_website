@@ -9,3 +9,12 @@ export function BrandMark({ className = "" }: { className?: string }) {
     </span>
   );
 }
+
+
+export function BrandWordmark() {
+  return (
+    <span className="brand-wordmark" aria-label="MemeLand">
+      <span>Meme</span><span className="brand-wordmark__accent">Land</span>
+    </span>
+  );
+}

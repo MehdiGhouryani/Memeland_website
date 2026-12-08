@@ -22,7 +22,7 @@ export default function Error({
   const locale = routeLocale(pathname);
 
   useEffect(() => {
-    console.error("MEMELAND route error", error);
+    console.error("MemeLand route error", error);
   }, [error]);
 
   return <RuntimeErrorView locale={locale} onRetry={reset} />;

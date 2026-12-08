@@ -1,0 +1,104 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { AdminHeader } from "@/components/admin-header";
+import { AdminPagination } from "@/components/admin-pagination";
+import { getCurrentAdmin } from "@/lib/admin-session";
+import { listAdminProjectUpdates } from "@/modules/content/project-service";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Project updates | MemeLand Admin",
+  robots: { index: false, follow: false },
+};
+
+type PageProps = { searchParams: Promise<{ page?: string | string[] }> };
+
+const statusLabel: Record<string, string> = {
+  DRAFT: "Draft",
+  IN_REVIEW: "In review",
+  APPROVED: "Approved",
+  PUBLISHED: "Published",
+  ARCHIVED: "Archived",
+};
+
+function parsePage(value: string | string[] | undefined): number {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (!raw || !/^\d{1,5}$/.test(raw)) return 1;
+  const page = Number(raw);
+  return Number.isSafeInteger(page) && page >= 1 ? Math.min(page, 10_000) : 1;
+}
+
+export default async function AdminProjectUpdatesPage({ searchParams }: PageProps) {
+  const adminUser = await getCurrentAdmin();
+  if (!adminUser) redirect("/admin/login");
+
+  const query = await searchParams;
+  const page = parsePage(query.page);
+  const result = await listAdminProjectUpdates({ page, pageSize: 20 });
+
+  return (
+    <main className="min-h-screen">
+      <AdminHeader displayName={adminUser.displayName} role={adminUser.role} />
+      <section className="container py-14">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <p className="eyebrow mb-3">EDITORIAL HISTORY</p>
+            <h1 className="section-title">Project updates</h1>
+            <p className="muted mt-3 max-w-xl text-sm leading-7">
+              Review the dated updates attached to opportunity profiles. Each update keeps its own evidence, review status and publication history.
+            </p>
+          </div>
+          <Link href="/admin/projects" className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">
+            OPEN OPPORTUNITIES
+          </Link>
+        </div>
+
+        {result.items.length === 0 ? (
+          <div className="panel p-8 md:p-12">
+            <p className="eyebrow">{page === 1 ? "NO PROJECT UPDATES" : "END OF RESULTS"}</p>
+            <h2 className="mt-5 text-2xl">{page === 1 ? "Updates start from an opportunity." : "No updates on this page."}</h2>
+            <p className="muted mt-3 max-w-xl text-sm leading-7">
+              {page === 1
+                ? "Open an opportunity and create an update there. This keeps every change connected to its project history."
+                : "Return to the previous page or choose an opportunity to continue."}
+            </p>
+            <Link href={page === 1 ? "/admin/projects" : "/admin/project-updates?page=" + (page - 1)} className="mt-7 inline-flex rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713]">
+              {page === 1 ? "VIEW OPPORTUNITIES" : "PREVIOUS PAGE"}
+            </Link>
+          </div>
+        ) : (
+          <div className="overflow-hidden rounded-2xl border border-[var(--line)]">
+            <div className="hidden grid-cols-[minmax(0,1.8fr)_130px_160px_120px] gap-4 border-b border-[var(--line)] bg-[#101720] px-6 py-4 text-[10px] tracking-wider text-[var(--muted)] md:grid">
+              <span>UPDATE</span><span>STATUS</span><span>AUTHOR</span><span>UPDATED</span>
+            </div>
+            <div className="divide-y divide-[var(--line)]">
+              {result.items.map((update) => (
+                <Link
+                  key={update.id}
+                  href={`/admin/project-updates/${update.id}`}
+                  className="grid gap-3 px-5 py-5 transition-colors hover:bg-white/[.025] md:grid-cols-[minmax(0,1.8fr)_130px_160px_120px] md:items-center md:gap-4 md:px-6"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold">{update.title}</p>
+                    <p className="muted mt-1 truncate text-xs">
+                      {update.project?.name ?? "Opportunity"} · {update.locale.toUpperCase()} · {update.revisionCount} revisions
+                    </p>
+                  </div>
+                  <span className="w-fit rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wide">
+                    {statusLabel[update.status] ?? update.status}
+                  </span>
+                  <span className="muted text-xs">{update.author.displayName}</span>
+                  <time className="muted text-xs" dateTime={update.updatedAt}>
+                    {new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(update.updatedAt))}
+                  </time>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+        <AdminPagination page={page} hasMore={result.hasMore} basePath="/admin/project-updates" label="Project update pagination" />
+      </section>
+    </main>
+  );
+}

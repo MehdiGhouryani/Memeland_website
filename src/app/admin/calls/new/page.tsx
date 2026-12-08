@@ -9,7 +9,7 @@ import { CallEditor } from "@/modules/content/call-editor";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "New Call / Setup | MEMELAND Admin",
+  title: "New Call / Setup | MemeLand Admin",
   robots: { index: false, follow: false },
 };
 

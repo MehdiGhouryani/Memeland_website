@@ -23,7 +23,8 @@ test("shared date formatting remains locale-aware and UTC-normalized", async () 
 
 test("dictionaries include Persian and English Calls labels", async () => {
   const messages = await source("src/lib/i18n/messages.ts");
-  for (const phrase of ["Explore Research", "مشاهده پژوهش‌ها", "تمامی حقوق محفوظ است", "اعمال فیلترها"]) assert.ok(messages.includes(phrase));
+  for (const phrase of ["Explore Research", "مشاهده پژوهش‌ها", "تمامی حقوق محفوظ است", "اعمال فیلترها", "MemeLand"]) assert.ok(messages.includes(phrase));
+  assert.doesNotMatch(messages, /مم‌لند|مم لند|MEMELAND/);
 });
 
 test("trusted proxy derives locale only from the canonical route and overrides inbound headers", async () => {
@@ -166,10 +167,10 @@ test("CMS fallback language is visibly disclosed instead of presenting English a
 test("runtime loading and error recovery messages are localized in Persian and English", async () => {
   const messages = await source("src/lib/i18n/messages.ts");
   for (const phrase of [
-    "Preparing MEMELAND…",
+    "Preparing MemeLand…",
     "This page could not be loaded.",
     "Try again",
-    "مم‌لند در حال آماده‌سازی است…",
+    "MemeLand در حال آماده‌سازی است…",
     "بارگذاری این صفحه ممکن نشد.",
     "تلاش دوباره",
   ]) assert.ok(messages.includes(phrase), "missing runtime message " + phrase);

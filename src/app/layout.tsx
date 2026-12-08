@@ -22,15 +22,23 @@ const inter = localFont({
   preload: false,
 });
 
+const spaceGrotesk = localFont({
+  src: "../../public/fonts/SpaceGrotesk-Variable.ttf",
+  variable: "--font-space-grotesk",
+  display: "swap",
+  weight: "300 700",
+  preload: false,
+});
+
 const siteUrl = new URL("/", env.APP_URL).toString();
 const siteDescription =
-  "MEMELAND brings together public DEX opportunity research and reviewed updates across selected projects.";
+  "MemeLand brings together public DEX opportunity research and reviewed updates across selected projects.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.APP_URL),
   title: {
-    default: "MEMELAND — DEX Market Insights",
-    template: "%s | MEMELAND",
+    default: "MemeLand — DEX Market Insights",
+    template: "%s | MemeLand",
   },
   description: siteDescription,
   icons: {
@@ -39,14 +47,14 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    siteName: "MEMELAND",
-    title: "MEMELAND — DEX Market Insights",
+    siteName: "MemeLand",
+    title: "MemeLand — DEX Market Insights",
     description: siteDescription,
     locale: "en_US",
   },
   twitter: {
     card: "summary",
-    title: "MEMELAND — DEX Market Insights",
+    title: "MemeLand — DEX Market Insights",
     description: siteDescription,
   },
 };
@@ -63,7 +71,7 @@ export default async function RootLayout({
       {
         "@type": "Organization",
         "@id": `${siteUrl}#organization`,
-        name: "MEMELAND",
+        name: "MemeLand",
         url: siteUrl,
         description: siteDescription,
       },
@@ -71,7 +79,7 @@ export default async function RootLayout({
         "@type": "WebSite",
         "@id": `${siteUrl}#website`,
         url: siteUrl,
-        name: "MEMELAND",
+        name: "MemeLand",
         description: siteDescription,
         inLanguage: locale,
         publisher: { "@id": `${siteUrl}#organization` },
@@ -80,7 +88,7 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang={localeConfig.htmlLang} dir={localeConfig.direction} className={`${estedad.variable} ${inter.variable}`}>
+    <html lang={localeConfig.htmlLang} dir={localeConfig.direction} className={`${estedad.variable} ${inter.variable} ${spaceGrotesk.variable}`}>
       <body>
         <JsonLd data={structuredData} />
         {children}

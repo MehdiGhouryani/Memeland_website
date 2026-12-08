@@ -1,0 +1,77 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
+const root = process.cwd();
+async function source(path) {
+  return readFile(join(root, path), "utf8");
+}
+
+test("MemeLand is the single visible brand name and has a dedicated wordmark font", async () => {
+  const messages = await source("src/lib/i18n/messages.ts");
+  const layout = await source("src/app/layout.tsx");
+  const brand = await source("src/components/brand-mark.tsx");
+  const header = await source("src/components/site-header.tsx");
+  const footer = await source("src/components/site-footer.tsx");
+  const adminHeader = await source("src/components/admin-header.tsx");
+  const css = await source("src/app/globals.css");
+
+  assert.ok(messages.includes("MemeLand"));
+  assert.doesNotMatch(messages, /مم‌لند|مم لند|MEMELAND/);
+  assert.match(brand, /<span>Meme<\/span><span className="brand-wordmark__accent">Land<\/span>/);
+  for (const component of [header, footer, adminHeader]) {
+    assert.match(component, /<BrandWordmark \/>/);
+  }
+  assert.match(layout, /Space_Grotesk/);
+  assert.match(layout, /--font-space-grotesk/);
+  assert.match(css, /font-family: var\(--font-space-grotesk\)/);
+  assert.doesNotMatch(
+    css.match(/html\[dir="rtl"\] :is\([^}]+/)?.[0] ?? "",
+    /brand-wordmark/,
+    "The dedicated wordmark font must not be overridden by the general Latin UI font rule.",
+  );
+});
+
+test("admin overview counts all content collections from the database, not the first list page", async () => {
+  const overview = await source("src/modules/identity/admin-overview-service.ts");
+  const dashboard = await source("src/app/admin/page.tsx");
+
+  for (const model of [
+    "articleTranslation",
+    "projectTranslation",
+    "opportunityCall",
+    "projectUpdateTranslation",
+  ]) {
+    assert.match(overview, new RegExp(model + "\\.groupBy"));
+  }
+  assert.match(overview, /actor\.role === "OWNER" \? \{\} : \{ authorId: actor\.id \}/);
+  assert.match(dashboard, /getAdminWorkspaceOverview/);
+  assert.doesNotMatch(dashboard, /listAdminArticles|first 50/i);
+});
+
+test("admin content lists expose real, bounded pagination for articles, calls and project updates", async () => {
+  const pagination = await source("src/components/admin-pagination.tsx");
+  const articles = await source("src/app/admin/articles/page.tsx");
+  const calls = await source("src/app/admin/calls/page.tsx");
+  const updates = await source("src/app/admin/project-updates/page.tsx");
+  const header = await source("src/components/admin-header.tsx");
+
+  assert.match(pagination, /rel="prev"/);
+  assert.match(pagination, /rel="next"/);
+  assert.match(pagination, /aria-label=\{label\}/);
+  for (const page of [articles, calls, updates]) {
+    assert.match(page, /pageSize: 20/);
+    assert.match(page, /<AdminPagination/);
+    assert.match(page, /Number\.isSafeInteger/);
+  }
+  assert.match(updates, /listAdminProjectUpdates/);
+  assert.match(header, /\/admin\/project-updates/);
+  assert.match(header, /Project updates/);
+});
+
+test("project update admin list resolves the related opportunity in the update locale", async () => {
+  const service = await source("src/modules/content/project-service.ts");
+  assert.match(service, /translations: \{ select: \{ locale: true, name: true, slug: true \} \}/);
+  assert.match(service, /translations\.find\(\(translation\) => translation\.locale === row\.locale\)/);
+});

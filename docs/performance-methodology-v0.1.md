@@ -1,4 +1,4 @@
-# MEMELAND Performance Methodology — Proposal v0.1
+# MemeLand Performance Methodology — Proposal v0.1
 
 **Status:** DRAFT — OWNER APPROVAL REQUIRED  
 **Scope:** design contract for performance records, calculation, review, correction, and public reporting  
@@ -7,7 +7,7 @@
 
 ## 1. Purpose and non-negotiable principles
 
-MEMELAND must publish performance only when a reader can identify what was measured, which records were included, how values were calculated, what costs were deducted, and what the result does not represent.
+MemeLand must publish performance only when a reader can identify what was measured, which records were included, how values were calculated, what costs were deducted, and what the result does not represent.
 
 The system must:
 
@@ -52,7 +52,7 @@ Add an explicit, immutable record class:
 
 The public page must show these classes separately. The actual-execution summary must contain only ACTUAL_EXECUTION. Paper and backtest results must be clearly labelled and must never be combined with actual results or linked into one continuous actual track record.
 
-**Proposed launch gate:** keep public actual-execution statistics disabled until execution evidence and all required cost/capital fields are available. If MEMELAND chooses to publish paper-signal outcomes first, label the metric as *signal price movement* or *paper-signal outcome*, not account ROI, realised P&L, or portfolio return.
+**Proposed launch gate:** keep public actual-execution statistics disabled until execution evidence and all required cost/capital fields are available. If MemeLand chooses to publish paper-signal outcomes first, label the metric as *signal price movement* or *paper-signal outcome*, not account ROI, realised P&L, or portfolio return.
 
 ### 3.2 Price movement is not return on capital
 
@@ -164,11 +164,11 @@ The existing `feesPct` field is not sufficient as the long-term source of truth.
 
 ## 8. Legal/standards boundary
 
-Use the following as design references, not as a claim that MEMELAND is compliant with any standard or is within the scope of any particular financial regulation:
+Use the following as design references, not as a claim that MemeLand is compliant with any standard or is within the scope of any particular financial regulation:
 
 - CFA Institute Standard III(D) says communicated investment performance should be fair, accurate, and complete. Its guidance highlights full disclosure of simulated results, gross/net/after-tax basis, terminated accounts, and records supporting the calculation.
-- GIPS is a voluntary performance presentation framework with a defined scope. CFA Institute states that only investment management firms and asset owners managing assets on a discretionary basis and competing for business may claim GIPS compliance. MEMELAND must not claim GIPS compliance unless applicability and every applicable requirement are independently established.
-- The SEC Marketing Rule FAQ applies to investment advisers subject to the U.S. rule. Its guidance on gross/net presentation is a useful conservative reference: when both are shown, use the same time period and return methodology and make the comparison clear. Applicability to MEMELAND must not be assumed.
+- GIPS is a voluntary performance presentation framework with a defined scope. CFA Institute states that only investment management firms and asset owners managing assets on a discretionary basis and competing for business may claim GIPS compliance. MemeLand must not claim GIPS compliance unless applicability and every applicable requirement are independently established.
+- The SEC Marketing Rule FAQ applies to investment advisers subject to the U.S. rule. Its guidance on gross/net presentation is a useful conservative reference: when both are shown, use the same time period and return methodology and make the comparison clear. Applicability to MemeLand must not be assumed.
 - MiCA Article 7 applies to specified crypto-asset marketing communications relating to public offers/admission to trading and requires them to be clearly identifiable, fair, clear, not misleading, and consistent with a required white paper. It is not a blanket conclusion about every research article or editorial page.
 
 Obtain qualified legal review for the actual operator, services, audience, jurisdictions, distribution channels, and whether any content constitutes a regulated financial promotion or crypto-asset marketing communication before production publication.

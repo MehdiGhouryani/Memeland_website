@@ -1,17 +1,19 @@
-# MEMELAND web fonts
+# MemeLand web fonts
 
-The site bundles two unmodified variable WOFF2 fonts and their upstream license notices.
+The site bundles three unmodified variable font files and their upstream SIL Open Font License notices.
 
 | Font | Role | Weight axis |
 | --- | --- | --- |
-| Estedad Variable | Primary typeface for Persian UI, headings and editorial content | 100–900 |
-| Inter Variable | English UI, Latin ticker/symbol text, technical identifiers and tabular market figures | 100–900 |
+| Estedad Variable (WOFF2) | Primary typeface for Persian UI, headings and editorial content | 100–900 |
+| Inter Variable (WOFF2) | English UI, Latin ticker/symbol text, technical identifiers and tabular market figures | 100–900 |
+| Space Grotesk Variable (TTF) | Dedicated Latin MemeLand wordmark only; not used for body copy or financial figures | 300–700 |
 
 ## Sources
 
 - Estedad: https://github.com/aminabedi68/Estedad
 - Inter: https://github.com/rsms/inter
+- Space Grotesk: https://github.com/floriankarsten/space-grotesk
 
-The matching SIL Open Font License 1.1 notices are included as `OFL-Estedad.txt` and `OFL-Inter.txt`. The upstream font files are bundled without modification.
+The matching SIL Open Font License 1.1 notices are included as `OFL-Estedad.txt`, `OFL-Inter.txt` and `OFL-SpaceGrotesk.txt`. The upstream font files are bundled without modification.
 
-The Next.js root layout loads both through `next/font/local`. CSS assigns Estedad to RTL/Persian pages and Inter to LTR/English pages and explicitly marked Latin data. The `.font-numeric` utility enables tabular lining numerals where column alignment matters.
+The Next.js root layout loads all three fonts through `next/font/local`. CSS assigns Estedad to RTL/Persian pages, Inter to LTR/English pages and explicitly marked Latin data, and Space Grotesk only to the `MemeLand` wordmark. All font assets are served by the site itself; no external font service is needed at runtime or build time. The `.font-numeric` utility enables tabular lining numerals where column alignment matters.

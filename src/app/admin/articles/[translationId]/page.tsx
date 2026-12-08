@@ -9,7 +9,7 @@ import { ArticleWorkflowActions } from "./workflow-actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Article review | MEMELAND Admin",
+  title: "Article review | MemeLand Admin",
   robots: { index: false, follow: false },
 };
 

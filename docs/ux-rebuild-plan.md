@@ -1,4 +1,4 @@
-# MEMELAND — Client-led UX and Information Architecture Plan
+# MemeLand — Client-led UX and Information Architecture Plan
 
 **Status:** Active execution plan — superseded information architecture updated for the Market-first brief  
 **Branch:** `main` only  
@@ -12,7 +12,7 @@ The client wants a site that feels simple, calm and professional rather than a c
 
 **Market is the primary product destination.** Visitors enter the Public channel by default and can switch to Alpha Plus through a shareable URL-backed selector. Research remains the editorial library; Articles, Opportunities and Updates are grouped beneath it.
 
-The homepage should explain MEMELAND quickly, make Market the dominant action, preview real recent Updates and provide a secondary Research entry. Keep the primary navigation focused on Market; keep secondary editorial and utility destinations discoverable without competing.
+The homepage should explain MemeLand quickly, make Market the dominant action, preview real recent Updates and provide a secondary Research entry. Keep the primary navigation focused on Market; keep secondary editorial and utility destinations discoverable without competing.
 
 ## 2. Product decisions for this UX iteration
 
@@ -23,7 +23,7 @@ The homepage should explain MEMELAND quickly, make Market the dominant action, p
 5. **Performance is not a primary destination yet.** The methodology and reporting pipeline are not approved/complete. Remove Performance from the homepage and primary/footer navigation for now. Keep `/track-record` stable and non-indexable until real methodology-backed reporting exists.
 6. **About and Contact are utility pages.** Keep them in the footer, not as equal primary navigation destinations.
 7. **Membership is not a homepage section.** Do not show pricing, checkout, member account controls or unsupported Alpha Plus claims until member identity, entitlement, benefit and payment decisions are approved.
-8. **Preserve MEMELAND.** Keep the dark surfaces, mint accent, restrained semantic colors, approved geometric M ribbon emblem and DEX discovery artwork, trading/radar character and editorial voice. KarbinFX contributes only principles such as compact hierarchy, progressive disclosure, readable cards and uncluttered navigation.
+8. **Preserve MemeLand.** Keep the dark surfaces, mint accent, restrained semantic colors, approved geometric M ribbon emblem and DEX discovery artwork, trading/radar character and editorial voice. KarbinFX contributes only principles such as compact hierarchy, progressive disclosure, readable cards and uncluttered navigation.
 
 ## 3. Target information architecture
 
@@ -79,7 +79,7 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 
 - [x] Review current main, public routes, CMS workflows, DALs and security boundaries.
 - [x] Capture the previously supplied KarbinFX behavioral reference.
-- [x] Preserve MEMELAND's own brand and content.
+- [x] Preserve MemeLand's own brand and content.
 - [x] Record implementation plan in the repository.
 
 ### Phase 1 — Simplify navigation and content hierarchy
@@ -95,12 +95,12 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 ### Phase 2 — Strong, uncluttered landing page
 **Status: IMPLEMENTED — Market is the primary Home action; manual browser/viewport QA remains**
 
-- [x] Rebuild the homepage around one concise MEMELAND value proposition.
+- [x] Rebuild the homepage around one concise MemeLand value proposition.
 - [x] Make Market the primary CTA and Updates / Research secondary discovery paths.
 - [x] Show up to three real, recently published project updates; show a useful empty state when none exist.
 - [x] Add a small Research entry area that links to Articles and Opportunities.
 - [x] Remove the four-card equal-weight directory, the performance card and the generic membership panel.
-- [x] Preserve the current M mark, dark/mint palette and MEMELAND editorial voice.
+- [x] Preserve the current M mark, dark/mint palette and MemeLand editorial voice.
 
 ### Phase 3 — Central Updates feed
 **Status: IMPLEMENTED — source references, author/reviewer workflow, public citations, source-required gate and collapsed project/token search; full CI #405 passed; manual editorial QA remains**
@@ -150,7 +150,7 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [ ] Check that no private Calls or unpublished updates leak through the Updates feed, metadata or sitemap.
 - [ ] Verify persistent storage, backup scheduling, restore and deployment/rollback before release.
 
-### Phase 7 — MEMELAND geometric M ribbon identity
+### Phase 7 — MemeLand geometric M ribbon identity
 **Status: IMPLEMENTED on main — full page-by-page visual review remains part of release QA**
 
 - [x] Replace the previous abstract coin/signal mark with an approved geometric M ribbon emblem in optimized WebP while preserving the shared asset path and BrandMark component contract.
@@ -210,7 +210,7 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 
 
 | 2026-12-05 | Updates discovery QA | CI #405 passed for validated project/token search, query-preserving pagination, noindex behavior, published-only server filtering and the live SQLite smoke-test result/empty state | Commit `c2657e3e993f0b233f22bc93106869ac7e02f2c5`; GitHub Actions run `47551327550` |
-| 2026-12-05 | Visual QA / CSS recovery | Restored the missing Tailwind import and original MEMELAND global design tokens/base styles, then captured 13 real Playwright PNG screenshots (desktop and 390px mobile) from the running app with test-only content. Verified representative screenshots; added regression checks for CSS foundation and screenshot pipeline | Commits `077f97e`, `5004db7`, `cead959`; CI #412 run `47552943307` passed; artifact `15946247296` |
+| 2026-12-05 | Visual QA / CSS recovery | Restored the missing Tailwind import and original MemeLand global design tokens/base styles, then captured 13 real Playwright PNG screenshots (desktop and 390px mobile) from the running app with test-only content. Verified representative screenshots; added regression checks for CSS foundation and screenshot pipeline | Commits `077f97e`, `5004db7`, `cead959`; CI #412 run `47552943307` passed; artifact `15946247296` |
 | 2026-12-06 | Phase 7 — Brand identity | Replaced the cartoon coin/frog symbol with the approved geometric M ribbon WebP, integrated DEX discovery artwork into the Home Hero and shared empty states, and updated favicon, smoke tests and brand documentation | Commit `42cadda`; follow-up test/docs fixes `a3c92c0`, `d0cbeee`; CI #47668246421 passed |
 | 2026-12-06 | Phase 8 — Public empty states | Standardized Home, Market, Research, Opportunities and Updates empty states around a shared server-rendered mascot component; improved mobile navigation and Home update metadata legibility | Commit `9a2644c`; CI #47669127830 passed |
 | 2026-12-06 | Phase 9 — Runtime recovery | Added localized safe route/global error recovery and reduced-motion-aware skeletons; after Chromium exposed streamed 200 responses for protected admin redirects, scoped loading to Market and Updates only and guarded the expected 307 behavior in CI | Commits `11bd8ad`, `065698f`, `c0a4aec`; CI #47670337138 passed (104 tests, production build and Chromium smoke) |
@@ -235,7 +235,7 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 
 
 
-### Phase 12 — Approved MEMELAND identity and Opportunity workspace usability
+### Phase 12 — Approved MemeLand identity and Opportunity workspace usability
 **Status: IMPLEMENTED ON MAIN — CI and real-browser visual review pending**
 
 - [x] Replace the previous mascot/coin symbol with the owner-approved geometric M ribbon emblem, optimized as a transparent WebP asset.

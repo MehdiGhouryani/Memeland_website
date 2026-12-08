@@ -8,7 +8,7 @@ import { ArticleEditor } from "@/modules/content/article-editor";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "New article | MEMELAND Admin",
+  title: "New article | MemeLand Admin",
   robots: { index: false, follow: false },
 };
 

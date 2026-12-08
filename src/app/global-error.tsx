@@ -40,7 +40,7 @@ export default function GlobalError({
   const locale = routeLocale(pathname);
 
   useEffect(() => {
-    console.error("MEMELAND global error", error);
+    console.error("MemeLand global error", error);
   }, [error]);
 
   return (

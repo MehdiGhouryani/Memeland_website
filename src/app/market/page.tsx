@@ -67,7 +67,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
 
   if (channel === "ALPHA_PLUS") {
     return {
-      title: copy.title + " | MEMELAND",
+      title: copy.title + " | MemeLand",
       description: copy.description,
       alternates: { canonical: localizePathname("/market", locale) },
       robots: { index: false, follow: false },

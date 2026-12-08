@@ -81,7 +81,7 @@ export function AdminLoginForm() {
         {submitting ? "SIGNING IN…" : "SIGN IN"}
       </button>
       <p className="muted text-xs leading-6">
-        Access is restricted to invited MEMELAND team members. Public registration is disabled.
+        Access is restricted to invited MemeLand team members. Public registration is disabled.
       </p>
     </form>
   );

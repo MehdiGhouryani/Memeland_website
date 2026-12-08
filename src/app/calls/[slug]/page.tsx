@@ -70,7 +70,7 @@ export default async function PublicCallDetailPage({ params }: PageProps) {
     dateModified: call.publishedAt,
     mainEntityOfPage: canonicalUrl,
     author: { "@type": "Person", name: call.author.displayName },
-    publisher: { "@type": "Organization", name: "MEMELAND", url: env.APP_URL },
+    publisher: { "@type": "Organization", name: "MemeLand", url: env.APP_URL },
     inLanguage: "en",
   };
 

@@ -66,7 +66,7 @@ export default async function Home() {
             sizes="(max-width: 850px) 80vw, 360px"
             className="home-hero__signature-image"
           />
-          <span className="home-hero__signature-caption">MEMELAND / DEX INTELLIGENCE</span>
+          <span className="home-hero__signature-caption">MemeLand / DEX INTELLIGENCE</span>
         </div>
       </section>
 

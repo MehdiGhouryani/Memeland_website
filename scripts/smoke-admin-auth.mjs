@@ -309,7 +309,7 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
           assert.equal(
             await page.evaluate(() => document.activeElement?.classList.contains("brand-lockup") ?? false),
             true,
-            "the first mobile keyboard stop should be the MEMELAND home link",
+            "the first mobile keyboard stop should be the MemeLand home link",
           );
           await page.keyboard.press("Tab");
           const menuToggleFocus = await page.evaluate(() => {
@@ -355,14 +355,19 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
         const typography = await page.evaluate(() => {
           const direction = document.documentElement.dir;
           const bodyFont = getComputedStyle(document.body).fontFamily;
-          const latinSample = document.querySelector(".brand-wordmark, .brand-tagline, .admin-header__brand, .call-card__asset");
-          const latinFont = latinSample ? getComputedStyle(latinSample).fontFamily : bodyFont;
+          const latinSample = Array.from(document.querySelectorAll(".brand-tagline, .home-hero__signature-caption, .call-card__asset"))
+            .find((element) => getComputedStyle(element).display !== "none") ?? null;
+          const brandSample = document.querySelector(".brand-wordmark");
+          const latinFont = latinSample ? getComputedStyle(latinSample).fontFamily : null;
+          const brandFont = brandSample ? getComputedStyle(brandSample).fontFamily : null;
           const firstFamily = (family) => family.split(",")[0].trim();
           return {
             bodyFont,
             latinFont,
+            brandFont,
             bodyFontLoaded: document.fonts.check("400 16px " + firstFamily(bodyFont)),
-            latinFontLoaded: document.fonts.check("400 16px " + firstFamily(latinFont)),
+            latinFontLoaded: latinFont ? document.fonts.check("400 16px " + firstFamily(latinFont)) : null,
+            brandFontLoaded: brandFont ? document.fonts.check("700 16px " + firstFamily(brandFont)) : null,
             primaryFont: direction === "rtl" ? "estedad" : "inter",
           };
         });
@@ -374,7 +379,11 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
           typography.bodyFontLoaded,
           `primary font did not load on ${target.path}: ${typography.bodyFont}`,
         );
-        const hasLatinSample = await page.locator(".brand-wordmark, .brand-tagline, .admin-header__brand, .call-card__asset").count();
+        const hasLatinSample = Boolean(typography.latinFont);
+        if (typography.brandFont) {
+          assert.ok(typography.brandFont.toLowerCase().replace(/[_-]/g, "").includes("spacegrotesk"), `brand wordmark must use Space Grotesk on ${target.path}: ${typography.brandFont}`);
+          assert.ok(typography.brandFontLoaded, `Space Grotesk did not load for the brand wordmark on ${target.path}`);
+        }
         if (target.locale === "fa" && hasLatinSample) {
           assert.ok(typography.latinFont.toLowerCase().includes("inter"), `Latin role must use Inter on ${target.path}: ${typography.latinFont}`);
           assert.ok(typography.latinFontLoaded, `Inter did not load for Latin data on ${target.path}`);
@@ -660,7 +669,7 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
         assert.equal(await mobileMenu.isVisible(), true, "the responsive admin menu must be visible on tablet and mobile");
         await adminPage.keyboard.press("Tab");
         assert.equal(
-          await adminPage.evaluate(() => document.activeElement?.textContent?.trim() === "MEMELAND"),
+          await adminPage.evaluate(() => document.activeElement?.textContent?.trim() === "MemeLand"),
           true,
           "the MEMELAND admin home link must be the first keyboard stop",
         );

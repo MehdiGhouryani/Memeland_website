@@ -1,4 +1,4 @@
-# MEMELAND — Brand & Product Strategy
+# MemeLand — Brand & Product Strategy
 
 **Status:** Owner brief consolidated; product decisions requiring approval are explicitly marked  
 **Date:** 2026-12-07  
@@ -8,19 +8,19 @@
 
 ## 1. Brand identity
 
-- **Brand:** MEMELAND
+- **Brand:** MemeLand
 - **Positioning:** A specialist DEX research and opportunity-intelligence platform with a professional trading community.
 - **Core domains:** DEX trading research, memecoin research, early opportunity discovery, on-chain analysis, project evaluation, entry planning and risk analysis.
 - **Mission:** Identify and investigate emerging opportunities early, publish independent research with evidence, and help the community make better-informed decisions.
 - **Vision:** Become a trusted and influential specialist source for research and analysis of emerging DEX opportunities in the Iranian market.
-- **Primary tagline:** **MEMELAND | Discover Early. Enter Smart.**
-- Supporting line: **MEMELAND؛ یک قدم جلوتر از بازار.**
+- **Primary tagline:** **MemeLand | Discover Early. Enter Smart.**
+- Supporting line: **MemeLand؛ یک قدم جلوتر از بازار.**
 
 Brand claims must be earned through research quality, transparent records, source evidence and consistent methodology. Do not claim guaranteed returns, low risk, certain outcomes, or unverified market leadership.
 
 ## 2. Product promise and operating principles
 
-MEMELAND is not merely a company brochure, article blog or signal feed. It is an evidence-led research and opportunity platform.
+MemeLand is not merely a company brochure, article blog or signal feed. It is an evidence-led research and opportunity platform.
 
 1. Research before promotion.
 2. Every published claim should have a source, owner and review state.
@@ -60,7 +60,7 @@ The requested eight business areas are retained. The public navigation should re
 
 ## 4. Home page content contract
 
-The Home page should communicate what MEMELAND does and direct visitors to useful, real content. Recommended sections:
+The Home page should communicate what MemeLand does and direct visitors to useful, real content. Recommended sections:
 
 1. **Hero:** “The Future of DEX Discovery Starts Here.” Explain independent DEX research, early opportunity discovery and risk-aware analysis. Primary CTA: Market. Secondary CTA: Research.
 2. **What We Do:** Early Gem Discovery, DEX Research, Entry Strategy and Independent Analysis. Describe capabilities, not promised outcomes.
@@ -134,7 +134,7 @@ A Call must preserve:
 
 **Critical rule:** once issued, the original timestamp, audience and terms cannot be silently edited. Corrections and amendments create attributed, timestamped events. An issued Call must not be deleted to hide an outcome.
 
-Community-submitted Calls must enter a separate submission/review workflow. They must not appear as official MEMELAND Calls until verified and approved by an authorised reviewer.
+Community-submitted Calls must enter a separate submission/review workflow. They must not appear as official MemeLand Calls until verified and approved by an authorised reviewer.
 
 ## 8. Track Record and Hall of Fame
 
@@ -167,7 +167,7 @@ Two proposed contributor tracks:
 Community contributors who submit early project discoveries with evidence. Proposed flow:
 1. Submit an opportunity/call privately with source links and original timestamp evidence.
 2. System records submitter identity, submission time and immutable evidence.
-3. Authorised MEMELAND reviewer checks novelty, evidence, contract/market risks and conflicts.
+3. Authorised MemeLand reviewer checks novelty, evidence, contract/market risks and conflicts.
 4. Accepted submission is linked to an Opportunity and, if appropriate, a separately issued Call.
 5. Performance is monitored under the approved record methodology.
 6. Reward eligibility is determined only under published rules.
@@ -239,7 +239,7 @@ All state-changing operations must be authorised server-side, validated at bound
 
 ## 13. Visual and interaction direction
 
-Preserve MEMELAND's near-black surfaces, mint accent, deep-teal/gold geometric M ribbon emblem and approved DEX discovery artwork (WebP), Estedad Persian font and Inter Latin/market font. The M ribbon remains the one primary brand mark. A purpose-limited frog-coin illustration may appear only in the About page's meme-culture editorial section; it must never become a site-wide mascot, token identity or endorsement. A minimal radar motif may support the Market filter control. Keep the visual balance premium research/market intelligence with a restrained meme-culture personality; avoid cartoon mascots and emoji-based marks.
+Preserve MemeLand's near-black surfaces, mint accent, deep-teal/gold geometric M ribbon emblem and approved DEX discovery artwork (WebP), Estedad Persian font and Inter Latin/market font. The M ribbon remains the one primary brand mark. A purpose-limited frog-coin illustration may appear only in the About page's meme-culture editorial section; it must never become a site-wide mascot, token identity or endorsement. A minimal radar motif may support the Market filter control. Keep the visual balance premium research/market intelligence with a restrained meme-culture personality; avoid cartoon mascots and emoji-based marks.
 
 Priorities:
 - Clear information hierarchy and readable financial data
@@ -255,7 +255,7 @@ External products may inform interaction principles only; never copy their brand
 
 ## 14. Explicit non-goals
 
-Unless separately approved, MEMELAND website does not:
+Unless separately approved, MemeLand website does not:
 - Execute trades or connect to user exchange accounts
 - Custody wallets or private keys
 - Read/write the Telegram bot database

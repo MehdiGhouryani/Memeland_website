@@ -16,9 +16,9 @@ export async function sendMemberSignInCode(email: string, otp: string): Promise<
     body: JSON.stringify({
       from: env.MEMBER_EMAIL_FROM,
       to: [email],
-      subject: "Your MEMELAND sign-in code",
+      subject: "Your MemeLand sign-in code",
       text: [
-        "Your MEMELAND sign-in code is: " + otp,
+        "Your MemeLand sign-in code is: " + otp,
         "",
         "This code expires in five minutes.",
         "Never share this code with anyone.",

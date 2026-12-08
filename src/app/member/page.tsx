@@ -11,7 +11,7 @@ import { MemberSignOutButton } from "@/modules/identity/member-signout-button";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Member account | MEMELAND",
+  title: "Member account | MemeLand",
   robots: { index: false, follow: false },
 };
 

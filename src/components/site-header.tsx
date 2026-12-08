@@ -3,7 +3,7 @@ import { getMessages } from "@/lib/i18n/messages";
 import { localizePathname, type SupportedLocale } from "@/lib/i18n/locales";
 import { LanguageSwitcher } from "./language-switcher";
 import { MobileBottomNav } from "./mobile-bottom-nav";
-import { BrandMark } from "./brand-mark";
+import { BrandMark, BrandWordmark } from "./brand-mark";
 
 export function SiteHeader({ locale }: { locale: SupportedLocale }) {
   const messages = getMessages(locale);
@@ -13,9 +13,9 @@ export function SiteHeader({ locale }: { locale: SupportedLocale }) {
     <>
       <header className="site-header">
         <nav className="container site-nav" aria-label={messages.navigation.main}>
-          <Link href={localizePathname("/", locale)} className="brand-lockup" aria-label={"MEMELAND · " + messages.navigation.home}>
+          <Link href={localizePathname("/", locale)} className="brand-lockup" aria-label={"MemeLand · " + messages.navigation.home}>
             <BrandMark />
-            <span className="brand-wordmark">MEMELAND</span>
+            <BrandWordmark />
             <span className="brand-tagline">DEX MARKET INSIGHTS</span>
           </Link>
           <div className="site-nav__links">
