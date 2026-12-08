@@ -43,7 +43,7 @@ export function CallWorkflowActions({
   }
 
   return (
-    <div className="panel space-y-4 p-5">
+    <div className="panel space-y-4 p-5" aria-busy={pending}>
       <p className="eyebrow">CALL WORKFLOW</p>
       {status === "DRAFT" && canEdit ? (
         <button type="button" disabled={pending} onClick={() => run("submit")} className="w-full rounded-full bg-[var(--accent)] px-5 py-3 text-xs font-bold text-[#0b1713] disabled:opacity-50">
@@ -77,7 +77,7 @@ export function CallWorkflowActions({
       <p className="muted text-xs leading-5">
         Issued setup terms are immutable. Later market commentary and changes must be appended to the live event timeline.
       </p>
-      {pending ? <p className="muted text-xs">Applying workflow action…</p> : null}
+      {pending ? <p role="status" aria-live="polite" className="muted text-xs">Applying workflow action…</p> : null}
       {error ? <p role="alert" className="text-xs text-red-300">{error}</p> : null}
     </div>
   );

@@ -349,6 +349,35 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
             false,
             "Enter must close the mobile menu after opening it",
           );
+          await page.emulateMedia({ reducedMotion: "reduce" });
+          const reducedMotionState = await page.evaluate(() => {
+            const navLink = document.querySelector(".site-nav__link");
+            const researchCard = document.querySelector(".home-research-card");
+            const loadingLine = document.createElement("div");
+            loadingLine.className = "runtime-loading__line";
+            document.body.append(loadingLine);
+            const state = {
+              scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
+              navTransitionDuration: navLink instanceof HTMLElement
+                ? getComputedStyle(navLink).transitionDuration
+                : null,
+              cardTransitionDuration: researchCard instanceof HTMLElement
+                ? getComputedStyle(researchCard).transitionDuration
+                : null,
+              loadingAnimationName: getComputedStyle(loadingLine).animationName,
+            };
+            loadingLine.remove();
+            return state;
+          });
+          assert.equal(reducedMotionState.scrollBehavior, "auto",
+            "reduced motion must disable smooth scrolling");
+          assert.equal(reducedMotionState.navTransitionDuration, "0s",
+            "reduced motion must remove navigation transitions");
+          assert.equal(reducedMotionState.cardTransitionDuration, "0s",
+            "reduced motion must remove decorative card transitions");
+          assert.equal(reducedMotionState.loadingAnimationName, "none",
+            "reduced motion must disable the loading shimmer");
+          await page.emulateMedia({ reducedMotion: "no-preference" });
         }
 
         await page.evaluate(() => document.fonts.ready);

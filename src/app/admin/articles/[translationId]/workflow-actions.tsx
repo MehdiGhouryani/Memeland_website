@@ -43,7 +43,7 @@ export function ArticleWorkflowActions({ articleId, status, authorId, actorId, r
   }
 
   return (
-    <div className="panel space-y-4 p-6">
+    <div className="panel space-y-4 p-6" aria-busy={pending}>
       <p className="eyebrow">WORKFLOW ACTIONS</p>
       {status === "DRAFT" ? (
         <div>
@@ -90,6 +90,7 @@ export function ArticleWorkflowActions({ articleId, status, authorId, actorId, r
         </div>
       ) : null}
       {status === "ARCHIVED" ? <p className="muted text-sm">Archived and no longer public.</p> : null}
+      {pending ? <p role="status" aria-live="polite" className="muted text-xs">Applying workflow action…</p> : null}
       {error ? <p role="alert" className="text-sm text-red-300">{error}</p> : null}
     </div>
   );
