@@ -48,3 +48,12 @@ undefined
 - [x] Reviewed the 145-PNG artifact `16159310704`; no horizontal overflow observed on the inspected admin Opportunity/Sources screens.
 - [x] Phase 14 accepted. No deployment claim: this verifies the main-branch CI build and browser test, not a production release.
 - [ ] Continue Priority 2 full reference/import/static asset/CSS/dependency audit; do not remove unresolved modules or packages without proof.
+
+
+### 2026-12-08 — Priority 2, audit pass 5 (dormant bot configuration removed)
+
+- [x] Traced every `BOT_INTEGRATION_*` occurrence across tracked source, config, tests, environment examples and project docs.
+- [x] Confirmed there is no runtime adapter or consumer and that the product contract explicitly defers Telegram sync pending a separate security/data contract.
+- [x] Removed the three unused settings, their unused URL helper and dead environment validation; replaced the default-false test with a guard against reintroducing unimplemented settings.
+- [x] Kept the future isolation/approval requirements in PROJECT.md and left the bot database untouched.
+- [ ] Continue remaining route/import/export graph and inspect CSS class usage before the final Priority 2 closeout.

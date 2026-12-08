@@ -26,9 +26,13 @@ test("admin sign-out uses the single shared component", async () => {
   await assert.rejects(() => readFile(duplicate, "utf8"), { code: "ENOENT" });
 });
 
-test("bot integration stays disabled by default", async () => {
-  const env = await readFile(join(root, ".env.example"), "utf8");
-  assert.match(env, /^BOT_INTEGRATION_ENABLED="false"$/m);
+test("website runtime does not expose unimplemented Telegram integration settings", async () => {
+  const envSchema = await readFile(join(root, "src/lib/env.ts"), "utf8");
+  const example = await readFile(join(root, ".env.example"), "utf8");
+  const project = await readFile(join(root, "PROJECT.md"), "utf8");
+  assert.doesNotMatch(envSchema, /BOT_INTEGRATION_/);
+  assert.doesNotMatch(example, /BOT_INTEGRATION_/);
+  assert.match(project, /Bot integration stays disabled until a separately reviewed adapter and contract exist/);
 });
 
 test("public application contains no placeholder contact or sample content", async () => {

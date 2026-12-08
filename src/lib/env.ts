@@ -2,11 +2,6 @@ import "server-only";
 
 import { z } from "zod";
 
-const optionalUrl = z.preprocess(
-  (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
-  z.string().url().optional(),
-);
-
 const schema = z
   .object({
     DATABASE_URL: z
@@ -45,28 +40,12 @@ const schema = z
         );
       }, "APP_URL must be an origin without credentials, path, query, or fragment")
       .default("http://localhost:3000"),
-    BOT_INTEGRATION_ENABLED: z.enum(["true", "false"]).default("false"),
-    BOT_INTEGRATION_BASE_URL: optionalUrl,
-    BOT_INTEGRATION_TOKEN: z.preprocess(
-      (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
-      z.string().min(32).optional(),
-    ),
     MEMELAND_BACKUP_KEY: z.preprocess(
       (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
       z.string().optional(),
     ),
   })
   .superRefine((value, context) => {
-    if (
-      value.BOT_INTEGRATION_ENABLED === "true" &&
-      (!value.BOT_INTEGRATION_BASE_URL || !value.BOT_INTEGRATION_TOKEN)
-    ) {
-      context.addIssue({
-        code: "custom",
-        message: "Bot integration requires a valid base URL and a token of at least 32 characters.",
-      });
-    }
-
     if (value.NODE_ENV === "production") {
       if (!value.DATABASE_URL.startsWith("file:/")) {
         context.addIssue({

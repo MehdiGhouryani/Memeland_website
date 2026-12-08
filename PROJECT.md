@@ -698,3 +698,8 @@ The browser smoke now seeds more than one 50-item source page in its disposable 
 - **Policy preserved:** no schema migration, data contract, role, source requirement, author ownership, independent-review gate, publish gate, revision model or audit behavior was changed in this UX phase.
 
 Phase 14 is complete. Screen-reader and reduced-motion review, a broader page-by-page visual audit and production deployment checks remain separate follow-up work.
+
+
+### Priority 2 — remove unimplemented bot environment placeholders
+
+The website explicitly remains independent from the Telegram bot until a separately reviewed adapter and data contract exist. `BOT_INTEGRATION_ENABLED`, `BOT_INTEGRATION_BASE_URL` and `BOT_INTEGRATION_TOKEN` had no runtime consumer; their only occurrences were the environment schema, `.env.example` and a test asserting the default `false`. Removed these dormant settings and their validation so operators are not invited to configure a non-existent integration. The future integration contract and isolation requirements remain documented in this file. No bot database or credential is accessed.
