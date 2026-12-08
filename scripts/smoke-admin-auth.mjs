@@ -303,7 +303,7 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
           assert.equal(brandDirection.imageLoaded, true, "shared SVG brand emblem must load in the browser");
           assert.equal(brandDirection.heroImageLoaded, true, "homepage signature must use the shared SVG brand emblem");
 
-          const wordmarkState = await page.locator(".brand-wordmark").evaluate((element) => {
+          const wordmarkState = await page.locator(".site-header .brand-wordmark").evaluate((element) => {
             const style = getComputedStyle(element);
             return {
               text: element.textContent?.replace(/\\s+/g, "") ?? "",
