@@ -6,7 +6,7 @@
 - [x] Confirmed the first three names occur only in their defining file; retained `formatDate`, which has 10 route/component consumers.
 - [x] Removed the three unused numeric formatters and added a regression check for the retained UTC date formatter.
 - [x] Kept exact-decimal financial values and schemas unchanged; no conversion through JavaScript `number` was introduced.
-- [ ] Continue final repository-wide import/reference and dependency review, then enter the Opportunity author/reviewer UX phase.
+- [x] Complete the repository-wide import/reference and dependency review, then proceed to the Opportunity author/reviewer UX pass.
 
 
 ### 2026-12-08 — Priority 3, Opportunity UX pass 1
@@ -56,7 +56,7 @@
 - [x] Confirmed there is no runtime adapter or consumer and that the product contract explicitly defers Telegram sync pending a separate security/data contract.
 - [x] Removed the three unused settings, their unused URL helper and dead environment validation; replaced the default-false test with a guard against reintroducing unimplemented settings.
 - [x] Kept the future isolation/approval requirements in PROJECT.md and left the bot database untouched.
-- [ ] The route/import/export graph and CSS class usage review are complete.
+- [x] The route/import/export graph and CSS class usage review are complete.
 
 
 ### 2026-12-08 — Priority 3, reviewer feedback visibility
