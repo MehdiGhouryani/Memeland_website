@@ -162,3 +162,37 @@
 - [x] CI #635 passed on commit `000d00bf6643951fb8221bbd65fd0c3f182b5a86`: 145 tests passed, zero failed; Prisma validation/deploy/schema drift, TypeScript, ESLint, production build and Admin/Auth + Member OTP Chromium E2E smoke all passed.
 - [x] Reviewed the 151-image screenshot artifact `16198292622`, including desktop/mobile Market in Persian and English. The single Call is centered on desktop and remains full-width/legible on mobile.
 - [x] No URL/filter contract, Public/Alpha Plus boundary, access rule, Call data, schema or workflow behavior changed.
+
+
+### 2026-12-08 — Priority 3, Opportunity directory layout and typography
+
+- [x] Apply the compact editorial page header to the Opportunity directory.
+- [x] Center a single published Opportunity card on desktop with a 560px maximum width; keep multi-card and tablet/mobile grid behavior intact.
+- [x] Improve published date, opportunity type, token identity and source/action metadata sizing.
+- [x] Add unit and Chromium assertions for compact header, single-card centering and metadata sizes in Persian/English.
+- [x] CI #637 passed on commit `4f83175dfeb29158d3554d061a7964dbce9d04ec`: 147 tests passed, zero failed; TypeScript, Lint, Prisma validation/deploy/drift, production build and Chromium Admin/Auth + Member OTP smoke passed.
+- [x] Reviewed artifact `16199157040`: Opportunity directory desktop/mobile/narrow mobile in Persian and desktop English. No horizontal overflow observed.
+- [x] No Opportunity detail, DAL, filters, route, SEO, schema, permission, review or publish behavior changed.
+
+
+### 2026-12-08 — Priority 3, Updates archive hierarchy and typography
+
+- [x] Apply the compact editorial page header to the Updates archive.
+- [x] Increase author/date metadata to 12px, type and project identity to 11px, content preview to 13px and project-context action to 12px.
+- [x] Add unit contracts and Chromium assertions for the compact header and functional text sizes in Persian/English.
+- [x] Preserve published-only DAL access, date grouping, search, source links, project context and query-backed pagination.
+- [x] CI #638 passed on commit `8148bab0cc1361353d9dd913041a6407129eacb5`: 149 tests passed, zero failed; TypeScript, Lint, Prisma validation/deploy/drift, production build and Chromium Admin/Auth + Member OTP smoke passed.
+- [x] Reviewed artifact `16198159209`: Updates archive desktop/mobile/narrow mobile, Persian/English and search-state coverage.
+- [x] No update content, author identity, source reference, publication rule, DAL, schema or permission behavior changed.
+
+
+### 2026-12-08 — Priority 3, Research directory hierarchy and article cards
+
+- [x] Apply the compact editorial page header to the Research article directory.
+- [x] Center a single published article card on desktop with a 620px maximum width; retain multi-card and tablet/mobile behavior.
+- [x] Improve article date/category metadata to 12px, featured marker to 11px, excerpt to 13px and source/action footer to 12px.
+- [x] Add unit contracts and Chromium assertions for compact header, single-card geometry, article metadata and the branded empty state.
+- [x] Preserve published-only article DAL, locale-aware article URLs, pagination, canonical metadata and indexability rules.
+- [x] CI #639 passed on commit `ea6976a9354e1a11f33d74aca332319946b5d813`: 151 tests passed, zero failed; TypeScript, Lint, Prisma validation/deploy/drift, production build and Chromium Admin/Auth + Member OTP smoke passed.
+- [x] Reviewed artifact `16200069587`: Research directory desktop/mobile, Persian/English and narrow mobile. The oversized two-line Persian heading is now a compact single-line desktop heading and a balanced two-line mobile heading.
+- [x] No article detail, content, source, DAL, schema, permission or SEO behavior changed.

@@ -359,3 +359,41 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [x] Review desktop/mobile Market screenshots in Persian and English from artifact `16198292622`; no horizontal overflow was observed in the tested viewport matrix.
 - [x] Preserve existing URL-backed filters, pagination, channel selection, VIP access checks, published-only DAL and Call routes.
 - Next: continue route-by-route public UI review with the Opportunity directory/profile, then Updates and Research detail. Manual screen-reader review and production deployment remain separate gates.
+
+
+### Phase 17 — Opportunity directory visual balance
+**Status: COMPLETE AND VERIFIED ON MAIN — CI #637 passed; desktop/mobile Persian and desktop English screenshots reviewed**
+
+- [x] Use the compact editorial header on the Opportunity directory.
+- [x] Center a lone published card on desktop at a bounded 560px width; preserve multi-card and mobile layouts.
+- [x] Increase date/type/token/source/action metadata sizing.
+- [x] Add source contract and Chromium checks for layout and typography across Persian/English directory routes.
+- [x] CI run 48128433378 passed on commit `4f83175dfeb29158d3554d061a7964dbce9d04ec`: 147 tests passed, zero failed; Prisma, TypeScript, Lint, Build and Chromium Admin/Auth + Member OTP E2E passed.
+- [x] Screenshot artifact `16199157040` reviewed, including 360px, 390px and desktop viewports.
+- [x] Existing filters, published-only listing, profile route and editorial authorization remain unchanged.
+
+
+### Phase 18 — Updates archive hierarchy and readability
+**Status: COMPLETE AND VERIFIED ON MAIN — CI #638 passed; desktop/mobile/narrow Persian and English screenshots reviewed**
+
+- [x] Use the compact editorial header for the Updates archive.
+- [x] Raise author/date metadata to 12px; opportunity type and project identity to 11px; preview body to 13px; project-context action to 12px.
+- [x] Add unit contracts and Chromium assertions for the compact header and actual rendered typography.
+- [x] Preserve published-only content, search, UTC grouping, source references, project links and pagination.
+- [x] CI run 48130895674 passed on commit `8148bab0cc1361353d9dd913041a6407129eacb5`: 149 tests passed, zero failed; Prisma, TypeScript, Lint, Build and Chromium Admin/Auth + Member OTP E2E passed.
+- [x] Reviewed screenshot artifact `16198159209`, including narrow mobile Persian (360px), mobile Persian/English and desktop.
+- [x] No publication lifecycle, source or author data rules changed.
+
+
+### Phase 19 — Research article directory hierarchy
+**Status: COMPLETE AND VERIFIED ON MAIN — CI #639 passed; desktop/mobile Persian/English and narrow mobile screenshots reviewed**
+
+- [x] Use the compact editorial header on the Research directory to prevent the oversized display heading from dominating the listing.
+- [x] Center a single published article card at a 620px maximum desktop width.
+- [x] Improve article metadata, featured marker, excerpt and source/action footer sizes.
+- [x] Add unit contracts and Chromium checks for compact header, single-article geometry, metadata and empty-state rendering.
+- [x] Preserve published-only article DAL, locale-aware links, pagination and canonical/indexability behavior.
+- [x] CI run 48132698014 passed on commit `ea6976a9354e1a11f33d74aca332319946b5d813`: 151 tests passed, zero failed; Prisma, TypeScript, Lint, Build and Chromium Admin/Auth + Member OTP E2E passed.
+- [x] Screenshot artifact `16200069587` reviewed, including narrow/mobile Persian and desktop Persian/English.
+- [x] No article details, editorial lifecycle or SEO rules changed.
+- Next: audit detail pages (Opportunity profile, Article detail, Call detail) for content hierarchy, source readability and responsive tables; keep the schemas and publication boundaries unchanged.
