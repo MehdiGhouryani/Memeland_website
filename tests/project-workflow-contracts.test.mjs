@@ -409,6 +409,7 @@ test("Opportunity review feedback is read from immutable audit events and shown 
   const component = await readFile(join(root, "src/components/admin-review-feedback.tsx"), "utf8");
   const projectPage = await readFile(join(root, "src/app/admin/projects/[translationId]/page.tsx"), "utf8");
   const updatePage = await readFile(join(root, "src/app/admin/project-updates/[translationId]/page.tsx"), "utf8");
+  const smoke = await readFile(join(root, "scripts/smoke-admin-auth.mjs"), "utf8");
   assert.ok(service.includes('    "ProjectTranslation",\n    translationId,\n    "PROJECT_CHANGES_REQUESTED",'));
   assert.ok(service.includes('    "ProjectUpdateTranslation",\n    translationId,\n    "PROJECT_UPDATE_CHANGES_REQUESTED",'));
   assert.ok(service.includes("where: { targetType, targetId, action }"));
