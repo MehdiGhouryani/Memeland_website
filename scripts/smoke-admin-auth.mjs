@@ -1351,6 +1351,7 @@ async function captureMemberAccountScreenshots({ memberCookieHeader, memberEmail
         const localUrl = localOrigin + originalUrl.pathname + originalUrl.search;
         const response = await route.fetch({
           url: localUrl,
+          maxRedirects: 0,
           headers: {
             ...originalRequest.headers(),
             host,
