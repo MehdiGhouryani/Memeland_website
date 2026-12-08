@@ -2028,6 +2028,8 @@ html[dir="rtl"] .page-intro--compact .display{
   display: inline-flex;
   align-items: baseline;
   gap: 0;
+  direction: ltr;
+  unicode-bidi: isolate;
   font-family: var(--font-space-grotesk), var(--font-inter), sans-serif;
   font-size: 18px;
   font-weight: 700;

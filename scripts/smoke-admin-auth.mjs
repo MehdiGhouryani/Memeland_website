@@ -302,6 +302,22 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
           assert.equal(brandDirection.markHeight, expectedBrandMarkSize, `shared brand emblem must retain its compact responsive size at ${viewport.width}px`);
           assert.equal(brandDirection.imageLoaded, true, "shared SVG brand emblem must load in the browser");
           assert.equal(brandDirection.heroImageLoaded, true, "homepage signature must use the shared SVG brand emblem");
+
+          const wordmarkState = await page.locator(".brand-wordmark").evaluate((element) => {
+            const style = getComputedStyle(element);
+            return {
+              text: element.textContent?.replace(/\\s+/g, "") ?? "",
+              dir: element.getAttribute("dir"),
+              lang: element.getAttribute("lang"),
+              direction: style.direction,
+              unicodeBidi: style.unicodeBidi,
+            };
+          });
+          assert.equal(wordmarkState.text, "MemeLand", "visible wordmark must preserve the exact brand spelling");
+          assert.equal(wordmarkState.dir, "ltr", "Latin brand wordmark must opt out of page RTL direction");
+          assert.equal(wordmarkState.lang, "en", "Latin brand wordmark must declare its language");
+          assert.equal(wordmarkState.direction, "ltr", "computed wordmark direction must remain LTR in both locales");
+          assert.equal(wordmarkState.unicodeBidi, "isolate", "brand wordmark must be isolated from surrounding RTL text");
         }
 
         if (viewport.name === "mobile" && (target.name === "home-fa" || target.name === "home-en")) {
