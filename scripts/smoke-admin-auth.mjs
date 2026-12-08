@@ -300,7 +300,10 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           assert.ok(canonicalHref, "published article must expose a canonical URL");
           assert.equal(new URL(canonicalHref, localOrigin).pathname, "/en/research/" + articleSlug,
             "both locale routes must canonicalize to the original published English article");
-          const robots = await page.locator('meta[name="robots"]').getAttribute("content") ?? "";
+          const robotsMeta = page.locator('meta[name="robots"]');
+          const robots = (await robotsMeta.count()) > 0
+            ? await robotsMeta.getAttribute("content") ?? ""
+            : "";
           if (target.locale === "fa") {
             assert.ok(articleText.includes("متن اصلی به زبان انگلیسی منتشر شده است."),
               "Persian fallback must disclose the original content language in Persian");
