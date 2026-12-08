@@ -382,7 +382,7 @@ test("removed legacy Home and Call selectors stay out of markup and CSS", async 
   const home = await readFile(join(root, "src/app/page.tsx"), "utf8");
   const emptyState = await readFile(join(root, "src/components/brand-empty-state.tsx"), "utf8");
   const calls = await readFile(join(root, "src/modules/calls/call-directory-view.tsx"), "utf8");
-  for (const selector of ["home-hero__signature-core", "home-updates-empty__mascot", "call-empty"]) {
+  for (const selector of ["home-hero__notes","home-hero__note","home-hero__note-mark","radar-panel","radar-panel__top","radar-panel__bottom","radar-core","radar-core__ring","radar-core__ring--outer","radar-core__ring--middle","radar-core__ring--inner","radar-core__coin","radar-core__point","radar-core__point--one","radar-core__point--two","radar-tags","radar-tag","home-section","home-section--soft","section-heading","section-heading__description","feature-grid","feature-card","feature-card__icon","process-grid","process-step","process-step__number","trust-panel","trust-panel__stamp","home-areas","home-areas__heading","home-area-grid","home-area-card","home-area-card__top","home-membership-hint","home-membership-hint__copy","home-hero__signature-core","home-updates-empty__mascot","call-empty"]) {
     assert.doesNotMatch(css + home + emptyState + calls, new RegExp(selector));
   }
 });
