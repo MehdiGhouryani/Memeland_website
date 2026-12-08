@@ -27,3 +27,5 @@ undefined
 - [x] Add an invalid-but-browser-valid URL submission to verify the API Zod message is connected to its field and disappears after correction; the invalid draft is not saved.
 - [ ] Run the expanded Chromium smoke and inspect the new validation screenshots.
 - [ ] Only after expanded browser QA passes, close Phase 14 and continue the author/reviewer UX audit.
+
+- [x] Normalize validation IDs for camelCase fields and align the browser fixture selector with the rendered `aria-describedby` target.

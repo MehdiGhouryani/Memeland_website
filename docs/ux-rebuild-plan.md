@@ -298,3 +298,5 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [x] Submit a credential-bearing URL through the real Opportunity form to test Zod field feedback and recovery.
 - [ ] Inspect desktop/mobile validation screenshots and verify field error semantics and responsive layout.
 - [ ] Close Phase 14 after the expanded CI run is green.
+
+- [x] Normalize validation-message IDs to kebab-case so camelCase API field paths map to stable, predictable ARIA targets.

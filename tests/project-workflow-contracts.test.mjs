@@ -348,6 +348,7 @@ test("Opportunity editors map API validation issues to fields and paginate evide
   const editor = await readFile(join(root, "src/modules/content/project-editor.tsx"), "utf8");
   assert.ok(editor.includes("mapApiValidationIssues"));
   assert.ok(editor.includes("aria-describedby"));
+  assert.ok(editor.includes("replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)"));
   assert.ok(editor.includes('validationProps("opportunity.symbol"'));
   assert.ok(editor.includes('validationProps("opportunity.chainId"'));
   assert.ok(editor.includes('validationProps("opportunity.contractAddress"'));

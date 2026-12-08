@@ -60,7 +60,7 @@ function mapApiValidationIssues(value: unknown): FieldErrors {
 }
 
 function fieldErrorId(field: string) {
-  return `project-field-error-${field.replaceAll(".", "-")}`;
+  return `project-field-error-${field.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`).replaceAll(".", "-")}`;
 }
 
 function validationProps(field: string, errors: FieldErrors) {

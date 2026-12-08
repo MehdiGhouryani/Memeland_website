@@ -590,12 +590,12 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
     await adminPage.locator("#project-thesis").fill("This browser-only thesis is intentionally long enough to satisfy the existing Opportunity contract while keeping the request unpersisted when its official website URL fails validation.");
     await adminPage.locator("#project-risks").fill("The official website URL contains embedded credentials and must be rejected before the draft can be saved.");
     await adminPage.getByRole("button", { name: "CREATE DRAFT", exact: true }).click();
-    const websiteError = adminPage.locator("#project-field-error-opportunity-website");
+    const websiteError = adminPage.locator("#project-field-error-opportunity-website-url");
     await websiteError.waitFor({ state: "visible", timeout: 15000 });
     assert.match(await websiteError.innerText(), /without embedded credentials/i);
     assert.equal(await adminPage.locator("#opportunity-website").getAttribute("aria-invalid"), "true");
     const websiteErrorId = await adminPage.locator("#opportunity-website").getAttribute("aria-describedby");
-    assert.equal(websiteErrorId, "project-field-error-opportunity-website");
+    assert.equal(websiteErrorId, "project-field-error-opportunity-website-url");
     await adminPage.evaluate(() => document.fonts.ready);
     await adminPage.screenshot({
       path: resolve(outputDirectory, "desktop-admin-opportunity-validation.png"),
@@ -607,7 +607,7 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
       const field = document.querySelector("#opportunity-website");
       return field instanceof HTMLInputElement && field.getAttribute("aria-invalid") === null;
     });
-    assert.equal(await adminPage.locator("#project-field-error-opportunity-website").count(), 0);
+    assert.equal(await adminPage.locator("#project-field-error-opportunity-website-url").count(), 0);
     await adminPage.setViewportSize({ width: 390, height: 844 });
     await adminPage.evaluate(() => document.fonts.ready);
     await adminPage.screenshot({
