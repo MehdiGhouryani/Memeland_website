@@ -328,3 +328,11 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [x] Extend the authenticated browser workflow to return an Update to the author, verify the author can read the exact reason, edit/resave and resubmit, then receive independent OWNER approval.
 - [ ] Inspect reviewer/author feedback screenshots at desktop/mobile and verify long reason wrapping.
 - [ ] Confirm full CI and browser smoke pass before closing Phase 15.
+
+
+### Phase 15 — visual review and final lifecycle guard
+- [x] Inspected the reviewer In Review and author Draft feedback screenshots on desktop.
+- [x] Inspected the mobile author feedback card; long reason wraps without clipping or horizontal overflow.
+- [x] Full return-to-author → feedback → edit/resave → resubmit → independent approval/publish flow passed in run 48045622668.
+- [x] Added a final smoke assertion to ensure the feedback panel disappears after publication.
+- [ ] Confirm final CI for commit with this lifecycle assertion before closing Phase 15.

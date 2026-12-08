@@ -872,6 +872,8 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
     await adminPage.getByText("APPROVED", { exact: true }).waitFor({ state: "visible" });
     await adminPage.getByRole("button", { name: "PUBLISH UPDATE", exact: true }).click();
     await adminPage.getByText("PUBLISHED", { exact: true }).waitFor({ state: "visible" });
+    assert.equal(await adminPage.getByRole("heading", { name: "Changes requested", exact: true }).count(), 0,
+      "review feedback must no longer appear after the Update is published");
 
     const publishedUpdateContext = await browser.newContext({
       viewport: { width: 1440, height: 1000 },

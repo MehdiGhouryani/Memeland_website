@@ -66,3 +66,12 @@ undefined
 - [x] Added a shared review-feedback panel to both Opportunity and Update detail pages; visible during Draft/In Review, hidden once approved/published/archived.
 - [x] Added browser coverage for an independent OWNER returning an Update, the author's feedback view, editing/resubmitting and the subsequent independent approval.
 - [ ] Verify TypeScript, lint, test suite, build and the new author/reviewer screenshots in Chromium.
+
+
+### 2026-12-08 — Phase 15, visual review and final lifecycle guard
+
+- [x] Reviewed the reviewer In Review screen and author Draft feedback screen in desktop and mobile Chromium screenshots from artifact `16160138755` (148 PNGs).
+- [x] Confirmed the review reason is readable, wraps correctly on mobile, and carries reviewer name plus UTC timestamp.
+- [x] The full browser flow returned an Update, surfaced the audit-backed reason to the author, saved an edited revision, re-submitted and received independent OWNER approval/publication.
+- [x] Added an explicit browser assertion that review feedback disappears after publication.
+- [ ] Run the final CI after this last lifecycle assertion; only then close Phase 15.

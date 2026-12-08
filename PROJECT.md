@@ -708,3 +708,8 @@ The website explicitly remains independent from the Telegram bot until a separat
 ### Priority 3 — reviewer feedback visibility
 
 The review service already writes every `PROJECT_CHANGES_REQUESTED` and `PROJECT_UPDATE_CHANGES_REQUESTED` reason to immutable AuditEvent metadata. The admin detail DTO now returns the most recent request reason, requesting OWNER display name (or “Former admin”), and UTC timestamp directly from that audit record. Opportunity and Update detail pages show a shared “Latest review feedback” section while the item is in Draft or In Review. No mutable review-comment field or schema migration was added.
+
+
+### Priority 3 — reviewer feedback browser review
+
+The successful run `48045622668` on commit `604b6aa697826eb5f937483cf3b34eeb692e1775` exercised the reviewer-to-author return flow, rendered the exact reason on the author's Draft detail, and verified edit/resubmit followed by independent OWNER approval and publication. The 148-image artifact `16160138755` was reviewed: the reviewer panel is clear on desktop, and the author's reason card wraps legibly on the 390px mobile layout. A final smoke assertion now also checks the reason card disappears after publication. No workflow rules or schema changed.

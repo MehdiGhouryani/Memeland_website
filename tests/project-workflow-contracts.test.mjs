@@ -420,4 +420,5 @@ test("Opportunity review feedback is read from immutable audit events and shown 
   assert.ok(projectPage.includes("<AdminReviewFeedback feedback={project.latestReviewFeedback} />"));
   assert.ok(updatePage.includes("<AdminReviewFeedback feedback={update.latestReviewFeedback} />"));
   assert.ok(smoke.includes("the author must see the latest reviewer feedback on the Draft detail page"));
+  assert.ok(smoke.includes("review feedback must no longer appear after the Update is published"));
 });
