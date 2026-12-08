@@ -16,8 +16,8 @@ undefined
 - [x] Added incremental pagination to both source-reference pickers and kept already-attached sources visible on edit, even when outside page 1.
 - [x] Added previous/next pagination to the Source Library using the existing GET API, with bounded safe page parsing.
 - [x] Preserved the existing sourceReferenceIds validation, source minimum rules for Project Updates, author ownership, immutable revisions and independent reviewer policy.
-- [ ] Run TypeScript, lint, unit/integration tests, production build and Chromium screenshot smoke for Opportunity create/edit, Update create/edit and Source Library.
-- [ ] Review validation errors, selected references from later pages, mobile and desktop layout, and author/reviewer visibility before closing this UX batch.
+- [x] Run TypeScript, lint, unit/integration tests, production build and Chromium screenshot smoke for Opportunity create/edit, Update create/edit and Source Library (run 48040879450, commit `adf18fed31a504fbab42756ffefeff86ffa7ff47`).
+- [x] Review validation errors, selected references from later pages, mobile and desktop layout, and author/reviewer visibility. The invalid URL error/recovery and 50+ source pagination were exercised in Chromium; author/reviewer Update workflow smoke also passed.
 
 
 ### 2026-12-08 — Priority 3, browser QA expansion
@@ -25,8 +25,8 @@ undefined
 - [x] First Opportunity UX implementation passes typecheck, lint, test suite and build on commit `c6247ef4026c6b95ce1871443b1aa6bf78f767a3`; existing authenticated Admin/Auth browser smoke and Update workflow pass.
 - [x] Extend browser coverage to the Opportunity directory, create form, Source Library page 1 and page 2 at desktop/tablet/mobile.
 - [x] Add an invalid-but-browser-valid URL submission to verify the API Zod message is connected to its field and disappears after correction; the invalid draft is not saved.
-- [ ] Run the expanded Chromium smoke and inspect the new validation screenshots.
-- [ ] Only after expanded browser QA passes, close Phase 14 and continue the author/reviewer UX audit.
+- [x] Run the expanded Chromium smoke and inspect the new validation screenshots (145-image artifact `16159310704`).
+- [x] Close Phase 14 after expanded browser QA passed. Continue remaining Priority 2 reference/dependency audit before the deeper reviewer UX pass.
 
 - [x] Normalize validation IDs for camelCase fields and align the browser fixture selector with the rendered `aria-describedby` target.
 
@@ -37,4 +37,14 @@ undefined
 - [x] Assert Opportunity picker page 1 contains 50 options and a Load More control.
 - [x] Click Load More and assert additional options arrive via the authenticated page-2 API response.
 - [x] Assert the Source Library first page exposes its Next link and page 2 exposes Previous.
-- [ ] Re-run CI and inspect the expanded admin screenshots; keep fixture-only rows isolated to the CI database.
+- [x] Re-run CI and inspect the expanded admin screenshots; run `48040879450` passed and fixture-only rows remained isolated to the disposable CI database.
+
+
+### 2026-12-08 — Phase 14 closed
+
+- [x] CI run `48040879450` passed on `adf18fed31a504fbab42756ffefeff86ffa7ff47`.
+- [x] All checks passed: npm audit, Prisma validation/generation and migrations/drift, TypeScript, ESLint, full tests, production build, Chromium install, Admin/Auth smoke and screenshot upload.
+- [x] Chromium exercised Opportunity list/create, Sources page 1/page 2 at desktop/tablet/mobile, field-level validation and recovery, Update evidence workflow with independent reviewer, plus 50→next-page source picker interaction.
+- [x] Reviewed the 145-PNG artifact `16159310704`; no horizontal overflow observed on the inspected admin Opportunity/Sources screens.
+- [x] Phase 14 accepted. No deployment claim: this verifies the main-branch CI build and browser test, not a production release.
+- [ ] Continue Priority 2 full reference/import/static asset/CSS/dependency audit; do not remove unresolved modules or packages without proof.

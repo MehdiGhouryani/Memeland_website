@@ -596,7 +596,7 @@ The MEMELAND MVP is accepted only when the brand identity is clear, visitors can
 7. Report changed files, commits, checks actually run, and anything unverified.
 8. Never claim deployment, integration, or production readiness without evidence.
 
-**Next task:** start Priority 2 — repository-wide code and file audit. Inventory all tracked files, trace imports/re-exports/routes and static asset references, inspect dependencies and CSS usage, and produce evidence-backed findings. Do not delete or merge anything until every reference and runtime use is accounted for. After the audit, proceed to the full Opportunity author/reviewer UX review. Keep live market prices and Performance reporting blocked until providers and methodology are approved; payments and bot synchronization remain deferred.
+**Next task:** continue Priority 2 — finish the repository-wide import/re-export and static asset reference graph, inspect the remaining CSS selectors against rendered routes, and complete dependency/config/script/test tracing. The initial passes safely removed only two exact CSS rules, 19 same-context duplicate CSS declarations, one unreferenced duplicate admin sign-out component, and three unused numeric formatter exports. Keep every unresolved file/package unless runtime, route, CLI, config and test references are disproven. After this audit, complete the Opportunity reviewer/author UX pass. Live market prices and Performance reporting remain blocked until providers and methodology are approved; payments and bot synchronization remain deferred.
 
 ## Brand strategy and implementation roadmap (2026-12-07)
 
@@ -685,3 +685,16 @@ The validation fixture uses stable kebab-case error IDs (including camelCase API
 ### Priority 3 — source pagination end-to-end coverage
 
 The browser smoke now seeds more than one 50-item source page in its disposable SQLite database, verifies the initial Opportunity picker shows exactly 50 sources, clicks “Load More Sources”, and waits for additional source checkboxes returned by the authenticated API. The Source Library smoke also asserts the first page exposes a Next link. These fixtures are local to CI and are never applied to a deployed database.
+
+
+### Priority 3 — Phase 14 acceptance evidence (2026-12-08)
+
+- **Verified commit:** `adf18fed31a504fbab42756ffefeff86ffa7ff47`.
+- **CI:** [run 48040879450](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48040879450) completed successfully: npm audit, TypeScript, ESLint, full tests, production build, Chromium install, Admin/Auth browser smoke and screenshot upload.
+- **Evidence pagination:** the disposable CI SQLite fixture contains more than 50 source references. Chromium asserted exactly 50 initially, clicked the real Load More button and verified the next API page appended additional checkboxes. No fixture rows are written to a deployed database.
+- **Field validation:** a credential-bearing public URL was rejected by the existing Zod contract; its issue rendered under the matching field with `aria-invalid` and `aria-describedby`; correcting the URL cleared the message and invalid state. The intentionally invalid draft was not saved.
+- **Responsive routes:** authenticated Opportunities, New Opportunity and Source Library (pages 1 and 2) passed desktop (1440px), tablet (820px) and mobile (390px) browser assertions. Public route checks continue to cover the existing 360/390/768/1024/1440 sizes.
+- **Screenshots:** artifact `16159310704`, 145 PNGs. Desktop/mobile Opportunity form and Source Library pages were reviewed; the 50+ source list is long by design but scrolls without horizontal overflow.
+- **Policy preserved:** no schema migration, data contract, role, source requirement, author ownership, independent-review gate, publish gate, revision model or audit behavior was changed in this UX phase.
+
+Phase 14 is complete. Screen-reader and reduced-motion review, a broader page-by-page visual audit and production deployment checks remain separate follow-up work.

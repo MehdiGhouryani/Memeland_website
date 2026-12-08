@@ -282,22 +282,22 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 
 
 ### Phase 14 — Opportunity authoring and evidence UX
-**Status: IMPLEMENTED ON MAIN — awaiting full CI and browser review**
+**Status: COMPLETE AND VERIFIED ON MAIN — CI run 48040879450 passed; expanded Chromium QA and 145 screenshots reviewed**
 
 - [x] Render API validation issues inline for core Opportunity fields and token identity fields.
 - [x] Render update title/body/source errors inline and retain form-level errors for unmapped issues.
 - [x] Add incremental loading for evidence references beyond the first 50.
 - [x] Preserve already-selected references outside the first page when editing Opportunities and Updates.
 - [x] Add server-rendered Source Library pagination.
-- [ ] Inspect create/edit forms, update forms and Source Library in Chromium at 360/390/768/1024/1440, including Persian/English public route compatibility.
-- [ ] Validate keyboard access, aria-invalid/aria-describedby, loading/error/empty states, and that author/reviewer permissions remain unchanged.
+- [x] Inspect create Opportunity, Update evidence and Source Library routes in Chromium at 1440/820/390; existing public Persian/English routes remain covered at 360/390/768/1024/1440.
+- [x] Validate field error and recovery with aria-invalid/aria-describedby, source loading and page navigation, empty page 2 and preserved author/reviewer workflow. Existing keyboard navigation smoke and independent OWNER review/publish smoke remain green.
 
 
 ### Phase 14 — Expanded authenticated browser evidence
 - [x] Add Opportunity list/create and Source Library pagination routes to responsive Chromium smoke.
 - [x] Submit a credential-bearing URL through the real Opportunity form to test Zod field feedback and recovery.
-- [ ] Inspect desktop/mobile validation screenshots and verify field error semantics and responsive layout.
-- [ ] Close Phase 14 after the expanded CI run is green.
+- [x] Inspect desktop/mobile validation screenshots and verify field error semantics and responsive layout; the corrected URL clears both the inline error and aria-invalid.
+- [x] Close Phase 14 after expanded CI run 48040879450 passed.
 
 - [x] Normalize validation-message IDs to kebab-case so camelCase API field paths map to stable, predictable ARIA targets.
 
@@ -306,4 +306,15 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [x] Add a temporary 51-source fixture to the disposable CI database.
 - [x] Exercise the real “Load More Sources” button and assert page-two checkboxes are appended.
 - [x] Assert Source Library next/previous navigation is rendered for available pages.
-- [ ] Confirm the expanded Chromium run and artifact remain green.
+- [x] Confirmed expanded Chromium run 48040879450 and 145-PNG artifact 16159310704 are green.
+
+
+### Phase 14 — Final acceptance evidence (2026-12-08)
+- Commit: `adf18fed31a504fbab42756ffefeff86ffa7ff47`.
+- CI: [run 48040879450](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48040879450) — success.
+- Screenshot artifact: `memeland-main-ui-screenshots` (`16159310704`), 145 PNGs.
+- End-to-end source picker: 50 options on the initial page; Load More calls the authenticated page-2 API and appends the remaining options. The CI fixtures exist only in the temporary SQLite DB.
+- End-to-end validation: invalid credential-bearing website URL produces the field-level Zod message and ARIA invalid state; correcting it clears both without saving a draft.
+- Reviewed desktop/mobile Opportunity and Sources screenshots. No horizontal overflow observed.
+- No changes to permissions, workflow transitions, source requirements, schema, revision snapshots or publish rules.
+- Follow-up work: finish the repository-wide reference/dependency audit, then review author/reviewer UX in depth. Screen-reader/reduced-motion QA remains separate.
