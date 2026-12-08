@@ -23,7 +23,8 @@ test("MemeLand is the single visible brand name and has a dedicated wordmark fon
   for (const component of [header, footer, adminHeader]) {
     assert.match(component, /<BrandWordmark \/>/);
   }
-  assert.match(layout, /Space_Grotesk/);
+  assert.ok(layout.includes("SpaceGrotesk-Variable.ttf"));
+  assert.match(layout, /variable: "--font-space-grotesk"/);
   assert.match(layout, /--font-space-grotesk/);
   assert.match(css, /font-family: var\(--font-space-grotesk\)/);
   assert.doesNotMatch(
