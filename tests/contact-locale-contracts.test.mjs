@@ -12,8 +12,8 @@ test("Contact route localizes page copy and metadata for both supported locales"
   assert.match(page, /getMessages\(locale\)\.contact/);
   assert.match(page, /localizePathname\("\/contact", locale\)/);
   assert.match(page, /indexable: false/);
-  assert.match(messages, /CONTACT \/ MemeLand/);
-  assert.match(messages, /ارتباط با MemeLand/);
+  assert.match(messages, /CONTACT/);
+  assert.match(messages, /تماس/);
   assert.match(messages, /Verified contact details are not public yet/);
   assert.match(messages, /اطلاعات تماس هنوز منتشر نشده است/);
 });

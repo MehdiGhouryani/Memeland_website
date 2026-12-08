@@ -50,15 +50,22 @@ const messageCatalog = {
       backHome: "Back to Home",
     },
     contact: {
-      eyebrow: "CONTACT / MemeLand",
+      eyebrow: "CONTACT",
       title: "Get in touch with MemeLand.",
       description: "We publish official contact channels here only after their ownership and availability are confirmed.",
       panelEyebrow: "OFFICIAL CONTACT CHANNELS",
       panelTitle: "Verified contact details are not public yet.",
       panelDescription: "Official contact information will be listed on this page after it has been confirmed. We do not publish unverified email addresses, social accounts or messaging links.",
     },
-    about: {
-      eyebrow: "ABOUT MemeLand",
+    performance: {
+      eyebrow: "PERFORMANCE",
+      title: "A clear view of results.",
+      description: "This section introduces how MemeLand approaches the review of market ideas and published calls.",
+      panelTitle: "Clarity before numbers.",
+      panelDescription: "Performance figures will only be shown when there is enough verified information to explain them clearly.",
+    },
+    contact: {
+      eyebrow: "CONTACT",
       title: "Meme culture. Market curiosity.",
       description: "MemeLand explores DEX markets with research, context and a clear view of uncertainty.",
       memeEyebrow: "MEME CULTURE / VISUAL NOTE",
@@ -300,15 +307,22 @@ const messageCatalog = {
       backHome: "بازگشت به خانه",
     },
     contact: {
-      eyebrow: "ارتباط با MemeLand",
+      eyebrow: "تماس",
       title: "راه‌های ارتباطی MemeLand",
       description: "اطلاعات تماس رسمی فقط پس از تأیید مالکیت و در دسترس بودن هر کانال در این صفحه منتشر می‌شود.",
       panelEyebrow: "راه‌های رسمی ارتباط",
       panelTitle: "اطلاعات تماس هنوز منتشر نشده است.",
       panelDescription: "اطلاعات تماس رسمی پس از بررسی و تأیید در همین صفحه قرار می‌گیرد. تا آن زمان، نشانی ایمیل، حساب شبکه اجتماعی یا پیوند پیام‌رسانِ تأییدنشده‌ای منتشر نمی‌کنیم.",
     },
-    about: {
-      eyebrow: "درباره MemeLand",
+    performance: {
+      eyebrow: "عملکرد",
+      title: "نتایج، روشن و قابل‌بررسی.",
+      description: "در این بخش، رویکرد MemeLand برای بررسی ایده‌های بازار و سیگنال‌های منتشرشده توضیح داده می‌شود.",
+      panelTitle: "شفافیت، پیش از اعداد.",
+      panelDescription: "آمار عملکرد تنها زمانی منتشر می‌شود که اطلاعات تأییدشدهٔ کافی برای توضیح شفاف آن وجود داشته باشد.",
+    },
+    contact: {
+      eyebrow: "تماس",
       title: "فرهنگ میم. کنجکاوی بازار.",
       description: "MemeLand بازارهای DEX را با پژوهش، زمینه‌سازی و نگاهی شفاف به عدم‌قطعیت بررسی می‌کند.",
       memeEyebrow: "فرهنگ میم / نشانه تصویری",
@@ -531,6 +545,7 @@ const messageCatalog = {
   notFound: Record<string, string>;
   about: Record<string, string>;
   contact: Record<string, string>;
+  performance: Record<string, string>;
   runtime: Record<string, string>;
   home: Record<string, string>;
   member: Record<string, string>;

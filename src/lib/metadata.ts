@@ -15,6 +15,7 @@ export function createPageMetadata({
 }: PageMetadataInput): Metadata {
   const absoluteTitle =
     path === "/" ? title : `${title} | MemeLand`;
+  const locale = path === "/en" || path.startsWith("/en/") ? "en_US" : "fa_IR";
 
   return {
     title: { absolute: absoluteTitle },
@@ -26,7 +27,7 @@ export function createPageMetadata({
       siteName: "MemeLand",
       title: absoluteTitle,
       description,
-      locale: "en_US",
+      locale,
     },
     twitter: {
       card: "summary",

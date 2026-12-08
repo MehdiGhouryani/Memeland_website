@@ -109,6 +109,8 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
     { name: "about-en", path: "/en/about", locale: "en" },
     { name: "contact-fa", path: "/contact", locale: "fa" },
     { name: "contact-en", path: "/en/contact", locale: "en" },
+    { name: "track-record-fa", path: "/track-record", locale: "fa" },
+    { name: "track-record-en", path: "/en/track-record", locale: "en" },
     { name: "research-fa", path: "/research", locale: "fa" },
     { name: "opportunities-fa", path: "/projects", locale: "fa" },
     { name: "opportunity-detail-fa", path: "/projects/" + projectSlug, locale: "fa" },
@@ -145,7 +147,7 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
 
       for (const target of targets) {
         const mobileTargets = [
-          "home-fa", "home-en", "about-fa", "about-en", "contact-fa", "contact-en", "research-fa", "opportunities-fa", "opportunity-detail-fa",
+          "home-fa", "home-en", "about-fa", "about-en", "contact-fa", "contact-en", "track-record-fa", "track-record-en", "research-fa", "opportunities-fa", "opportunity-detail-fa",
           "updates-fa", "market-fa", "market-private-locked-fa", "member-login-fa", "research-en", "opportunities-en",
           "updates-en", "market-en", "calls-detail-fa", "calls-detail-en",
         ];
@@ -315,6 +317,23 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
             : "Meme culture. Market curiosity.";
           assert.ok((await page.title()).includes(expectedAboutTitle),
             "About metadata title must match the active locale");
+        }
+
+        if (target.name === "track-record-fa" || target.name === "track-record-en") {
+          const expectedHeading = target.locale === "fa"
+            ? "نتایج، روشن و قابل‌بررسی."
+            : "A clear view of results.";
+          const expectedNotice = target.locale === "fa"
+            ? "شفافیت، پیش از اعداد."
+            : "Clarity before numbers.";
+          assert.ok((await page.locator("h1").first().innerText()).includes(expectedHeading),
+            "Track Record heading must match the active locale");
+          assert.ok((await page.locator("#performance-notice-title").innerText()).includes(expectedNotice),
+            "Track Record notice must match the active locale");
+          const robots = await page.locator('meta[name="robots"]').getAttribute("content");
+          assert.ok(robots?.includes("noindex"), "Track Record must remain non-indexable");
+          assert.equal(await page.locator(".panel a").count(), 0,
+            "Track Record must not expose unverified performance destinations");
         }
 
         if (target.name === "contact-fa" || target.name === "contact-en") {
