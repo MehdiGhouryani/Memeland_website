@@ -374,6 +374,15 @@ test("functional financial, research and update metadata remains readable at com
   assert.match(css, /\.research-article__meta-label[\s\S]{0,120}font-size: 10px/);
   assert.match(css, /\.site-mobile-bottom__link[\s\S]*font-size: 11px/);
   assert.match(css, /\.home-hero__signature \{ width: min\(48vw, 184px\); \}/);
-  assert.match(css, /\.home-hero__signature-core \{ width: 64px; height: 64px; \}/);
   assert.match(css, /\.home-hero__signature-caption \{ font-size: 8px; \}/);
+});
+
+test("removed legacy Home and Call selectors stay out of markup and CSS", async () => {
+  const css = await readFile(join(root, "src/app/globals.css"), "utf8");
+  const home = await readFile(join(root, "src/app/page.tsx"), "utf8");
+  const emptyState = await readFile(join(root, "src/components/brand-empty-state.tsx"), "utf8");
+  const calls = await readFile(join(root, "src/modules/calls/call-directory-view.tsx"), "utf8");
+  for (const selector of ["home-hero__signature-core", "home-updates-empty__mascot", "call-empty"]) {
+    assert.doesNotMatch(css + home + emptyState + calls, new RegExp(selector));
+  }
 });
