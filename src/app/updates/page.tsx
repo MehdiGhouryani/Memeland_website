@@ -70,7 +70,7 @@ export default async function UpdatesPage({ searchParams }: PageProps) {
   const copy = getMessages(locale).updates;
 
   return (
-    <PageFrame locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description}>
+    <PageFrame locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description} compact>
       <ResearchSectionNav active="updates" locale={locale} />
       <div className="updates-page-tools">
         <p className="updates-page-tools__note">{copy.publishedOnly}</p>

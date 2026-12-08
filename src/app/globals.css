@@ -2106,3 +2106,25 @@ html[dir="rtl"] .brand-wordmark{
 .opportunity-card__footer {
   font-size: 12px;
 }
+
+
+/* Updates directory refinement — compact archive heading and readable source metadata. */
+.updates-entry__meta {
+  font-size: 12px;
+}
+.updates-entry__project-type {
+  font-size: 11px;
+}
+.updates-entry__project {
+  font-size: 11px;
+}
+.updates-entry__project span {
+  font-size: 11px;
+}
+.updates-entry__body {
+  font-size: 13px;
+  line-height: 1.85;
+}
+.updates-entry__footer a {
+  font-size: 12px;
+}

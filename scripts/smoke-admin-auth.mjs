@@ -302,6 +302,31 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
             "Market content must respect the 960px desktop measure");
         }
 
+        if (target.name === "updates-fa" || target.name === "updates-en") {
+          assert.equal(
+            await page.locator(".page-intro--compact").count(),
+            1,
+            "Updates directory must use the compact editorial page header",
+          );
+          const updateTypography = await page.evaluate(() => {
+            const entry = document.querySelector(".updates-entry");
+            if (!(entry instanceof HTMLElement)) return null;
+            return {
+              metaFontSize: Number.parseFloat(getComputedStyle(entry.querySelector(".updates-entry__meta")).fontSize),
+              typeFontSize: Number.parseFloat(getComputedStyle(entry.querySelector(".updates-entry__project-type")).fontSize),
+              projectFontSize: Number.parseFloat(getComputedStyle(entry.querySelector(".updates-entry__project")).fontSize),
+              bodyFontSize: Number.parseFloat(getComputedStyle(entry.querySelector(".updates-entry__body")).fontSize),
+              footerFontSize: Number.parseFloat(getComputedStyle(entry.querySelector(".updates-entry__footer a")).fontSize),
+            };
+          });
+          assert.ok(updateTypography, "Updates archive must render a published entry");
+          assert.ok(updateTypography.metaFontSize >= 12, "Update author and date metadata must be at least 12px");
+          assert.ok(updateTypography.typeFontSize >= 11, "Update opportunity type must be at least 11px");
+          assert.ok(updateTypography.projectFontSize >= 11, "Update project identity must be at least 11px");
+          assert.ok(updateTypography.bodyFontSize >= 13, "Update content preview must be at least 13px");
+          assert.ok(updateTypography.footerFontSize >= 12, "Update context action must be at least 12px");
+        }
+
         if (target.name === "opportunities-fa" || target.name === "opportunities-en") {
           assert.equal(
             await page.locator(".page-intro--compact").count(),
