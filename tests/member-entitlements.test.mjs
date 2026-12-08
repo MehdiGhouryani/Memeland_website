@@ -160,7 +160,7 @@ test("Member account UI exposes semantic identity and server-derived entitlement
   assert.match(account, /member-account__expiry/);
   assert.match(smoke, /captureMemberAccountScreenshots/);
   assert.match(smoke, /context\.unrouteAll\(\{ behavior: "wait" \}\)/);
-  assert.match(smoke, /context\.route\("\*\*\/\*\*"/);
+  assert.match(smoke, /context\.route\("\*\*\/\*"/);
   assert.match(smoke, /originalUrl\.origin !== browserMemberOrigin/);
   assert.match(smoke, /maxRedirects: 0/);
   assert.match(smoke, /alphaPlusActive: true/);
