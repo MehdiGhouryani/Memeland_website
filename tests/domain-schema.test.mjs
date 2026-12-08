@@ -1,9 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 
 const schema = await readFile(new URL("../prisma/schema.prisma", import.meta.url), "utf8");
-const extras = await readFile(new URL("../prisma/sqlite-extras.sql", import.meta.url), "utf8");
+const migrationDirectory = new URL("../prisma/migrations/", import.meta.url);
+const migrationNames = (await readdir(migrationDirectory, { withFileTypes: true }))
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .sort();
+const migrationSql = (await Promise.all(
+  migrationNames.map((name) =>
+    readFile(new URL("../prisma/migrations/" + name + "/migration.sql", import.meta.url), "utf8"),
+  ),
+)).join("\n");
 const locales = await readFile(new URL("../src/lib/i18n/locales.ts", import.meta.url), "utf8");
 const prismaClient = await readFile(new URL("../src/lib/prisma.ts", import.meta.url), "utf8");
 
@@ -42,9 +51,9 @@ test("performance price and return fields use exact text storage, not SQLite DEC
     assert.match(block, new RegExp("^\\s*" + field + "\\s+String\\??$", "m"), field);
     assert.doesNotMatch(block, new RegExp("^\\s*" + field + "\\s+Decimal\\??$", "m"), field);
   }
-  assert.match(extras, /PerformanceRecord_values_insert[\s\S]*length\(NEW\."entry"\)>96/);
-  assert.doesNotMatch(extras, /NEW\."entry"\s*<=\s*0/);
-  assert.doesNotMatch(extras, /NEW\."feesPct"\s*<\s*0/);
+  assert.match(migrationSql, /PerformanceRecord_values_insert[\s\S]*length\(NEW\."entry"\)>96/);
+  assert.doesNotMatch(migrationSql, /NEW\."entry"\s*<=\s*0/);
+  assert.doesNotMatch(migrationSql, /NEW\."feesPct"\s*<\s*0/);
 });
 
 test("SQLite triggers preserve enums, content lifecycle and append-only history", () => {
@@ -54,19 +63,57 @@ test("SQLite triggers preserve enums, content lifecycle and append-only history"
     "ArticleTranslation_lifecycle_insert", "ProjectTranslation_lifecycle_insert",
     "PerformanceRecord_values_insert", "ArticleTranslationRevision_no_update",
     "ProjectTranslationRevision_no_delete", "PerformanceRecordRevision_no_update", "AuditEvent_no_delete",
-  ]) assert.ok(extras.includes(token), token);
-  assert.ok(extras.includes("json_valid(NEW.\"body\")"));
-  assert.ok(extras.includes("NEW.\"payloadSha256\" GLOB"));
+  ]) assert.ok(migrationSql.includes(token), token);
+  assert.ok(migrationSql.includes("json_valid(NEW.\"body\")"));
+  assert.ok(migrationSql.includes("NEW.\"payloadSha256\" GLOB"));
+});
+
+test("the complete migration chain retains Call, identity, member and EVM integrity triggers", () => {
+  for (const token of [
+    "Project_opportunity_identity_insert",
+    "Project_opportunity_identity_update",
+    "OpportunityCall_identity_insert",
+    "OpportunityCall_identity_update",
+    "OpportunityCall_status_transition",
+    "OpportunityCall_issued_terms_no_update",
+    "OpportunityCallRevision_no_update",
+    "OpportunityCallRevision_no_delete",
+    "OpportunityCallEvent_insert",
+    "OpportunityCallEvent_no_update",
+    "OpportunityCallEvent_no_delete",
+    "OpportunityCallSource_insert",
+    "OpportunityCallSource_no_update",
+    "OpportunityCallSource_delete",
+    "OpportunityCall_price_context_insert",
+    "OpportunityCall_price_context_update",
+    "OpportunityCall_price_context_issued_no_update",
+    "OpportunityCallRevision_insert",
+    "Project_evm_contract_insert",
+    "Project_evm_contract_update",
+    "AdminSession_create_audit",
+    "AdminSession_delete_audit",
+    "MemberUser_email_insert",
+    "MemberUser_email_update",
+    "MemberSession_token_insert",
+    "MemberSession_token_update",
+    "MemberSession_dates_insert",
+    "MemberSession_dates_update",
+    "MemberEntitlement_key_insert",
+    "MemberEntitlement_key_update",
+  ]) {
+    assert.ok(migrationSql.includes(token), token);
+  }
+  assert.ok(migrationNames.length >= 10, "the current migration history must be loaded in full");
 });
 
 test("SQLite slugs retain Unicode and reject unsafe URL path values", () => {
   for (const table of ["ArticleCategoryTranslation", "ArticleTranslation", "ProjectTranslation"]) {
-    assert.ok(extras.includes(table + "_slug_insert"));
-    assert.ok(extras.includes(table + "_slug_update"));
+    assert.ok(migrationSql.includes(table + "_slug_insert"));
+    assert.ok(migrationSql.includes(table + "_slug_update"));
   }
-  assert.ok(extras.includes("instr(NEW.\"slug\",'/')"));
-  assert.ok(extras.includes("instr(NEW.\"slug\",'--')"));
-  assert.ok(extras.includes("Unsupported content locale"));
+  assert.ok(migrationSql.includes("instr(NEW.\"slug\",'/')"));
+  assert.ok(migrationSql.includes("instr(NEW.\"slug\",'--')"));
+  assert.ok(migrationSql.includes("Unsupported content locale"));
 });
 
 test("locale identifiers stay centralized and support the first two locales", () => {
