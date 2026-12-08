@@ -1309,11 +1309,8 @@ async function captureMemberAccountScreenshots({ memberCookieHeader, memberEmail
 
   const playwrightModule = process.env.PLAYWRIGHT_MODULE_PATH ?? "playwright";
   const { chromium } = await import(playwrightModule);
-  const browserMemberOrigin = localOrigin.replace("127.0.0.1", "localhost");
-  const browser = await chromium.launch({
-    headless: true,
-    args: ["--host-resolver-rules=MAP localhost 127.0.0.1"],
-  });
+  const browserMemberOrigin = appUrl.replace(/\/$/, "");
+  const browser = await chromium.launch({ headless: true });
   const stateName = alphaPlusActive ? "alpha-plus-active" : "alpha-plus-revoked";
   const locales = [
     { locale: "fa", path: "/member", loginPath: "/member/login", title: "دسترسی شما در MemeLand", status: alphaPlusActive ? "دسترسی آلفا پلاس فعال است" : "دسترسی آلفا پلاس فعال ندارید" },
@@ -1348,6 +1345,22 @@ async function captureMemberAccountScreenshots({ memberCookieHeader, memberEmail
         };
       });
       await context.addCookies(browserCookies);
+      await context.route(browserMemberOrigin + "/**", async (route) => {
+        const originalRequest = route.request();
+        const originalUrl = new URL(originalRequest.url());
+        const localUrl = localOrigin + originalUrl.pathname + originalUrl.search;
+        const response = await route.fetch({
+          url: localUrl,
+          headers: {
+            ...originalRequest.headers(),
+            host,
+            origin: appUrl,
+            "x-forwarded-host": host,
+            "x-forwarded-proto": "https",
+          },
+        });
+        await route.fulfill({ response });
+      });
       const installedMemberCookies = await context.cookies(browserMemberOrigin);
       assert.ok(browserCookies.every((cookie) =>
         installedMemberCookies.some((installed) => installed.name === cookie.name && installed.value === cookie.value)
