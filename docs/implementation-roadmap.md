@@ -119,3 +119,20 @@
 - [ ] Continue the remaining repository-wide import/export and runtime-reference review; retain unresolved modules/packages until dynamic, framework, route, CLI, configuration and test references have been disproven.
 - [ ] Complete screen-reader/keyboard announcement and reduced-motion QA. CI smoke is not a substitute for a full assistive-technology review.
 - [ ] Keep production deployment and real production email testing separate from CI; no Production deployment is claimed.
+
+
+### 2026-12-08 — Priority 2, audit pass 8 (module surface and accessibility)
+
+- [x] Restricted `src/lib/admin-api.ts` to route-facing public helpers; internal error implementation details are now module-private. Added a contract test for the public API surface.
+- [x] Made internal locale/message types and unused locale helper private or removed them while retaining the shared locale contracts and path utilities used by routes.
+- [x] Made implementation-only response DTO types in the public content and Call DALs module-private. Preserved the Call summary/detail types and DAL functions consumed by public routes and sitemap generation.
+- [x] Added regression contracts for locale exports and public DAL export boundaries. No dependency, route, schema, permission or database behavior was changed.
+- [x] CI #621 passed on commit `1d7e94e517a2d762c861815de5928aa8eb8d16e7`: 134 tests passed, including typecheck, lint, Prisma validation/deploy/schema drift, production build, Chromium Admin/Auth smoke and screenshot upload.
+- [x] Added `aria-busy` and polite live-region announcements to editorial Call, Opportunity/Update and Article workflow actions while they are pending.
+- [x] Added a focused accessibility contract suite for focus visibility, loading/error/validation announcements, workflow status semantics and named native mobile disclosure controls.
+- [x] Extended Chromium smoke to emulate `prefers-reduced-motion: reduce` and assert that smooth scrolling, navigation/card transitions and the loading shimmer are disabled; existing Tab/Enter mobile-menu checks remain in place.
+- [x] CI #622 passed on commit `b02cca722e743044173369962f72a23894b5367b`: 140 tests passed, zero failed; Prisma validation/deploy/drift, typecheck, lint, build, Chromium installation, Admin/Auth + Member OTP E2E smoke and screenshot upload all succeeded.
+- [x] Uploaded screenshot artifact [`16192728298`](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48115522703/artifacts/16192728298), retained until 2026-12-15.
+- [ ] Continue the remaining runtime-reference and dependency audit; unresolved candidates must be checked against dynamic imports, Next.js conventions, framework/route entrypoints, CLI, configuration and test references before any deletion.
+- [ ] Perform manual screen-reader and assistive-technology review. Automated semantic contracts and Chromium checks do not establish full screen-reader compatibility.
+- [ ] Keep production deployment and real production email testing separate from CI; no Production deployment is claimed.
