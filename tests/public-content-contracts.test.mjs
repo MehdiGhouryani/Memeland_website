@@ -85,7 +85,7 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   assert.ok(view.includes('aria-current={channel === "ALPHA_PLUS" ? "page" : undefined}'));
   assert.ok(page.includes("<CallAudienceTabs"));
   assert.ok(page.indexOf("<CallAudienceTabs") < page.indexOf('<div className="call-tools">'));
-  assert.match(css, /\.market-controls \{ display: grid; justify-items: start; gap: 12px; \}/);
+  assert.match(css, /\.market-controls\s*\{\s*display:\s*grid;\s*justify-items:\s*start;\s*gap:\s*12px;\s*\}/);
   assert.ok(view.includes("messages.memberOnly"));
   assert.ok(view.includes('<BrandMark className="call-locked-panel__icon" />'));
   assert.ok(brand.includes('src="/brand/memeland-emblem.webp"'));
@@ -373,8 +373,8 @@ test("functional financial, research and update metadata remains readable at com
   assert.match(css, /\.updates-entry__project-type[\s\S]{0,100}font-size: 10px/);
   assert.match(css, /\.research-article__meta-label[\s\S]{0,120}font-size: 10px/);
   assert.match(css, /\.site-mobile-bottom__link[\s\S]*font-size: 11px/);
-  assert.match(css, /\.home-hero__signature \{ width: min\(48vw, 184px\); \}/);
-  assert.match(css, /\.home-hero__signature-caption \{ font-size: 8px; \}/);
+  assert.match(css, /\.home-hero__signature\s*\{\s*width:\s*min\(48vw,\s*184px\);\s*\}/);
+  assert.match(css, /\.home-hero__signature-caption\s*\{\s*font-size:\s*8px;\s*\}/);
 });
 
 test("removed legacy Home and Call selectors stay out of markup and CSS", async () => {
