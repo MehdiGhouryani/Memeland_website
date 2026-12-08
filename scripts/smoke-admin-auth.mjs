@@ -230,7 +230,12 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
           assert.equal(await page.locator(".call-locked-panel").count(), 1, "non-VIP Alpha Plus channel must show the locked state");
         }
         if (target.callDetail) {
+          const detailHeadingSize = await page.locator(".page-intro__heading h1").evaluate((heading) => Number.parseFloat(getComputedStyle(heading).fontSize));
+          assert.ok(detailHeadingSize <= (viewport.width <= 600 ? 40 : 60),
+            "Issued Call detail heading must stay within the compact responsive type scale");
           const detail = page.locator(".call-detail");
+          const detailMetaSize = await detail.locator(".call-detail__meta").evaluate((meta) => Number.parseFloat(getComputedStyle(meta).fontSize));
+          assert.ok(detailMetaSize >= 12, "Issued Call record metadata must remain at least 12px");
           assert.equal(await detail.count(), 1, "published Call detail must render its semantic content container");
           assert.equal(await detail.locator(".call-detail__targets li").count(), 2, "both issued target levels must be visible");
           assert.equal(await detail.locator(".call-detail__timeline").count(), 1, "the appended event must appear in the Call timeline");

@@ -82,6 +82,7 @@ export default async function PublicCallDetailPage({ params }: PageProps) {
         eyebrow={isAlphaPlus ? copy.alphaPlusSignal : copy.publicSignal}
         title={call.title}
         description={`${call.opportunity.name} (${call.opportunity.symbol}) · ${copy.setup} #${call.setupNumber} · ${horizon}.`}
+        compact
       >
         <article className="call-detail mx-auto max-w-4xl">
           {isAlphaPlus ? (
