@@ -1327,11 +1327,27 @@ async function captureMemberAccountScreenshots({ memberCookieHeader, memberEmail
         deviceScaleFactor: 1,
         isMobile: viewport.isMobile,
         extraHTTPHeaders: {
-          Cookie: memberCookieHeader,
           "X-Forwarded-Host": host,
           "X-Forwarded-Proto": "https",
         },
       });
+      const browserCookies = memberCookieHeader.split(/;\\s*/).filter(Boolean).map((pair) => {
+        const separator = pair.indexOf("=");
+        assert.ok(separator > 0, "member session cookie must contain a name and value");
+        return {
+          name: pair.slice(0, separator),
+          value: pair.slice(separator + 1),
+          url: localOrigin,
+          httpOnly: true,
+          secure: true,
+          sameSite: "Lax",
+        };
+      });
+      await context.addCookies(browserCookies);
+      const installedMemberCookies = await context.cookies(localOrigin);
+      assert.ok(browserCookies.every((cookie) =>
+        installedMemberCookies.some((installed) => installed.name === cookie.name && installed.value === cookie.value)
+      ), "the browser context must retain the real secure Member session cookie");
       try {
         for (const target of locales) {
           const page = await context.newPage();
