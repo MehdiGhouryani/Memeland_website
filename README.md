@@ -37,6 +37,7 @@ The database is a local SQLite file at `prisma/memeland.db`. It is intentionally
 
 Useful commands:
 - `npm run db:studio` — inspect local development data.
+- `npm run test:db` — run only the SQLite database integration tests.
 - `npm run db:migrate` — create a reviewed migration after schema changes.
 - `npm run db:deploy` — apply committed migrations.
 - `npm run db:check-drift` — check Prisma-visible schema drift.
