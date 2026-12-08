@@ -396,11 +396,6 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   box-shadow: 0 8px 26px rgba(0, 0, 0, .12);
 }
 .site-nav{ min-height: 76px; }
-.site-nav__action{
-  min-height: 42px;
-  background: rgba(117, 197, 163, .08);
-}
-.site-nav__action:hover{ background: rgba(117, 197, 163, .14); }
 .site-nav__link{ padding-block: 10px; }
 .site-nav__link:focus-visible, 
 .site-mobile-bottom__link:focus-visible{
