@@ -302,8 +302,8 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
             "both locale routes must canonicalize to the original published English article");
           const robots = await page.locator('meta[name="robots"]').getAttribute("content") ?? "";
           if (target.locale === "fa") {
-            assert.ok(articleText.includes("Original content is in English."),
-              "Persian fallback must disclose the original content language");
+            assert.ok(articleText.includes("متن اصلی به زبان انگلیسی منتشر شده است."),
+              "Persian fallback must disclose the original content language in Persian");
             assert.ok(robots.includes("noindex"), "a fallback article on the non-original locale must remain no-index");
           } else {
             assert.ok(!robots.includes("noindex"), "the original English article must remain indexable");

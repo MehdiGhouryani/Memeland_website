@@ -33,6 +33,6 @@ test("published Article detail is covered by real-browser screenshots in both lo
   assert.match(smoke, /name: "article-detail-fa", path: "\/research\/" \+ articleSlug/);
   assert.match(smoke, /name: "article-detail-en", path: "\/en\/research\/" \+ articleSlug/);
   assert.match(smoke, /articleSlug: createdDraft\.slug/);
-  assert.match(smoke, /Original content is in English\./);
+  assert.match(smoke, /متن اصلی به زبان انگلیسی منتشر شده است/);
   assert.match(smoke, /ARTICLE_ARCHIVED/);
 });
