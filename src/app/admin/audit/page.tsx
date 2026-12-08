@@ -137,7 +137,7 @@ export default async function AdminAuditPage({ searchParams }: PageProps) {
         </div>
 
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm font-semibold">Activity history</p>
+          <h2 className="text-sm font-semibold">Activity history</h2>
           <p className="muted text-xs">
             {result.totalCount.toLocaleString("en")} events · Page {result.page} of {pageCount}
           </p>
