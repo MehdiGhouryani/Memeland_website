@@ -672,3 +672,8 @@ The current Opportunity workflow, reviewer independence, publish gate, audit tra
 - The admin Source Library now uses its existing page/pageSize API contract for previous/next navigation.
 
 No additional evidence requirement, role, workflow state or commercial behavior has been introduced.
+
+
+### Priority 3 — Opportunity UX browser verification expansion
+
+The previous CI run confirmed the existing update workflow and its desktop/mobile evidence form. The next browser pass additionally opens the authenticated Opportunities directory, New Opportunity form and both pages of the Source Library at desktop/tablet/mobile widths. It submits a browser-only TOKEN draft with a deliberately credential-bearing official website URL, verifies the server Zod issue is attached to the website field through `aria-invalid`/`aria-describedby`, corrects the URL and verifies the field error clears. The invalid draft is never persisted.

@@ -455,6 +455,26 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
           title: /Create a call \/ setup/,
         },
         {
+          name: "admin-opportunities",
+          path: "/admin/projects",
+          title: /Opportunities/,
+        },
+        {
+          name: "admin-opportunity-new",
+          path: "/admin/projects/new",
+          title: /New opportunity/,
+        },
+        {
+          name: "admin-sources",
+          path: "/admin/sources",
+          title: /Sources/,
+        },
+        {
+          name: "admin-sources-page-two",
+          path: "/admin/sources?page=2",
+          title: /Sources/,
+        },
+        {
           name: "admin-call-detail",
           path: "/admin/calls/" + callId,
           title: /CI Browser QA · Published Call Detail/,
@@ -482,7 +502,35 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
           `admin Call route overflows at ${viewport.name}: ${target.name} / ${state.documentWidth}px in ${state.viewportWidth}px`,
         );
 
-        if (target.name === "admin-calls") {
+        if (target.name === "admin-opportunities") {
+          assert.equal(await adminPage.locator('a[href="/admin/projects/new"]').count(), 1);
+        } else if (target.name === "admin-opportunity-new") {
+          for (const field of [
+            "#project-name",
+            "#opportunity-type",
+            "#opportunity-symbol",
+            "#opportunity-chain",
+            "#opportunity-contract",
+            "#opportunity-website",
+            "#opportunity-dex",
+            "#opportunity-twitter",
+            "#opportunity-telegram",
+            "#project-slug",
+            "#project-summary",
+            "#project-thesis",
+            "#project-risks",
+            "#project-catalysts",
+          ]) {
+            assert.equal(await adminPage.locator(field).count(), 1, `missing Opportunity editor field ${field}`);
+          }
+          assert.equal(await adminPage.getByRole("button", { name: "CREATE DRAFT", exact: true }).count(), 1);
+        } else if (target.name === "admin-sources") {
+          assert.equal(await adminPage.locator("#source-url").count(), 1);
+          assert.equal(await adminPage.locator("#source-title").count(), 1);
+          assert.equal(await adminPage.getByRole("heading", { name: "Registered references", exact: true }).count(), 1);
+        } else if (target.name === "admin-sources-page-two") {
+          assert.equal(await adminPage.locator('nav[aria-label="Source library pagination"] a[rel="prev"]').count(), 1);
+        } else if (target.name === "admin-calls") {
           assert.equal(await adminPage.locator(`a[href="/admin/calls/new"]`).count(), 1);
           assert.equal(await adminPage.getByText("CI Browser QA · Published Call Detail", { exact: true }).count(), 1);
         } else if (target.name === "admin-call-new") {
@@ -522,6 +570,51 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
         });
       }
     }
+
+    // Exercise field-level Zod feedback through the authenticated Opportunity author form.
+    await adminPage.setViewportSize({ width: 1440, height: 1000 });
+    const opportunityFormResponse = await adminPage.goto(localOrigin + "/admin/projects/new", {
+      waitUntil: "domcontentloaded",
+      timeout: 60000,
+    });
+    assert.ok(opportunityFormResponse?.ok(), "OWNER must be able to open the Opportunity author form");
+    const validationSlug = "browser-validation-" + randomBytes(4).toString("hex");
+    await adminPage.locator("#project-name").fill("Browser validation Opportunity");
+    await adminPage.locator("#opportunity-type").selectOption("TOKEN");
+    await adminPage.locator("#opportunity-symbol").fill("MEME");
+    await adminPage.locator("#opportunity-chain").fill("eip155:1");
+    await adminPage.locator("#opportunity-contract").fill("0xAbCd1234");
+    await adminPage.locator("#opportunity-website").fill("https://user:secret@example.com");
+    await adminPage.locator("#project-slug").fill(validationSlug);
+    await adminPage.locator("#project-summary").fill("A browser-only validation fixture used to verify accessible field-level feedback in the Opportunity author form.");
+    await adminPage.locator("#project-thesis").fill("This browser-only thesis is intentionally long enough to satisfy the existing Opportunity contract while keeping the request unpersisted when its official website URL fails validation.");
+    await adminPage.locator("#project-risks").fill("The official website URL contains embedded credentials and must be rejected before the draft can be saved.");
+    await adminPage.getByRole("button", { name: "CREATE DRAFT", exact: true }).click();
+    const websiteError = adminPage.locator("#project-field-error-opportunity-website");
+    await websiteError.waitFor({ state: "visible", timeout: 15000 });
+    assert.match(await websiteError.innerText(), /without embedded credentials/i);
+    assert.equal(await adminPage.locator("#opportunity-website").getAttribute("aria-invalid"), "true");
+    const websiteErrorId = await adminPage.locator("#opportunity-website").getAttribute("aria-describedby");
+    assert.equal(websiteErrorId, "project-field-error-opportunity-website");
+    await adminPage.evaluate(() => document.fonts.ready);
+    await adminPage.screenshot({
+      path: resolve(outputDirectory, "desktop-admin-opportunity-validation.png"),
+      fullPage: true,
+      animations: "disabled",
+    });
+    await adminPage.locator("#opportunity-website").fill("https://official.example");
+    await adminPage.waitForFunction(() => {
+      const field = document.querySelector("#opportunity-website");
+      return field instanceof HTMLInputElement && field.getAttribute("aria-invalid") === null;
+    });
+    assert.equal(await adminPage.locator("#project-field-error-opportunity-website").count(), 0);
+    await adminPage.setViewportSize({ width: 390, height: 844 });
+    await adminPage.evaluate(() => document.fonts.ready);
+    await adminPage.screenshot({
+      path: resolve(outputDirectory, "mobile-admin-opportunity-validation-recovered.png"),
+      fullPage: true,
+      animations: "disabled",
+    });
 
     for (const viewport of [
       { name: "desktop", width: 1440, height: 1000 },

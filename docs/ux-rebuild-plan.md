@@ -291,3 +291,10 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [x] Add server-rendered Source Library pagination.
 - [ ] Inspect create/edit forms, update forms and Source Library in Chromium at 360/390/768/1024/1440, including Persian/English public route compatibility.
 - [ ] Validate keyboard access, aria-invalid/aria-describedby, loading/error/empty states, and that author/reviewer permissions remain unchanged.
+
+
+### Phase 14 — Expanded authenticated browser evidence
+- [x] Add Opportunity list/create and Source Library pagination routes to responsive Chromium smoke.
+- [x] Submit a credential-bearing URL through the real Opportunity form to test Zod field feedback and recovery.
+- [ ] Inspect desktop/mobile validation screenshots and verify field error semantics and responsive layout.
+- [ ] Close Phase 14 after the expanded CI run is green.

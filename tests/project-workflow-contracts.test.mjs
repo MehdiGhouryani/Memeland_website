@@ -379,3 +379,15 @@ test("admin Source Library provides safe server-side pagination", async () => {
   assert.match(page, /rel="next"/);
   assert.match(page, /page <= 10_000/);
 });
+
+
+test("browser smoke covers authenticated Opportunity authoring, validation recovery and Source Library routes", async () => {
+  const smoke = await readFile(join(root, "scripts/smoke-admin-auth.mjs"), "utf8");
+  assert.ok(smoke.includes('name: "admin-opportunities"'));
+  assert.ok(smoke.includes('name: "admin-opportunity-new"'));
+  assert.ok(smoke.includes('name: "admin-sources-page-two"'));
+  assert.ok(smoke.includes("#project-field-error-opportunity-website"));
+  assert.ok(smoke.includes("without embedded credentials"));
+  assert.ok(smoke.includes('getAttribute("aria-invalid")'));
+  assert.ok(smoke.includes("mobile-admin-opportunity-validation-recovered.png"));
+});

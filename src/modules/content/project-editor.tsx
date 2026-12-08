@@ -201,6 +201,7 @@ export function ProjectEditor({
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   function clearFieldError(field: string) {
+    setError(null);
     setFieldErrors((current) => {
       if (!current[field]) return current;
       const next = { ...current };
@@ -287,7 +288,7 @@ export function ProjectEditor({
         </p>
         <div className="mt-5">
           <label htmlFor="opportunity-type" className="eyebrow block">OPPORTUNITY TYPE</label>
-          <select id="opportunity-type" value={opportunityType} onChange={(event) => { setOpportunityType(event.target.value as OpportunityType); clearFieldError("opportunity"); clearFieldError("opportunityType"); }} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm">
+          <select id="opportunity-type" value={opportunityType} onChange={(event) => { setOpportunityType(event.target.value as OpportunityType); clearFieldError("opportunity.opportunityType"); clearFieldError("opportunity"); }} {...validationProps("opportunity.opportunityType", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm">
             <option value="UNCLASSIFIED">Unclassified legacy profile</option>
             <option value="TOKEN">Token</option>
             <option value="PROTOCOL">Protocol</option>
@@ -295,7 +296,7 @@ export function ProjectEditor({
             <option value="NARRATIVE">Narrative</option>
           </select>
           <FieldError field="opportunity" errors={fieldErrors} />
-          <FieldError field="opportunityType" errors={fieldErrors} />
+          <FieldError field="opportunity.opportunityType" errors={fieldErrors} />
         </div>
         <div className="mt-5 grid gap-5 md:grid-cols-3">
           <div>
@@ -426,6 +427,7 @@ export function ProjectUpdateEditor({
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   function clearUpdateFieldError(field: string) {
+    setError(null);
     setFieldErrors((current) => {
       if (!current[field]) return current;
       const next = { ...current };

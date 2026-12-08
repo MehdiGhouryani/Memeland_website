@@ -18,3 +18,12 @@ undefined
 - [x] Preserved the existing sourceReferenceIds validation, source minimum rules for Project Updates, author ownership, immutable revisions and independent reviewer policy.
 - [ ] Run TypeScript, lint, unit/integration tests, production build and Chromium screenshot smoke for Opportunity create/edit, Update create/edit and Source Library.
 - [ ] Review validation errors, selected references from later pages, mobile and desktop layout, and author/reviewer visibility before closing this UX batch.
+
+
+### 2026-12-08 — Priority 3, browser QA expansion
+
+- [x] First Opportunity UX implementation passes typecheck, lint, test suite and build on commit `c6247ef4026c6b95ce1871443b1aa6bf78f767a3`; existing authenticated Admin/Auth browser smoke and Update workflow pass.
+- [x] Extend browser coverage to the Opportunity directory, create form, Source Library page 1 and page 2 at desktop/tablet/mobile.
+- [x] Add an invalid-but-browser-valid URL submission to verify the API Zod message is connected to its field and disappears after correction; the invalid draft is not saved.
+- [ ] Run the expanded Chromium smoke and inspect the new validation screenshots.
+- [ ] Only after expanded browser QA passes, close Phase 14 and continue the author/reviewer UX audit.
