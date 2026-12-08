@@ -1304,142 +1304,6 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
   }
 }
 
-async function captureMemberAccountScreenshots({ memberCookieHeader, memberEmail, alphaPlusActive }) {
-  if (process.env.CAPTURE_UI_SCREENSHOTS !== "1") return;
-
-  const playwrightModule = process.env.PLAYWRIGHT_MODULE_PATH ?? "playwright";
-  const { chromium } = await import(playwrightModule);
-  const browserMemberOrigin = appUrl.replace(/\/$/, "");
-  const browser = await chromium.launch({ headless: true });
-  const stateName = alphaPlusActive ? "alpha-plus-active" : "alpha-plus-revoked";
-  const locales = [
-    { locale: "fa", path: "/member", loginPath: "/member/login", title: "دسترسی شما در MemeLand", status: alphaPlusActive ? "دسترسی آلفا پلاس فعال است" : "دسترسی آلفا پلاس فعال ندارید" },
-    { locale: "en", path: "/en/member", loginPath: "/en/member/login", title: "Your MemeLand access", status: alphaPlusActive ? "ALPHA PLUS ACCESS ACTIVE" : "NO ACTIVE ALPHA PLUS ACCESS" },
-  ];
-
-  try {
-    for (const viewport of [
-      { name: "desktop", width: 1440, height: 1000, isMobile: false },
-      { name: "mobile", width: 390, height: 844, isMobile: true },
-      { name: "narrow-mobile", width: 360, height: 780, isMobile: true },
-    ]) {
-      const context = await browser.newContext({
-        viewport: { width: viewport.width, height: viewport.height },
-        deviceScaleFactor: 1,
-        isMobile: viewport.isMobile,
-        extraHTTPHeaders: {
-          "X-Forwarded-Host": host,
-          "X-Forwarded-Proto": "https",
-        },
-      });
-      const browserCookies = memberCookieHeader.split(/;\s*/).filter(Boolean).map((pair) => {
-        const separator = pair.indexOf("=");
-        assert.ok(separator > 0, "member session cookie must contain a name and value");
-        return {
-          name: pair.slice(0, separator),
-          value: pair.slice(separator + 1),
-          url: browserMemberOrigin,
-          httpOnly: true,
-          secure: true,
-          sameSite: "Lax",
-        };
-      });
-      await context.addCookies(browserCookies);
-      await context.route("**/*", async (route) => {
-        const originalRequest = route.request();
-        const originalUrl = new URL(originalRequest.url());
-        if (originalUrl.origin !== browserMemberOrigin) {
-          await route.continue();
-          return;
-        }
-        const localUrl = localOrigin + originalUrl.pathname + originalUrl.search;
-        const response = await route.fetch({
-          url: localUrl,
-          maxRedirects: 0,
-          headers: {
-            ...originalRequest.headers(),
-            host,
-            origin: appUrl,
-            "x-forwarded-host": host,
-            "x-forwarded-proto": "https",
-          },
-        });
-        await route.fulfill({ response });
-      });
-      const installedMemberCookies = await context.cookies(browserMemberOrigin);
-      assert.ok(browserCookies.every((cookie) =>
-        installedMemberCookies.some((installed) => installed.name === cookie.name && installed.value === cookie.value)
-      ), "the browser context must retain the real secure Member session cookie");
-      try {
-        for (const target of locales) {
-          const page = await context.newPage();
-          const loginResponse = await page.goto(browserMemberOrigin + target.loginPath, {
-            waitUntil: "domcontentloaded",
-            timeout: 60000,
-          });
-          assert.ok(loginResponse?.ok(),
-            `authenticated Member login route returned ${loginResponse?.status() ?? "no response"}`);
-          assert.equal(new URL(page.url()).pathname, target.path,
-            `authenticated Member login redirect must preserve the ${target.locale} locale`);
-
-          const response = await page.goto(browserMemberOrigin + target.path, {
-            waitUntil: "domcontentloaded",
-            timeout: 60000,
-          });
-          assert.ok(response?.ok(),
-            `Member account ${target.locale} route returned ${response?.status() ?? "no response"}`);
-          const state = await page.evaluate(() => ({
-            lang: document.documentElement.lang,
-            direction: document.documentElement.dir,
-            viewportWidth: document.documentElement.clientWidth,
-            documentWidth: document.documentElement.scrollWidth,
-          }));
-          assert.equal(state.lang, target.locale, "Member account document language must match the route");
-          assert.equal(state.direction, target.locale === "fa" ? "rtl" : "ltr",
-            "Member account direction must match the route");
-          assert.ok(state.documentWidth <= state.viewportWidth + 2,
-            `Member account overflows at ${viewport.name}/${target.locale}: ${state.documentWidth}px in ${state.viewportWidth}px`);
-
-          const account = page.locator(".member-account");
-          assert.equal(await account.count(), 1, "verified member session must render the account panel");
-          assert.equal(await account.getAttribute("data-alpha-plus"), alphaPlusActive ? "active" : "inactive",
-            "Member account panel must reflect the server-side entitlement state");
-          assert.ok((await page.locator(".page-intro__heading h1").innerText()).includes(target.title),
-            "Member account title must match the active locale");
-          assert.equal((await account.locator(".member-account__email").innerText()).trim(), memberEmail,
-            "Member account must display only the authenticated member email");
-          assert.ok((await account.locator(".member-account__status").innerText()).includes(target.status),
-            "Member account must show the exact active/revoked Alpha Plus state");
-          if (alphaPlusActive) {
-            assert.equal(await account.locator(".member-account__expiry").count(), 1,
-              "an expiry-aware Alpha Plus grant must display its expiry");
-            assert.ok((await account.locator(".member-account__expiry").innerText()).trim().length > 0);
-          } else {
-            assert.equal(await account.locator(".member-account__expiry").count(), 0,
-              "revoked Alpha Plus access must not display an active expiry");
-            assert.equal(await account.locator(".member-account__contact-owner").count(), 1,
-              "revoked/inactive members must receive the ownership guidance");
-          }
-          const robots = await page.locator('meta[name="robots"]').getAttribute("content") ?? "";
-          assert.ok(robots.includes("noindex") && robots.includes("nofollow"),
-            "private Member account must remain no-index and no-follow");
-          await page.evaluate(() => document.fonts.ready);
-          await page.screenshot({
-            path: resolve("artifacts/screenshots", `${viewport.name}-member-account-${target.locale}-${stateName}.png`),
-            fullPage: viewport.name === "desktop",
-            animations: "disabled",
-          });
-          await page.close();
-        }
-      } finally {
-        await context.unrouteAll({ behavior: "wait" });
-        await context.close();
-      }
-    }
-  } finally {
-    await browser.close();
-  }
-}
 
 function openDatabase() {
   const databaseUrl = process.env.DATABASE_URL;
@@ -2418,11 +2282,36 @@ try {
   const memberProfileHtml = await memberProfileResponse.text();
   assert.ok(memberProfileHtml.includes(memberEmail), "member profile must show the authenticated member email");
   assert.match(memberProfileHtml, /دسترسی آلفا پلاس فعال است|ALPHA PLUS ACCESS ACTIVE/);
-  await captureMemberAccountScreenshots({
-    memberCookieHeader,
-    memberEmail,
-    alphaPlusActive: true,
+  const authenticatedFaLoginResponse = await fetch(localOrigin + "/member/login", {
+    headers: requestHeaders({ Cookie: memberCookieHeader }),
+    redirect: "manual",
   });
+  assert.equal(authenticatedFaLoginResponse.status, 307,
+    "an authenticated Persian Member must be redirected away from the sign-in form");
+  assert.equal(new URL(authenticatedFaLoginResponse.headers.get("location") ?? "/", localOrigin).pathname, "/member");
+
+  const authenticatedEnLoginResponse = await fetch(localOrigin + "/en/member/login", {
+    headers: requestHeaders({ Cookie: memberCookieHeader }),
+    redirect: "manual",
+  });
+  assert.equal(authenticatedEnLoginResponse.status, 307,
+    "an authenticated English Member must be redirected away from the sign-in form");
+  assert.equal(new URL(authenticatedEnLoginResponse.headers.get("location") ?? "/", localOrigin).pathname, "/en/member",
+    "authenticated English sign-in redirect must preserve the /en locale");
+
+  const memberEnglishProfileResponse = await fetch(localOrigin + "/en/member", {
+    headers: requestHeaders({ Cookie: memberCookieHeader }),
+    redirect: "manual",
+  });
+  assert.equal(memberEnglishProfileResponse.status, 200,
+    "an authenticated Member must open the English account page");
+  const memberEnglishHtml = await memberEnglishProfileResponse.text();
+  assert.ok(memberEnglishHtml.includes(memberEmail), "English Member account must show the authenticated email");
+  assert.match(memberEnglishHtml, /Your MemeLand access/);
+  assert.match(memberEnglishHtml, /ALPHA PLUS ACCESS ACTIVE/);
+  assert.match(memberEnglishHtml, /Your member identity and current access permissions/);
+  assert.match(memberEnglishHtml, /name="robots" content="[^"]*noindex[^"]*nofollow/);
+
 
   const revokeMemberResponse = await fetch(
     `${localOrigin}/api/admin/members/${provisionedMember.id}/revoke`,
@@ -2441,11 +2330,16 @@ try {
   assert.equal(profileAfterRevoke.status, 200);
   const revokedProfileHtml = await profileAfterRevoke.text();
   assert.match(revokedProfileHtml, /دسترسی آلفا پلاس فعال ندارید|NO ACTIVE ALPHA PLUS ACCESS/);
-  await captureMemberAccountScreenshots({
-    memberCookieHeader,
-    memberEmail,
-    alphaPlusActive: false,
+  const revokedEnglishProfileResponse = await fetch(localOrigin + "/en/member", {
+    headers: requestHeaders({ Cookie: memberCookieHeader }),
+    redirect: "manual",
   });
+  assert.equal(revokedEnglishProfileResponse.status, 200);
+  const revokedEnglishProfileHtml = await revokedEnglishProfileResponse.text();
+  assert.ok(revokedEnglishProfileHtml.includes(memberEmail));
+  assert.match(revokedEnglishProfileHtml, /NO ACTIVE ALPHA PLUS ACCESS/);
+  assert.doesNotMatch(revokedEnglishProfileHtml, /Access expires/);
+
 
   const memberAudit = openDatabase();
   try {
