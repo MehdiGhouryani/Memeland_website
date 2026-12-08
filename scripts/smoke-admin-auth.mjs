@@ -1331,7 +1331,7 @@ async function captureMemberAccountScreenshots({ memberCookieHeader, memberEmail
           "X-Forwarded-Proto": "https",
         },
       });
-      const browserCookies = memberCookieHeader.split(/;\\s*/).filter(Boolean).map((pair) => {
+      const browserCookies = memberCookieHeader.split(/;\s*/).filter(Boolean).map((pair) => {
         const separator = pair.indexOf("=");
         assert.ok(separator > 0, "member session cookie must contain a name and value");
         return {
