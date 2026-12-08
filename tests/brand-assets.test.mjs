@@ -85,6 +85,8 @@ test("MemeLand wordmark keeps its Latin reading order inside Persian RTL layouts
   const css = await readFile(join(root, "src", "app", "globals.css"), "utf8");
   assert.match(component, /className="brand-wordmark" dir="ltr" lang="en" aria-label="MemeLand"/);
   assert.match(css, /\.brand-wordmark\s*\{[^}]*direction:\s*ltr;[^}]*unicode-bidi:\s*isolate;/s);
+  assert.match(css, /html\[dir="rtl"\]\s+\.brand-wordmark\s*\{[^}]*font-family:\s*var\(--font-space-grotesk\)/s,
+    "the dedicated wordmark font must win over the generic RTL Latin-font rule");
 });
 
 test("existing primary identity and Home Hero remain unchanged", async () => {
