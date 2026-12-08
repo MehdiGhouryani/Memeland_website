@@ -722,7 +722,7 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
       });
     }
     // Exercise the complete Update evidence workflow through the real OWNER and independent OWNER browser sessions.
-    const browserUpdateTitle = "Browser UI evidence workflow " + randomBytes(5).toString("hex");
+    let browserUpdateTitle = "Browser UI evidence workflow " + randomBytes(5).toString("hex");
     const browserUpdateBody = "This browser-created update verifies the complete evidence-first editorial workflow from the admin interface.\n\nThe update is published only after a separate OWNER review and retains its selected source reference.";
     const updateFormResponse = await adminPage.goto(
       localOrigin + "/admin/projects/" + projectTranslationId + "/updates/new",
@@ -853,7 +853,8 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
       });
       await adminPage.setViewportSize({ width: 1440, height: 1000 });
       await adminPage.getByRole("link", { name: "EDIT DRAFT", exact: true }).click();
-      await adminPage.locator("#project-update-title").fill(browserUpdateTitle + " · Revised");
+      browserUpdateTitle = browserUpdateTitle + " · Revised";
+      await adminPage.locator("#project-update-title").fill(browserUpdateTitle);
       await adminPage.getByRole("button", { name: "SAVE DRAFT", exact: true }).click();
       await adminPage.getByText("DRAFT", { exact: true }).waitFor({ state: "visible" });
       await adminPage.getByText(reviewReason, { exact: true }).waitFor({ state: "visible" });
