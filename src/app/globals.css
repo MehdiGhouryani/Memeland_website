@@ -2128,3 +2128,25 @@ html[dir="rtl"] .brand-wordmark{
 .updates-entry__footer a {
   font-size: 12px;
 }
+
+
+/* Research directory refinement — compact article hierarchy and centered single-article result. */
+.research-card-grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.research-card-grid--single .research-card {
+  width: min(100%, 620px);
+  justify-self: center;
+}
+.research-card__meta {
+  font-size: 12px;
+}
+.research-card__featured {
+  font-size: 11px;
+}
+.research-card__excerpt {
+  font-size: 13px;
+}
+.research-card__footer {
+  font-size: 12px;
+}

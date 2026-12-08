@@ -302,6 +302,48 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
             "Market content must respect the 960px desktop measure");
         }
 
+        if (target.name === "research-fa" || target.name === "research-en") {
+          assert.equal(
+            await page.locator(".page-intro--compact").count(),
+            1,
+            "Research directory must use the compact editorial page header",
+          );
+          const researchGrid = await page.evaluate(() => {
+            const grid = document.querySelector(".research-card-grid");
+            if (!(grid instanceof HTMLElement)) return null;
+            const card = grid.querySelector(".research-card");
+            if (!(card instanceof HTMLElement)) {
+              return { cardCount: 0, single: grid.classList.contains("research-card-grid--single") };
+            }
+            const gridRect = grid.getBoundingClientRect();
+            const cardRect = card.getBoundingClientRect();
+            return {
+              cardCount: grid.querySelectorAll(".research-card").length,
+              single: grid.classList.contains("research-card-grid--single"),
+              gridCenter: gridRect.left + gridRect.width / 2,
+              cardCenter: cardRect.left + cardRect.width / 2,
+              cardWidth: cardRect.width,
+              metaFontSize: Number.parseFloat(getComputedStyle(card.querySelector(".research-card__meta")).fontSize),
+              excerptFontSize: Number.parseFloat(getComputedStyle(card.querySelector(".research-card__excerpt")).fontSize),
+              footerFontSize: Number.parseFloat(getComputedStyle(card.querySelector(".research-card__footer")).fontSize),
+            };
+          });
+          if (researchGrid?.cardCount > 0) {
+            if (researchGrid.cardCount === 1 && viewport.width > 850) {
+              assert.equal(researchGrid.single, true, "one article must use the single-card layout");
+              assert.ok(Math.abs(researchGrid.cardCenter - researchGrid.gridCenter) <= 2,
+                "a single Research article must be centered");
+              assert.ok(researchGrid.cardWidth <= 622, "a single article card must have a bounded width");
+            }
+            assert.ok(researchGrid.metaFontSize >= 12, "Research date/category metadata must be at least 12px");
+            assert.ok(researchGrid.excerptFontSize >= 13, "Research excerpt text must be at least 13px");
+            assert.ok(researchGrid.footerFontSize >= 12, "Research source/action metadata must be at least 12px");
+          } else {
+            assert.ok(await page.locator(".brand-empty-state").count() === 1,
+              "an empty Research library must show its branded empty state");
+          }
+        }
+
         if (target.name === "updates-fa" || target.name === "updates-en") {
           assert.equal(
             await page.locator(".page-intro--compact").count(),

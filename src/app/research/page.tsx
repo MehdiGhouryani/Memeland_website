@@ -44,7 +44,7 @@ export default async function ResearchPage({ searchParams }: PageProps) {
   const pageHref = (value: number) => value <= 1 ? path : path + "?page=" + value;
 
   return (
-    <PageFrame locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description}>
+    <PageFrame locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description} compact>
       <ResearchSectionNav active="articles" locale={locale} />
 
       {page.items.length === 0 && pageNumber === 1 ? (
@@ -56,7 +56,7 @@ export default async function ResearchPage({ searchParams }: PageProps) {
         </div>
       ) : (
         <>
-          <div className="research-card-grid">
+          <div className={"research-card-grid" + (page.items.length === 1 ? " research-card-grid--single" : "")}>
             {page.items.map((article) => (
               <article key={article.locale + "-" + article.slug} className="research-card" lang={article.locale} dir={article.locale === "fa" ? "rtl" : "ltr"}>
                 <div className="research-card__meta">
