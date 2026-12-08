@@ -50,7 +50,7 @@ const messageCatalog = {
       backHome: "Back to Home",
     },
     contact: {
-      eyebrow: "CONTACT MEMELAND",
+      eyebrow: "CONTACT / MemeLand",
       title: "Get in touch with MemeLand.",
       description: "We publish official contact channels here only after their ownership and availability are confirmed.",
       panelEyebrow: "OFFICIAL CONTACT CHANNELS",
@@ -300,7 +300,7 @@ const messageCatalog = {
       backHome: "بازگشت به خانه",
     },
     contact: {
-      eyebrow: "ارتباط با MEMELAND",
+      eyebrow: "ارتباط با MemeLand",
       title: "راه‌های ارتباطی MemeLand",
       description: "اطلاعات تماس رسمی فقط پس از تأیید مالکیت و در دسترس بودن هر کانال در این صفحه منتشر می‌شود.",
       panelEyebrow: "راه‌های رسمی ارتباط",
