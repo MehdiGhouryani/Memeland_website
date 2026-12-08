@@ -306,7 +306,7 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
           const wordmarkState = await page.locator(".site-header .brand-wordmark").evaluate((element) => {
             const style = getComputedStyle(element);
             return {
-              text: element.textContent?.replace(/\\s+/g, "") ?? "",
+              text: element.textContent?.trim() ?? "",
               dir: element.getAttribute("dir"),
               lang: element.getAttribute("lang"),
               direction: style.direction,
