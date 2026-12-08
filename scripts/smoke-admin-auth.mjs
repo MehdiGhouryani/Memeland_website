@@ -120,6 +120,8 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
     { name: "market-fa", path: "/market?channel=PUBLIC", locale: "fa", expectedChannel: "PUBLIC" },
     { name: "market-private-locked-fa", path: "/market?channel=ALPHA_PLUS", locale: "fa", expectedChannel: "ALPHA_PLUS", locked: true },
     { name: "member-login-fa", path: "/member/login", locale: "fa" },
+    { name: "member-account-redirect-fa", path: "/member", locale: "fa", expectedRedirectPath: "/member/login" },
+    { name: "member-account-redirect-en", path: "/en/member", locale: "en", expectedRedirectPath: "/en/member/login" },
     { name: "updates-search-fa", path: "/updates?q=" + encodeURIComponent("CI Project Workflow Coverage"), locale: "fa" },
     { name: "research-en", path: "/en/research", locale: "en" },
     { name: "article-detail-en", path: "/en/research/" + articleSlug, locale: "en", articleDetail: true },
@@ -150,7 +152,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       for (const target of targets) {
         const mobileTargets = [
           "home-fa", "home-en", "about-fa", "about-en", "contact-fa", "contact-en", "track-record-fa", "track-record-en", "research-fa", "article-detail-fa", "opportunities-fa", "opportunity-detail-fa",
-          "updates-fa", "market-fa", "market-private-locked-fa", "member-login-fa", "research-en", "article-detail-en", "opportunities-en",
+          "updates-fa", "market-fa", "market-private-locked-fa", "member-login-fa", "member-account-redirect-fa", "member-account-redirect-en", "research-en", "article-detail-en", "opportunities-en",
           "updates-en", "market-en", "calls-detail-fa", "calls-detail-en",
         ];
         const tabletTargets = [...mobileTargets, "opportunity-detail-en", "member-login-en"];
@@ -379,6 +381,16 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
             : "Meme culture. Market curiosity.";
           assert.ok((await page.title()).includes(expectedAboutTitle),
             "About metadata title must match the active locale");
+        }
+
+        if (target.expectedRedirectPath) {
+          assert.equal(new URL(page.url()).pathname, target.expectedRedirectPath,
+            "an unauthenticated member account route must redirect to login without losing its locale");
+          assert.equal(await page.locator('input[type="email"]').count(), 1,
+            "the localized member login form must be visible after the private-route redirect");
+          const expectedLoginTitle = target.locale === "fa" ? "ورود به MemeLand" : "Sign in to MemeLand";
+          assert.ok((await page.title()).includes(expectedLoginTitle),
+            "private-route redirect must retain localized login metadata");
         }
 
         if (target.name === "track-record-fa" || target.name === "track-record-en") {
@@ -1287,6 +1299,100 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       await publishedUpdateContext.close();
     }
     await adminContext.close();
+  } finally {
+    await browser.close();
+  }
+}
+
+async function captureMemberAccountScreenshots({ memberCookieHeader, memberEmail, alphaPlusActive }) {
+  if (process.env.CAPTURE_UI_SCREENSHOTS !== "1") return;
+
+  const playwrightModule = process.env.PLAYWRIGHT_MODULE_PATH ?? "playwright";
+  const { chromium } = await import(playwrightModule);
+  const browser = await chromium.launch({ headless: true });
+  const stateName = alphaPlusActive ? "alpha-plus-active" : "alpha-plus-revoked";
+  const locales = [
+    { locale: "fa", path: "/member", loginPath: "/member/login", title: "دسترسی شما در MemeLand", status: alphaPlusActive ? "دسترسی آلفا پلاس فعال است" : "دسترسی آلفا پلاس فعال ندارید" },
+    { locale: "en", path: "/en/member", loginPath: "/en/member/login", title: "Your MemeLand access", status: alphaPlusActive ? "ALPHA PLUS ACCESS ACTIVE" : "NO ACTIVE ALPHA PLUS ACCESS" },
+  ];
+
+  try {
+    for (const viewport of [
+      { name: "desktop", width: 1440, height: 1000, isMobile: false },
+      { name: "mobile", width: 390, height: 844, isMobile: true },
+      { name: "narrow-mobile", width: 360, height: 780, isMobile: true },
+    ]) {
+      const context = await browser.newContext({
+        viewport: { width: viewport.width, height: viewport.height },
+        deviceScaleFactor: 1,
+        isMobile: viewport.isMobile,
+        extraHTTPHeaders: { Cookie: memberCookieHeader },
+      });
+      try {
+        for (const target of locales) {
+          const page = await context.newPage();
+          const loginResponse = await page.goto(localOrigin + target.loginPath, {
+            waitUntil: "domcontentloaded",
+            timeout: 60000,
+          });
+          assert.ok(loginResponse?.ok(),
+            `authenticated Member login route returned ${loginResponse?.status() ?? "no response"}`);
+          assert.equal(new URL(page.url()).pathname, target.path,
+            `authenticated Member login redirect must preserve the ${target.locale} locale`);
+
+          const response = await page.goto(localOrigin + target.path, {
+            waitUntil: "domcontentloaded",
+            timeout: 60000,
+          });
+          assert.ok(response?.ok(),
+            `Member account ${target.locale} route returned ${response?.status() ?? "no response"}`);
+          const state = await page.evaluate(() => ({
+            lang: document.documentElement.lang,
+            direction: document.documentElement.dir,
+            viewportWidth: document.documentElement.clientWidth,
+            documentWidth: document.documentElement.scrollWidth,
+          }));
+          assert.equal(state.lang, target.locale, "Member account document language must match the route");
+          assert.equal(state.direction, target.locale === "fa" ? "rtl" : "ltr",
+            "Member account direction must match the route");
+          assert.ok(state.documentWidth <= state.viewportWidth + 2,
+            `Member account overflows at ${viewport.name}/${target.locale}: ${state.documentWidth}px in ${state.viewportWidth}px`);
+
+          const account = page.locator(".member-account");
+          assert.equal(await account.count(), 1, "verified member session must render the account panel");
+          assert.equal(await account.getAttribute("data-alpha-plus"), alphaPlusActive ? "active" : "inactive",
+            "Member account panel must reflect the server-side entitlement state");
+          assert.ok((await page.locator(".page-intro__heading h1").innerText()).includes(target.title),
+            "Member account title must match the active locale");
+          assert.equal((await account.locator(".member-account__email").innerText()).trim(), memberEmail,
+            "Member account must display only the authenticated member email");
+          assert.ok((await account.locator(".member-account__status").innerText()).includes(target.status),
+            "Member account must show the exact active/revoked Alpha Plus state");
+          if (alphaPlusActive) {
+            assert.equal(await account.locator(".member-account__expiry").count(), 1,
+              "an expiry-aware Alpha Plus grant must display its expiry");
+            assert.ok((await account.locator(".member-account__expiry").innerText()).trim().length > 0);
+          } else {
+            assert.equal(await account.locator(".member-account__expiry").count(), 0,
+              "revoked Alpha Plus access must not display an active expiry");
+            assert.equal(await account.locator(".member-account__contact-owner").count(), 1,
+              "revoked/inactive members must receive the ownership guidance");
+          }
+          const robots = await page.locator('meta[name="robots"]').getAttribute("content") ?? "";
+          assert.ok(robots.includes("noindex") && robots.includes("nofollow"),
+            "private Member account must remain no-index and no-follow");
+          await page.evaluate(() => document.fonts.ready);
+          await page.screenshot({
+            path: resolve("artifacts/screenshots", `${viewport.name}-member-account-${target.locale}-${stateName}.png`),
+            fullPage: viewport.name === "desktop",
+            animations: "disabled",
+          });
+          await page.close();
+        }
+      } finally {
+        await context.close();
+      }
+    }
   } finally {
     await browser.close();
   }
@@ -2269,6 +2375,11 @@ try {
   const memberProfileHtml = await memberProfileResponse.text();
   assert.ok(memberProfileHtml.includes(memberEmail), "member profile must show the authenticated member email");
   assert.match(memberProfileHtml, /دسترسی آلفا پلاس فعال است|ALPHA PLUS ACCESS ACTIVE/);
+  await captureMemberAccountScreenshots({
+    memberCookieHeader,
+    memberEmail,
+    alphaPlusActive: true,
+  });
 
   const revokeMemberResponse = await fetch(
     `${localOrigin}/api/admin/members/${provisionedMember.id}/revoke`,
@@ -2287,6 +2398,11 @@ try {
   assert.equal(profileAfterRevoke.status, 200);
   const revokedProfileHtml = await profileAfterRevoke.text();
   assert.match(revokedProfileHtml, /دسترسی آلفا پلاس فعال ندارید|NO ACTIVE ALPHA PLUS ACCESS/);
+  await captureMemberAccountScreenshots({
+    memberCookieHeader,
+    memberEmail,
+    alphaPlusActive: false,
+  });
 
   const memberAudit = openDatabase();
   try {

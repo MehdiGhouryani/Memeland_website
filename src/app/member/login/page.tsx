@@ -3,18 +3,25 @@ import { redirect } from "next/navigation";
 import { PageFrame } from "@/components/page-frame";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { getMessages } from "@/lib/i18n/messages";
+import { localizePathname } from "@/lib/i18n/locales";
 import { getCurrentMember } from "@/lib/member-session";
 import { MemberLoginForm } from "@/modules/identity/member-login-form";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Member sign in | MemeLand",
-  robots: { index: false, follow: false },
-};
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const copy = getMessages(locale).member;
+  return {
+    title: copy.title + " | MemeLand",
+    description: copy.description,
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function MemberLoginPage() {
-  if (await getCurrentMember()) redirect("/member");
   const locale = await getRequestLocale();
+  if (await getCurrentMember()) redirect(localizePathname("/member", locale));
   const copy = getMessages(locale).member;
 
   return (

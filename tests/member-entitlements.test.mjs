@@ -133,3 +133,33 @@ test("VIP grants are only possible after a separate invitation-only member provi
   assert.match(manager, /GRANT VIP TO INVITED MEMBER/);
   assert.doesNotMatch(manager, /SAVE MEMBER & GRANT VIP|create the account and grant VIP together/);
 });
+
+
+test("Member private pages localize metadata and preserve locale across unauthenticated/authenticated redirects", async () => {
+  const account = await read("src/app/member/page.tsx");
+  const login = await read("src/app/member/login/page.tsx");
+  const form = await read("src/modules/identity/member-login-form.tsx");
+  assert.match(account, /generateMetadata/);
+  assert.match(account, /getMessages\(locale\)\.member/);
+  assert.match(account, /robots: \{ index: false, follow: false \}/);
+  assert.match(account, /redirect\(localizePathname\("\/member\/login", locale\)\)/);
+  assert.match(login, /generateMetadata/);
+  assert.match(login, /robots: \{ index: false, follow: false \}/);
+  assert.match(login, /redirect\(localizePathname\("\/member", locale\)\)/);
+  assert.match(form, /usePathname/);
+  assert.match(form, /pathname\.startsWith\("\/en\/"\) \? "\/en\/member" : "\/member"/);
+});
+
+test("Member account UI exposes semantic identity and server-derived entitlement states", async () => {
+  const account = await read("src/app/member/page.tsx");
+  const smoke = await read("scripts/smoke-admin-auth.mjs");
+  assert.match(account, /className="member-account panel/);
+  assert.match(account, /data-alpha-plus=\{member\.hasAlphaPlus \? "active" : "inactive"\}/);
+  assert.match(account, /member-account__email/);
+  assert.match(account, /member-account__status/);
+  assert.match(account, /member-account__expiry/);
+  assert.match(smoke, /captureMemberAccountScreenshots/);
+  assert.match(smoke, /alphaPlusActive: true/);
+  assert.match(smoke, /alphaPlusActive: false/);
+  assert.match(smoke, /member-account-\$\{target\.locale\}/);
+});

@@ -10,35 +10,42 @@ import { getCurrentMember } from "@/lib/member-session";
 import { MemberSignOutButton } from "@/modules/identity/member-signout-button";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Member account | MemeLand",
-  robots: { index: false, follow: false },
-};
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const copy = getMessages(locale).member;
+  return {
+    title: copy.accountTitle + " | MemeLand",
+    description: copy.accountDescription,
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function MemberAccountPage() {
-  const member = await getCurrentMember();
-  if (!member) redirect("/member/login");
   const locale = await getRequestLocale();
+  const member = await getCurrentMember();
+  if (!member) redirect(localizePathname("/member/login", locale));
   const copy = getMessages(locale).member;
 
   return (
     <PageFrame locale={locale} eyebrow={copy.accountEyebrow} title={copy.accountTitle} description={copy.accountDescription}>
-      <section className="panel mx-auto max-w-2xl p-6 md:p-8">
-        <p className="eyebrow">{copy.signedInAs}</p>
-        <p className="mt-2 text-lg font-semibold">{member.displayName}</p>
-        <p className="muted mt-1 break-all text-sm" dir="ltr">{member.email}</p>
+      <section className="member-account panel mx-auto max-w-2xl p-6 md:p-8"
+        data-alpha-plus={member.hasAlphaPlus ? "active" : "inactive"}>
+        <p className="member-account__label eyebrow">{copy.signedInAs}</p>
+        <p className="member-account__display-name mt-2 text-lg font-semibold">{member.displayName}</p>
+        <p className="member-account__email muted mt-1 break-all text-sm" dir="ltr">{member.email}</p>
         <div className="mt-8 border-t border-[var(--line)] pt-6">
-          <p className={member.hasAlphaPlus ? "text-sm font-semibold text-[var(--accent)]" : "text-sm font-semibold"}>
+          <p className={"member-account__status " + (member.hasAlphaPlus ? "text-sm font-semibold text-[var(--accent)]" : "text-sm font-semibold")}>
             {member.hasAlphaPlus ? copy.alphaPlusActive : copy.alphaPlusInactive}
           </p>
           {member.hasAlphaPlus ? (
-            <p className="muted mt-2 text-xs">
+            <p className="member-account__expiry muted mt-2 text-xs">
               {member.alphaPlusExpiresAt
                 ? copy.expires + ": " + formatDate(locale, member.alphaPlusExpiresAt, { dateStyle: "long", timeStyle: "short" })
                 : copy.noExpiry}
             </p>
           ) : (
-            <p className="muted mt-2 text-xs leading-6">{copy.contactOwner}</p>
+            <p className="member-account__contact-owner muted mt-2 text-xs leading-6">{copy.contactOwner}</p>
           )}
         </div>
         <div className="mt-8 flex flex-wrap items-center gap-3">

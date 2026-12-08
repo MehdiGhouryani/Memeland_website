@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { createAuthClient } from "better-auth/react";
 import { emailOTPClient } from "better-auth/client/plugins";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 const memberAuthClient = createAuthClient({
   basePath: "/api/member-auth",
@@ -25,6 +25,7 @@ export function MemberLoginForm({ copy }: {
   };
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [codeSent, setCodeSent] = useState(false);
@@ -89,7 +90,7 @@ export function MemberLoginForm({ copy }: {
         setError(copy.genericError);
         return;
       }
-      router.replace("/member");
+      router.replace(pathname.startsWith("/en/") ? "/en/member" : "/member");
       router.refresh();
     } catch {
       setError(copy.genericError);
