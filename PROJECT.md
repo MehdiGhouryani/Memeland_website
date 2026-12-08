@@ -707,9 +707,19 @@ The website explicitly remains independent from the Telegram bot until a separat
 
 ### Priority 3 — reviewer feedback visibility
 
-The review service already writes every `PROJECT_CHANGES_REQUESTED` and `PROJECT_UPDATE_CHANGES_REQUESTED` reason to immutable AuditEvent metadata. The admin detail DTO now returns the most recent request reason, requesting OWNER display name (or “Former admin”), and UTC timestamp directly from that audit record. Opportunity and Update detail pages show a shared “Latest review feedback” section while the item is in Draft or In Review. No mutable review-comment field or schema migration was added.
+The review service writes every `PROJECT_CHANGES_REQUESTED` and `PROJECT_UPDATE_CHANGES_REQUESTED` reason to immutable AuditEvent metadata. The admin detail DTO returns the latest reason, requesting OWNER display name (or “Former admin”), and UTC timestamp directly from that audit record. Opportunity and Update detail pages show a shared “Latest review feedback” section while the item is Draft or In Review; the section is hidden after Approval/Publish/Archive. The author can edit and resubmit while retaining the historical reason. No mutable review-comment field or schema migration was added.
 
 
 ### Priority 3 — reviewer feedback browser review
 
 The successful run `48045622668` on commit `604b6aa697826eb5f937483cf3b34eeb692e1775` exercised the reviewer-to-author return flow, rendered the exact reason on the author's Draft detail, and verified edit/resubmit followed by independent OWNER approval and publication. The 148-image artifact `16160138755` was reviewed: the reviewer panel is clear on desktop, and the author's reason card wraps legibly on the 390px mobile layout. A final smoke assertion now also checks the reason card disappears after publication. No workflow rules or schema changed.
+
+
+### Priority 3 — Phase 15 acceptance evidence (2026-12-08)
+
+- **Verified commit:** `09da8185f47c7ce8c15fa9b25d32fad4e68da857`.
+- **CI:** [run 48046527208](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48046527208) completed successfully: npm audit, TypeScript, ESLint, full tests, production build, Chromium install, Admin/Auth smoke and screenshot upload.
+- **Review lifecycle:** an independent OWNER returned an Update with a meaningful reason; the author saw the exact reason, reviewer display name and UTC time on the Draft detail; edited and saved a new revision; re-submitted; the independent OWNER approved; the author published. The smoke also verifies the feedback panel disappears after Publish.
+- **Visual review:** artifact `16162105261`, 148 PNGs. Reviewer In Review desktop, author Draft feedback desktop and mobile were inspected. The reason wraps legibly on the 390px mobile layout; no clipping or horizontal overflow was observed in the inspected screens.
+- **Data/security:** feedback is read from the latest matching immutable AuditEvent, scoped to the private target and existing author/OWNER access check. Only the reason, reviewer display name and UTC timestamp are returned; no new DB field, migration, role or permission was added.
+- **Phase 15 is complete.** The broader Priority 2 import/export/CSS/dependency audit remains open and is the next task. Screen-reader/reduced-motion QA and production deployment checks remain separate follow-ups.

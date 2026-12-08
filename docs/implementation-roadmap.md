@@ -65,7 +65,7 @@ undefined
 - [x] Reused the most recent matching audit event and existing AdminUser record to expose reason, reviewer display name and explicit UTC time in the private admin DTO.
 - [x] Added a shared review-feedback panel to both Opportunity and Update detail pages; visible during Draft/In Review, hidden once approved/published/archived.
 - [x] Added browser coverage for an independent OWNER returning an Update, the author's feedback view, editing/resubmitting and the subsequent independent approval.
-- [ ] Verify TypeScript, lint, test suite, build and the new author/reviewer screenshots in Chromium.
+- [x] Verify TypeScript, lint, test suite, build and the author/reviewer screenshots in Chromium (run 48046527208, commit `09da8185f47c7ce8c15fa9b25d32fad4e68da857`).
 
 
 ### 2026-12-08 — Phase 15, visual review and final lifecycle guard
@@ -75,3 +75,15 @@ undefined
 - [x] The full browser flow returned an Update, surfaced the audit-backed reason to the author, saved an edited revision, re-submitted and received independent OWNER approval/publication.
 - [x] Added an explicit browser assertion that review feedback disappears after publication.
 - [ ] Run the final CI after this last lifecycle assertion; only then close Phase 15.
+
+
+### 2026-12-08 — Phase 15 closed
+
+- [x] CI run `48046527208` passed on `09da8185f47c7ce8c15fa9b25d32fad4e68da857`.
+- [x] All verification stages passed: npm audit, Prisma validation/generation/migrations/drift, TypeScript, ESLint, full tests, production build, Chromium install, Admin/Auth smoke and artifact upload.
+- [x] Browser verified the independent reviewer request, author feedback, edit/resave, resubmission, independent approval and publication.
+- [x] Browser verified feedback is hidden once the Update is published.
+- [x] Reviewed artifact `16162105261` (148 PNGs), including reviewer In Review and author Draft feedback on desktop/mobile.
+- [x] No schema migration, mutable comment field, permission or workflow transition was added.
+- [x] Phase 15 accepted.
+- [ ] Continue Priority 2 full repository reference/import/export, static asset/CSS selector and dependency/config/script/test audit; do not remove unresolved files or packages without proof.

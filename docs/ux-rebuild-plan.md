@@ -321,13 +321,13 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 
 
 ### Phase 15 — Review feedback and author recovery
-**Status: IMPLEMENTED ON MAIN — awaiting CI and real-browser review**
+**Status: COMPLETE AND VERIFIED ON MAIN — CI run 48046527208 passed; reviewer/author browser workflow and 148 screenshots reviewed**
 
 - [x] Reuse immutable audit events as the source for latest reviewer feedback; do not introduce a second mutable comment store.
 - [x] Show feedback, reviewer display name and explicit UTC request time on Opportunity and Update detail pages while Draft/In Review.
 - [x] Extend the authenticated browser workflow to return an Update to the author, verify the author can read the exact reason, edit/resave and resubmit, then receive independent OWNER approval.
-- [ ] Inspect reviewer/author feedback screenshots at desktop/mobile and verify long reason wrapping.
-- [ ] Confirm full CI and browser smoke pass before closing Phase 15.
+- [x] Inspect reviewer/author feedback screenshots at desktop/mobile; the reason wraps clearly at 390px and the reviewer/time metadata remains readable.
+- [x] Confirm full CI and browser smoke passed in run 48046527208; the browser verified the request → author feedback → edit/resubmit → independent approval → publish sequence and hid the feedback panel after publication.
 
 
 ### Phase 15 — visual review and final lifecycle guard
@@ -336,3 +336,13 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [x] Full return-to-author → feedback → edit/resave → resubmit → independent approval/publish flow passed in run 48045622668.
 - [x] Added a final smoke assertion to ensure the feedback panel disappears after publication.
 - [ ] Confirm final CI for commit with this lifecycle assertion before closing Phase 15.
+
+
+### Phase 15 — Final acceptance evidence (2026-12-08)
+- Commit: `09da8185f47c7ce8c15fa9b25d32fad4e68da857`.
+- CI: [run 48046527208](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48046527208) — success.
+- Screenshot artifact: `memeland-main-ui-screenshots` (`16162105261`), 148 PNGs.
+- Reviewer and author feedback screens inspected in desktop and mobile.
+- Feedback is sourced from immutable audit metadata; the author can edit/resubmit without losing the previous review reason. The reason panel disappears after publication.
+- Existing independent OWNER review/publish authorization remains unchanged; no schema migration or new permission was introduced.
+- Phase 15 is complete. Next: finish Priority 2 repository-wide references/dependencies audit; screen-reader/reduced-motion and production deployment checks remain separate.
