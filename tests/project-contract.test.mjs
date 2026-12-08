@@ -339,7 +339,7 @@ test("global CSS contains no verified unused selectors and keeps dynamic UI vari
   const loading = await readFile(join(root, "src/components/route-loading-view.tsx"), "utf8");
   const calls = await readFile(join(root, "src/modules/calls/call-directory-view.tsx"), "utf8");
 
-  assert.doesNotMatch(css, /\\.font-latin\\b|\\.site-nav__action\\b|\\.runtime-loading__line--short\\b/);
+  assert.doesNotMatch(css, /\.font-latin\b|\.site-nav__action\b|\.runtime-loading__line--short\b/);
   assert.ok(css.includes(".site-nav__links{ display: none; }"));
   assert.ok(header.includes('className="site-nav__links"'));
   assert.ok(loading.includes('className="runtime-loading__line runtime-loading__line--title"'));
