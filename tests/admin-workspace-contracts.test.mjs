@@ -8,6 +8,17 @@ async function source(path) {
   return readFile(join(root, path), "utf8");
 }
 
+test("admin API exposes only route-facing helpers", async () => {
+  const adminApi = await source("src/lib/admin-api.ts");
+
+  assert.match(adminApi, /^export async function readAdminJsonBody/m);
+  assert.match(adminApi, /^export async function runAdminApi/m);
+  assert.doesNotMatch(adminApi, /^export class AdminApiInputError/m);
+  assert.doesNotMatch(adminApi, /^export function toAdminApiErrorResponse/m);
+  assert.match(adminApi, /new AdminApiInputError/);
+  assert.match(adminApi, /return toAdminApiErrorResponse\\(error\\)/);
+});
+
 test("MemeLand is the single visible brand name and has a dedicated wordmark font", async () => {
   const messages = await source("src/lib/i18n/messages.ts");
   const layout = await source("src/app/layout.tsx");

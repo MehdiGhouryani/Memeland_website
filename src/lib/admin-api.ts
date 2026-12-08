@@ -9,7 +9,7 @@ import { ProjectWorkflowError } from "@/modules/content/project-service";
 import { CallWorkflowError } from "@/modules/content/call-service";
 import { MemberManagementError } from "@/modules/identity/member-service";
 
-export class AdminApiInputError extends Error {
+class AdminApiInputError extends Error {
   readonly statusCode: number;
   readonly code: string;
 
@@ -68,7 +68,7 @@ export async function readAdminJsonBody(request: Request): Promise<unknown> {
   }
 }
 
-export function toAdminApiErrorResponse(error: unknown): NextResponse {
+function toAdminApiErrorResponse(error: unknown): NextResponse {
   if (error instanceof AdminAuthenticationError) {
     return NextResponse.json(
       { error: "UNAUTHENTICATED", message: "Authentication is required." },
