@@ -87,3 +87,15 @@ undefined
 - [x] No schema migration, mutable comment field, permission or workflow transition was added.
 - [x] Phase 15 accepted.
 - [ ] Continue Priority 2 full repository reference/import/export, static asset/CSS selector and dependency/config/script/test audit; do not remove unresolved files or packages without proof.
+
+
+### 2026-12-08 — Priority 2, audit pass 6 (targeted route/import, asset and toolchain trace)
+
+- [x] Verified the current main head and CI run 48047237394; the commit's documentation-only changes passed the full workflow, including npm audit, Prisma checks/migrations/drift, TypeScript, ESLint, all tests, production build and Chromium Admin/Auth smoke.
+- [x] Traced representative low-level modules to live consumers: jsonResponse → health route; getOpportunityTypeLabel → Opportunity/Update list and detail routes; createPageMetadata → public metadata/page routes; formatDate → public and member pages; RouteLoadingView → Market/Updates loading entrypoints; RuntimeErrorView → app error/global-error entrypoints; ResearchSectionNav → Research/Opportunity/Update routes; MemberSignOutButton → member account page.
+- [x] Confirmed all four public brand images have runtime placements: primary emblem in shared BrandMark and site metadata, Home Hero art on Home, frog-coin only in About, and radar art only in Market. Existing asset tests enforce the supporting-image scope, dimensions/transparency and the primary-brand/Home-image contracts.
+- [x] Confirmed RootLayout loads the local Estedad and Inter variable fonts; both corresponding OFL license notices and the font README remain tracked.
+- [x] Traced the Better Auth CLI wrapper to scripts/auth-schema.config.ts; verified dotenv/SQLite backup-restore tools, Prisma configuration, Tailwind PostCSS, ESLint/Next config and the CI workflow have explicit callers or framework roles. The focused test:db command remains a useful direct developer command even though the full npm test suite is the CI gate.
+- [x] Reviewed the browser smoke route matrix: 21 public route/locale targets are checked across desktop, laptop, tablet and mobile viewport groups; direction, overflow, the dedicated Market layout, Call detail content and About/Market asset loading/scope have explicit assertions. Existing reviewer-feedback screenshots were reviewed under Phase 15.
+- [ ] Finish the class-by-class CSS selector-to-markup review. Existing CSS uses layered route styles and responsive overrides; selectors without an obvious literal match require inspection of dynamic class composition and framework/rendered entrypoints before any removal.
+- [ ] Do not remove any additional runtime module, package or CSS rule based only on a zero-result text search. Complete the remaining selector review before closing Priority 2.
