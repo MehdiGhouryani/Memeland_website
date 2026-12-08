@@ -1,5 +1,3 @@
-undefined
-
 ### 2026-12-08 — Priority 2, audit pass 4 (unused formatter exports)
 
 - [x] Searched all repository source, routes, tests and docs for `formatNumber`, `formatCurrency`, `formatPercent` and `formatDate`.
@@ -86,7 +84,8 @@ undefined
 - [x] Reviewed artifact `16162105261` (148 PNGs), including reviewer In Review and author Draft feedback on desktop/mobile.
 - [x] No schema migration, mutable comment field, permission or workflow transition was added.
 - [x] Phase 15 accepted.
-- [ ] Continue Priority 2 full repository reference/import/export, static asset/CSS selector and dependency/config/script/test audit; do not remove unresolved files or packages without proof.
+- [x] CSS selector-to-markup review was completed and documented in Priority 2 audit pass 7; no unresolved selector was removed without evidence.
+- [ ] Continue the remaining repository-wide import/export and runtime-reference review; retain unresolved modules/packages until dynamic, framework, route, CLI, configuration and test references have been disproven.
 
 
 ### 2026-12-08 — Priority 2, audit pass 6 (targeted route/import, asset and toolchain trace)
@@ -97,5 +96,24 @@ undefined
 - [x] Confirmed RootLayout loads the local Estedad and Inter variable fonts; both corresponding OFL license notices and the font README remain tracked.
 - [x] Traced the Better Auth CLI wrapper to scripts/auth-schema.config.ts; verified dotenv/SQLite backup-restore tools, Prisma configuration, Tailwind PostCSS, ESLint/Next config and the CI workflow have explicit callers or framework roles. The focused test:db command remains a useful direct developer command even though the full npm test suite is the CI gate.
 - [x] Reviewed the browser smoke route matrix: 21 public route/locale targets are checked across desktop, laptop, tablet and mobile viewport groups; direction, overflow, the dedicated Market layout, Call detail content and About/Market asset loading/scope have explicit assertions. Existing reviewer-feedback screenshots were reviewed under Phase 15.
-- [ ] Finish the class-by-class CSS selector-to-markup review. Existing CSS uses layered route styles and responsive overrides; selectors without an obvious literal match require inspection of dynamic class composition and framework/rendered entrypoints before any removal.
-- [ ] Do not remove any additional runtime module, package or CSS rule based only on a zero-result text search. Complete the remaining selector review before closing Priority 2.
+- [x] Completed in audit pass 7: checked every global class selector against TSX usage and dynamic class composition; retained all route/responsive variants not proven dead.
+- [x] Removed no additional runtime modules or packages based only on a zero-result search; unresolved references remain protected.
+
+
+
+### 2026-12-08 — Priority 2, audit pass 7 (CSS audit closure, MemeLand brand and owner Audit Log)
+
+- [x] Completed the class-by-class src/app/globals.css selector-to-markup review against all 68 TSX files: 230 unique class selectors checked; 223 direct literal references confirmed; four dynamic Call risk variants retained.
+- [x] Removed only three confirmed dead selectors: .font-latin, .site-nav__action (including its dead hover/responsive/UX override blocks) and .runtime-loading__line--short; retained 35 multi-block selectors where route or responsive contexts differ.
+- [x] Verified no exact duplicate selector/context/body blocks, duplicate declarations or empty CSS rules remained after the approved cleanup. Added regression coverage for the removed selectors and retained dynamic variants.
+- [x] Standardized the visible brand spelling to MemeLand and introduced a locally bundled Space Grotesk variable font for the wordmark only; Estedad and Inter retain their existing reading/UI/data roles and OFL notices are tracked.
+- [x] Added an OWNER-only, read-only Audit Log page and GET API with bounded text search, action, administrator and target-type filters, stable pagination and UTC timestamps. The server service checks audit.read; other roles do not receive the navigation link and are redirected from the page.
+- [x] Kept audit output data-minimized: only allowlisted metadata is summarized; raw email addresses and ipHash are not selected or exposed. No audit mutation endpoint, permission expansion or workflow transition was added.
+- [x] Added the AuditEvent.occurredAt index in migration 20261208164000_audit_event_occurred_at_idx and a CI migration-presence check. Existing append-only triggers and event writers remain unchanged.
+- [x] Added contract tests for query bounds, Owner-only authorization, read-only API shape, metadata allowlist/PII exclusion and index/migration presence.
+- [x] Extended Playwright smoke coverage for the owner Audit Log at desktop/tablet/mobile sizes, event visibility, administrator-name search, absence of email/IP hash and owner mobile navigation.
+- [x] CI run 48110117108 (#616) passed on commit 926c2f233a717ecc53539021ac113c30f11b8d4b: npm audit, Prisma validation/generation/migration deploy/schema drift, TypeScript, ESLint, all 133 tests, production build, Playwright Chromium Admin/Auth smoke and screenshot artifact upload.
+- [x] Uploaded screenshot artifact 16189053940 (workflow artifact: memeland-main-ui-screenshots, 49,589,236 bytes; retained until 2026-12-15).
+- [ ] Continue the remaining repository-wide import/export and runtime-reference review; retain unresolved modules/packages until dynamic, framework, route, CLI, configuration and test references have been disproven.
+- [ ] Complete screen-reader/keyboard announcement and reduced-motion QA. CI smoke is not a substitute for a full assistive-technology review.
+- [ ] Keep production deployment and real production email testing separate from CI; no Production deployment is claimed.
