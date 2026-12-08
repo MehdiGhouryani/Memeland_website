@@ -1326,7 +1326,11 @@ async function captureMemberAccountScreenshots({ memberCookieHeader, memberEmail
         viewport: { width: viewport.width, height: viewport.height },
         deviceScaleFactor: 1,
         isMobile: viewport.isMobile,
-        extraHTTPHeaders: { Cookie: memberCookieHeader },
+        extraHTTPHeaders: {
+          Cookie: memberCookieHeader,
+          "X-Forwarded-Host": host,
+          "X-Forwarded-Proto": "https",
+        },
       });
       try {
         for (const target of locales) {
