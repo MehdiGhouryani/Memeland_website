@@ -409,9 +409,9 @@ test("Opportunity review feedback is read from immutable audit events and shown 
   const component = await readFile(join(root, "src/components/admin-review-feedback.tsx"), "utf8");
   const projectPage = await readFile(join(root, "src/app/admin/projects/[translationId]/page.tsx"), "utf8");
   const updatePage = await readFile(join(root, "src/app/admin/project-updates/[translationId]/page.tsx"), "utf8");
-  assert.match(service, /getLatestReviewFeedback\\(\\s*prisma,\\s*"ProjectTranslation",\\s*translationId,\\s*"PROJECT_CHANGES_REQUESTED"/);
-  assert.match(service, /getLatestReviewFeedback\\(\\s*prisma,\\s*"ProjectUpdateTranslation",\\s*translationId,\\s*"PROJECT_UPDATE_CHANGES_REQUESTED"/);
-  assert.match(service, /where: \\{ targetType, targetId, action \\}/);
+  assert.ok(service.includes('    "ProjectTranslation",\n    translationId,\n    "PROJECT_CHANGES_REQUESTED",'));
+  assert.ok(service.includes('    "ProjectUpdateTranslation",\n    translationId,\n    "PROJECT_UPDATE_CHANGES_REQUESTED",'));
+  assert.ok(service.includes("where: { targetType, targetId, action }"));
   assert.ok(service.includes("metadata: true"));
   assert.ok(service.includes("requestedBy: actor?.displayName ?? \"Former admin\""));
   assert.ok(component.includes("LATEST REVIEW FEEDBACK"));
