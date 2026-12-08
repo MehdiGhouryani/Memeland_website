@@ -24,7 +24,7 @@ function localizedEntries(path: string, lastModified?: Date): MetadataRoute.Site
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries: MetadataRoute.Sitemap = [
     ...localizedEntries("/"),
-    localizedEntry("/about", "en"),
+    ...localizedEntries("/about"),
   ];
 
   const articleEntries: MetadataRoute.Sitemap = [];

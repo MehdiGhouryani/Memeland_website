@@ -152,7 +152,8 @@ test("robots policy allows search discovery while keeping AI training policy sep
 test("sitemap contains only intentionally indexable public pages", async () => {
   const sitemap = await readFile(join(root, "src", "app", "sitemap.ts"), "utf8");
   assert.ok(sitemap.includes('localizedEntries("/")'));
-  assert.ok(sitemap.includes('localizedEntry("/about", "en")'));
+  assert.ok(sitemap.includes('localizedEntries("/about")'));
+  assert.doesNotMatch(sitemap, /localizedEntry\("\/about", "en"\)/);
   assert.ok(sitemap.includes("localizePathname(path, locale)"));
   assert.ok(sitemap.includes("SUPPORTED_LOCALES"));
   assert.ok(sitemap.includes("getPublishedArticleSummaries"));
