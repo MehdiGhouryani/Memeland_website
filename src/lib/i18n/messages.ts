@@ -68,6 +68,13 @@ const messageCatalog = {
       imageAlt: "Original MemeLand frog rendered as an engraved coin emblem.",
       caption: "MemeLand / MEME CULTURE",
     },
+    performance: {
+      eyebrow: "PERFORMANCE",
+      title: "A clear view of results.",
+      description: "This section introduces how MemeLand approaches the review of market ideas and published calls.",
+      panelTitle: "Clarity before numbers.",
+      panelDescription: "Performance figures will only be shown when there is enough verified information to explain them clearly.",
+    },
     home: {
       eyebrow: "MemeLand · DEX MARKET INSIGHTS", titleLead: "Research the opportunity.",
       titleAccent: "Follow what changes.",
@@ -317,6 +324,13 @@ const messageCatalog = {
       memeNote: "نشان هندسی M همچنان نماد اصلی هویت بصری MemeLand است.",
       imageAlt: "نشان اختصاصی MemeLand از قورباغه در قالب یک سکه حکاکی‌شده.",
       caption: "MemeLand / فرهنگ میم",
+    },
+    performance: {
+      eyebrow: "عملکرد",
+      title: "نتایج، روشن و قابل‌بررسی.",
+      description: "در این بخش، رویکرد MemeLand برای بررسی ایده‌های بازار و سیگنال‌های منتشرشده توضیح داده می‌شود.",
+      panelTitle: "شفافیت، پیش از اعداد.",
+      panelDescription: "آمار عملکرد تنها زمانی منتشر می‌شود که اطلاعات تأییدشدهٔ کافی برای توضیح شفاف آن وجود داشته باشد.",
     },
     home: {
       eyebrow: "MemeLand · بینش بازار DEX", titleLead: "فرصت را با پژوهش بشناسید.",
