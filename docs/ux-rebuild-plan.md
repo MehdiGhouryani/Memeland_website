@@ -346,3 +346,16 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - Feedback is sourced from immutable audit metadata; the author can edit/resubmit without losing the previous review reason. The reason panel disappears after publication.
 - Existing independent OWNER review/publish authorization remains unchanged; no schema migration or new permission was introduced.
 - Phase 15 is complete. Next: finish Priority 2 repository-wide references/dependencies audit; screen-reader/reduced-motion and production deployment checks remain separate.
+
+
+### Phase 16 — Market card density and single-result layout
+**Status: COMPLETE AND VERIFIED ON MAIN — CI run 48127222824 (#635) passed; 151 browser screenshots reviewed**
+
+- [x] Give a day group with exactly one Call a centered, bounded card on desktop instead of leaving it in one side of the two-column grid.
+- [x] Keep the two-column layout for multi-Call groups and the existing one-column tablet/mobile behavior.
+- [x] Increase functional Call metadata to 12px and entry labels to 11px minimums while keeping the existing Persian/English font families and exact financial strings.
+- [x] Add unit-level CSS/markup contracts and Playwright checks for centered geometry, maximum card width and functional text sizes.
+- [x] CI run 48127222824 passed on commit `000d00bf6643951fb8221bbd65fd0c3f182b5a86`; 145 tests passed with zero failures, production build succeeded and Chromium Admin/Auth + Member OTP smoke passed.
+- [x] Review desktop/mobile Market screenshots in Persian and English from artifact `16198292622`; no horizontal overflow was observed in the tested viewport matrix.
+- [x] Preserve existing URL-backed filters, pagination, channel selection, VIP access checks, published-only DAL and Call routes.
+- Next: continue route-by-route public UI review with the Opportunity directory/profile, then Updates and Research detail. Manual screen-reader review and production deployment remain separate gates.

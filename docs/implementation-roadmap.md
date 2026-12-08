@@ -151,3 +151,14 @@
 - [x] Uploaded screenshot artifact [`16194811267`](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48119561449/artifacts/16194811267), retained until 2026-12-15.
 - [ ] Complete a manual screen-reader/assistive-technology review of the public, member, admin and editorial workflow surfaces. Automated CI assertions do not substitute for NVDA/VoiceOver or equivalent manual testing.
 - [ ] Keep real production email testing and production deployment separate from CI; no Production deployment is claimed.
+
+
+### 2026-12-08 — Priority 3, Market single-Call layout and metadata refinement
+
+- [x] Center each day group containing exactly one Call; cap the single card at 560px on wide layouts so it does not sit awkwardly at one edge of the two-column grid.
+- [x] Preserve the existing two-column layout for groups with multiple Calls and the one-column layout at compact viewport sizes.
+- [x] Raise the Call setup/date, risk/horizon metadata, entry label and action text to readable functional sizes (12px / 11px minimums) without altering price strings or card content.
+- [x] Add a CSS/markup regression contract and real Chromium assertions for single-card centering, bounded width and metadata sizes in Persian/English.
+- [x] CI #635 passed on commit `000d00bf6643951fb8221bbd65fd0c3f182b5a86`: 145 tests passed, zero failed; Prisma validation/deploy/schema drift, TypeScript, ESLint, production build and Admin/Auth + Member OTP Chromium E2E smoke all passed.
+- [x] Reviewed the 151-image screenshot artifact `16198292622`, including desktop/mobile Market in Persian and English. The single Call is centered on desktop and remains full-width/legible on mobile.
+- [x] No URL/filter contract, Public/Alpha Plus boundary, access rule, Call data, schema or workflow behavior changed.
