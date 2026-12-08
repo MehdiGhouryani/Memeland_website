@@ -196,3 +196,36 @@
 - [x] CI #639 passed on commit `ea6976a9354e1a11f33d74aca332319946b5d813`: 151 tests passed, zero failed; TypeScript, Lint, Prisma validation/deploy/drift, production build and Chromium Admin/Auth + Member OTP smoke passed.
 - [x] Reviewed artifact `16200069587`: Research directory desktop/mobile, Persian/English and narrow mobile. The oversized two-line Persian heading is now a compact single-line desktop heading and a balanced two-line mobile heading.
 - [x] No article detail, content, source, DAL, schema, permission or SEO behavior changed.
+
+
+### 2026-12-08 — Priority 3, Opportunity profile heading and metadata
+
+- [x] Apply the compact responsive heading scale to the published Opportunity profile.
+- [x] Give publication date, author and source-count metadata a 12px minimum; give the optional Opportunity type badge an 11px minimum.
+- [x] Add source-contract and Chromium viewport assertions for the heading scale and metadata.
+- [x] Preserve published-only DAL access, canonical URL, structured Report data, token identity, thesis, risk/catalyst sections, linked public Calls, Updates, source references and disclaimer.
+- [x] CI #643 passed on commit `865545ce65d16720065132f46595a746f3067e38`: 157 tests passed, zero failed; TypeScript, Lint, Prisma validation/deploy/drift, production build and Chromium Admin/Auth + Member OTP smoke passed.
+- [x] Reviewed artifact `16201837027` for desktop/mobile Opportunity detail (Persian and English) and confirmed responsive heading sizing.
+- [x] No schema, content, publication, authorization, entitlement or SEO behavior changed.
+
+
+### 2026-12-08 — Priority 3, issued Call detail hierarchy
+
+- [x] Apply the compact responsive heading scale to published and Alpha Plus Call detail pages without changing their server-side entitlement gate.
+- [x] Raise the Call record metadata to 12px and add browser assertions for heading and metadata sizes in Persian/English.
+- [x] Preserve exact decimal rendering, entry/invalidation/target values, thesis, append-only timeline, source references, disclaimers, public metadata and Alpha Plus no-index behavior.
+- [x] Add contract tests for the public/private lookup boundary and numeric renderers.
+- [x] CI #643 passed on commit `865545ce65d16720065132f46595a746f3067e38`: 157 tests passed, zero failed; Chromium public Call detail smoke passed in Persian and English.
+- [x] Reviewed artifact `16201837027` for desktop/mobile Call detail and its price-plan, timeline and source sections.
+- [x] No access gate, price value, event history, data schema or route changed.
+
+
+### 2026-12-08 — Priority 3, Research article detail reading hierarchy
+
+- [x] Apply the compact responsive heading scale to Research article detail.
+- [x] Increase publication record metadata to 12px, metadata labels to 11px and values to 12px.
+- [x] Add contract tests for article detail page scale, canonical/indexable metadata, Article structured data, citations, rich-text rendering and disclaimer.
+- [x] Preserve published-only article DAL, locale-aware canonical path, exact source URLs and article content.
+- [x] CI #643 passed on commit `865545ce65d16720065132f46595a746f3067e38`: 157 tests passed, zero failed; TypeScript, Lint, Prisma validation/deploy/drift and production build passed.
+- [ ] Real-browser visual review of an article detail page remains pending because the current CI smoke fixture does not seed a published Article record; no Article-detail screenshot is claimed.
+- [x] No article body, source, canonical, structured-data or indexability behavior changed.

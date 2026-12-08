@@ -397,3 +397,39 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [x] Screenshot artifact `16200069587` reviewed, including narrow/mobile Persian and desktop Persian/English.
 - [x] No article details, editorial lifecycle or SEO rules changed.
 - Next: audit detail pages (Opportunity profile, Article detail, Call detail) for content hierarchy, source readability and responsive tables; keep the schemas and publication boundaries unchanged.
+
+
+### Phase 20 — Opportunity profile responsive header
+**Status: COMPLETE AND VERIFIED ON MAIN — CI #643 passed; Opportunity detail desktop/mobile screenshots reviewed**
+
+- [x] Apply the compact responsive PageFrame heading to the published Opportunity profile.
+- [x] Make the publication metadata a named semantic class and keep its text at 12px; raise the optional type label to 11px.
+- [x] Add unit contracts and Chromium assertions for responsive title sizing and publication metadata in Persian/English.
+- [x] Preserve token identity, thesis, source provenance, risks, catalysts, linked Calls/Updates, disclaimer, canonical metadata and structured Report data.
+- [x] CI run 48134290137 passed on commit `865545ce65d16720065132f46595a746f3067e38`: 157 tests passed, zero failed; Prisma, TypeScript, Lint, production build and Chromium Admin/Auth + Member OTP E2E passed.
+- [x] Reviewed artifact `16201837027` for desktop/mobile/narrow mobile Opportunity detail.
+- [x] No Opportunity record, editorial workflow, route or permission changed.
+
+
+### Phase 21 — Issued Call detail title and metadata
+**Status: COMPLETE AND VERIFIED ON MAIN — CI #643 passed; desktop/mobile Persian and English detail screenshots reviewed**
+
+- [x] Apply compact responsive PageFrame heading to public and Alpha Plus Call detail.
+- [x] Keep Call author/date/delivery/risk/horizon metadata at 12px with 1.8 line height.
+- [x] Add unit contracts for the public/private DAL gate and exact numeric renderers; add Chromium assertions for responsive heading and metadata.
+- [x] Preserve exact decimal strings, price plan, invalidation rule, target levels, append-only timeline, source references and disclaimer.
+- [x] CI run 48134290137 passed on commit `865545ce65d16720065132f46595a746f3067e38`: 157 tests passed, zero failed; public Call detail browser smoke passed in Persian and English.
+- [x] Reviewed artifact `16201837027` for desktop/mobile Call detail including price plan, timeline and sources.
+- [x] No access gate, financial value, event record, schema or route changed.
+
+
+### Phase 22 — Research article detail reading metadata
+**Status: CODE AND CONTRACTS VERIFIED ON MAIN — CI #643 passed; article-content screenshot pending fixture**
+
+- [x] Apply compact responsive PageFrame heading to Research article detail.
+- [x] Raise publication metadata to 12px, metadata labels to 11px and metadata values to 12px.
+- [x] Add contracts for article DAL, canonical/indexability policy, Article structured data, citations, rich-text body, source links and disclaimer.
+- [x] CI run 48134290137 passed on commit `865545ce65d16720065132f46595a746f3067e38`: 157 tests passed, zero failed; TypeScript, Lint, Prisma, build and Chromium smoke passed.
+- [ ] Browser screenshot review of a published Article detail remains pending because the current smoke DB contains no published Article fixture. Do not treat the Research directory screenshot as an Article-detail screenshot.
+- [x] Existing article content, publication policy, structured data and source provenance remain unchanged.
+- Next: add a safe, isolated CI Article fixture if the owner approves that test-data extension; meanwhile continue responsive QA on remaining About/Contact and editorial/admin surfaces.
