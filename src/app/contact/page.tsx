@@ -1,26 +1,41 @@
+import type { Metadata } from "next";
 import { PageFrame } from "@/components/page-frame";
 import { createPageMetadata } from "@/lib/metadata";
+import { getMessages } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
+import { localizePathname } from "@/lib/i18n/locales";
 
-export const metadata = createPageMetadata({
-  title: "Contact",
-  description: "Contact information for MemeLand.",
-  path: "/contact",
-  indexable: false,
-});
+export const dynamic = "force-dynamic";
 
-export default function ContactPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const copy = getMessages(locale).contact;
+  return createPageMetadata({
+    title: copy.title,
+    description: copy.description,
+    path: localizePathname("/contact", locale),
+    indexable: false,
+  });
+}
+
+export default async function ContactPage() {
+  const locale = await getRequestLocale();
+  const copy = getMessages(locale).contact;
+
   return (
     <PageFrame
-      eyebrow="CONTACT"
-      title="Contact MemeLand."
-      description="Official contact details will be shared here once they are confirmed."
+      locale={locale}
+      eyebrow={copy.eyebrow}
+      title={copy.title}
+      description={copy.description}
+      compact
     >
-      <div className="panel max-w-2xl p-8 md:p-10">
-        <h2 className="text-xl font-semibold">Contact information coming soon.</h2>
-        <p className="muted mt-3 text-sm leading-7">
-          Verified contact channels will be listed on this page.
-        </p>
-      </div>
+      <section className="contact-placeholder panel max-w-2xl p-8 md:p-10"
+        aria-labelledby="contact-notice-title" lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}>
+        <p className="eyebrow">{copy.panelEyebrow}</p>
+        <h2 id="contact-notice-title" className="mt-4 text-xl font-semibold">{copy.panelTitle}</h2>
+        <p className="muted mt-3 text-sm leading-7">{copy.panelDescription}</p>
+      </section>
     </PageFrame>
   );
 }

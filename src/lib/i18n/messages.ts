@@ -49,6 +49,14 @@ const messageCatalog = {
       description: "The page you are looking for may have moved or may no longer be available.",
       backHome: "Back to Home",
     },
+    contact: {
+      eyebrow: "CONTACT MEMELAND",
+      title: "Get in touch with MemeLand.",
+      description: "We publish official contact channels here only after their ownership and availability are confirmed.",
+      panelEyebrow: "OFFICIAL CONTACT CHANNELS",
+      panelTitle: "Verified contact details are not public yet.",
+      panelDescription: "Official contact information will be listed on this page after it has been confirmed. We do not publish unverified email addresses, social accounts or messaging links.",
+    },
     about: {
       eyebrow: "ABOUT MemeLand",
       title: "Meme culture. Market curiosity.",
@@ -291,6 +299,14 @@ const messageCatalog = {
       description: "صفحه‌ای که به دنبال آن هستید ممکن است جابه‌جا شده باشد یا دیگر در دسترس نباشد.",
       backHome: "بازگشت به خانه",
     },
+    contact: {
+      eyebrow: "ارتباط با MEMELAND",
+      title: "راه‌های ارتباطی MemeLand",
+      description: "اطلاعات تماس رسمی فقط پس از تأیید مالکیت و در دسترس بودن هر کانال در این صفحه منتشر می‌شود.",
+      panelEyebrow: "راه‌های رسمی ارتباط",
+      panelTitle: "اطلاعات تماس هنوز منتشر نشده است.",
+      panelDescription: "اطلاعات تماس رسمی پس از بررسی و تأیید در همین صفحه قرار می‌گیرد. تا آن زمان، نشانی ایمیل، حساب شبکه اجتماعی یا پیوند پیام‌رسانِ تأییدنشده‌ای منتشر نمی‌کنیم.",
+    },
     about: {
       eyebrow: "درباره MemeLand",
       title: "فرهنگ میم. کنجکاوی بازار.",
@@ -514,6 +530,7 @@ const messageCatalog = {
   footer: Record<string, string>;
   notFound: Record<string, string>;
   about: Record<string, string>;
+  contact: Record<string, string>;
   runtime: Record<string, string>;
   home: Record<string, string>;
   member: Record<string, string>;

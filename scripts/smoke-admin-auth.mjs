@@ -107,6 +107,8 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
     { name: "home-en", path: "/en", locale: "en" },
     { name: "about-fa", path: "/about", locale: "fa" },
     { name: "about-en", path: "/en/about", locale: "en" },
+    { name: "contact-fa", path: "/contact", locale: "fa" },
+    { name: "contact-en", path: "/en/contact", locale: "en" },
     { name: "research-fa", path: "/research", locale: "fa" },
     { name: "opportunities-fa", path: "/projects", locale: "fa" },
     { name: "opportunity-detail-fa", path: "/projects/" + projectSlug, locale: "fa" },
@@ -143,7 +145,7 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
 
       for (const target of targets) {
         const mobileTargets = [
-          "home-fa", "home-en", "about-fa", "about-en", "research-fa", "opportunities-fa", "opportunity-detail-fa",
+          "home-fa", "home-en", "about-fa", "about-en", "contact-fa", "contact-en", "research-fa", "opportunities-fa", "opportunity-detail-fa",
           "updates-fa", "market-fa", "market-private-locked-fa", "member-login-fa", "research-en", "opportunities-en",
           "updates-en", "market-en", "calls-detail-fa", "calls-detail-en",
         ];
@@ -305,6 +307,20 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
             `Market controls and results must align to the centered content measure at ${viewport.width}px`);
           assert.ok(marketLayout.headingWidth <= 962 && marketLayout.contentWidth <= 962,
             "Market content must respect the 960px desktop measure");
+        }
+
+        if (target.name === "contact-fa" || target.name === "contact-en") {
+          assert.equal(await page.locator(".page-intro--compact").count(), 1,
+            "Contact page must use a compact editorial heading");
+          assert.equal(await page.locator("#contact-notice-title").count(), 1,
+            "Contact page must render its localized verified-channel notice");
+          const contactCopy = target.locale === "fa"
+            ? "اطلاعات تماس هنوز منتشر نشده است."
+            : "Verified contact details are not public yet.";
+          assert.ok((await page.locator("#contact-notice-title").innerText()).includes(contactCopy),
+            "Contact notice must match the active locale");
+          assert.equal(await page.locator(".contact-placeholder a").count(), 0,
+            "Contact page must not invent unverified contact destinations");
         }
 
         if (target.name === "opportunity-detail-fa" || target.name === "opportunity-detail-en") {
