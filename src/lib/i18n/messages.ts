@@ -525,7 +525,7 @@ const messageCatalog = {
   calls: CallsMessages;
 }>;
 
-export type MessageCatalog = (typeof messageCatalog)[SupportedLocale];
+type MessageCatalog = (typeof messageCatalog)[SupportedLocale];
 
 export function getMessages(locale: SupportedLocale): MessageCatalog {
   return messageCatalog[locale];

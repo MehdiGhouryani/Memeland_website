@@ -20,14 +20,14 @@ import {
 } from "./call-contracts";
 import { positivePerformanceDecimalSchema } from "./performance-contracts";
 
-export type PublicCallSource = {
+type PublicCallSource = {
   title: string;
   publisher: string | null;
   canonicalUrl: string;
   publishedAt: string | null;
 };
 
-export type PublicCallEvent = {
+type PublicCallEvent = {
   eventType: string;
   body: RichTextDocument;
   occurredAt: string;
@@ -65,7 +65,7 @@ export type PublicCallDetail = PublicCallSummary & {
   author: { displayName: string };
 };
 
-export type PublicCallPage = {
+type PublicCallPage = {
   items: PublicCallSummary[];
   page: number;
   pageSize: number;

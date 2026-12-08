@@ -12,7 +12,7 @@ import {
 } from "./contracts";
 import { projectCatalystsSchema, projectOpportunitySchema, projectRisksSchema, publicOpportunityListQuerySchema, publicProjectUpdateListQuerySchema, type OpportunityType, type ProjectOpportunity } from "./project-contracts";
 
-export type PublicSourceSummary = {
+type PublicSourceSummary = {
   title: string;
   publisher: string | null;
   canonicalUrl: string;
@@ -20,7 +20,7 @@ export type PublicSourceSummary = {
   retrievedAt: string;
 };
 
-export type PublicArticleSummary = {
+type PublicArticleSummary = {
   slug: string;
   locale: SupportedLocale;
   title: string;
@@ -31,14 +31,14 @@ export type PublicArticleSummary = {
   sources: PublicSourceSummary[];
 };
 
-export type PublicArticleDetail = PublicArticleSummary & {
+type PublicArticleDetail = PublicArticleSummary & {
   body: RichTextDocument;
   seoTitle: string | null;
   seoDescription: string | null;
   author: { displayName: string };
 };
 
-export type PublicProjectSummary = {
+type PublicProjectSummary = {
   slug: string;
   locale: SupportedLocale;
   name: string;
@@ -48,14 +48,14 @@ export type PublicProjectSummary = {
   opportunity: Pick<ProjectOpportunity, "opportunityType" | "symbol" | "chainId" | "contractAddress">;
 };
 
-export type PublicContentPage<T> = {
+type PublicContentPage<T> = {
   items: T[];
   page: number;
   pageSize: number;
   hasMore: boolean;
 };
 
-export type PublicProjectUpdate = {
+type PublicProjectUpdate = {
   id: string;
   locale: SupportedLocale;
   title: string;
@@ -65,7 +65,7 @@ export type PublicProjectUpdate = {
   sources: PublicSourceSummary[];
 };
 
-export type PublicProjectUpdateSummary = PublicProjectUpdate & {
+type PublicProjectUpdateSummary = PublicProjectUpdate & {
   project: {
     slug: string;
     name: string;
@@ -75,7 +75,7 @@ export type PublicProjectUpdateSummary = PublicProjectUpdate & {
   };
 };
 
-export type PublicProjectDetail = PublicProjectSummary & {
+type PublicProjectDetail = PublicProjectSummary & {
   projectId: string;
   opportunity: ProjectOpportunity;
   thesis: string;

@@ -6,6 +6,25 @@ import { join } from "node:path";
 const root = process.cwd();
 async function source(path) { return readFile(join(root, path), "utf8"); }
 
+test("locale modules expose only shared locale contracts", async () => {
+  const locales = await source("src/lib/i18n/locales.ts");
+  const messages = await source("src/lib/i18n/messages.ts");
+
+  assert.match(locales, /^export type SupportedLocale/m);
+  assert.match(locales, /^export function isSupportedLocale/m);
+  assert.match(locales, /^export function getLocaleFromPathname/m);
+  assert.match(locales, /^export function stripLocalePrefix/m);
+  assert.match(locales, /^export function localizePathname/m);
+  assert.doesNotMatch(locales, /^export type TextDirection/m);
+  assert.doesNotMatch(locales, /^export function getLocaleDirection/m);
+  assert.match(locales, /^type TextDirection/m);
+
+  assert.match(messages, /^export type CallsMessages/m);
+  assert.match(messages, /^export function getMessages/m);
+  assert.doesNotMatch(messages, /^export type MessageCatalog/m);
+  assert.match(messages, /^type MessageCatalog/m);
+});
+
 test("Persian is the default locale and English has a stable /en URL prefix", async () => {
   const locales = await source("src/lib/i18n/locales.ts");
   assert.match(locales, /SUPPORTED_LOCALES = \["en", "fa"\]/);

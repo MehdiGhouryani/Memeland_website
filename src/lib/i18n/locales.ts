@@ -1,7 +1,7 @@
 export const SUPPORTED_LOCALES = ["en", "fa"] as const;
 
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
-export type TextDirection = "ltr" | "rtl";
+type TextDirection = "ltr" | "rtl";
 
 export const DEFAULT_LOCALE: SupportedLocale = "fa";
 export const LOCALE_HEADER_NAME = "x-memeland-locale";
@@ -37,10 +37,6 @@ const supportedLocaleSet: ReadonlySet<string> = new Set(SUPPORTED_LOCALES);
 
 export function isSupportedLocale(value: unknown): value is SupportedLocale {
   return typeof value === "string" && supportedLocaleSet.has(value);
-}
-
-export function getLocaleDirection(locale: SupportedLocale): TextDirection {
-  return LOCALE_CONFIG[locale].direction;
 }
 
 export function getLocaleFromPathname(pathname: string): SupportedLocale {

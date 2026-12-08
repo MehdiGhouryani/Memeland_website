@@ -5,6 +5,30 @@ import { join } from "node:path";
 
 const root = process.cwd();
 
+test("public DAL keeps implementation DTO types private and preserves consumed Call contracts", async () => {
+  const contentDal = await readFile(join(root, "src/modules/content/public-dal.ts"), "utf8");
+  const callDal = await readFile(join(root, "src/modules/content/public-call-dal.ts"), "utf8");
+
+  for (const name of [
+    "PublicSourceSummary", "PublicArticleSummary", "PublicArticleDetail",
+    "PublicProjectSummary", "PublicContentPage", "PublicProjectUpdate",
+    "PublicProjectUpdateSummary", "PublicProjectDetail",
+  ]) {
+    assert.doesNotMatch(contentDal, new RegExp("^export type " + name + "\\b", "m"), name);
+  }
+  for (const name of ["PublicCallSource", "PublicCallEvent", "PublicCallPage"]) {
+    assert.doesNotMatch(callDal, new RegExp("^export type " + name + "\\b", "m"), name);
+  }
+
+  assert.match(callDal, /^export type PublicCallSummary/m);
+  assert.match(callDal, /^export type PublicCallDetail/m);
+  assert.match(contentDal, /^export async function getPublishedArticleSummaries/m);
+  assert.match(contentDal, /^export async function getPublishedProjectSummaries/m);
+  assert.match(contentDal, /^export async function getPublishedProjectUpdateSummaries/m);
+  assert.match(callDal, /^export async function getPublishedCallSummaries/m);
+  assert.match(callDal, /^export async function getAlphaPlusCallSummaries/m);
+});
+
 test("public article list and detail DAL are strictly publication-gated", async () => {
   const dal = await readFile(join(root, "src/modules/content/public-dal.ts"), "utf8");
   assert.ok((dal.match(/status: "PUBLISHED"/g) ?? []).length >= 3);
