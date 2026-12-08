@@ -1,14 +1,20 @@
 import Image from "next/image";
 import { PageFrame } from "@/components/page-frame";
+import type { Metadata } from "next";
 import { createPageMetadata } from "@/lib/metadata";
 import { getMessages } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
+import { localizePathname } from "@/lib/i18n/locales";
 
-export const metadata = createPageMetadata({
-  title: "About",
-  description: "A short introduction to MemeLand and its perspective on meme culture and DEX markets.",
-  path: "/about",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const copy = getMessages(locale).about;
+  return createPageMetadata({
+    title: copy.title,
+    description: copy.description,
+    path: localizePathname("/about", locale),
+  });
+}
 
 export default async function AboutPage() {
   const locale = await getRequestLocale();

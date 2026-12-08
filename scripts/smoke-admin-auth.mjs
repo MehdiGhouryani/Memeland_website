@@ -309,6 +309,14 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
             "Market content must respect the 960px desktop measure");
         }
 
+        if (target.name === "about-fa" || target.name === "about-en") {
+          const expectedAboutTitle = target.locale === "fa"
+            ? "فرهنگ میم. کنجکاوی بازار."
+            : "Meme culture. Market curiosity.";
+          assert.ok((await page.title()).includes(expectedAboutTitle),
+            "About metadata title must match the active locale");
+        }
+
         if (target.name === "contact-fa" || target.name === "contact-en") {
           assert.equal(await page.locator(".page-intro--compact").count(), 1,
             "Contact page must use a compact editorial heading");
