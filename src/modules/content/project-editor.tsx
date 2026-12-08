@@ -114,7 +114,7 @@ function SourceReferencePicker({
       if (!response.ok || !result || !Array.isArray(result.items)) {
         throw new Error(result?.message ?? "Additional source references could not be loaded.");
       }
-      const nextSources = result.items.filter(isSourceReference);
+      const nextSources = (result.items as unknown[]).filter(isSourceReference);
       setAvailableSources((current) => {
         const knownIds = new Set(current.map((source) => source.id));
         return [...current, ...nextSources.filter((source) => !knownIds.has(source.id))];

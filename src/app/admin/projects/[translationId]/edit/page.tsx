@@ -27,7 +27,7 @@ export default async function EditProjectPage({ params }: PageProps) {
   }
   if (project.status !== "DRAFT") redirect(`/admin/projects/${translationId}`);
   const sources = await listAdminSourceReferences({ page: 1, pageSize: 50 });
-  const availableSources = new Map(sources.items.map((source) => [source.id, source] as const));
+  const availableSources = new Map<string, { id: string; title: string; publisher: string | null }>(sources.items.map((source) => [source.id, { id: source.id, title: source.title, publisher: source.publisher }] as const));
   for (const source of project.sources) {
     availableSources.set(source.id, { id: source.id, title: source.title, publisher: source.publisher });
   }
