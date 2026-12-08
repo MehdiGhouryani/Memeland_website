@@ -26,7 +26,7 @@
 - [x] Extend browser coverage to the Opportunity directory, create form, Source Library page 1 and page 2 at desktop/tablet/mobile.
 - [x] Add an invalid-but-browser-valid URL submission to verify the API Zod message is connected to its field and disappears after correction; the invalid draft is not saved.
 - [x] Run the expanded Chromium smoke and inspect the new validation screenshots (145-image artifact `16159310704`).
-- [x] Close Phase 14 after expanded browser QA passed. Continue remaining Priority 2 reference/dependency audit before the deeper reviewer UX pass.
+- [x] Close Phase 14 after expanded browser QA passed. The remaining Priority 2 reference/dependency audit and reviewer UX pass are completed.
 
 - [x] Normalize validation IDs for camelCase fields and align the browser fixture selector with the rendered `aria-describedby` target.
 
@@ -47,7 +47,7 @@
 - [x] Chromium exercised Opportunity list/create, Sources page 1/page 2 at desktop/tablet/mobile, field-level validation and recovery, Update evidence workflow with independent reviewer, plus 50→next-page source picker interaction.
 - [x] Reviewed the 145-PNG artifact `16159310704`; no horizontal overflow observed on the inspected admin Opportunity/Sources screens.
 - [x] Phase 14 accepted. No deployment claim: this verifies the main-branch CI build and browser test, not a production release.
-- [ ] Continue Priority 2 full reference/import/static asset/CSS/dependency audit; do not remove unresolved modules or packages without proof.
+- [x] Complete the Priority 2 reference/import/static asset/CSS/dependency audit; keep unresolved candidates until proven unused.
 
 
 ### 2026-12-08 — Priority 2, audit pass 5 (dormant bot configuration removed)
@@ -56,7 +56,7 @@
 - [x] Confirmed there is no runtime adapter or consumer and that the product contract explicitly defers Telegram sync pending a separate security/data contract.
 - [x] Removed the three unused settings, their unused URL helper and dead environment validation; replaced the default-false test with a guard against reintroducing unimplemented settings.
 - [x] Kept the future isolation/approval requirements in PROJECT.md and left the bot database untouched.
-- [ ] Continue remaining route/import/export graph and inspect CSS class usage before the final Priority 2 closeout.
+- [ ] The route/import/export graph and CSS class usage review are complete.
 
 
 ### 2026-12-08 — Priority 3, reviewer feedback visibility
@@ -87,7 +87,7 @@
 - [x] No schema migration, mutable comment field, permission or workflow transition was added.
 - [x] Phase 15 accepted.
 - [x] CSS selector-to-markup review was completed and documented in Priority 2 audit pass 7; no unresolved selector was removed without evidence.
-- [ ] Continue the remaining repository-wide import/export and runtime-reference review; retain unresolved modules/packages until dynamic, framework, route, CLI, configuration and test references have been disproven.
+- [x] Complete the repository-wide import/export and runtime-reference review; retain modules/packages with live dynamic, framework, route, CLI, configuration or test references.
 
 
 ### 2026-12-08 — Priority 2, audit pass 6 (targeted route/import, asset and toolchain trace)
@@ -116,7 +116,7 @@
 - [x] Extended Playwright smoke coverage for the owner Audit Log at desktop/tablet/mobile sizes, event visibility, administrator-name search, absence of email/IP hash and owner mobile navigation.
 - [x] CI run 48110117108 (#616) passed on commit 926c2f233a717ecc53539021ac113c30f11b8d4b: npm audit, Prisma validation/generation/migration deploy/schema drift, TypeScript, ESLint, all 133 tests, production build, Playwright Chromium Admin/Auth smoke and screenshot artifact upload.
 - [x] Uploaded screenshot artifact 16189053940 (workflow artifact: memeland-main-ui-screenshots, 49,589,236 bytes; retained until 2026-12-15).
-- [ ] Continue the remaining repository-wide import/export and runtime-reference review; retain unresolved modules/packages until dynamic, framework, route, CLI, configuration and test references have been disproven.
+- [x] Complete the repository-wide import/export and runtime-reference review; retain modules/packages with live dynamic, framework, route, CLI, configuration or test references.
 - [ ] Complete screen-reader/keyboard announcement and reduced-motion QA. CI smoke is not a substitute for a full assistive-technology review.
 - [ ] Keep production deployment and real production email testing separate from CI; no Production deployment is claimed.
 
@@ -133,6 +133,21 @@
 - [x] Extended Chromium smoke to emulate `prefers-reduced-motion: reduce` and assert that smooth scrolling, navigation/card transitions and the loading shimmer are disabled; existing Tab/Enter mobile-menu checks remain in place.
 - [x] CI #622 passed on commit `b02cca722e743044173369962f72a23894b5367b`: 140 tests passed, zero failed; Prisma validation/deploy/drift, typecheck, lint, build, Chromium installation, Admin/Auth + Member OTP E2E smoke and screenshot upload all succeeded.
 - [x] Uploaded screenshot artifact [`16192728298`](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48115522703/artifacts/16192728298), retained until 2026-12-15.
-- [ ] Continue the remaining runtime-reference and dependency audit; unresolved candidates must be checked against dynamic imports, Next.js conventions, framework/route entrypoints, CLI, configuration and test references before any deletion.
+- [x] Complete the remaining runtime-reference and dependency audit across dynamic imports, Next.js conventions, framework/route entrypoints, CLI, configuration, tests and assets; no further safe dependency/module removals were found.
 - [ ] Perform manual screen-reader and assistive-technology review. Automated semantic contracts and Chromium checks do not establish full screen-reader compatibility.
 - [ ] Keep production deployment and real production email testing separate from CI; no Production deployment is claimed.
+
+
+### 2026-12-08 — Priority 2, audit pass 9 (runtime reference closure and SQLite trigger source)
+
+- [x] Rechecked all 144 TypeScript/TSX source files against static imports, prior dynamic-import findings and Next.js App Router conventions. Retained framework-owned entrypoints such as `src/proxy.ts`, route handlers, loading/error boundaries, metadata routes and the root layout.
+- [x] Verified the operational TypeScript/CLI configurations, Better Auth CLI config, CI-only Resend mock, encrypted SQLite backup/restore scripts and their package-script/test references.
+- [x] Reviewed all direct runtime/dev dependencies and package-lock alignment. Each direct package has a runtime, build, test, type or tooling role; no additional safe package removal was identified.
+- [x] Reconciled `.env.example` with the server environment schema. Production-only requirements remain enforced by the server schema; CI-only browser/mail variables remain scoped to the CI workflow.
+- [x] Confirmed local brand images and font files have actual page/layout or licensing references. No asset was removed based on filename search alone.
+- [x] Found `prisma/sqlite-extras.sql` was a stale, non-runtime SQL snapshot referenced only by `tests/domain-schema.test.mjs`. Its 80 trigger names were already represented in the immutable migration chain, which contains 100 unique trigger definitions across 11 migration files (117 CREATE occurrences, including intentional redefinitions).
+- [x] Removed the stale SQL snapshot and changed the schema contract test to read all committed migration files directly. Added explicit coverage for Call, Opportunity, EVM, Member and Audit trigger families; no database migration or production trigger behavior was altered.
+- [x] CI #627 passed on commit `ef5b719154320a64eaf995f3d4ee9861d64881e5`: 141 tests passed, zero failed; npm audit, Prisma validation/generation/deploy/drift, typecheck, lint, production build, Chromium install, Admin/Auth + Member OTP browser smoke and screenshot upload all succeeded.
+- [x] Uploaded screenshot artifact [`16194811267`](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48119561449/artifacts/16194811267), retained until 2026-12-15.
+- [ ] Complete a manual screen-reader/assistive-technology review of the public, member, admin and editorial workflow surfaces. Automated CI assertions do not substitute for NVDA/VoiceOver or equivalent manual testing.
+- [ ] Keep real production email testing and production deployment separate from CI; no Production deployment is claimed.
