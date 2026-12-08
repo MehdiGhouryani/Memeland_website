@@ -93,7 +93,7 @@ async function stopServer(child) {
   if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
 }
 
-async function capturePublicScreenshots({ projectSlug, callSlug, callId, projectId, projectTranslationId, cookieHeader, reviewerCookieHeader }) {
+async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, callId, projectId, projectTranslationId, cookieHeader, reviewerCookieHeader }) {
   if (process.env.CAPTURE_UI_SCREENSHOTS !== "1") return;
 
   const playwrightModule = process.env.PLAYWRIGHT_MODULE_PATH ?? "playwright";
@@ -112,6 +112,7 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
     { name: "track-record-fa", path: "/track-record", locale: "fa" },
     { name: "track-record-en", path: "/en/track-record", locale: "en" },
     { name: "research-fa", path: "/research", locale: "fa" },
+    { name: "article-detail-fa", path: "/research/" + articleSlug, locale: "fa", articleDetail: true },
     { name: "opportunities-fa", path: "/projects", locale: "fa" },
     { name: "opportunity-detail-fa", path: "/projects/" + projectSlug, locale: "fa" },
     { name: "calls-detail-fa", path: "/calls/" + callSlug, locale: "fa", callDetail: true },
@@ -121,6 +122,7 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
     { name: "member-login-fa", path: "/member/login", locale: "fa" },
     { name: "updates-search-fa", path: "/updates?q=" + encodeURIComponent("CI Project Workflow Coverage"), locale: "fa" },
     { name: "research-en", path: "/en/research", locale: "en" },
+    { name: "article-detail-en", path: "/en/research/" + articleSlug, locale: "en", articleDetail: true },
     { name: "opportunities-en", path: "/en/projects", locale: "en" },
     { name: "opportunity-detail-en", path: "/en/projects/" + projectSlug, locale: "en" },
     { name: "calls-detail-en", path: "/en/calls/" + callSlug, locale: "en", callDetail: true },
@@ -147,8 +149,8 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
 
       for (const target of targets) {
         const mobileTargets = [
-          "home-fa", "home-en", "about-fa", "about-en", "contact-fa", "contact-en", "track-record-fa", "track-record-en", "research-fa", "opportunities-fa", "opportunity-detail-fa",
-          "updates-fa", "market-fa", "market-private-locked-fa", "member-login-fa", "research-en", "opportunities-en",
+          "home-fa", "home-en", "about-fa", "about-en", "contact-fa", "contact-en", "track-record-fa", "track-record-en", "research-fa", "article-detail-fa", "opportunities-fa", "opportunity-detail-fa",
+          "updates-fa", "market-fa", "market-private-locked-fa", "member-login-fa", "research-en", "article-detail-en", "opportunities-en",
           "updates-en", "market-en", "calls-detail-fa", "calls-detail-en",
         ];
         const tabletTargets = [...mobileTargets, "opportunity-detail-en", "member-login-en"];
@@ -251,6 +253,63 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
           assert.ok(detailText.includes("0.0012"), "the issued entry range must be visible without numeric coercion");
           assert.ok(detailText.includes("0.0015"), "the issued targets must be visible without numeric coercion");
         }
+        if (target.articleDetail) {
+          const articleDetail = page.locator(".research-article");
+          assert.equal(await articleDetail.count(), 1, "published Research article must render its semantic detail container");
+          assert.equal(await page.locator(".page-intro--compact").count(), 1,
+            "Research article detail must use the compact responsive heading");
+          const articleTitle = await page.locator(".page-intro__heading h1").innerText();
+          assert.ok(articleTitle.includes("A carefully sourced and independently reviewed digital asset note"),
+            "published fixture Article title must be visible");
+          const articleText = await articleDetail.innerText();
+          assert.ok(articleText.includes("Updated research context"), "updated rich-text article body must be visible");
+          assert.ok(articleText.includes("The updated draft responds to reviewer feedback"),
+            "published article body must retain its approved revision");
+          assert.ok(articleText.includes("Independent primary source"),
+            "the published article must display its source provenance");
+          assert.ok(articleText.includes("CI Test Owner"), "the published article author must be visible");
+          assert.equal(await articleDetail.locator(".research-article__meta-item").count(), 3,
+            "publication date, author and source count metadata must all render");
+          assert.equal(await articleDetail.locator(".research-article__sources li").count(), 1,
+            "the attached article source must appear in the evidence list");
+          assert.equal(await articleDetail.locator(".research-article__disclaimer").count(), 1,
+            "Research article risk and scope disclaimer must be visible");
+          const articleTypography = await page.evaluate(() => {
+            const heading = document.querySelector(".page-intro__heading h1");
+            const meta = document.querySelector(".research-article__meta");
+            const label = document.querySelector(".research-article__meta-label");
+            const value = document.querySelector(".research-article__meta-item time, .research-article__meta-item > span:last-child");
+            if (!(heading instanceof HTMLElement) || !(meta instanceof HTMLElement)
+              || !(label instanceof HTMLElement) || !(value instanceof HTMLElement)) return null;
+            return {
+              heading: Number.parseFloat(getComputedStyle(heading).fontSize),
+              meta: Number.parseFloat(getComputedStyle(meta).fontSize),
+              label: Number.parseFloat(getComputedStyle(label).fontSize),
+              value: Number.parseFloat(getComputedStyle(value).fontSize),
+            };
+          });
+          assert.ok(articleTypography, "Research article heading and metadata typography must be measurable");
+          assert.ok(articleTypography.heading <= (viewport.width <= 600 ? 40 : 60),
+            "Research article heading must stay within the compact responsive type scale");
+          assert.ok(articleTypography.meta >= 12 && articleTypography.label >= 11 && articleTypography.value >= 12,
+            "Research article publication metadata must remain readable at 12px/11px/12px minimums");
+          const bodyLocale = await articleDetail.locator(".research-article__body")
+            .evaluate((body) => body.closest("[lang]")?.getAttribute("lang"));
+          assert.equal(bodyLocale, "en", "the fixture's original English article content must retain its language marker");
+          const canonicalHref = await page.locator('link[rel="canonical"]').getAttribute("href");
+          assert.ok(canonicalHref, "published article must expose a canonical URL");
+          assert.equal(new URL(canonicalHref, localOrigin).pathname, "/en/research/" + articleSlug,
+            "both locale routes must canonicalize to the original published English article");
+          const robots = await page.locator('meta[name="robots"]').getAttribute("content") ?? "";
+          if (target.locale === "fa") {
+            assert.ok(articleText.includes("Original content is in English."),
+              "Persian fallback must disclose the original content language");
+            assert.ok(robots.includes("noindex"), "a fallback article on the non-original locale must remain no-index");
+          } else {
+            assert.ok(!robots.includes("noindex"), "the original English article must remain indexable");
+          }
+        }
+
         assert.ok(
           documentState.documentWidth <= documentState.viewportWidth + 2,
           `horizontal overflow at ${target.path} / ${viewport.name}: ${documentState.documentWidth}px document in ${documentState.viewportWidth}px viewport`,
@@ -1567,13 +1626,6 @@ try {
   assert.equal(publishResponse.status, 200);
   assert.equal((await publishResponse.json()).status, "PUBLISHED");
 
-  const archiveResponse = await fetch(`${localOrigin}/api/admin/articles/${createdDraft.id}/archive`, {
-    method: "POST",
-    headers: requestHeaders({ Cookie: reviewerCookieHeader }),
-  });
-  assert.equal(archiveResponse.status, 200);
-  assert.equal((await archiveResponse.json()).status, "ARCHIVED");
-
   const articleAudit = openDatabase();
   try {
     const events = articleAudit.prepare(
@@ -1586,7 +1638,6 @@ try {
       "ARTICLE_DRAFT_UPDATED",
       "ARTICLE_APPROVED",
       "ARTICLE_PUBLISHED",
-      "ARTICLE_ARCHIVED",
     ]) {
       assert.ok(events.includes(action), `missing audit event ${action}: ${JSON.stringify(events)}`);
     }
@@ -1956,6 +2007,7 @@ try {
 
   await capturePublicScreenshots({
     projectSlug: createdProject.slug,
+    articleSlug: createdDraft.slug,
     callSlug,
     callId: createdCall.id,
     projectId: createdProject.projectId,
@@ -1963,6 +2015,22 @@ try {
     cookieHeader,
     reviewerCookieHeader,
   });
+
+  const archiveResponse = await fetch(`${localOrigin}/api/admin/articles/${createdDraft.id}/archive`, {
+    method: "POST",
+    headers: requestHeaders({ Cookie: reviewerCookieHeader }),
+  });
+  assert.equal(archiveResponse.status, 200);
+  assert.equal((await archiveResponse.json()).status, "ARCHIVED");
+  const articleArchiveAudit = openDatabase();
+  try {
+    const archivedEvent = articleArchiveAudit.prepare(
+      'SELECT COUNT(*) AS count FROM "AuditEvent" WHERE "targetType"=? AND "targetId"=? AND "action"=?',
+    ).get("ArticleTranslation", createdDraft.id, "ARTICLE_ARCHIVED");
+    assert.equal(archivedEvent.count, 1, "Article archival must still produce its append-only audit event");
+  } finally {
+    articleArchiveAudit.close();
+  }
 
   const matchingUpdatesSearch = await fetch(
     localOrigin + "/updates?q=" + encodeURIComponent("CI Project Workflow Coverage"),

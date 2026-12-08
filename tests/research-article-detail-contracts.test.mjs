@@ -27,3 +27,12 @@ test("Research article preserves canonical metadata, structured data and source 
   assert.match(page, /copy\.disclaimer/);
   assert.match(page, /notFound\(\)/);
 });
+
+test("published Article detail is covered by real-browser screenshots in both locale routes", async () => {
+  const smoke = await readFile(join(root, "scripts/smoke-admin-auth.mjs"), "utf8");
+  assert.match(smoke, /name: "article-detail-fa", path: "\/research\/" \+ articleSlug/);
+  assert.match(smoke, /name: "article-detail-en", path: "\/en\/research\/" \+ articleSlug/);
+  assert.match(smoke, /articleSlug: createdDraft\.slug/);
+  assert.match(smoke, /Original content is in English\./);
+  assert.match(smoke, /ARTICLE_ARCHIVED/);
+});
