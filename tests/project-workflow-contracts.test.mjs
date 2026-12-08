@@ -402,3 +402,20 @@ test("browser smoke loads additional evidence references after the first 50", as
   assert.ok(smoke.includes('getByRole("button", { name: "LOAD MORE SOURCES", exact: true })'));
   assert.ok(smoke.includes("Load More must append source references from the next API page"));
 });
+
+
+test("Opportunity review feedback is read from immutable audit events and shown to the author", async () => {
+  const service = await readFile(join(root, "src/modules/content/project-service.ts"), "utf8");
+  const component = await readFile(join(root, "src/components/admin-review-feedback.tsx"), "utf8");
+  const projectPage = await readFile(join(root, "src/app/admin/projects/[translationId]/page.tsx"), "utf8");
+  const updatePage = await readFile(join(root, "src/app/admin/project-updates/[translationId]/page.tsx"), "utf8");
+  assert.ok(service.includes('action: "PROJECT_CHANGES_REQUESTED"'));
+  assert.ok(service.includes('action: "PROJECT_UPDATE_CHANGES_REQUESTED"'));
+  assert.ok(service.includes("metadata: true"));
+  assert.ok(service.includes("requestedBy: actor?.displayName ?? \"Former admin\""));
+  assert.ok(component.includes("LATEST REVIEW FEEDBACK"));
+  assert.ok(component.includes("timeZone: \"UTC\""));
+  assert.ok(projectPage.includes("<AdminReviewFeedback feedback={project.latestReviewFeedback} />"));
+  assert.ok(updatePage.includes("<AdminReviewFeedback feedback={update.latestReviewFeedback} />"));
+  assert.ok(smoke.includes("the author must see the latest reviewer feedback on the Draft detail page"));
+});

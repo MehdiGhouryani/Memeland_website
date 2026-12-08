@@ -6,6 +6,7 @@ import { getCurrentAdmin } from "@/lib/admin-session";
 import { RichTextRenderer } from "@/modules/content/rich-text-renderer";
 import { getAdminProjectUpdate } from "@/modules/content/project-service";
 import { ProjectWorkflowActions } from "@/modules/content/project-workflow-actions";
+import { AdminReviewFeedback } from "@/components/admin-review-feedback";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -45,6 +46,9 @@ export default async function AdminProjectUpdatePage({ params }: PageProps) {
               <span>Reviewer: {update.reviewer?.displayName ?? "Not reviewed"}</span>
               <span>{update.revisions.length} recent revisions shown</span>
             </div>
+            {["DRAFT", "IN_REVIEW"].includes(update.status)
+              ? <AdminReviewFeedback feedback={update.latestReviewFeedback} />
+              : null}
             <RichTextRenderer document={update.body} className="article-copy mt-10 space-y-6 text-sm leading-8" />
             <section className="mt-10 border-t border-[var(--line)] pt-6">
               <h2 className="text-sm font-semibold">Evidence attached to this update</h2>

@@ -5,6 +5,7 @@ import { AdminHeader } from "@/components/admin-header";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { listAdminProjectUpdates, getAdminProject } from "@/modules/content/project-service";
 import { ProjectWorkflowActions } from "@/modules/content/project-workflow-actions";
+import { AdminReviewFeedback } from "@/components/admin-review-feedback";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -66,6 +67,9 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
               <span>Reviewer: {project.reviewer?.displayName ?? "Not reviewed"}</span>
               <span>{project.revisions.length} recent revisions shown</span>
             </div>
+            {["DRAFT", "IN_REVIEW"].includes(project.status)
+              ? <AdminReviewFeedback feedback={project.latestReviewFeedback} />
+              : null}
             <section className="panel mt-8 p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="eyebrow">OPPORTUNITY IDENTITY</p>

@@ -226,6 +226,46 @@ async function auditProjectAction(
   });
 }
 
+type LatestReviewFeedback = {
+  reason: string;
+  requestedBy: string;
+  requestedAt: string;
+};
+
+function readAuditReason(metadata: Prisma.JsonValue | null): string | null {
+  if (typeof metadata !== "object" || metadata === null || Array.isArray(metadata)) return null;
+  const reason = metadata["reason"];
+  return typeof reason === "string" ? reason : null;
+}
+
+async function getLatestReviewFeedback(
+  prisma: Awaited<ReturnType<typeof prepareDatabase>>,
+  targetType: "ProjectTranslation" | "ProjectUpdateTranslation",
+  targetId: string,
+  action: "PROJECT_CHANGES_REQUESTED" | "PROJECT_UPDATE_CHANGES_REQUESTED",
+): Promise<LatestReviewFeedback | null> {
+  const event = await prisma.auditEvent.findFirst({
+    where: { targetType, targetId, action },
+    orderBy: [{ occurredAt: "desc" }, { id: "desc" }],
+    select: { metadata: true, actorAdminId: true, occurredAt: true },
+  });
+  const reason = readAuditReason(event?.metadata ?? null);
+  if (!event || !reason) return null;
+
+  const actor = event.actorAdminId
+    ? await prisma.adminUser.findUnique({
+        where: { id: event.actorAdminId },
+        select: { displayName: true },
+      })
+    : null;
+
+  return {
+    reason,
+    requestedBy: actor?.displayName ?? "Former admin",
+    requestedAt: event.occurredAt.toISOString(),
+  };
+}
+
 function projectSnapshot(value: {
   locale: string;
   slug: string;
@@ -421,7 +461,13 @@ export async function getAdminProject(translationId: string) {
   });
   if (!row) notFound();
   assertAuthorAccess(actor, row.authorId);
-  return toProjectDto(row);
+  const latestReviewFeedback = await getLatestReviewFeedback(
+    prisma,
+    "ProjectTranslation",
+    translationId,
+    "PROJECT_CHANGES_REQUESTED",
+  );
+  return { ...toProjectDto(row), latestReviewFeedback };
 }
 
 export async function createProjectDraft(input: unknown) {
@@ -768,7 +814,13 @@ export async function getAdminProjectUpdate(translationId: string) {
   });
   if (!row) notFound();
   assertAuthorAccess(actor, row.authorId);
-  return toProjectUpdateDto(row);
+  const latestReviewFeedback = await getLatestReviewFeedback(
+    prisma,
+    "ProjectUpdateTranslation",
+    translationId,
+    "PROJECT_UPDATE_CHANGES_REQUESTED",
+  );
+  return { ...toProjectUpdateDto(row), latestReviewFeedback };
 }
 
 export async function createProjectUpdateDraft(input: unknown) {

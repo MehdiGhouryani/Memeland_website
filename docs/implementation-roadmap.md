@@ -57,3 +57,12 @@ undefined
 - [x] Removed the three unused settings, their unused URL helper and dead environment validation; replaced the default-false test with a guard against reintroducing unimplemented settings.
 - [x] Kept the future isolation/approval requirements in PROJECT.md and left the bot database untouched.
 - [ ] Continue remaining route/import/export graph and inspect CSS class usage before the final Priority 2 closeout.
+
+
+### 2026-12-08 — Priority 3, reviewer feedback visibility
+
+- [x] Traced review-change reasons to immutable AuditEvent metadata for both ProjectTranslation and ProjectUpdateTranslation.
+- [x] Reused the most recent matching audit event and existing AdminUser record to expose reason, reviewer display name and explicit UTC time in the private admin DTO.
+- [x] Added a shared review-feedback panel to both Opportunity and Update detail pages; visible during Draft/In Review, hidden once approved/published/archived.
+- [x] Added browser coverage for an independent OWNER returning an Update, the author's feedback view, editing/resubmitting and the subsequent independent approval.
+- [ ] Verify TypeScript, lint, test suite, build and the new author/reviewer screenshots in Chromium.

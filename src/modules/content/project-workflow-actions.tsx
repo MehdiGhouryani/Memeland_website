@@ -42,6 +42,7 @@ export function ProjectWorkflowActions({
         setError(result?.message ?? `The ${label} workflow action could not be completed.`);
         return;
       }
+      setReason("");
       router.refresh();
     } catch {
       setError("Network error. Please try again.");

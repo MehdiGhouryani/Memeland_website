@@ -815,6 +815,52 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
         waitUntil: "domcontentloaded", timeout: 60000,
       });
       assert.ok(reviewerResponse?.ok(), "independent OWNER must be able to open the submitted Update");
+      assert.equal(await reviewerPage.getByRole("button", { name: "APPROVE", exact: true }).count(), 1);
+      assert.equal(await reviewerPage.locator("#project-review-reason").count(), 1);
+      assert.equal(await reviewerPage.getByRole("link", { name: "EDIT DRAFT", exact: true }).count(), 0,
+        "an Update in review must not expose draft editing");
+      await reviewerPage.evaluate(() => document.fonts.ready);
+      await reviewerPage.screenshot({
+        path: resolve(outputDirectory, "desktop-admin-update-reviewer-in-review.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+
+      const reviewReason = "Add a clearer source methodology note and explain the evidence scope.";
+      await reviewerPage.locator("#project-review-reason").fill(reviewReason);
+      await reviewerPage.getByRole("button", { name: "RETURN TO AUTHOR", exact: true }).click();
+      await reviewerPage.getByText("DRAFT", { exact: true }).waitFor({ state: "visible" });
+      await reviewerPage.getByRole("heading", { name: "Changes requested", exact: true }).waitFor({ state: "visible" });
+      assert.equal(await reviewerPage.getByText(reviewReason, { exact: true }).count(), 1,
+        "the reviewer reason must remain visible after returning the Update to Draft");
+
+      await adminPage.reload({ waitUntil: "domcontentloaded" });
+      await adminPage.getByRole("heading", { name: "Changes requested", exact: true }).waitFor({ state: "visible" });
+      assert.equal(await adminPage.getByText(reviewReason, { exact: true }).count(), 1,
+        "the author must see the latest reviewer feedback on the Draft detail page");
+      await adminPage.evaluate(() => document.fonts.ready);
+      await adminPage.screenshot({
+        path: resolve(outputDirectory, "desktop-admin-update-author-feedback.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+      await adminPage.setViewportSize({ width: 390, height: 844 });
+      await adminPage.evaluate(() => document.fonts.ready);
+      await adminPage.screenshot({
+        path: resolve(outputDirectory, "mobile-admin-update-author-feedback.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+      await adminPage.setViewportSize({ width: 1440, height: 1000 });
+      await adminPage.getByRole("link", { name: "EDIT DRAFT", exact: true }).click();
+      await adminPage.locator("#project-update-title").fill(browserUpdateTitle + " · Revised");
+      await adminPage.getByRole("button", { name: "SAVE DRAFT", exact: true }).click();
+      await adminPage.getByText("DRAFT", { exact: true }).waitFor({ state: "visible" });
+      await adminPage.getByText(reviewReason, { exact: true }).waitFor({ state: "visible" });
+      await adminPage.getByRole("button", { name: "SUBMIT FOR REVIEW", exact: true }).click();
+      await adminPage.getByText("IN REVIEW", { exact: true }).waitFor({ state: "visible" });
+      await reviewerPage.reload({ waitUntil: "domcontentloaded" });
+      await reviewerPage.getByText("IN REVIEW", { exact: true }).waitFor({ state: "visible" });
       await reviewerPage.getByRole("button", { name: "APPROVE", exact: true }).click();
       await reviewerPage.getByText("APPROVED", { exact: true }).waitFor({ state: "visible" });
     } finally {

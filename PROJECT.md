@@ -703,3 +703,8 @@ Phase 14 is complete. Screen-reader and reduced-motion review, a broader page-by
 ### Priority 2 — remove unimplemented bot environment placeholders
 
 The website explicitly remains independent from the Telegram bot until a separately reviewed adapter and data contract exist. `BOT_INTEGRATION_ENABLED`, `BOT_INTEGRATION_BASE_URL` and `BOT_INTEGRATION_TOKEN` had no runtime consumer; their only occurrences were the environment schema, `.env.example` and a test asserting the default `false`. Removed these dormant settings and their validation so operators are not invited to configure a non-existent integration. The future integration contract and isolation requirements remain documented in this file. No bot database or credential is accessed.
+
+
+### Priority 3 — reviewer feedback visibility
+
+The review service already writes every `PROJECT_CHANGES_REQUESTED` and `PROJECT_UPDATE_CHANGES_REQUESTED` reason to immutable AuditEvent metadata. The admin detail DTO now returns the most recent request reason, requesting OWNER display name (or “Former admin”), and UTC timestamp directly from that audit record. Opportunity and Update detail pages show a shared “Latest review feedback” section while the item is in Draft or In Review. No mutable review-comment field or schema migration was added.

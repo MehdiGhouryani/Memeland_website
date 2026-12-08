@@ -318,3 +318,13 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - Reviewed desktop/mobile Opportunity and Sources screenshots. No horizontal overflow observed.
 - No changes to permissions, workflow transitions, source requirements, schema, revision snapshots or publish rules.
 - Follow-up work: finish the repository-wide reference/dependency audit, then review author/reviewer UX in depth. Screen-reader/reduced-motion QA remains separate.
+
+
+### Phase 15 — Review feedback and author recovery
+**Status: IMPLEMENTED ON MAIN — awaiting CI and real-browser review**
+
+- [x] Reuse immutable audit events as the source for latest reviewer feedback; do not introduce a second mutable comment store.
+- [x] Show feedback, reviewer display name and explicit UTC request time on Opportunity and Update detail pages while Draft/In Review.
+- [x] Extend the authenticated browser workflow to return an Update to the author, verify the author can read the exact reason, edit/resave and resubmit, then receive independent OWNER approval.
+- [ ] Inspect reviewer/author feedback screenshots at desktop/mobile and verify long reason wrapping.
+- [ ] Confirm full CI and browser smoke pass before closing Phase 15.
