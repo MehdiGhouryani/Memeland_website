@@ -57,15 +57,8 @@ const messageCatalog = {
       panelTitle: "Verified contact details are not public yet.",
       panelDescription: "Official contact information will be listed on this page after it has been confirmed. We do not publish unverified email addresses, social accounts or messaging links.",
     },
-    performance: {
-      eyebrow: "PERFORMANCE",
-      title: "A clear view of results.",
-      description: "This section introduces how MemeLand approaches the review of market ideas and published calls.",
-      panelTitle: "Clarity before numbers.",
-      panelDescription: "Performance figures will only be shown when there is enough verified information to explain them clearly.",
-    },
-    contact: {
-      eyebrow: "CONTACT",
+    about: {
+      eyebrow: "ABOUT",
       title: "Meme culture. Market curiosity.",
       description: "MemeLand explores DEX markets with research, context and a clear view of uncertainty.",
       memeEyebrow: "MEME CULTURE / VISUAL NOTE",
@@ -314,15 +307,8 @@ const messageCatalog = {
       panelTitle: "اطلاعات تماس هنوز منتشر نشده است.",
       panelDescription: "اطلاعات تماس رسمی پس از بررسی و تأیید در همین صفحه قرار می‌گیرد. تا آن زمان، نشانی ایمیل، حساب شبکه اجتماعی یا پیوند پیام‌رسانِ تأییدنشده‌ای منتشر نمی‌کنیم.",
     },
-    performance: {
-      eyebrow: "عملکرد",
-      title: "نتایج، روشن و قابل‌بررسی.",
-      description: "در این بخش، رویکرد MemeLand برای بررسی ایده‌های بازار و سیگنال‌های منتشرشده توضیح داده می‌شود.",
-      panelTitle: "شفافیت، پیش از اعداد.",
-      panelDescription: "آمار عملکرد تنها زمانی منتشر می‌شود که اطلاعات تأییدشدهٔ کافی برای توضیح شفاف آن وجود داشته باشد.",
-    },
-    contact: {
-      eyebrow: "تماس",
+    about: {
+      eyebrow: "درباره ما",
       title: "فرهنگ میم. کنجکاوی بازار.",
       description: "MemeLand بازارهای DEX را با پژوهش، زمینه‌سازی و نگاهی شفاف به عدم‌قطعیت بررسی می‌کند.",
       memeEyebrow: "فرهنگ میم / نشانه تصویری",
