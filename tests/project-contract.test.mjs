@@ -332,3 +332,21 @@ test("public call cards expose the published entry range in both locales", async
   assert.ok(messages.includes('cardEntryRange: "محدوده ورود"'));
   assert.ok(css.includes(".call-card__entry-value"));
 });
+
+test("global CSS contains no verified unused selectors and keeps dynamic UI variants", async () => {
+  const css = await readFile(join(root, "src/app/globals.css"), "utf8");
+  const header = await readFile(join(root, "src/components/site-header.tsx"), "utf8");
+  const loading = await readFile(join(root, "src/components/route-loading-view.tsx"), "utf8");
+  const calls = await readFile(join(root, "src/modules/calls/call-directory-view.tsx"), "utf8");
+
+  assert.doesNotMatch(css, /\\.font-latin\\b|\\.site-nav__action\\b|\\.runtime-loading__line--short\\b/);
+  assert.ok(css.includes(".site-nav__links{ display: none; }"));
+  assert.ok(header.includes('className="site-nav__links"'));
+  assert.ok(loading.includes('className="runtime-loading__line runtime-loading__line--title"'));
+  assert.ok(loading.includes('className="runtime-loading__line runtime-loading__line--wide"'));
+  assert.ok(loading.includes('className="runtime-loading__line runtime-loading__line--medium"'));
+  assert.ok(calls.includes('className={"call-card__risk call-card__risk--" + call.riskLevel.toLowerCase()}'));
+  for (const risk of ["low", "medium", "high", "extreme"]) {
+    assert.ok(css.includes(".call-card__risk--" + risk));
+  }
+});
