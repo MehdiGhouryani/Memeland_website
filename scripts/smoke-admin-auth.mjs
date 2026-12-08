@@ -1345,9 +1345,13 @@ async function captureMemberAccountScreenshots({ memberCookieHeader, memberEmail
         };
       });
       await context.addCookies(browserCookies);
-      await context.route(browserMemberOrigin + "/**", async (route) => {
+      await context.route("**/*", async (route) => {
         const originalRequest = route.request();
         const originalUrl = new URL(originalRequest.url());
+        if (originalUrl.origin !== browserMemberOrigin) {
+          await route.continue();
+          return;
+        }
         const localUrl = localOrigin + originalUrl.pathname + originalUrl.search;
         const response = await route.fetch({
           url: localUrl,
