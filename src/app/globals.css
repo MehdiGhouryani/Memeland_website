@@ -66,7 +66,6 @@ button,  input,  textarea,  select{ font: inherit; }
 }
 
 /* Typography roles: Persian reading/UI, Latin data and financial numerals. */
-.font-latin, 
 html[dir="rtl"] :is([dir="ltr"], [lang^="en"], code, pre, .brand-wordmark, .brand-tagline, .home-hero__signature-caption, .admin-header__brand, .call-card__asset){
   font-family: var(--font-inter), var(--font-estedad), Arial, sans-serif;
 }
@@ -123,20 +122,6 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   transition: color .18s ease;
 }
 .site-nav__link:hover,  .site-footer__links a:hover{ color: var(--accent); }
-.site-nav__action{
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 16px;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  color: var(--text);
-  font-size: 11px;
-  letter-spacing: .06em;
-  transition: border-color .18s ease, background .18s ease;
-}
-.site-nav__action:hover{ border-color: var(--accent-strong); background: rgba(117, 197, 163, .08); }
-.site-nav__action span:last-child{ color: var(--accent); font-size: 16px; }
 .site-mobile-menu{ display: none; position: relative; }
 .site-mobile-menu summary{
   width: 42px;
@@ -361,7 +346,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   .admin-header__mobile-menu{ display: block; }
   .admin-header__account{ gap: 8px; }
 
-  .site-nav__links,  .site-nav__action{ display: none; }
+  .site-nav__links{ display: none; }
   .home-hero{ grid-template-columns: 1fr; gap: 42px; padding-block: 72px; }
   
   
@@ -1612,7 +1597,6 @@ html[dir="rtl"] .research-article__body blockquote{
 .runtime-loading__line--title{ width: min(48%, 280px); height: 22px; margin-bottom: 8px; }
 .runtime-loading__line--wide{ width: 92%; }
 .runtime-loading__line--medium{ width: 72%; }
-.runtime-loading__line--short{ width: 42%; }
 .runtime-loading__cards{
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
