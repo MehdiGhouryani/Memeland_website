@@ -1309,7 +1309,11 @@ async function captureMemberAccountScreenshots({ memberCookieHeader, memberEmail
 
   const playwrightModule = process.env.PLAYWRIGHT_MODULE_PATH ?? "playwright";
   const { chromium } = await import(playwrightModule);
-  const browser = await chromium.launch({ headless: true });
+  const browserMemberOrigin = localOrigin.replace("127.0.0.1", "localhost");
+  const browser = await chromium.launch({
+    headless: true,
+    args: ["--host-resolver-rules=MAP localhost 127.0.0.1"],
+  });
   const stateName = alphaPlusActive ? "alpha-plus-active" : "alpha-plus-revoked";
   const locales = [
     { locale: "fa", path: "/member", loginPath: "/member/login", title: "دسترسی شما در MemeLand", status: alphaPlusActive ? "دسترسی آلفا پلاس فعال است" : "دسترسی آلفا پلاس فعال ندارید" },
@@ -1337,7 +1341,7 @@ async function captureMemberAccountScreenshots({ memberCookieHeader, memberEmail
         return {
           name: pair.slice(0, separator),
           value: pair.slice(separator + 1),
-          url: localOrigin,
+          url: browserMemberOrigin,
           httpOnly: true,
           secure: true,
           sameSite: "Lax",
@@ -1351,7 +1355,7 @@ async function captureMemberAccountScreenshots({ memberCookieHeader, memberEmail
       try {
         for (const target of locales) {
           const page = await context.newPage();
-          const loginResponse = await page.goto(localOrigin + target.loginPath, {
+          const loginResponse = await page.goto(browserMemberOrigin + target.loginPath, {
             waitUntil: "domcontentloaded",
             timeout: 60000,
           });
@@ -1360,7 +1364,7 @@ async function captureMemberAccountScreenshots({ memberCookieHeader, memberEmail
           assert.equal(new URL(page.url()).pathname, target.path,
             `authenticated Member login redirect must preserve the ${target.locale} locale`);
 
-          const response = await page.goto(localOrigin + target.path, {
+          const response = await page.goto(browserMemberOrigin + target.path, {
             waitUntil: "domcontentloaded",
             timeout: 60000,
           });
