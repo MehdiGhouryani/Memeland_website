@@ -302,6 +302,41 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
             "Market content must respect the 960px desktop measure");
         }
 
+        if (target.name === "opportunities-fa" || target.name === "opportunities-en") {
+          assert.equal(
+            await page.locator(".page-intro--compact").count(),
+            1,
+            "Opportunity directory must use the compact editorial page header",
+          );
+          const opportunityLayout = await page.evaluate(() => {
+            const grid = document.querySelector(".opportunity-card-grid");
+            const card = grid?.querySelector(".opportunity-card");
+            if (!(grid instanceof HTMLElement) || !(card instanceof HTMLElement)) return null;
+            const gridRect = grid.getBoundingClientRect();
+            const cardRect = card.getBoundingClientRect();
+            return {
+              single: grid.classList.contains("opportunity-card-grid--single"),
+              cardCount: grid.querySelectorAll(".opportunity-card").length,
+              gridCenter: gridRect.left + gridRect.width / 2,
+              cardCenter: cardRect.left + cardRect.width / 2,
+              cardWidth: cardRect.width,
+              topLineFontSize: Number.parseFloat(getComputedStyle(card.querySelector(".opportunity-card__topline")).fontSize),
+              typeFontSize: Number.parseFloat(getComputedStyle(card.querySelector(".opportunity-card__type")).fontSize),
+              footerFontSize: Number.parseFloat(getComputedStyle(card.querySelector(".opportunity-card__footer")).fontSize),
+            };
+          });
+          assert.ok(opportunityLayout, "Opportunity directory must render its card grid");
+          if (opportunityLayout.cardCount === 1 && viewport.width > 850) {
+            assert.equal(opportunityLayout.single, true, "a lone Opportunity must use the single-card layout");
+            assert.ok(Math.abs(opportunityLayout.cardCenter - opportunityLayout.gridCenter) <= 2,
+              "a lone Opportunity must be centered in the directory content measure");
+            assert.ok(opportunityLayout.cardWidth <= 562, "a lone Opportunity must keep a bounded desktop width");
+          }
+          assert.ok(opportunityLayout.topLineFontSize >= 12, "Opportunity date and identity metadata must be at least 12px");
+          assert.ok(opportunityLayout.typeFontSize >= 11, "Opportunity type label must be at least 11px");
+          assert.ok(opportunityLayout.footerFontSize >= 12, "Opportunity source and action metadata must be at least 12px");
+        }
+
         if (target.name === "home-fa" || target.name === "home-en") {
           if (viewport.width <= 850) {
             const homeHeroLayout = await page.locator(".home-hero--client").evaluate((hero) => {

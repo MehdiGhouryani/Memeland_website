@@ -62,7 +62,7 @@ export default async function ProjectsPage({ searchParams }: PageProps) {
   const path = localizePathname("/projects", locale);
 
   return (
-    <PageFrame locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description}>
+    <PageFrame locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description} compact>
       <ResearchSectionNav active="opportunities" locale={locale} />
       <div className="opportunity-tools">
         <details className="opportunity-filter" open={hasFilters}>
@@ -108,7 +108,7 @@ export default async function ProjectsPage({ searchParams }: PageProps) {
         />
       ) : (
         <>
-          <div className="opportunity-card-grid">
+          <div className={"opportunity-card-grid" + (projects.items.length === 1 ? " opportunity-card-grid--single" : "")}>
             {projects.items.map((project) => {
               const type = project.opportunity.opportunityType;
               const detailPath = localizePathname("/projects/" + project.slug, locale);

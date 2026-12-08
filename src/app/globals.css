@@ -2084,3 +2084,25 @@ html[dir="rtl"] .brand-wordmark{
 .call-card__action {
   font-size: 12px;
 }
+
+
+/* Opportunity directory refinement — compact editorial header and balanced single-result layout. */
+.opportunity-card-grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.opportunity-card-grid--single .opportunity-card {
+  width: min(100%, 560px);
+  justify-self: center;
+}
+.opportunity-card__topline {
+  font-size: 12px;
+}
+.opportunity-card__type {
+  font-size: 11px;
+}
+.opportunity-card__identity span {
+  font-size: 11px;
+}
+.opportunity-card__footer {
+  font-size: 12px;
+}
