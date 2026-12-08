@@ -524,10 +524,22 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
             assert.equal(await adminPage.locator(field).count(), 1, `missing Opportunity editor field ${field}`);
           }
           assert.equal(await adminPage.getByRole("button", { name: "CREATE DRAFT", exact: true }).count(), 1);
+          const initialSourceOptionCount = await adminPage.locator('input[type="checkbox"]').count();
+          assert.equal(initialSourceOptionCount, 50, "the first evidence batch must contain exactly 50 sources");
+          assert.equal(await adminPage.getByRole("button", { name: "LOAD MORE SOURCES", exact: true }).count(), 1,
+            "the Opportunity evidence picker must offer another source page");
+          await adminPage.getByRole("button", { name: "LOAD MORE SOURCES", exact: true }).click();
+          await adminPage.waitForFunction((initialCount) =>
+            document.querySelectorAll('input[type="checkbox"]').length > initialCount,
+          initialSourceOptionCount, { timeout: 15000 });
+          assert.ok(await adminPage.locator('input[type="checkbox"]').count() > 50,
+            "Load More must append source references from the next API page");
         } else if (target.name === "admin-sources") {
           assert.equal(await adminPage.locator("#source-url").count(), 1);
           assert.equal(await adminPage.locator("#source-title").count(), 1);
           assert.equal(await adminPage.getByRole("heading", { name: "Registered references", exact: true }).count(), 1);
+          assert.equal(await adminPage.locator('nav[aria-label="Source library pagination"] a[rel="next"]').count(), 1,
+            "the first Source Library page must expose its next page");
         } else if (target.name === "admin-sources-page-two") {
           assert.equal(await adminPage.locator('nav[aria-label="Source library pagination"] a[rel="prev"]').count(), 1);
         } else if (target.name === "admin-calls") {
@@ -1055,18 +1067,33 @@ try {
         now,
         now,
       );
-    database.prepare(`INSERT INTO "SourceReference"
+    const insertSourceReference = database.prepare(`INSERT INTO "SourceReference"
       ("id","canonicalUrl","title","publisher","retrievedAt","createdAt","updatedAt","addedById")
-      VALUES (?,?,?,?,?,?,?,?)`).run(
-        articleSourceId,
-        `https://research.example.org/${randomBytes(6).toString("hex")}`,
-        "Independent primary source",
-        "Research Institute",
+      VALUES (?,?,?,?,?,?,?,?)`);
+    insertSourceReference.run(
+      articleSourceId,
+      `https://research.example.org/${randomBytes(6).toString("hex")}`,
+      "Independent primary source",
+      "Research Institute",
+      now,
+      now,
+      now,
+      owner.id,
+    );
+    for (let index = 1; index <= 51; index += 1) {
+      const fixtureId = `source_picker_${randomBytes(12).toString("hex")}`;
+      const fixtureSuffix = `${String(index).padStart(2, "0")}-${randomBytes(6).toString("hex")}`;
+      insertSourceReference.run(
+        fixtureId,
+        `https://research.example.org/ci-source-picker/${fixtureSuffix}`,
+        `CI Paginated Source ${String(index).padStart(2, "0")}`,
+        "CI Evidence Fixtures",
         now,
         now,
         now,
         owner.id,
       );
+    }
     database.close();
 
   } catch (error) {

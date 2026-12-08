@@ -392,3 +392,13 @@ test("browser smoke covers authenticated Opportunity authoring, validation recov
   assert.ok(smoke.includes('getAttribute("aria-invalid")'));
   assert.ok(smoke.includes("mobile-admin-opportunity-validation-recovered.png"));
 });
+
+
+test("browser smoke loads additional evidence references after the first 50", async () => {
+  const smoke = await readFile(join(root, "scripts/smoke-admin-auth.mjs"), "utf8");
+  assert.ok(smoke.includes("index <= 51"));
+  assert.ok(smoke.includes("CI Paginated Source"));
+  assert.ok(smoke.includes('assert.equal(initialSourceOptionCount, 50'));
+  assert.ok(smoke.includes('getByRole("button", { name: "LOAD MORE SOURCES", exact: true })'));
+  assert.ok(smoke.includes("Load More must append source references from the next API page"));
+});

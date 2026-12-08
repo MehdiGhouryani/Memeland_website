@@ -680,3 +680,8 @@ The previous CI run confirmed the existing update workflow and its desktop/mobil
 
 
 The validation fixture uses stable kebab-case error IDs (including camelCase API field names such as `websiteUrl`) so every `aria-describedby` target remains deterministic and selector-friendly.
+
+
+### Priority 3 — source pagination end-to-end coverage
+
+The browser smoke now seeds more than one 50-item source page in its disposable SQLite database, verifies the initial Opportunity picker shows exactly 50 sources, clicks “Load More Sources”, and waits for additional source checkboxes returned by the authenticated API. The Source Library smoke also asserts the first page exposes a Next link. These fixtures are local to CI and are never applied to a deployed database.

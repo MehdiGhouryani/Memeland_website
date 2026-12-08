@@ -300,3 +300,10 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [ ] Close Phase 14 after the expanded CI run is green.
 
 - [x] Normalize validation-message IDs to kebab-case so camelCase API field paths map to stable, predictable ARIA targets.
+
+
+### Phase 14 — Evidence pagination end-to-end
+- [x] Add a temporary 51-source fixture to the disposable CI database.
+- [x] Exercise the real “Load More Sources” button and assert page-two checkboxes are appended.
+- [x] Assert Source Library next/previous navigation is rendered for available pages.
+- [ ] Confirm the expanded Chromium run and artifact remain green.

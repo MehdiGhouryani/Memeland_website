@@ -29,3 +29,12 @@ undefined
 - [ ] Only after expanded browser QA passes, close Phase 14 and continue the author/reviewer UX audit.
 
 - [x] Normalize validation IDs for camelCase fields and align the browser fixture selector with the rendered `aria-describedby` target.
+
+
+### 2026-12-08 — Priority 3, evidence pagination E2E
+
+- [x] Seed 51 additional temporary SourceReference rows in the CI-only SQLite database.
+- [x] Assert Opportunity picker page 1 contains 50 options and a Load More control.
+- [x] Click Load More and assert additional options arrive via the authenticated page-2 API response.
+- [x] Assert the Source Library first page exposes its Next link and page 2 exposes Previous.
+- [ ] Re-run CI and inspect the expanded admin screenshots; keep fixture-only rows isolated to the CI database.
