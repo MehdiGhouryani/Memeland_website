@@ -2290,8 +2290,13 @@ try {
     "an authenticated Persian Member must be redirected away from the sign-in form");
   assert.equal(new URL(authenticatedFaLoginResponse.headers.get("location") ?? "/", localOrigin).pathname, "/member");
 
+  const memberEnglishRequestHeaders = requestHeaders({
+    Cookie: memberCookieHeader,
+    Host: new URL(localOrigin).host,
+    "X-Forwarded-Proto": "http",
+  });
   const memberEnglishProfileResponse = await fetch(localOrigin + "/en/member", {
-    headers: requestHeaders({ Cookie: memberCookieHeader }),
+    headers: memberEnglishRequestHeaders,
     redirect: "manual",
   });
   assert.equal(memberEnglishProfileResponse.status, 200,
@@ -2322,7 +2327,7 @@ try {
   const revokedProfileHtml = await profileAfterRevoke.text();
   assert.match(revokedProfileHtml, /دسترسی آلفا پلاس فعال ندارید|NO ACTIVE ALPHA PLUS ACCESS/);
   const revokedEnglishProfileResponse = await fetch(localOrigin + "/en/member", {
-    headers: requestHeaders({ Cookie: memberCookieHeader }),
+    headers: memberEnglishRequestHeaders,
     redirect: "manual",
   });
   assert.equal(revokedEnglishProfileResponse.status, 200);

@@ -160,6 +160,8 @@ test("Member account UI exposes semantic identity and server-derived entitlement
   assert.match(account, /member-account__expiry/);
   assert.match(smoke, /authenticatedFaLoginResponse/);
   assert.match(smoke, /memberEnglishProfileResponse/);
+  assert.match(smoke, /memberEnglishRequestHeaders/);
+  assert.match(smoke, /"X-Forwarded-Proto": "http"/);
   assert.match(smoke, /revokedEnglishProfileResponse/);
   assert.match(smoke, /NO ACTIVE ALPHA PLUS ACCESS/);
   assert.match(smoke, /name="robots"/);
