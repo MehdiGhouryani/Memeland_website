@@ -55,9 +55,10 @@ test("performance price and return fields use exact text storage, not SQLite DEC
     new URL("../prisma/migrations/20261204210000_performance_decimal_text/migration.sql", import.meta.url),
     "utf8",
   );
-  assert.match(performanceDecimalMigration, /PerformanceRecord_values_insert[\\s\\S]*length\\(NEW\\.\"entry\"\\)>96/);
-  assert.doesNotMatch(performanceDecimalMigration, /NEW\\.\"entry\"\\s*<=\\s*0/);
-  assert.doesNotMatch(performanceDecimalMigration, /NEW\\.\"feesPct\"\\s*<\\s*0/);
+  assert.ok(performanceDecimalMigration.includes('CREATE TRIGGER "PerformanceRecord_values_insert"'));
+  assert.ok(performanceDecimalMigration.includes('length(NEW."entry")>96'));
+  assert.equal(performanceDecimalMigration.includes('NEW."entry"<=0'), false);
+  assert.equal(performanceDecimalMigration.includes('NEW."feesPct"<0'), false);
 });
 
 test("SQLite triggers preserve enums, content lifecycle and append-only history", () => {
