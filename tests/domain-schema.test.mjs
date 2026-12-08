@@ -42,7 +42,7 @@ test("SQLite schema keeps stable content identity and locale-specific translatio
   assert.ok(schema.includes("@@unique([memberUserId, key])"));
 });
 
-test("performance price and return fields use exact text storage, not SQLite DECIMAL/REAL", () => {
+test("performance price and return fields use exact text storage, not SQLite DECIMAL/REAL", async () => {
   const block = schema.slice(
     schema.indexOf("model PerformanceRecord {"),
     schema.indexOf("\n}\n", schema.indexOf("model PerformanceRecord {")),
