@@ -229,3 +229,28 @@
 - [x] CI #643 passed on commit `865545ce65d16720065132f46595a746f3067e38`: 157 tests passed, zero failed; TypeScript, Lint, Prisma validation/deploy/drift and production build passed.
 - [ ] Real-browser visual review of an article detail page remains pending because the current CI smoke fixture does not seed a published Article record; no Article-detail screenshot is claimed.
 - [x] No article body, source, canonical, structured-data or indexability behavior changed.
+
+
+### 2026-12-08 — Priority 4, Public bilingual metadata and utility-route consistency
+
+- [x] Localize Contact page content, canonical URL and Open Graph/title description for Persian and English; keep the page non-indexable until real verified contact destinations exist.
+- [x] Localize About metadata to match the active locale and include both canonical About routes in the sitemap.
+- [x] Preserve official `MemeLand` casing in all user-visible brand labels.
+- [x] Localize Track Record/Performance content and metadata in both locales while preserving `noindex` and withholding unverified performance figures.
+- [x] Resolve `og:locale` from the canonical route (`fa_IR` for Persian, `en_US` for `/en`).
+- [x] Add unit and browser assertions for both locales, metadata, robots and absence of unverified contact/performance destinations.
+- [x] CI #648 passed on commit `44b308a3f1a9e146013249b752197c9b598c93a5`: 160 tests passed, zero failed; TypeScript, Lint, Prisma validation/deploy/drift, production build and Chromium Admin/Auth + Member OTP smoke passed. Artifact `16202895625` reviewed for About/Contact.
+- [x] CI #651 passed on commit `09e7fa805cbd58e5e70a9499933f075ff2a5c3cc`: 160 tests passed, zero failed; TypeScript, Lint, Prisma validation/deploy/drift, production build and Chromium smoke passed. Artifact `16202374500` reviewed for Track Record in Persian/English.
+- [x] Sitemap remains limited to indexable public content; Contact and Track Record are intentionally excluded.
+
+
+### 2026-12-08 — Priority 4, Published Research Article detail browser coverage
+
+- [x] Extend the isolated CI database fixture to create a sourced Article and pass it through draft, independent review, approval and publication before browser capture.
+- [x] Keep the Article published while Chromium checks its English canonical route and Persian fallback route; archive it after screenshots and verify the append-only `ARTICLE_ARCHIVED` audit event.
+- [x] Add both Article detail routes to desktop, laptop, tablet, mobile and narrow-mobile screenshot coverage.
+- [x] Assert compact title sizing; publication/author/source metadata; rich-text body; source provenance; disclaimer; content-language notice; canonical URL; and locale-appropriate robots behavior.
+- [x] Persian fallback displays the original English content with a Persian language notice, keeps the English canonical URL and remains `noindex`; the original English route stays indexable without requiring an explicit robots tag.
+- [x] CI #654 passed on commit `7416ef244b6d8aabcc85d22c52ab1fca0e859435`: 164 tests passed, zero failed; TypeScript, Lint, Prisma validation/deploy/drift, production build and Chromium Admin/Auth + Member OTP smoke passed.
+- [x] Reviewed Artifact `16208781226` for Article detail screenshots in both locale routes across 1440px, 1024px, 768px, 390px and 360px viewports.
+- [x] No production article records, editorial permissions, lifecycle rules, canonical policy, structured data or persistent database data were modified by this CI fixture.

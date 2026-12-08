@@ -433,3 +433,28 @@ This is not yet a general Telegram/channel-message archive. If the client later 
 - [ ] Browser screenshot review of a published Article detail remains pending because the current smoke DB contains no published Article fixture. Do not treat the Research directory screenshot as an Article-detail screenshot.
 - [x] Existing article content, publication policy, structured data and source provenance remain unchanged.
 - Next: add a safe, isolated CI Article fixture if the owner approves that test-data extension; meanwhile continue responsive QA on remaining About/Contact and editorial/admin surfaces.
+
+
+### Phase 23 — Contact, About and Performance metadata localization
+**Status: COMPLETE AND VERIFIED ON MAIN — CI #648 and #651 passed; screenshots reviewed**
+
+- [x] Localize Contact copy and metadata; keep verified contact channels unpublished until supplied/confirmed and retain no-index.
+- [x] Localize About page title/description and include Persian plus English About entries in sitemap.
+- [x] Preserve the canonical brand casing `MemeLand`.
+- [x] Localize Track Record/Performance heading, explanatory copy and metadata in both locales; preserve no-index and do not display unverified statistics.
+- [x] Set Open Graph locale based on canonical path (`fa_IR` or `en_US`).
+- [x] CI #648 passed on `44b308a3f1a9e146013249b752197c9b598c93a5`: 160 tests passed, zero failed. About/Contact screenshot artifact `16202895625` reviewed.
+- [x] CI #651 passed on `09e7fa805cbd58e5e70a9499933f075ff2a5c3cc`: 160 tests passed, zero failed. Track Record screenshot artifact `16202374500` reviewed.
+
+
+### Phase 24 — Published Article detail responsive browser acceptance
+**Status: COMPLETE AND VERIFIED ON MAIN — CI #654 passed; all 10 locale/viewport screenshots reviewed**
+
+- [x] Add a real, sourced Article fixture in the isolated CI database and publish it only through the existing independent editorial workflow.
+- [x] Capture the article while published, then archive it and confirm the audit event.
+- [x] Exercise original English canonical route and Persian fallback route in both locales.
+- [x] Verify title scale, date/author/source metadata sizes, content language, article body, sources, disclaimer, canonical path and robots policy.
+- [x] Add Article detail browser coverage at 1440px, 1024px, 768px, 390px and 360px.
+- [x] CI #654 passed on `7416ef244b6d8aabcc85d22c52ab1fca0e859435`: 164 tests passed, zero failed; TypeScript, Lint, Prisma, build and Chromium smoke passed.
+- [x] Reviewed artifact `16208781226`; Article detail screenshots confirmed at all five sizes in Persian fallback and English canonical routes.
+- Next: continue route-level UX/stability review for authenticated member account and admin/editorial workspaces; focus on responsive data tables, form error recovery, keyboard navigation and permission-aware empty states. Manual assistive-technology and production release checks remain separate.
