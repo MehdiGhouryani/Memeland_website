@@ -1348,7 +1348,7 @@ async function captureMemberAccountScreenshots({ memberCookieHeader, memberEmail
         };
       });
       await context.addCookies(browserCookies);
-      const installedMemberCookies = await context.cookies(localOrigin);
+      const installedMemberCookies = await context.cookies(browserMemberOrigin);
       assert.ok(browserCookies.every((cookie) =>
         installedMemberCookies.some((installed) => installed.name === cookie.name && installed.value === cookie.value)
       ), "the browser context must retain the real secure Member session cookie");
