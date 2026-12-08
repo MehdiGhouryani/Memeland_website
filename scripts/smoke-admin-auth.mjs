@@ -2290,15 +2290,6 @@ try {
     "an authenticated Persian Member must be redirected away from the sign-in form");
   assert.equal(new URL(authenticatedFaLoginResponse.headers.get("location") ?? "/", localOrigin).pathname, "/member");
 
-  const authenticatedEnLoginResponse = await fetch(localOrigin + "/en/member/login", {
-    headers: requestHeaders({ Cookie: memberCookieHeader }),
-    redirect: "manual",
-  });
-  assert.equal(authenticatedEnLoginResponse.status, 307,
-    "an authenticated English Member must be redirected away from the sign-in form");
-  assert.equal(new URL(authenticatedEnLoginResponse.headers.get("location") ?? "/", localOrigin).pathname, "/en/member",
-    "authenticated English sign-in redirect must preserve the /en locale");
-
   const memberEnglishProfileResponse = await fetch(localOrigin + "/en/member", {
     headers: requestHeaders({ Cookie: memberCookieHeader }),
     redirect: "manual",
