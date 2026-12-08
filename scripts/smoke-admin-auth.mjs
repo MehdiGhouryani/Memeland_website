@@ -1427,6 +1427,7 @@ async function captureMemberAccountScreenshots({ memberCookieHeader, memberEmail
           await page.close();
         }
       } finally {
+        await context.unrouteAll({ behavior: "wait" });
         await context.close();
       }
     }
