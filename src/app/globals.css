@@ -2168,3 +2168,16 @@ html[dir="rtl"] .brand-wordmark{
   font-size: 12px;
   line-height: 1.8;
 }
+
+
+/* Research article detail refinement — readable publication record metadata. */
+.research-article__meta {
+  font-size: 12px;
+}
+.research-article__meta-label {
+  font-size: 11px;
+}
+.research-article__meta-item time,
+.research-article__meta-item > span:last-child {
+  font-size: 12px;
+}

@@ -89,6 +89,7 @@ export default async function ResearchArticlePage({ params }: PageProps) {
         eyebrow={article.category?.label ?? allMessages.research.eyebrow}
         title={article.title}
         description={article.excerpt}
+        compact
       >
         <ResearchSectionNav active="articles" locale={locale} />
         <article className="research-article">
