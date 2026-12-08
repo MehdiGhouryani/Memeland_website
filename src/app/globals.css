@@ -711,21 +711,18 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric) {
     padding-block: 64px 44px;
   }
   .home-hero__signature { width: min(64vw, 270px); }
-  .home-hero__signature-core { width: 72px; height: 72px; }
   .home-areas { padding-bottom: 58px; }
   .home-areas__heading { align-items: start; flex-direction: column; gap: 10px; }
   .home-membership-hint { margin-bottom: 58px; }
 }
 @media (max-width: 600px) {
   .home-updates-empty { gap: 12px; padding: 14px; font-size: 13px; }
-  .home-updates-empty__mascot { width: 64px; height: 68px; }
   .home-hero--focused .home-hero__title {
     font-size: clamp(42px, 12vw, 58px);
     line-height: 1.06;
   }
   .home-hero--focused .home-hero__description { font-size: 13px; }
   .home-hero__signature { width: min(48vw, 184px); }
-  .home-hero__signature-core { width: 64px; height: 64px; }
   .home-hero__signature-caption { font-size: 8px; }
   .home-area-grid { grid-template-columns: minmax(0, 1fr); }
   .home-area-card { min-height: 0; padding: 20px; }
@@ -895,7 +892,6 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric) {
   .call-locked-panel { grid-template-columns: 46px minmax(0, 1fr); gap: 15px; padding: 21px; }
   .call-locked-panel__icon { width: 44px; height: 44px; }
   .call-locked-panel__lock { display: none; }
-  .call-empty { padding: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .call-card,
@@ -1954,7 +1950,6 @@ html {
   line-height: 1.9;
 }
 .home-hero__signature { width: min(100%, 320px); }
-.home-hero__signature-core { width: 84px; height: 84px; }
 .home-hero__actions { margin-top: 28px; }
 .button-primary, .button-secondary {
   min-height: 48px;
@@ -2014,7 +2009,6 @@ html {
   }
   .home-hero--client { padding-block: 52px 38px; }
   .home-hero__signature { width: min(54vw, 224px); }
-  .home-hero__signature-core { width: 68px; height: 68px; }
   .home-hero--focused .home-hero__title {
     max-width: 760px;
     font-size: clamp(40px, 7.5vw, 58px);
@@ -2059,7 +2053,6 @@ html {
   .home-hero__actions { gap: 9px; margin-top: 22px; }
   .button-primary, .button-secondary { min-height: 46px; padding-inline: 16px; font-size: 12px; }
   .home-hero__signature { width: min(52vw, 188px); }
-  .home-hero__signature-core { width: 60px; height: 60px; }
   .home-latest-updates { padding-block: 8px 42px; }
   .home-latest-updates__heading { gap: 12px; }
   .home-latest-updates__all { flex: none; font-size: 12px; }
