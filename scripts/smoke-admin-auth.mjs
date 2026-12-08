@@ -302,6 +302,32 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
             "Market content must respect the 960px desktop measure");
         }
 
+        if (target.name === "opportunity-detail-fa" || target.name === "opportunity-detail-en") {
+          assert.equal(
+            await page.locator(".page-intro--compact").count(),
+            1,
+            "Opportunity profile must use the compact detail header",
+          );
+          const profileTypography = await page.evaluate(() => {
+            const heading = document.querySelector(".page-intro__heading h1");
+            const metadata = document.querySelector(".project-detail__meta");
+            const type = document.querySelector(".project-detail__type");
+            if (!(heading instanceof HTMLElement) || !(metadata instanceof HTMLElement)) return null;
+            return {
+              headingFontSize: Number.parseFloat(getComputedStyle(heading).fontSize),
+              metadataFontSize: Number.parseFloat(getComputedStyle(metadata).fontSize),
+              typeFontSize: type instanceof HTMLElement ? Number.parseFloat(getComputedStyle(type).fontSize) : null,
+            };
+          });
+          assert.ok(profileTypography, "Opportunity profile heading and metadata must be present");
+          assert.ok(profileTypography.headingFontSize <= (viewport.width <= 600 ? 40 : 60),
+            "Opportunity profile heading must stay within the compact responsive type scale");
+          assert.ok(profileTypography.metadataFontSize >= 12, "Opportunity profile publication metadata must be at least 12px");
+          if (profileTypography.typeFontSize !== null) {
+            assert.ok(profileTypography.typeFontSize >= 11, "Opportunity taxonomy badge must be at least 11px");
+          }
+        }
+
         if (target.name === "research-fa" || target.name === "research-en") {
           assert.equal(
             await page.locator(".page-intro--compact").count(),

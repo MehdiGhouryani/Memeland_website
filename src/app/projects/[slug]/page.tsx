@@ -75,10 +75,10 @@ export default async function ProjectDetailPage({ params }: PageProps) {
   return (
     <>
       <JsonLd data={structuredData} />
-      <PageFrame locale={locale} eyebrow={copy.eyebrow} title={project.name} description={project.summary}>
+      <PageFrame locale={locale} eyebrow={copy.eyebrow} title={project.name} description={project.summary} compact>
         <ResearchSectionNav active="opportunities" locale={locale} />
         <article className="mx-auto max-w-4xl">
-          <div className="mb-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-[var(--line)] py-5 text-xs text-[var(--muted)]" lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}>
+          <div className="project-detail__meta mb-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-[var(--line)] py-5 text-xs text-[var(--muted)]" lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}>
             <time dateTime={project.publishedAt}>{copy.published} {formatDate(locale, project.publishedAt, { dateStyle: "long" })}</time>
             <span>{copy.researchBy} {project.author.displayName}</span>
             <span>{project.sources.length} {copy.citedSources}</span>
@@ -112,7 +112,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               </section>
             ) : project.opportunity.opportunityType !== "UNCLASSIFIED" ? (
               <div className="mb-10">
-                <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{getOpportunityTypeLabel(project.opportunity.opportunityType, locale)}</span>
+                <span className="project-detail__type rounded-full border border-[var(--line)] px-3 py-1 tracking-wider">{getOpportunityTypeLabel(project.opportunity.opportunityType, locale)}</span>
               </div>
             ) : null}
 
