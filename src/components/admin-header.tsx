@@ -10,6 +10,7 @@ export function AdminHeader({ displayName, role }: { displayName: string; role: 
     { href: "/admin/calls", label: "Calls" },
     { href: "/admin/sources", label: "Sources" },
     ...(role === "OWNER" ? [
+      { href: "/admin/audit", label: "Audit log" },
       { href: "/admin/articles/categories", label: "Categories" },
       { href: "/admin/members", label: "Members / VIP" },
     ] : []),

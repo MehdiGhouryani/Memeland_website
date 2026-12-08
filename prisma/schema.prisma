@@ -604,6 +604,7 @@ model AuditEvent {
   @@index([actorAdminId, occurredAt])
   @@index([targetType, targetId, occurredAt])
   @@index([correlationId])
+  @@index([occurredAt])
 }
 
 model AdminAccount {

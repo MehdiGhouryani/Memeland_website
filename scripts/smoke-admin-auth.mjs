@@ -479,6 +479,11 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
           title: /Sources/,
         },
         {
+          name: "admin-audit",
+          path: "/admin/audit",
+          title: /Audit log/,
+        },
+        {
           name: "admin-sources-page-two",
           path: "/admin/sources?page=2",
           title: /Sources/,
@@ -551,6 +556,21 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
             "the first Source Library page must expose its next page");
         } else if (target.name === "admin-sources-page-two") {
           assert.equal(await adminPage.locator('nav[aria-label="Source library pagination"] a[rel="prev"]').count(), 1);
+        } else if (target.name === "admin-audit") {
+          assert.equal(await adminPage.locator('form[action="/admin/audit"]').count(), 1);
+          assert.equal(await adminPage.locator('input[name="q"]').count(), 1);
+          assert.equal(await adminPage.locator('select[name="action"]').count(), 1);
+          assert.equal(await adminPage.locator('select[name="actorId"]').count(), 1);
+          assert.equal(await adminPage.locator('select[name="targetType"]').count(), 1);
+          assert.equal(await adminPage.getByRole("heading", { name: "Activity history", exact: true }).count(), 1);
+          assert.ok(await adminPage.locator("article.panel").count() > 0, "the owner Audit Log must show recorded events");
+          await adminPage.locator('input[name="q"]').fill(adminName);
+          await adminPage.getByRole("button", { name: "Apply filters", exact: true }).click();
+          await adminPage.waitForURL((url) => url.searchParams.get("q") === adminName, { timeout: 15000 });
+          assert.ok(await adminPage.locator("article.panel").count() > 0, "search by administrator name must return matching audit events");
+          const visibleAuditText = (await adminPage.locator("article.panel").allInnerTexts()).join("\\n");
+          assert.doesNotMatch(visibleAuditText, new RegExp(adminEmail, "i"), "Audit Log must not expose administrator email addresses");
+          assert.doesNotMatch(visibleAuditText, /ipHash/i, "Audit Log must not expose IP hashes");
         } else if (target.name === "admin-calls") {
           assert.equal(await adminPage.locator(`a[href="/admin/calls/new"]`).count(), 1);
           assert.equal(await adminPage.getByText("CI Browser QA · Published Call Detail", { exact: true }).count(), 1);
@@ -693,6 +713,7 @@ async function capturePublicScreenshots({ projectSlug, callSlug, callId, project
           { href: "/admin/projects", label: "Opportunities" },
           { href: "/admin/calls", label: "Calls" },
           { href: "/admin/sources", label: "Sources" },
+          { href: "/admin/audit", label: "Audit log" },
           { href: "/admin/articles/categories", label: "Categories" },
           { href: "/admin/members", label: "Members / VIP" },
           { href: "/", label: "Public site ↗" },
