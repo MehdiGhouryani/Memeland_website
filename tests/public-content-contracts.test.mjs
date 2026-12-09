@@ -289,7 +289,8 @@ test("Opportunity filters are validated and applied by the published-only server
   assert.ok(page.includes('name="type"'));
   assert.ok(page.includes('name="symbol"'));
   assert.ok(page.includes('action={path} method="get"'));
-  assert.ok(page.includes("indexable: !hasFilters && query.page === 1"));
+  assert.ok(page.includes("path: pageHref(query, query.page, canonicalLocale)"));
+  assert.ok(page.includes("parsedQuery.success && !hasFilters && query.page === 1"));
   assert.ok(page.includes("projects.hasMore"));
 });
 
@@ -361,7 +362,8 @@ test("Updates search filters published parents by project name or token and pres
   assert.ok(dal.includes("{ slug: { contains: search } }"));
   assert.ok(page.includes('name="q"'));
   assert.ok(page.includes('action={localizePathname("/updates", locale)} method="get"'));
-  assert.ok(page.includes("indexable: !hasSearch && query.page === 1"));
+  assert.ok(page.includes("path: pageHref(query, query.page, canonicalLocale)"));
+  assert.ok(page.includes("parsedQuery.success && !hasSearch && query.page === 1"));
   assert.ok(page.includes('params.set("q", query.search)'));
   assert.ok(page.includes("copy.noMatch"));
   assert.ok((await readFile(join(root, "src/lib/i18n/messages.ts"), "utf8")).includes("No updates match this search."));
