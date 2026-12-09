@@ -1824,7 +1824,7 @@ try {
   );
   assert.equal(sourceUsagePageTwoResponse.status, 200, "authorized Owner should navigate source usage pages");
   const sourceUsagePageTwoHtml = await sourceUsagePageTwoResponse.text();
-  assert.match(sourceUsagePageTwoHtml, /Page(?:\\s|<!-- -->)*2/, "usage page state should be reflected in the rendered section");
+  assert.match(sourceUsagePageTwoHtml, /Page(?:\s|<!-- -->)*2/, "usage page state should be reflected in the rendered section");
   assert.match(sourceUsagePageTwoHtml, /rel="prev"/, "later usage pages should provide a previous-page link");
 
   const anonymousSourceUsage = await fetch(localOrigin + "/admin/sources/" + articleSourceId, {
