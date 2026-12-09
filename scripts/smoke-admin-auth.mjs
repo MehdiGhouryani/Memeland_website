@@ -2108,6 +2108,52 @@ try {
   assert.equal(searchedArticleSource.usage.articles, 1, "Source usage aggregation should count the attached Article");
   assert.equal(searchedArticleSource.usage.total, 1, "Source usage total should equal the visible content links");
 
+  const sourceUsageFixtureIds = [];
+  const sourceUsageFixtures = openDatabase();
+  try {
+    const fixedUpdatedAt = "2026-01-01T00:00:00.000Z";
+    const fixtureBody = JSON.stringify({
+      schemaVersion: 1,
+      blocks: [{ type: "paragraph", content: [{ type: "text", text: "Cursor pagination duplicate timestamp fixture." }] }],
+    });
+    const insertArticle = sourceUsageFixtures.prepare(
+      'INSERT INTO "Article" ("id","featured","createdAt","updatedAt") VALUES (?,?,?,?)',
+    );
+    const insertTranslation = sourceUsageFixtures.prepare(
+      'INSERT INTO "ArticleTranslation" ("id","articleId","categoryId","locale","slug","title","excerpt","body","status","authorId","createdAt","updatedAt") VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+    );
+    const insertUsage = sourceUsageFixtures.prepare(
+      'INSERT INTO "ArticleTranslationSource" ("translationId","sourceReferenceId") VALUES (?,?)',
+    );
+    const insertFixtures = sourceUsageFixtures.transaction(() => {
+      for (let index = 0; index < 26; index += 1) {
+        const suffix = String(index).padStart(2, "0");
+        const articleId = "cursor_fixture_article_" + suffix;
+        const translationId = "cursor_fixture_translation_" + suffix;
+        insertArticle.run(articleId, 0, fixedUpdatedAt, fixedUpdatedAt);
+        insertTranslation.run(
+          translationId,
+          articleId,
+          articleCategoryId,
+          "en",
+          "cursor-fixture-" + suffix,
+          "Cursor pagination fixture " + suffix,
+          "Fixture row for stable cursor tie-breaking.",
+          fixtureBody,
+          "DRAFT",
+          provisionedOwnerId,
+          fixedUpdatedAt,
+          fixedUpdatedAt,
+        );
+        insertUsage.run(translationId, articleSourceId);
+        sourceUsageFixtureIds.push(translationId);
+      }
+    });
+    insertFixtures();
+  } finally {
+    sourceUsageFixtures.close();
+  }
+
   const sourceUsageResponse = await fetch(localOrigin + "/admin/sources/" + articleSourceId, {
     headers: requestHeaders({ Cookie: cookieHeader }),
     redirect: "manual",
