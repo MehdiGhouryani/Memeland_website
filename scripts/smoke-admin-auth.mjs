@@ -2185,7 +2185,7 @@ try {
   assert.equal(sourceUsagePageTwoResponse.status, 200, "authorized Owner should navigate to the next cursor window");
   const sourceUsagePageTwoHtml = await sourceUsagePageTwoResponse.text();
   const sourceUsagePageTwoArticleSection = sourceUsagePageTwoHtml.match(/<section id="usage-articles"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
-  const sourceUsagePageTwoSummary = sourceUsagePageTwoArticleSection.match(/(\\d+)(?:\s|<!--.*?-->)*shown/);
+  const sourceUsagePageTwoSummary = sourceUsagePageTwoArticleSection.match(/(\d+)(?:\s|<!--.*?-->)*shown/);
   const cursorDebugPayload = JSON.parse(Buffer.from(sourceUsageNextCursor.split(".")[0], "base64url").toString("utf8"));
   const cursorDebugDb = openDatabase();
   let cursorDebug;
