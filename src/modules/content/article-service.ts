@@ -259,6 +259,8 @@ export async function listAdminArticles(input: unknown = {}) {
   const where: Prisma.ArticleTranslationWhereInput = {
     ...(query.locale ? { locale: query.locale } : {}),
     ...(query.status ? { status: query.status } : {}),
+    ...(actor.role === "OWNER" && query.authorId ? { authorId: query.authorId } : {}),
+    ...(actor.role === "OWNER" ? {} : { authorId: actor.id }),
     ...(query.q ? {
       OR: [
         { title: { contains: query.q } },
@@ -266,8 +268,15 @@ export async function listAdminArticles(input: unknown = {}) {
         { excerpt: { contains: query.q } },
       ],
     } : {}),
-    ...(actor.role === "OWNER" ? {} : { authorId: actor.id }),
   };
+
+  const orderBy: Prisma.ArticleTranslationOrderByWithRelationInput[] = query.sort === "updated-asc"
+    ? [{ updatedAt: "asc" }, { id: "asc" }]
+    : query.sort === "title-asc"
+      ? [{ title: "asc" }, { id: "asc" }]
+      : query.sort === "title-desc"
+        ? [{ title: "desc" }, { id: "desc" }]
+        : [{ updatedAt: "desc" }, { id: "desc" }];
 
   const rows = await prisma.articleTranslation.findMany({
     where,
@@ -296,7 +305,7 @@ export async function listAdminArticles(input: unknown = {}) {
       },
       _count: { select: { sources: true, revisions: true } },
     },
-    orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+    orderBy,
     skip: (query.page - 1) * query.pageSize,
     take: query.pageSize + 1,
   });

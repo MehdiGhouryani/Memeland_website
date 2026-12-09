@@ -382,7 +382,7 @@ test("admin Opportunity directory paginates beyond the first batch and handles i
   const page = await readFile(join(root, "src/app/admin/projects/page.tsx"), "utf8");
   assert.match(page, /searchParams: Promise/);
   assert.match(page, /function parsePage/);
-  assert.ok(page.includes("listAdminProjects({ page, pageSize, status, locale, q })"));
+  assert.ok(page.includes("listAdminProjects({ page, pageSize, status, locale, q, authorId, sort })"));
   assert.match(page, /const pageSize = 20/);
   assert.ok(page.includes("result.hasMore"));
   assert.match(page, /rel="prev"/);

@@ -62,3 +62,31 @@ export function parseAdminSearchQuery(
     ? normalized
     : undefined;
 }
+
+
+export const ADMIN_CONTENT_SORTS = [
+  "updated-desc",
+  "updated-asc",
+  "title-asc",
+  "title-desc",
+] as const;
+
+export const ADMIN_CONTENT_SORT_OPTIONS = [
+  { value: "updated-desc", label: "Recently updated" },
+  { value: "updated-asc", label: "Least recently updated" },
+  { value: "title-asc", label: "Title A–Z" },
+  { value: "title-desc", label: "Title Z–A" },
+] as const;
+
+export function parseAdminIdentifierQuery(
+  value: string | string[] | undefined,
+): string | undefined {
+  const candidate = Array.isArray(value) ? value[0] : value;
+  if (!candidate) return undefined;
+  const normalized = candidate.trim();
+  return normalized.length >= 1 &&
+    normalized.length <= 128 &&
+    /^[A-Za-z0-9_-]+$/.test(normalized)
+    ? normalized
+    : undefined;
+}
