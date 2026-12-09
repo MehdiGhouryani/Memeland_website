@@ -243,6 +243,7 @@ test("public project pages and DAL expose published records only and fail closed
   const dal = await readFile(join(root, "src/modules/content/public-dal.ts"), "utf8");
   const directory = await readFile(join(root, "src/app/projects/page.tsx"), "utf8");
   const detail = await readFile(join(root, "src/app/projects/[slug]/page.tsx"), "utf8");
+  const detailContent = await readFile(join(root, "src/components/opportunity-detail-content.tsx"), "utf8");
   const sitemap = await readFile(join(root, "src/app/sitemap.ts"), "utf8");
   assert.ok(dal.includes('export async function getPublishedProjectSummaries'));
   assert.ok(dal.includes('export async function getPublishedProjectDetail'));
@@ -251,8 +252,8 @@ test("public project pages and DAL expose published records only and fail closed
   assert.ok(directory.includes("indexable: !hasFilters && query.page === 1 && projects.items.length > 0"));
   assert.ok(detail.includes("if (!project) notFound()"));
   assert.ok(detail.includes("<JsonLd data={structuredData} />"));
-  assert.ok(detail.includes('id="project-updates"'));
-  assert.ok(detail.includes('id={"project-updates-" + update.id}'));
+  assert.ok(detailContent.includes('id="project-updates"'));
+  assert.ok(detailContent.includes('id={"project-updates-" + update.id}'));
   assert.ok(sitemap.includes("getPublishedProjectSummaries"));
   assert.ok(sitemap.includes("project.publishedAt"));
 });

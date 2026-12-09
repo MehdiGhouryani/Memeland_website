@@ -230,6 +230,7 @@ test("public Call DAL and sitemap fail closed for drafts and Alpha Plus calls", 
 test("published public Calls are connected to the related Opportunity profile and quick-create flow", async () => {
   const dal = await readFile(join(root, "src/modules/content/public-call-dal.ts"), "utf8");
   const opportunityPage = await readFile(join(root, "src/app/projects/[slug]/page.tsx"), "utf8");
+  const opportunityContent = await readFile(join(root, "src/components/opportunity-detail-content.tsx"), "utf8");
   const adminOpportunity = await readFile(join(root, "src/app/admin/projects/[translationId]/page.tsx"), "utf8");
   const newCallPage = await readFile(join(root, "src/app/admin/calls/new/page.tsx"), "utf8");
   const editor = await readFile(join(root, "src/modules/content/call-editor.tsx"), "utf8");
@@ -239,10 +240,10 @@ test("published public Calls are connected to the related Opportunity profile an
   assert.ok(dal.includes("translations:"));
   assert.ok(dal.includes("locale: \"en\", status: \"PUBLISHED\""));
   assert.ok(opportunityPage.includes("getPublishedCallsForOpportunity"));
-  assert.ok(opportunityPage.includes("copy.publishedSetups"));
+  assert.ok(opportunityContent.includes("copy.publishedSetups"));
   const messages = await readFile(join(root, "src/lib/i18n/messages.ts"), "utf8");
   assert.ok(messages.includes('publishedSetups: "PUBLISHED SETUPS"'));
-  assert.ok(opportunityPage.includes('localizePathname("/calls/" + call.slug, locale)'));
+  assert.ok(opportunityContent.includes('localizePathname("/calls/" + call.slug, locale)'));
   assert.ok(adminOpportunity.includes("CREATE CALL / SETUP"));
   assert.ok(adminOpportunity.includes("opportunityId=${encodeURIComponent(project.projectId)}"));
   assert.ok(newCallPage.includes("initialProjectId={params.opportunityId}"));

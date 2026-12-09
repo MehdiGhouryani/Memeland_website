@@ -5,12 +5,36 @@ import { localizePathname } from "@/lib/i18n/locales";
 import type { SupportedLocale } from "@/lib/i18n/locales";
 import { getOpportunityTypeLabel } from "@/lib/i18n/content-labels";
 import { RichTextRenderer } from "@/modules/content/rich-text-renderer";
-import type { PublicProjectDetail, PublicSourceSummary } from "@/modules/content/public-dal";
+import type { RichTextDocument } from "@/modules/content/contracts";
+import type { ProjectOpportunity, OpportunityType } from "@/modules/content/project-contracts";
 import type { PublicCallSummary } from "@/modules/content/public-call-dal";
 
-type OpportunityProfileView = Omit<PublicProjectDetail, "publishedAt" | "sources"> & {
+type OpportunityUpdateView = {
+  id: string;
+  locale: SupportedLocale;
+  title: string;
+  body: RichTextDocument;
+  publishedAt: string;
+  author: { displayName: string };
+  sources: Array<{ title: string; publisher: string | null; canonicalUrl: string }>;
+};
+
+type OpportunityProfileView = {
+  projectId: string;
+  slug: string;
+  locale: SupportedLocale;
+  name: string;
+  summary: string;
   publishedAt: string | null;
-  sources: Array<Pick<PublicSourceSummary, "title" | "publisher" | "canonicalUrl">>;
+  sources: Array<{ title: string; publisher: string | null; canonicalUrl: string }>;
+  opportunity: ProjectOpportunity;
+  thesis: string;
+  risks: string[];
+  catalysts: string[];
+  seoTitle: string | null;
+  seoDescription: string | null;
+  author: { displayName: string };
+  updates: OpportunityUpdateView[];
 };
 
 export function OpportunityDetailContent({

@@ -4,11 +4,24 @@ import { getMessages } from "@/lib/i18n/messages";
 import { getOpportunityTypeLabel } from "@/lib/i18n/content-labels";
 import { localizePathname, type SupportedLocale } from "@/lib/i18n/locales";
 import { RichTextRenderer } from "@/modules/content/rich-text-renderer";
-import type { PublicProjectUpdateSummary, PublicSourceSummary } from "@/modules/content/public-dal";
+import type { RichTextDocument } from "@/modules/content/contracts";
+import type { OpportunityType } from "@/modules/content/project-contracts";
 
-export type OpportunityUpdateEntryView = Omit<PublicProjectUpdateSummary, "publishedAt" | "sources"> & {
+export type OpportunityUpdateEntryView = {
+  id: string;
+  locale: SupportedLocale;
+  title: string;
+  body: RichTextDocument;
   publishedAt: string | null;
-  sources: Array<Pick<PublicSourceSummary, "title" | "publisher" | "canonicalUrl">>;
+  author: { displayName: string };
+  sources: Array<{ title: string; publisher: string | null; canonicalUrl: string }>;
+  project: {
+    slug: string;
+    name: string;
+    opportunityType: OpportunityType;
+    symbol: string | null;
+    chainId: string | null;
+  };
   projectHref?: string;
 };
 

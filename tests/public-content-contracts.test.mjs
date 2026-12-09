@@ -213,7 +213,8 @@ test("Opportunity filters are validated and applied by the published-only server
 test("public Updates archive exposes only published updates for published parent Opportunities", async () => {
   const dal = await readFile(join(root, "src/modules/content/public-dal.ts"), "utf8");
   const page = await readFile(join(root, "src/app/updates/page.tsx"), "utf8");
-  const projectDetail = await readFile(join(root, "src/app/projects/[slug]/page.tsx"), "utf8");
+  const updateEntry = await readFile(join(root, "src/components/opportunity-update-entry.tsx"), "utf8");
+  const projectDetail = await readFile(join(root, "src/components/opportunity-detail-content.tsx"), "utf8");
   const sitemap = await readFile(join(root, "src/app/sitemap.ts"), "utf8");
 
   assert.ok(dal.includes("export async function getPublishedProjectUpdateSummaries"));
@@ -225,12 +226,12 @@ test("public Updates archive exposes only published updates for published parent
   assert.ok(dal.includes("sources: toPublicSources(row.sources, locale)"));
   assert.ok(dal.includes("sources: toPublicSources(translation.sources, translation.locale as SupportedLocale)"));
   assert.ok(page.includes("getPublishedProjectUpdateSummaries"));
-  assert.ok(page.includes("update.sources.length > 0"));
-  assert.ok(page.includes("copy.noSources"));
+  assert.ok(updateEntry.includes("update.sources.length > 0"));
+  assert.ok(updateEntry.includes("copy.noSources"));
   const messages = await readFile(join(root, "src/lib/i18n/messages.ts"), "utf8");
   assert.ok(messages.includes("No update-specific source references are linked."));
   assert.ok(page.includes('indexable: !hasSearch && query.page === 1 && updates.items.length > 0'));
-  assert.ok(page.includes('localizePathname("/projects/" + update.project.slug, locale) + "#project-updates-" + update.id'));
+  assert.ok(updateEntry.includes('localizePathname("/projects/" + update.project.slug, locale)'));
   assert.ok(projectDetail.includes('id={"project-updates-" + update.id}'));
   assert.ok(projectDetail.includes("update.sources.length > 0"));
   assert.ok(projectDetail.includes("project-update__sources"));

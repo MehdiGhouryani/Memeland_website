@@ -12,7 +12,7 @@ import {
 } from "./contracts";
 import { projectCatalystsSchema, projectOpportunitySchema, projectRisksSchema, publicOpportunityListQuerySchema, publicProjectUpdateListQuerySchema, type OpportunityType, type ProjectOpportunity } from "./project-contracts";
 
-export type PublicSourceSummary = {
+type PublicSourceSummary = {
   title: string;
   publisher: string | null;
   canonicalUrl: string;
@@ -55,7 +55,7 @@ type PublicContentPage<T> = {
   hasMore: boolean;
 };
 
-export type PublicProjectUpdate = {
+type PublicProjectUpdate = {
   id: string;
   locale: SupportedLocale;
   title: string;
@@ -65,7 +65,7 @@ export type PublicProjectUpdate = {
   sources: PublicSourceSummary[];
 };
 
-export type PublicProjectUpdateSummary = PublicProjectUpdate & {
+type PublicProjectUpdateSummary = PublicProjectUpdate & {
   project: {
     slug: string;
     name: string;
