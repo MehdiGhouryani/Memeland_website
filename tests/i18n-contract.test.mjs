@@ -127,9 +127,14 @@ test("published CMS content is explicitly marked with its source locale", async 
   assert.match(dal, /locale: translation\.locale as SupportedLocale/);
   const projects = await source("src/app/projects/page.tsx");
   const updates = await source("src/app/updates/page.tsx");
+  const opportunityDetail = await source("src/components/opportunity-detail-content.tsx");
+  const updateEntry = await source("src/components/opportunity-update-entry.tsx");
   assert.match(projects, /lang=\{project\.locale\}/);
-  assert.match(updates, /lang=\{update\.locale\}/);
-  assert.match(updates, /dir=\{update\.locale === "fa" \? "rtl" : "ltr"\}/);
+  assert.match(opportunityDetail, /lang=\{project\.locale\}/);
+  assert.match(opportunityDetail, /dir=\{project\.locale === "fa" \? "rtl" : "ltr"\}/);
+  assert.match(updates, /<OpportunityUpdateEntry/);
+  assert.match(updateEntry, /lang=\{update\.locale\}/);
+  assert.match(updateEntry, /dir=\{update\.locale === "fa" \? "rtl" : "ltr"\}/);
 });
 
 test("localized headings, shared sub-navigation and sitemap use explicit locale routing", async () => {
@@ -150,14 +155,14 @@ test("Opportunity type labels use the locale catalog in lists, detail pages and 
   for (const key of ["token", "protocol", "product", "narrative", "unclassified"]) {
     assert.ok(labels.includes("copy." + key));
   }
-  for (const route of [
-    "src/app/projects/page.tsx",
-    "src/app/projects/[slug]/page.tsx",
-    "src/app/updates/page.tsx",
-  ]) {
-    const page = await source(route);
-    assert.match(page, /getOpportunityTypeLabel/);
-  }
+  const listPage = await source("src/app/projects/page.tsx");
+  const opportunityDetail = await source("src/components/opportunity-detail-content.tsx");
+  const updatesPage = await source("src/app/updates/page.tsx");
+  const updateEntry = await source("src/components/opportunity-update-entry.tsx");
+  assert.match(listPage, /getOpportunityTypeLabel/);
+  assert.match(opportunityDetail, /getOpportunityTypeLabel/);
+  assert.match(updatesPage, /<OpportunityUpdateEntry/);
+  assert.match(updateEntry, /getOpportunityTypeLabel/);
 });
 
 
@@ -169,12 +174,16 @@ test("CMS fallback language is visibly disclosed instead of presenting English a
     "src/app/page.tsx",
     "src/app/research/page.tsx",
     "src/app/projects/page.tsx",
-    "src/app/projects/[slug]/page.tsx",
-    "src/app/updates/page.tsx",
   ]) {
     const page = await source(route);
     assert.ok(page.includes("contentEnglish"), "missing content-language disclosure in " + route);
   }
+  const opportunityDetail = await source("src/components/opportunity-detail-content.tsx");
+  const updateEntry = await source("src/components/opportunity-update-entry.tsx");
+  assert.ok(opportunityDetail.includes("contentEnglish"), "Opportunity fallback language must be disclosed in the shared public renderer");
+  assert.ok(opportunityDetail.includes("contentPersian"), "Persian-origin Opportunity fallback must also be disclosed");
+  assert.ok(updateEntry.includes("contentEnglish"), "Update fallback language must be disclosed in the shared public renderer");
+  assert.ok(updateEntry.includes("contentPersian"), "Persian-origin Update fallback must also be disclosed");
   const articleTemplate = await source("src/components/research-article-template.tsx");
   assert.ok(articleTemplate.includes("article.locale !== locale"));
   assert.ok(articleTemplate.includes("contentEnglish"), "Article fallback language must be disclosed by the shared public template");

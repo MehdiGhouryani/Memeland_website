@@ -8,9 +8,8 @@ import { formatDate } from "@/lib/i18n/format";
 import { getMessages } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { localizePathname, type SupportedLocale } from "@/lib/i18n/locales";
-import { getOpportunityTypeLabel } from "@/lib/i18n/content-labels";
-import { RichTextRenderer } from "@/modules/content/rich-text-renderer";
 import { getPublishedProjectUpdateSummaries } from "@/modules/content/public-dal";
+import { OpportunityUpdateEntry } from "@/components/opportunity-update-entry";
 import { publicProjectUpdateListQuerySchema } from "@/modules/content/project-contracts";
 
 export const dynamic = "force-dynamic";
@@ -110,43 +109,7 @@ export default async function UpdatesPage({ searchParams }: PageProps) {
                 <div className="updates-day__heading"><time dateTime={day}>{formatDate(locale, day, { dateStyle: "long" })}</time></div>
                 <div className="updates-day__items">
                   {dayUpdates.map((update) => (
-                    <article key={update.id} className="updates-entry" lang={update.locale} dir={update.locale === "fa" ? "rtl" : "ltr"}>
-                      <div className="updates-entry__meta">
-                        <span className="updates-entry__project-type">{getOpportunityTypeLabel(update.project.opportunityType, locale)}</span>
-                        <span>{copy.by} {update.author.displayName}</span>
-                        <time dateTime={update.publishedAt}>{formatDate(locale, update.publishedAt)}</time>
-                      </div>
-                      {update.locale !== locale ? (
-                        <p className="muted mb-2 text-[10px]" lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}>
-                          {update.locale === "en" ? getMessages(locale).language.contentEnglish : getMessages(locale).language.contentPersian}
-                        </p>
-                      ) : null}
-                      <h2 className="updates-entry__title">{update.title}</h2>
-                      <div className="updates-entry__project">
-                        <Link href={localizePathname("/projects/" + update.project.slug, locale)}>{update.project.name}</Link>
-                        {update.project.symbol ? <span dir="ltr">{update.project.symbol}</span> : null}
-                        {update.project.chainId ? <span dir="ltr">{update.project.chainId}</span> : null}
-                      </div>
-                      <RichTextRenderer document={update.body} className="updates-entry__body article-copy" />
-                      {update.sources.length > 0 ? (
-                        <details className="updates-entry__sources">
-                          <summary>{copy.sources} ({update.sources.length})</summary>
-                          <ol>
-                            {update.sources.map((source) => (
-                              <li key={source.canonicalUrl}>
-                                <a href={source.canonicalUrl} target="_blank" rel="noopener noreferrer">{source.title} <span aria-hidden="true">↗</span></a>
-                                {source.publisher ? <span>{source.publisher}</span> : null}
-                              </li>
-                            ))}
-                          </ol>
-                        </details>
-                      ) : <p className="updates-entry__no-sources">{copy.noSources}</p>}
-                      <div className="updates-entry__footer">
-                        <Link href={localizePathname("/projects/" + update.project.slug, locale) + "#project-updates-" + update.id}>
-                          {copy.projectContext} <span aria-hidden="true">↗</span>
-                        </Link>
-                      </div>
-                    </article>
+                    <OpportunityUpdateEntry key={update.id} update={update} locale={locale} />
                   ))}
                 </div>
               </section>
