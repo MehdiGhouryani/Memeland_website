@@ -152,9 +152,17 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
               <h2 className="text-sm font-semibold">Revision history</h2>
               <ol className="mt-4 space-y-3">
                 {project.revisions.map((revision) => (
-                  <li key={revision.revisionNumber} className="flex items-center justify-between gap-4 text-xs">
+                  <li key={revision.revisionNumber} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--line)] p-3 text-xs">
                     <span>Revision {revision.revisionNumber} · editor {revision.editorId}</span>
-                    <time className="muted" dateTime={revision.createdAt}>{new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(new Date(revision.createdAt))}</time>
+                    <div className="flex items-center gap-3">
+                      <time className="muted" dateTime={revision.createdAt}>{new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(new Date(revision.createdAt))}</time>
+                      <Link
+                        href={`/admin/projects/${project.id}/revisions/${revision.revisionNumber}`}
+                        className="rounded-full border border-[var(--line-strong)] px-4 py-2 text-[10px] font-semibold hover:border-[var(--accent)]"
+                      >
+                        COMPARE ↗
+                      </Link>
+                    </div>
                   </li>
                 ))}
               </ol>

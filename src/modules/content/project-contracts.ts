@@ -160,6 +160,25 @@ export const projectUpdateRevisionRestoreSchema = z.object({
   revisionNumber: z.number().int().min(1).max(1_000_000),
 }).strict();
 
+export const projectRevisionSnapshotSchema = z.object({
+  schemaVersion: z.literal(2),
+  locale: contentLocaleSchema,
+  slug: contentSlugSchema,
+  name: projectNameSchema,
+  summary: projectSummarySchema,
+  thesis: projectThesisSchema,
+  risks: projectRisksSchema,
+  catalysts: projectCatalystsSchema.nullable(),
+  seoTitle: z.string().trim().min(1).max(70).nullable(),
+  seoDescription: z.string().trim().min(1).max(160).nullable(),
+  sourceReferenceIds: sourceReferenceIdsSchema,
+  opportunity: projectOpportunitySchema,
+}).strict();
+
+export const projectRevisionRestoreSchema = z.object({
+  revisionNumber: z.number().int().min(1).max(1_000_000),
+}).strict();
+
 
 export const adminProjectUpdateListQuerySchema = z.object({
   projectId: z.string().trim().min(1).max(128).optional(),

@@ -1429,7 +1429,7 @@ let serverOutput = "";
 child.stdout.on("data", (chunk) => { serverOutput += chunk.toString(); });
 child.stderr.on("data", (chunk) => { serverOutput += chunk.toString(); });
 
-let browserUpdateId: string | undefined;
+let browserUpdateId;
 
 try {
   await waitForServer(child, () => serverOutput.slice(-6000));
@@ -2122,7 +2122,52 @@ try {
     }),
   });
   assert.equal(reviseProject.status, 200);
-  assert.equal((await reviseProject.json()).revisions.length, 2);
+  const revisedProject = await reviseProject.json();
+  assert.equal(revisedProject.revisions.length, 2);
+
+  const anonymousProjectRevision = await fetch(
+    localOrigin + "/admin/projects/" + createdProject.id + "/revisions/1",
+    { headers: requestHeaders(), redirect: "manual" },
+  );
+  assert.equal(anonymousProjectRevision.status, 307, "private Opportunity revision comparison must redirect anonymous visitors");
+
+  const anonymousProjectRestore = await fetch(localOrigin + "/api/admin/projects/" + createdProject.id + "/restore", {
+    method: "POST",
+    headers: requestHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ revisionNumber: 1 }),
+  });
+  assert.equal(anonymousProjectRestore.status, 401, "private Opportunity revision restore must require an Admin session");
+
+  const compareProjectRevision = await fetch(
+    localOrigin + "/admin/projects/" + createdProject.id + "/revisions/1",
+    {
+      headers: requestHeaders({ Cookie: cookieHeader }),
+      redirect: "manual",
+    },
+  );
+  assert.equal(compareProjectRevision.status, 200, "authorized Admin should compare a private Opportunity revision");
+  const compareProjectRevisionHtml = await compareProjectRevision.text();
+  assert.match(compareProjectRevisionHtml, /Opportunity revision comparison/);
+  assert.match(compareProjectRevisionHtml, /This research thesis documents the project's stated purpose/);
+  assert.match(compareProjectRevisionHtml, /The revised research thesis documents the project's purpose/);
+  assert.match(compareProjectRevisionHtml, /RESTORE REVISION 1/);
+  assert.match(compareProjectRevisionHtml, /noindex/);
+
+  const restoreProjectRevision = await fetch(localOrigin + "/api/admin/projects/" + createdProject.id + "/restore", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({ revisionNumber: 1 }),
+  });
+  const restoredProjectRevisionText = await restoreProjectRevision.text();
+  assert.equal(
+    restoreProjectRevision.status,
+    200,
+    "OWNER should restore an Opportunity revision as a new immutable revision: " + restoredProjectRevisionText.slice(0, 1000),
+  );
+  const restoredProject = JSON.parse(restoredProjectRevisionText);
+  assert.equal(restoredProject.thesis, projectPayload.thesis);
+  assert.deepEqual(restoredProject.risks, projectPayload.risks);
+  assert.equal(restoredProject.revisions.length, 3);
 
   const resubmitProject = await fetch(localOrigin + "/api/admin/projects/" + createdProject.id + "/submit", {
     method: "POST",
@@ -2149,6 +2194,13 @@ try {
   });
   assert.equal(publishProjectResponse.status, 200);
   assert.equal((await publishProjectResponse.json()).status, "PUBLISHED");
+
+  const restorePublishedProject = await fetch(localOrigin + "/api/admin/projects/" + createdProject.id + "/restore", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({ revisionNumber: 1 }),
+  });
+  assert.equal(restorePublishedProject.status, 409, "published Opportunities must not bypass the editorial correction workflow through revision restore");
 
   const publicProjectResponse = await fetch(localOrigin + "/projects/" + createdProject.slug, {
     headers: requestHeaders(),
@@ -2359,6 +2411,7 @@ try {
       "PROJECT_SUBMITTED_FOR_REVIEW",
       "PROJECT_CHANGES_REQUESTED",
       "PROJECT_DRAFT_UPDATED",
+      "PROJECT_DRAFT_RESTORED",
       "PROJECT_APPROVED",
       "PROJECT_PUBLISHED",
       "PROJECT_ARCHIVED",
@@ -2389,9 +2442,26 @@ try {
     assert.equal(browserUpdateRestoreMetadata.revisionNumber, 3, "the Update restore event must identify the newly appended revision");
     assert.equal(browserUpdateRestoreMetadata.restoredFromRevision, 1, "the Update restore event must identify its historical source revision");
 
+    const projectRestoreEvent = projectAudit.prepare(
+      'SELECT "metadata" FROM "AuditEvent" WHERE "targetType"=? AND "targetId"=? AND "action"=? ORDER BY "occurredAt" DESC LIMIT 1',
+    ).get("ProjectTranslation", createdProject.id, "PROJECT_DRAFT_RESTORED");
+    assert.ok(projectRestoreEvent, "Opportunity restore must append an audit event");
+    const projectRestoreMetadata = JSON.parse(projectRestoreEvent.metadata);
+    assert.equal(projectRestoreMetadata.revisionNumber, 3, "the Opportunity restore event must identify the newly appended revision");
+    assert.equal(projectRestoreMetadata.restoredFromRevision, 1, "the Opportunity restore event must identify its historical source revision");
+
+    const projectRevisionRows = projectAudit.prepare(
+      'SELECT "revisionNumber", "snapshot" FROM "ProjectTranslationRevision" WHERE "translationId"=? ORDER BY "revisionNumber" ASC',
+    ).all(createdProject.id);
+    assert.deepEqual(projectRevisionRows.map((revision) => revision.revisionNumber), [1, 2, 3]);
+    const projectSnapshots = projectRevisionRows.map((revision) => JSON.parse(revision.snapshot));
+    assert.equal(projectSnapshots[0].thesis, projectPayload.thesis, "revision 1 must remain byte-for-byte historical content");
+    assert.equal(projectSnapshots[1].thesis, "The revised research thesis documents the project's purpose, evidence requirements, adoption assumptions, and explicit limitations that could invalidate the analysis.", "revision 2 must remain unchanged after restoring revision 1");
+    assert.equal(projectSnapshots[2].thesis, projectPayload.thesis, "restore must append a new snapshot copied from revision 1");
+
     assert.equal(
       projectAudit.prepare('SELECT COUNT(*) AS count FROM "ProjectTranslationRevision" WHERE "translationId"=?').get(createdProject.id).count,
-      2,
+      3,
     );
     assert.equal(
       projectAudit.prepare('SELECT COUNT(*) AS count FROM "ProjectUpdateTranslationRevision" WHERE "translationId"=?').get(createdProjectUpdate.id).count,
