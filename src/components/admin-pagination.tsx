@@ -5,10 +5,19 @@ type Props = {
   hasMore: boolean;
   basePath: string;
   label: string;
+  query?: string;
 };
 
-export function AdminPagination({ page, hasMore, basePath, label }: Props) {
+export function AdminPagination({ page, hasMore, basePath, label, query = "" }: Props) {
   if (page === 1 && !hasMore) return null;
+
+  function pageHref(nextPage: number): string {
+    const params = new URLSearchParams(query);
+    if (nextPage > 1) params.set("page", String(nextPage));
+    else params.delete("page");
+    const suffix = params.toString();
+    return suffix ? `${basePath}?${suffix}` : basePath;
+  }
 
   return (
     <nav className="mt-8 flex flex-wrap items-center justify-between gap-4" aria-label={label}>
@@ -16,7 +25,7 @@ export function AdminPagination({ page, hasMore, basePath, label }: Props) {
       <div className="flex items-center gap-3">
         {page > 1 ? (
           <Link
-            href={page === 2 ? basePath : `${basePath}?page=${page - 1}`}
+            href={pageHref(page - 1)}
             rel="prev"
             className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold hover:border-[var(--accent)]"
           >
@@ -25,7 +34,7 @@ export function AdminPagination({ page, hasMore, basePath, label }: Props) {
         ) : null}
         {hasMore ? (
           <Link
-            href={`${basePath}?page=${page + 1}`}
+            href={pageHref(page + 1)}
             rel="next"
             className="rounded-full bg-[var(--accent)] px-5 py-3 text-xs font-bold text-[#0b1713]"
           >
