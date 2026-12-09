@@ -325,9 +325,19 @@ export async function listAdminCalls(input: unknown = {}) {
       ],
     } : {}),
     ...(actor.role === "OWNER"
-      ? (query.visibility ? { visibility: query.visibility } : {})
+      ? {
+          ...(query.visibility ? { visibility: query.visibility } : {}),
+          ...(query.authorId ? { authorId: query.authorId } : {}),
+        }
       : { authorId: actor.id, visibility: "PUBLIC" }),
   };
+  const orderBy: Prisma.OpportunityCallOrderByWithRelationInput[] = query.sort === "updated-asc"
+    ? [{ updatedAt: "asc" }, { id: "asc" }]
+    : query.sort === "title-asc"
+      ? [{ title: "asc" }, { id: "asc" }]
+      : query.sort === "title-desc"
+        ? [{ title: "desc" }, { id: "desc" }]
+        : [{ updatedAt: "desc" }, { id: "desc" }];
   const rows = await prisma.opportunityCall.findMany({
     where,
     select: {
@@ -356,7 +366,7 @@ export async function listAdminCalls(input: unknown = {}) {
         },
       },
     },
-    orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+    orderBy,
     skip: (query.page - 1) * query.pageSize,
     take: query.pageSize + 1,
   });
