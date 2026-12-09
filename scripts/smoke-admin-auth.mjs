@@ -1712,6 +1712,78 @@ try {
   assert.equal(createdDraft.revisions.length, 1);
   assert.equal(createdDraft.sources.length, 1);
 
+  const categorySuffix = randomBytes(8).toString("hex");
+  const createLocalizedCategoryResponse = await fetch(localOrigin + "/api/admin/articles/categories", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({
+      key: "ci-localized-category-" + categorySuffix,
+      locale: "en",
+      label: "CI Localized Research",
+      slug: "ci-localized-research-" + categorySuffix,
+    }),
+  });
+  const createLocalizedCategoryText = await createLocalizedCategoryResponse.text();
+  assert.equal(createLocalizedCategoryResponse.status, 201, "OWNER should create the stable Article category: " + createLocalizedCategoryText.slice(0, 1000));
+  const createdLocalizedCategory = JSON.parse(createLocalizedCategoryText);
+
+  const createCategoryTranslationResponse = await fetch(
+    localOrigin + "/api/admin/articles/categories/" + createdLocalizedCategory.id + "/translations",
+    {
+      method: "POST",
+      headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+      body: JSON.stringify({ locale: "fa", label: "پژوهش آزمایشی", slug: "ci-pazhuhesh-" + categorySuffix }),
+    },
+  );
+  const createCategoryTranslationText = await createCategoryTranslationResponse.text();
+  assert.equal(createCategoryTranslationResponse.status, 201, "OWNER should add the Persian category translation: " + createCategoryTranslationText.slice(0, 1000));
+  const createdCategoryTranslation = JSON.parse(createCategoryTranslationText);
+  assert.equal(createdCategoryTranslation.categoryId, createdLocalizedCategory.id);
+  assert.equal(createdCategoryTranslation.key, createdLocalizedCategory.key);
+  assert.equal(createdCategoryTranslation.locale, "fa");
+  assert.equal(createdCategoryTranslation.label, "پژوهش آزمایشی");
+
+  const categoryListFaResponse = await fetch(localOrigin + "/api/admin/articles/categories?locale=fa", {
+    headers: requestHeaders({ Cookie: cookieHeader }),
+  });
+  assert.equal(categoryListFaResponse.status, 200);
+  const categoryListFa = await categoryListFaResponse.json();
+  assert.ok(categoryListFa.some((category) => category.id === createdLocalizedCategory.id && category.label === "پژوهش آزمایشی"));
+
+  const duplicateCategoryTranslation = await fetch(
+    localOrigin + "/api/admin/articles/categories/" + createdLocalizedCategory.id + "/translations",
+    {
+      method: "POST",
+      headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+      body: JSON.stringify({ locale: "fa", label: "پژوهش دوباره", slug: "ci-pazhuhesh-duplicate-" + categorySuffix }),
+    },
+  );
+  assert.equal(duplicateCategoryTranslation.status, 409, "a category can have only one translation per locale");
+
+  const anonymousCategoryTranslation = await fetch(
+    localOrigin + "/api/admin/articles/categories/" + createdLocalizedCategory.id + "/translations",
+    {
+      method: "POST",
+      headers: requestHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ locale: "fa", label: "ترجمه غیرمجاز", slug: "ci-pazhuhesh-anonymous-" + categorySuffix }),
+    },
+  );
+  assert.equal(anonymousCategoryTranslation.status, 401, "category translations must require an Admin session");
+
+  const categoryTranslationsAudit = openDatabase();
+  try {
+    const categoryTranslationEvent = categoryTranslationsAudit.prepare(
+      'SELECT "metadata" FROM "AuditEvent" WHERE "targetType"=? AND "targetId"=? AND "action"=? ORDER BY "occurredAt" DESC LIMIT 1',
+    ).get("ArticleCategory", createdLocalizedCategory.id, "ARTICLE_CATEGORY_TRANSLATION_CREATED");
+    assert.ok(categoryTranslationEvent, "category translation creation must be audited");
+    const categoryTranslationMetadata = JSON.parse(categoryTranslationEvent.metadata);
+    assert.equal(categoryTranslationMetadata.locale, "fa");
+    assert.equal(categoryTranslationMetadata.label, "پژوهش آزمایشی");
+    assert.equal(categoryTranslationMetadata.key, createdLocalizedCategory.key);
+  } finally {
+    categoryTranslationsAudit.close();
+  }
+
   const sourceSearchUrl = localOrigin + "/admin/sources?q=" + encodeURIComponent("Independent primary source");
   const sourceSearchResponse = await fetch(sourceSearchUrl, {
     headers: requestHeaders({ Cookie: cookieHeader }),

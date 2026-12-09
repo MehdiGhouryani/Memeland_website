@@ -342,3 +342,11 @@ export const articleCategoryCreateSchema = z
     slug: contentSlugSchema,
   })
   .strict();
+
+export const articleCategoryTranslationCreateSchema = z
+  .object({
+    locale: contentLocaleSchema,
+    label: z.string().trim().min(2).max(80),
+    slug: contentSlugSchema,
+  })
+  .strict();
