@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { AdminListFilters } from "@/components/admin-list-filters";
 import { AdminPagination } from "@/components/admin-pagination";
 import { getCurrentAdmin } from "@/lib/admin-session";
-import { ADMIN_CONTENT_LOCALES, ADMIN_CONTENT_STATUSES, createAdminFilterQuery, parseAdminQueryValue, parseAdminSearchQuery, ADMIN_CONTENT_STATUS_OPTIONS, ADMIN_CONTENT_LOCALE_OPTIONS } from "@/lib/admin-list-query";
+import { ADMIN_CONTENT_LOCALES, ADMIN_CONTENT_STATUSES, ADMIN_CONTENT_SORTS, ADMIN_CONTENT_SORT_OPTIONS, createAdminFilterQuery, parseAdminQueryValue, parseAdminSearchQuery, parseAdminIdentifierQuery, ADMIN_CONTENT_STATUS_OPTIONS, ADMIN_CONTENT_LOCALE_OPTIONS } from "@/lib/admin-list-query";
+import { listAdminContentAuthorOptions } from "@/modules/content/admin-list-options-service";
 import { listAdminArticles } from "@/modules/content/article-service";
 
 export const dynamic = "force-dynamic";
