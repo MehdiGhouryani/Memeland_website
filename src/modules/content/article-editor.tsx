@@ -32,6 +32,15 @@ type InitialArticle = {
   sourceReferenceIds: string[];
 };
 
+function slugCandidate(value: string) {
+  return value
+    .normalize("NFC")
+    .trim()
+    .toLowerCase()
+    .replace(/[\\s\\p{Z}\\u200c_-]+/gu, "-")
+    .replace(/^-+|-+$/gu, "");
+}
+
 export function ArticleEditor({
   categories,
   sources,
@@ -48,7 +57,6 @@ export function ArticleEditor({
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const [excerpt, setExcerpt] = useState(initial?.excerpt ?? "");
   const [blocks, setBlocks] = useState<RichTextBlock[]>(() => getRichTextBlocks(initial?.body, "Write the research text here."));
-  const [newBlockType, setNewBlockType] = useState<BlockType>("paragraph");
   const [seoTitle, setSeoTitle] = useState(initial?.seoTitle ?? "");
   const [seoDescription, setSeoDescription] = useState(initial?.seoDescription ?? "");
   const [sourceReferenceIds, setSourceReferenceIds] = useState<string[]>(initial?.sourceReferenceIds ?? []);
