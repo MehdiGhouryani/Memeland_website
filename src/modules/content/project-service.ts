@@ -400,6 +400,7 @@ export async function listAdminProjects(input: unknown = {}) {
   const where: Prisma.ProjectTranslationWhereInput = {
     ...(query.locale ? { locale: query.locale } : {}),
     ...(query.status ? { status: query.status } : {}),
+    ...(actor.role === "OWNER" && query.authorId ? { authorId: query.authorId } : {}),
     ...(query.q ? {
       OR: [
         { name: { contains: query.q } },
@@ -409,6 +410,13 @@ export async function listAdminProjects(input: unknown = {}) {
     } : {}),
     ...(actor.role === "OWNER" ? {} : { authorId: actor.id }),
   };
+  const orderBy: Prisma.ProjectTranslationOrderByWithRelationInput[] = query.sort === "updated-asc"
+    ? [{ updatedAt: "asc" }, { id: "asc" }]
+    : query.sort === "title-asc"
+      ? [{ name: "asc" }, { id: "asc" }]
+      : query.sort === "title-desc"
+        ? [{ name: "desc" }, { id: "desc" }]
+        : [{ updatedAt: "desc" }, { id: "desc" }];
   const rows = await prisma.projectTranslation.findMany({
     where,
     select: {
@@ -433,7 +441,7 @@ export async function listAdminProjects(input: unknown = {}) {
       },
       _count: { select: { sources: true, revisions: true } },
     },
-    orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+    orderBy,
     skip: (query.page - 1) * query.pageSize,
     take: query.pageSize + 1,
   });
