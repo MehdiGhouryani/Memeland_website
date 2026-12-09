@@ -315,10 +315,10 @@ export async function getSitemapEntries(
     const latestCallsByProject = new Map<string, Date>();
     const displayedCallCount = new Map<string, number>();
     for (const call of calls) {
-      if (!call.publishedAt || !isValidCallSummary(call)) continue;
       const count = displayedCallCount.get(call.projectId) ?? 0;
       if (count >= 6) continue;
       displayedCallCount.set(call.projectId, count + 1);
+      if (!call.publishedAt || !isValidCallSummary(call)) continue;
       latestCallsByProject.set(call.projectId, maxDate(
         latestCallsByProject.get(call.projectId) ?? new Date(0),
         call.publishedAt,
@@ -423,7 +423,7 @@ export async function getSitemapDirectoryLastModified() {
         } } } } },
       },
       orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
-      take: 100,
+      take: 24,
       select: { publishedAt: true, body: true },
     });
     const latest = latestRows.find((row) =>
@@ -435,7 +435,7 @@ export async function getSitemapDirectoryLastModified() {
   const latestCalls = await prisma.opportunityCall.findMany({
     where: PUBLIC_CALL_WHERE,
     orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
-    take: 100,
+    take: 24,
     select: {
       publishedAt: true,
       entryMin: true,
