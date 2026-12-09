@@ -2,7 +2,7 @@ import { env } from "@/lib/env";
 import { getSitemapPartitions } from "@/modules/content/sitemap-service";
 import { renderSitemapIndex, sitemapXmlHeaders } from "@/lib/sitemap-xml";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 900;
 
 export async function GET() {
   const partitions = await getSitemapPartitions();
