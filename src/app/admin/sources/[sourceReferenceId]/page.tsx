@@ -11,27 +11,73 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, noarchive: true },
 };
 
-type PageProps = { params: Promise<{ sourceReferenceId: string }> };
+type SourceUsagePageKey =
+  | "articlesPage"
+  | "opportunitiesPage"
+  | "updatesPage"
+  | "callsPage"
+  | "performancePage";
+
+type SourceUsagePages = Record<SourceUsagePageKey, number>;
+type PageProps = {
+  params: Promise<{ sourceReferenceId: string }>;
+  searchParams: Promise<Partial<Record<SourceUsagePageKey, string>>>;
+};
 
 type UsageGroup = {
+  id: string;
+  pageParam: SourceUsagePageKey;
   title: string;
   description: string;
   items: Array<{ id: string; label: string; detail: string; href?: string }>;
+  page: number;
   hasMore: boolean;
 };
 
-function UsageSection({ group }: { group: UsageGroup }) {
+function parseUsagePage(value: string | undefined) {
+  const page = Number(value ?? "1");
+  return Number.isSafeInteger(page) && page >= 1 && page <= 10_000 ? page : 1;
+}
+
+function sourceUsagePageHref(
+  sourceReferenceId: string,
+  group: Pick<UsageGroup, "id" | "pageParam">,
+  page: number,
+  pages: SourceUsagePages,
+) {
+  const nextPages = { ...pages, [group.pageParam]: page };
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(nextPages)) {
+    if (value > 1) query.set(key, String(value));
+  }
+  const search = query.toString();
+  return `/admin/sources/${encodeURIComponent(sourceReferenceId)}${search ? `?${search}` : ""}#usage-${group.id}`;
+}
+
+function UsageSection({
+  group,
+  sourceReferenceId,
+  pages,
+}: {
+  group: UsageGroup;
+  sourceReferenceId: string;
+  pages: SourceUsagePages;
+}) {
   return (
-    <section className="panel p-5">
+    <section id={`usage-${group.id}`} className="panel p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
           <h2 className="font-semibold">{group.title}</h2>
           <p className="muted mt-1 text-xs">{group.description}</p>
         </div>
-        <span className="muted text-xs">{group.items.length}{group.hasMore ? "+" : ""}</span>
+        <span className="muted text-xs">
+          {group.items.length}{group.hasMore ? "+" : ""} shown · Page {group.page}
+        </span>
       </div>
       {group.items.length === 0 ? (
-        <p className="muted text-sm">No visible usage.</p>
+        <p className="muted text-sm">
+          {group.page > 1 ? "No visible usage on this page." : "No visible usage."}
+        </p>
       ) : (
         <ul className="space-y-3">
           {group.items.map((item) => (
@@ -46,32 +92,71 @@ function UsageSection({ group }: { group: UsageGroup }) {
           ))}
         </ul>
       )}
-      {group.hasMore ? <p className="muted mt-4 text-[10px]">Showing the 25 most recently updated links.</p> : null}
+      {(group.page > 1 || group.hasMore) ? (
+        <nav className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--line)] pt-4"
+          aria-label={`${group.title} usage pagination`}>
+          {group.page > 1 ? (
+            <Link
+              href={sourceUsagePageHref(sourceReferenceId, group, group.page - 1, pages)}
+              rel="prev"
+              className="rounded-full border border-[var(--line-strong)] px-4 py-2 text-[10px] font-semibold"
+            >
+              ← Previous
+            </Link>
+          ) : <span />}
+          <span className="muted text-[10px]">Page {group.page}</span>
+          {group.hasMore ? (
+            <Link
+              href={sourceUsagePageHref(sourceReferenceId, group, group.page + 1, pages)}
+              rel="next"
+              className="rounded-full border border-[var(--line-strong)] px-4 py-2 text-[10px] font-semibold"
+            >
+              Next →
+            </Link>
+          ) : <span />}
+        </nav>
+      ) : null}
     </section>
   );
 }
 
-export default async function AdminSourceUsagePage({ params }: PageProps) {
+export default async function AdminSourceUsagePage({ params, searchParams }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
-  const { sourceReferenceId } = await params;
+  const [{ sourceReferenceId }, query] = await Promise.all([params, searchParams]);
+  const pages: SourceUsagePages = {
+    articlesPage: parseUsagePage(query.articlesPage),
+    opportunitiesPage: parseUsagePage(query.opportunitiesPage),
+    updatesPage: parseUsagePage(query.updatesPage),
+    callsPage: parseUsagePage(query.callsPage),
+    performancePage: parseUsagePage(query.performancePage),
+  };
+
   let result: Awaited<ReturnType<typeof getAdminSourceReference>>;
   try {
-    result = await getAdminSourceReference(sourceReferenceId);
+    result = await getAdminSourceReference(sourceReferenceId, pages);
   } catch {
     notFound();
   }
 
   const { source, usage } = result;
   const groups: UsageGroup[] = [
-    { title: "Articles", description: "Article translations linked to this evidence source.", items: usage.articles.items, hasMore: usage.articles.hasMore },
-    { title: "Opportunities", description: "Opportunity translations linked to this evidence source.", items: usage.opportunities.items, hasMore: usage.opportunities.hasMore },
-    { title: "Opportunity updates", description: "Update translations linked to this evidence source.", items: usage.updates.items, hasMore: usage.updates.hasMore },
-    { title: "Calls", description: "Public and Alpha Plus Calls linked to this evidence source.", items: usage.calls.items, hasMore: usage.calls.hasMore },
-    ...(result.canSeePerformanceUsage ? [
-      { title: "Performance records", description: "Performance records linked to this evidence source.", items: usage.performance.items, hasMore: usage.performance.hasMore },
-    ] : []),
+    { id: "articles", pageParam: "articlesPage", title: "Articles", description: "Article translations linked to this evidence source.", items: usage.articles.items, page: usage.articles.page, hasMore: usage.articles.hasMore },
+    { id: "opportunities", pageParam: "opportunitiesPage", title: "Opportunities", description: "Opportunity translations linked to this evidence source.", items: usage.opportunities.items, page: usage.opportunities.page, hasMore: usage.opportunities.hasMore },
+    { id: "updates", pageParam: "updatesPage", title: "Opportunity updates", description: "Update translations linked to this evidence source.", items: usage.updates.items, page: usage.updates.page, hasMore: usage.updates.hasMore },
+    { id: "calls", pageParam: "callsPage", title: "Calls", description: "Public and Alpha Plus Calls linked to this evidence source.", items: usage.calls.items, page: usage.calls.page, hasMore: usage.calls.hasMore },
   ];
+  if (result.canSeePerformanceUsage) {
+    groups.push({
+      id: "performance",
+      pageParam: "performancePage",
+      title: "Performance records",
+      description: "Performance records linked to this evidence source.",
+      items: usage.performance.items,
+      page: usage.performance.page,
+      hasMore: usage.performance.hasMore,
+    });
+  }
 
   return (
     <main className="min-h-screen">
@@ -98,7 +183,7 @@ export default async function AdminSourceUsagePage({ params }: PageProps) {
 
         <div className="mb-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {groups.map((group) => (
-            <UsageSection key={group.title} group={group} />
+            <UsageSection key={group.id} group={group} sourceReferenceId={sourceReferenceId} pages={pages} />
           ))}
         </div>
       </section>

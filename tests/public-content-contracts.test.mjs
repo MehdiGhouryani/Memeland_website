@@ -123,6 +123,29 @@ test("Source Library search is bounded and usage discovery is author-scoped", as
   assert.ok(updateRoute.includes("export async function PATCH"));
 });
 
+test("Source usage sections paginate independently with bounded and stable ordering", async () => {
+  const service = await readFile(join(root, "src/modules/content/article-service.ts"), "utf8");
+  const detail = await readFile(join(root, "src/app/admin/sources/[sourceReferenceId]/page.tsx"), "utf8");
+
+  assert.ok(service.includes("SOURCE_USAGE_PAGE_SIZE = 25"));
+  for (const page of ["articlesPage", "opportunitiesPage", "updatesPage", "callsPage", "performancePage"]) {
+    assert.ok(service.includes(page), "missing server-side page state for " + page);
+    assert.ok(detail.includes(page), "missing route page state for " + page);
+  }
+  assert.ok(service.includes("skip: (pages.articlesPage - 1) * SOURCE_USAGE_PAGE_SIZE"));
+  assert.ok(service.includes("skip: (pages.opportunitiesPage - 1) * SOURCE_USAGE_PAGE_SIZE"));
+  assert.ok(service.includes("skip: (pages.updatesPage - 1) * SOURCE_USAGE_PAGE_SIZE"));
+  assert.ok(service.includes("skip: (pages.callsPage - 1) * SOURCE_USAGE_PAGE_SIZE"));
+  assert.ok(service.includes("skip: (pages.performancePage - 1) * SOURCE_USAGE_PAGE_SIZE"));
+  assert.ok(service.includes("SOURCE_USAGE_PAGE_SIZE + 1"));
+  assert.ok(service.includes('{ translation: { id: "asc" } }'));
+  assert.ok(detail.includes("sourceUsagePageHref"));
+  assert.ok(detail.includes('rel="prev"'));
+  assert.ok(detail.includes('rel="next"'));
+  assert.ok(detail.includes("query.articlesPage"));
+  assert.ok(detail.includes("pages={pages}"));
+});
+
 test("admin content UI uses protected API routes and contains no direct database writes", async () => {
   const editor = await readFile(join(root, "src/modules/content/article-editor.tsx"), "utf8");
   const sourcePage = await readFile(join(root, "src/app/admin/sources/page.tsx"), "utf8");
