@@ -401,7 +401,7 @@ export async function getSitemapDirectoryLastModified() {
         project: { is: { status: { not: "ARCHIVED" } } },
       },
       orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
-      take: 100,
+      take: 24,
       select: { publishedAt: true, project: { select: {
         opportunityType: true, symbol: true, chainId: true, contractAddress: true,
         dexUrl: true, websiteUrl: true, twitterUrl: true, telegramUrl: true,
