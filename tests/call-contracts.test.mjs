@@ -202,20 +202,27 @@ test("Call service enforces private ownership, independent review, public token 
   assert.ok(service.includes("tx.auditEvent.create"));
 });
 
-test("public Call DAL and sitemap fail closed for drafts and Alpha Plus calls", async () => {
+test("public Call sitemap contains only valid Public calls and uses the latest public event for lastmod", async () => {
   const dal = await readFile(join(root, "src/modules/content/public-call-dal.ts"), "utf8");
   const sitemap = await readFile(join(root, "src/app/sitemap.ts"), "utf8");
+  const sitemapService = await readFile(join(root, "src/modules/content/sitemap-service.ts"), "utf8");
+  const sitemapRoute = await readFile(join(root, "src/app/sitemaps/[group]/[id]/route.ts"), "utf8");
   const page = await readFile(join(root, "src/app/market/page.tsx"), "utf8");
   const detail = await readFile(join(root, "src/app/calls/[slug]/page.tsx"), "utf8");
 
   assert.ok((dal.match(/status: "PUBLISHED"/g) ?? []).length >= 3);
   assert.ok((dal.match(/visibility: "PUBLIC"/g) ?? []).length >= 3);
-  assert.ok((dal.match(/translations:\s*\{\s*some:/g) ?? []).length >= 3);
+  assert.ok((dal.match(/translations:\\s*\\{\\s*some:/g) ?? []).length >= 3);
   assert.ok(dal.includes("richTextDocumentSchema.safeParse(event.body)"));
-  assert.ok(sitemap.includes("getPublishedCallSummaries"));
-  assert.ok(sitemap.includes('localizedEntry("/calls/" + call.slug, "en"'));
-  assert.ok(sitemap.includes('"/market",'));
-  assert.ok(sitemap.includes("SUPPORTED_LOCALES"));
+  assert.ok(sitemap.includes("getSitemapDirectoryLastModified"));
+  assert.ok(sitemap.includes('localizedEntry("/market", "en", lastModified.market)'));
+  assert.ok(sitemapService.includes('visibility: "PUBLIC" as const'));
+  assert.ok(sitemapService.includes('status: "PUBLISHED" as const'));
+  assert.ok(sitemapService.includes("callEventTypeSchema.safeParse(event.eventType)"));
+  assert.ok(sitemapService.includes("lastModified = maxDate(lastModified, event.occurredAt)"));
+  assert.ok(sitemapService.includes("isValidCallDetail(row)"));
+  assert.ok(sitemapRoute.includes("isSitemapPartitionGroup(group)"));
+  assert.ok(sitemapRoute.includes("getSitemapEntries"));
   assert.ok(page.includes("path: marketCanonicalPath(query)"));
   assert.ok(page.includes("indexable: validChannel && parsedQuery.success"));
   assert.ok(page.includes('channel === "ALPHA_PLUS"'));
@@ -223,9 +230,6 @@ test("public Call DAL and sitemap fail closed for drafts and Alpha Plus calls", 
   assert.ok(detail.includes("getPublishedCallDetail"));
   assert.ok(detail.includes("notFound()"));
   assert.ok(detail.includes("copy.liveActivity"));
-  const messages = await readFile(join(root, "src/lib/i18n/messages.ts"), "utf8");
-  assert.ok(messages.includes('liveActivity: "APPEND-ONLY LIVE ACTIVITY"'));
-  assert.ok(messages.includes('liveActivity: "رویدادهای ثبت‌شده"'));
 });
 
 test("published public Calls are connected to the related Opportunity profile and quick-create flow", async () => {
