@@ -49,15 +49,19 @@ type PageProps = { searchParams: Promise<SearchParams> };
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const [params, locale] = await Promise.all([searchParams, getRequestLocale()]);
+  const parsedQuery = publicProjectUpdateListQuerySchema.safeParse({
+    locale, page: params.page ?? "1", pageSize: 24, search: params.q,
+  });
   const query = parseUpdatesQuery(params, locale);
   const updates = await getPublishedProjectUpdateSummaries({ ...query, pageSize: 1 });
   const copy = getMessages(locale).updates;
   const hasSearch = Boolean(query.search);
+  const canonicalLocale = updates.items[0]?.locale ?? locale;
   return createPageMetadata({
     title: copy.title,
     description: copy.description,
-    path: localizePathname("/updates", updates.items[0]?.locale ?? locale),
-    indexable: !hasSearch && query.page === 1 && updates.items.length > 0 && updates.items.every((update) => update.locale === locale),
+    path: pageHref(query, query.page, canonicalLocale),
+    indexable: parsedQuery.success && !hasSearch && query.page === 1 && updates.items.length > 0 && updates.items.every((update) => update.locale === locale),
   });
 }
 

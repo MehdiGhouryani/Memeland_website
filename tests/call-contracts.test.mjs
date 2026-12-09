@@ -216,7 +216,8 @@ test("public Call DAL and sitemap fail closed for drafts and Alpha Plus calls", 
   assert.ok(sitemap.includes('localizedEntry("/calls/" + call.slug, "en"'));
   assert.ok(sitemap.includes('"/market",'));
   assert.ok(sitemap.includes("SUPPORTED_LOCALES"));
-  assert.ok(page.includes("indexable: validChannel && locale === \"en\" && !hasCallFilters(query) && query.page === 1 && calls.items.length > 0"));
+  assert.ok(page.includes("path: marketCanonicalPath(query)"));
+  assert.ok(page.includes("indexable: validChannel && parsedQuery.success"));
   assert.ok(page.includes('channel === "ALPHA_PLUS"'));
   assert.ok(page.includes('robots: { index: false, follow: false }'));
   assert.ok(detail.includes("getPublishedCallDetail"));

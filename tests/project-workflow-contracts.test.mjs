@@ -291,7 +291,8 @@ test("public project pages and DAL expose published records only and fail closed
   assert.ok(dal.includes('export async function getPublishedProjectDetail'));
   assert.ok(dal.includes('projectRisksSchema.safeParse(row.risks)'));
   assert.ok(dal.includes('richTextDocumentSchema.safeParse(translation.body)'));
-  assert.ok(directory.includes("indexable: !hasFilters && query.page === 1 && projects.items.length > 0"));
+  assert.ok(directory.includes("path: pageHref(query, query.page, canonicalLocale)"));
+  assert.ok(directory.includes("parsedQuery.success && !hasFilters && query.page === 1"));
   assert.ok(detail.includes("if (!project) notFound()"));
   assert.ok(detail.includes("<JsonLd data={structuredData} />"));
   assert.ok(detailContent.includes('id="project-updates"'));
