@@ -67,10 +67,14 @@ export default async function AdminCallsPage({ searchParams }: PageProps) {
             <p className="eyebrow">{filterActive ? "NO MATCHING CALLS" : "NO CALLS YET"}</p>
             <h2 className="mt-5 text-2xl">{filterActive ? "No calls match these filters." : "Create the first setup from a verified token opportunity."}</h2>
             <p className="muted mt-3 max-w-2xl text-sm leading-7">{filterActive ? "Adjust the selected filters or clear them to see the full Call list." : "A call has its own entry plan, target levels, invalidation, horizon and audience. Publishing is gated by independent OWNER review."}</p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/admin/calls/new" className="button-primary">CREATE CALL DRAFT ↗</Link>
-              <Link href="/admin/projects" className="button-secondary">MANAGE OPPORTUNITIES</Link>
-            </div>
+            {filterActive ? (
+              <Link href="/admin/calls" className="mt-6 inline-flex rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">CLEAR FILTERS</Link>
+            ) : (
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link href="/admin/calls/new" className="button-primary">CREATE CALL DRAFT ↗</Link>
+                <Link href="/admin/projects" className="button-secondary">MANAGE OPPORTUNITIES</Link>
+              </div>
+            )}
           </div>
         ) : (
           <div className="overflow-hidden rounded-2xl border border-[var(--line)]">

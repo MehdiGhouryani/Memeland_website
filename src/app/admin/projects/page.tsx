@@ -67,7 +67,10 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
           ]}
         />
 
-        {result.items.length === 0 ? (\n          filterActive ? (\n            <div className="panel p-8"><p className="eyebrow">NO MATCHING OPPORTUNITIES</p><p className="muted mt-3 text-sm">Adjust the selected filters or clear them to see the full list.</p><Link href="/admin/projects" className="mt-5 inline-flex rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">CLEAR FILTERS</Link></div>\n          ) : (
+        {result.items.length === 0 ? (
+          filterActive ? (
+            <div className="panel p-8"><p className="eyebrow">NO MATCHING OPPORTUNITIES</p><p className="muted mt-3 text-sm">Adjust the selected filters or clear them to see the full list.</p><Link href="/admin/projects" className="mt-5 inline-flex rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">CLEAR FILTERS</Link></div>
+          ) : (
           page === 1 ? (
             <div className="panel p-8 md:p-12">
               <p className="eyebrow">NO OPPORTUNITIES YET</p>

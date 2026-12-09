@@ -71,12 +71,14 @@ export default async function AdminProjectUpdatesPage({ searchParams }: PageProp
             <p className="eyebrow">{filterActive ? "NO MATCHING UPDATES" : page === 1 ? "NO PROJECT UPDATES" : "END OF RESULTS"}</p>
             <h2 className="mt-5 text-2xl">{filterActive ? "No updates match these filters." : page === 1 ? "Updates start from an opportunity." : "No updates on this page."}</h2>
             <p className="muted mt-3 max-w-xl text-sm leading-7">
-              {page === 1
-                ? "Open an opportunity and create an update there. This keeps every change connected to its project history."
-                : "Return to the previous page or choose an opportunity to continue."}
+              {filterActive
+                ? "Adjust the selected filters or clear them to see the full update list."
+                : page === 1
+                  ? "Open an opportunity and create an update there. This keeps every change connected to its project history."
+                  : "Return to the previous page or choose an opportunity to continue."}
             </p>
             <Link href={filterActive ? "/admin/project-updates" : page === 1 ? "/admin/projects" : "/admin/project-updates?page=" + (page - 1)} className="mt-7 inline-flex rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713]">
-              {page === 1 ? "VIEW OPPORTUNITIES" : "PREVIOUS PAGE"}
+              {filterActive ? "CLEAR FILTERS" : page === 1 ? "VIEW OPPORTUNITIES" : "PREVIOUS PAGE"}
             </Link>
           </div>
         ) : (
