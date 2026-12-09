@@ -542,5 +542,5 @@ test("Public Call details have one English indexable canonical and Persian noind
   assert.match(page, /indexable: locale === "en"/);
   assert.match(page, /if \(isAlphaPlus\)[\s\S]*robots: \{ index: false, follow: false \}/);
   assert.match(page, /const canonicalPath = localizePathname\("\/calls\/".*?, "en"\)/);
-  assert.match(robots, /disallow: \["\/api", "\/api\/", "\/admin", "\/admin\/"\]/);
+  assert.equal((robots.match(/disallow: \["\/api", "\/api\/", "\/admin", "\/admin\/"\]/g) ?? []).length, 2);
 });
