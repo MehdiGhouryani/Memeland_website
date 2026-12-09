@@ -1245,18 +1245,6 @@ function sourceUsageCursorFilter(cursor: DecodedSourceUsageCursor | null) {
       };
 }
 
-function sourceUsageOrder(
-  cursor: DecodedSourceUsageCursor | null,
-  relation: "translation" | "call" | "performanceRecord",
-) {
-  const direction = cursor?.direction === "before" ? "asc" : "desc";
-  const tieBreakDirection = cursor?.direction === "before" ? "desc" : "asc";
-  return [
-    { [relation]: { updatedAt: direction } },
-    { [relation]: { id: tieBreakDirection } },
-  ];
-}
-
 function visibleSourceUsageItems<T extends { id: string; updatedAt: Date }>(
   rows: T[],
   cursor: DecodedSourceUsageCursor | null,
@@ -1333,12 +1321,6 @@ export async function getAdminSourceReference(
   const opportunityVisibilityWhere = { sourceReferenceId, translation: ownTranslation };
   const updateVisibilityWhere = { sourceReferenceId, translation: ownTranslation };
   const callVisibilityWhere = { sourceReferenceId, call: ownCall };
-  const performanceVisibilityWhere = {
-    sourceReferenceId,
-    ...(actor.role === "EDITOR" ? { performanceRecordId: "__hidden_for_editor__" } : {}),
-    performanceRecord: ownPerformance,
-  };
-
   const articleWhere = {
     sourceReferenceId,
     translation: { ...ownTranslation, ...sourceUsageCursorFilter(cursors.articles) },
@@ -1375,7 +1357,9 @@ export async function getAdminSourceReference(
           select: { id: true, title: true, slug: true, locale: true, status: true, updatedAt: true },
         },
       },
-      orderBy: sourceUsageOrder(cursors.articles, "translation"),
+      orderBy: cursors.articles?.direction === "before"
+        ? [{ translation: { updatedAt: "asc" } }, { translation: { id: "desc" } }]
+        : [{ translation: { updatedAt: "desc" } }, { translation: { id: "asc" } }],
       take: SOURCE_USAGE_PAGE_SIZE + 1,
     }),
     prisma.articleTranslationSource.count({ where: articleVisibilityWhere }),
@@ -1386,7 +1370,9 @@ export async function getAdminSourceReference(
           select: { id: true, name: true, slug: true, locale: true, status: true, updatedAt: true },
         },
       },
-      orderBy: sourceUsageOrder(cursors.opportunities, "translation"),
+      orderBy: cursors.opportunities?.direction === "before"
+        ? [{ translation: { updatedAt: "asc" } }, { translation: { id: "desc" } }]
+        : [{ translation: { updatedAt: "desc" } }, { translation: { id: "asc" } }],
       take: SOURCE_USAGE_PAGE_SIZE + 1,
     }),
     prisma.projectTranslationSource.count({ where: opportunityVisibilityWhere }),
@@ -1397,7 +1383,9 @@ export async function getAdminSourceReference(
           select: { id: true, title: true, locale: true, status: true, updatedAt: true },
         },
       },
-      orderBy: sourceUsageOrder(cursors.updates, "translation"),
+      orderBy: cursors.updates?.direction === "before"
+        ? [{ translation: { updatedAt: "asc" } }, { translation: { id: "desc" } }]
+        : [{ translation: { updatedAt: "desc" } }, { translation: { id: "asc" } }],
       take: SOURCE_USAGE_PAGE_SIZE + 1,
     }),
     prisma.projectUpdateTranslationSource.count({ where: updateVisibilityWhere }),
@@ -1408,7 +1396,9 @@ export async function getAdminSourceReference(
           select: { id: true, title: true, slug: true, status: true, visibility: true, updatedAt: true },
         },
       },
-      orderBy: sourceUsageOrder(cursors.calls, "call"),
+      orderBy: cursors.calls?.direction === "before"
+        ? [{ call: { updatedAt: "asc" } }, { call: { id: "desc" } }]
+        : [{ call: { updatedAt: "desc" } }, { call: { id: "asc" } }],
       take: SOURCE_USAGE_PAGE_SIZE + 1,
     }),
     prisma.opportunityCallSource.count({ where: callVisibilityWhere }),
@@ -1420,7 +1410,9 @@ export async function getAdminSourceReference(
               select: { id: true, instrument: true, timeframe: true, direction: true, status: true, openedAt: true, updatedAt: true },
             },
           },
-          orderBy: sourceUsageOrder(cursors.performance, "performanceRecord"),
+          orderBy: cursors.performance?.direction === "before"
+            ? [{ performanceRecord: { updatedAt: "asc" } }, { performanceRecord: { id: "desc" } }]
+            : [{ performanceRecord: { updatedAt: "desc" } }, { performanceRecord: { id: "asc" } }],
           take: SOURCE_USAGE_PAGE_SIZE + 1,
         })
       : Promise.resolve([]),
@@ -1431,6 +1423,42 @@ export async function getAdminSourceReference(
       : Promise.resolve(0),
   ]);
 
+  const articleUsage = visibleSourceUsageItems(
+    articleRows.map((row) => row.translation),
+    cursors.articles,
+    sourceReferenceId,
+    "articles",
+    articleTotal,
+  );
+  const opportunityUsage = visibleSourceUsageItems(
+    projectRows.map((row) => row.translation),
+    cursors.opportunities,
+    sourceReferenceId,
+    "opportunities",
+    projectTotal,
+  );
+  const updateUsage = visibleSourceUsageItems(
+    updateRows.map((row) => row.translation),
+    cursors.updates,
+    sourceReferenceId,
+    "updates",
+    updateTotal,
+  );
+  const callUsage = visibleSourceUsageItems(
+    callRows.map((row) => row.call),
+    cursors.calls,
+    sourceReferenceId,
+    "calls",
+    callTotal,
+  );
+  const performanceUsage = visibleSourceUsageItems(
+    performanceRows.map((row) => row.performanceRecord),
+    cursors.performance,
+    sourceReferenceId,
+    "performance",
+    performanceTotal,
+  );
+
   return {
     source: {
       ...source,
@@ -1440,41 +1468,50 @@ export async function getAdminSourceReference(
       updatedAt: source.updatedAt.toISOString(),
     },
     usage: {
-      articles: visibleSourceUsageItems(
-        articleRows.map((row) => row.translation),
-        cursors.articles,
-        sourceReferenceId,
-        "articles",
-        articleTotal,
-      ).items,
-      opportunities: visibleSourceUsageItems(
-        projectRows.map((row) => row.translation),
-        cursors.opportunities,
-        sourceReferenceId,
-        "opportunities",
-        projectTotal,
-      ).items,
-      updates: visibleSourceUsageItems(
-        updateRows.map((row) => row.translation),
-        cursors.updates,
-        sourceReferenceId,
-        "updates",
-        updateTotal,
-      ).items,
-      calls: visibleSourceUsageItems(
-        callRows.map((row) => row.call),
-        cursors.calls,
-        sourceReferenceId,
-        "calls",
-        callTotal,
-      ).items,
-      performance: visibleSourceUsageItems(
-        performanceRows.map((row) => row.performanceRecord),
-        cursors.performance,
-        sourceReferenceId,
-        "performance",
-        performanceTotal,
-      ).items,
+      articles: {
+        ...articleUsage,
+        items: articleUsage.items.map((row) => ({
+          ...row,
+          href: `/admin/articles/${row.id}`,
+          label: row.title,
+          detail: `${(row as { locale: string }).locale.toUpperCase()} · ${(row as { status: string }).status}`,
+        })),
+      },
+      opportunities: {
+        ...opportunityUsage,
+        items: opportunityUsage.items.map((row) => ({
+          ...row,
+          href: `/admin/projects/${row.id}`,
+          label: (row as { name: string }).name,
+          detail: `${(row as { locale: string }).locale.toUpperCase()} · ${(row as { status: string }).status}`,
+        })),
+      },
+      updates: {
+        ...updateUsage,
+        items: updateUsage.items.map((row) => ({
+          ...row,
+          href: `/admin/project-updates/${row.id}`,
+          label: (row as { title: string }).title,
+          detail: `${(row as { locale: string }).locale.toUpperCase()} · ${(row as { status: string }).status}`,
+        })),
+      },
+      calls: {
+        ...callUsage,
+        items: callUsage.items.map((row) => ({
+          ...row,
+          href: `/admin/calls/${row.id}`,
+          label: row.title,
+          detail: `${row.visibility === "ALPHA_PLUS" ? "Alpha Plus" : "Public"} · ${row.status}`,
+        })),
+      },
+      performance: {
+        ...performanceUsage,
+        items: performanceUsage.items.map((row) => ({
+          ...row,
+          label: (row as { instrument: string }).instrument,
+          detail: `${(row as { direction: string }).direction} · ${(row as { timeframe: string }).timeframe} · ${(row as { status: string }).status}`,
+        })),
+      },
     },
     canSeePerformanceUsage: performanceVisible,
   };
