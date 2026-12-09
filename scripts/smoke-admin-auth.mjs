@@ -2209,6 +2209,16 @@ try {
   const sourceUsagePreviousHtml = await sourceUsagePreviousResponse.text();
   assert.match(sourceUsagePreviousHtml, /25 shown/);
   assert.doesNotMatch(sourceUsagePreviousHtml, /rel="prev"/, "the first window must not expose a previous cursor");
+  const restrictedSourceUsageResponse = await fetch(localOrigin + "/admin/sources/" + articleSourceId, {
+    headers: requestHeaders({ Cookie: managedAdminCookieHeader }),
+    redirect: "manual",
+  });
+  assert.equal(restrictedSourceUsageResponse.status, 200, "an authenticated Editor should be able to inspect visible Source usage");
+  const restrictedSourceUsageHtml = await restrictedSourceUsageResponse.text();
+  assert.match(restrictedSourceUsageHtml, /0 visible links/, "an Editor must not receive workspace-wide usage counts for another author's content");
+  assert.doesNotMatch(restrictedSourceUsageHtml, new RegExp(createdDraft.id), "an Editor must not see an Owner's linked draft");
+  assert.doesNotMatch(restrictedSourceUsageHtml, /Performance records/, "Editors must not see Performance usage sections");
+  assert.doesNotMatch(restrictedSourceUsageHtml, /Correct shared Source metadata/, "non-Owners must not receive the Source correction form");
 
   const tamperedSourceUsageCursorUrl = new URL("/admin/sources/" + articleSourceId, localOrigin);
   tamperedSourceUsageCursorUrl.searchParams.set("articlesCursor", "not-a-valid-cursor!");
