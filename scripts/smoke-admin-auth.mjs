@@ -2166,8 +2166,8 @@ try {
   assert.match(sourceUsageHtml, /Correct shared Source metadata/);
   assert.match(sourceUsageHtml, /OWNER-ONLY/);
 
-  assert.match(sourceUsageHtml, /25(?:\\s|<!--.*?-->)*shown/, "the first cursor window should be capped at 25 usage rows");
-  assert.match(sourceUsageHtml, /27(?:\\s|<!--.*?-->)*visible links/, "the exact visible usage count should accompany the cursor window");
+  assert.match(sourceUsageHtml, /25(?:\s|<!--.*?-->)*shown/, "the first cursor window should be capped at 25 usage rows");
+  assert.match(sourceUsageHtml, /27(?:\s|<!--.*?-->)*visible links/, "the exact visible usage count should accompany the cursor window");
   const sourceUsageFixtureIdsOnFirstPage = sourceUsageFixtureIds.filter((id) => sourceUsageHtml.includes(id));
   assert.equal(sourceUsageFixtureIdsOnFirstPage.length, 24, "the first window should contain 24 same-timestamp fixtures plus the newer API-created draft");
   const sourceUsageNextMatch = sourceUsageHtml.match(/<a[^>]*href="[^"]*articlesCursor=([A-Za-z0-9_-]+)[^"]*"[^>]*rel="next"/);
@@ -2181,8 +2181,8 @@ try {
   });
   assert.equal(sourceUsagePageTwoResponse.status, 200, "authorized Owner should navigate to the next cursor window");
   const sourceUsagePageTwoHtml = await sourceUsagePageTwoResponse.text();
-  assert.match(sourceUsagePageTwoHtml, /2(?:\\s|<!--.*?-->)*shown/, "the final cursor window should contain the two remaining rows");
-  assert.match(sourceUsagePageTwoHtml, /27(?:\\s|<!--.*?-->)*visible links/, "the total count should stay constant across cursor windows");
+  assert.match(sourceUsagePageTwoHtml, /2(?:\s|<!--.*?-->)*shown/, "the final cursor window should contain the two remaining rows");
+  assert.match(sourceUsagePageTwoHtml, /27(?:\s|<!--.*?-->)*visible links/, "the total count should stay constant across cursor windows");
   assert.match(sourceUsagePageTwoHtml, /rel="prev"/, "later cursor windows should provide a previous-cursor link");
   assert.doesNotMatch(sourceUsagePageTwoHtml, /rel="next"/, "the final cursor window should not expose a next cursor");
   const sourceUsageFixtureIdsOnSecondPage = sourceUsageFixtureIds.filter((id) => sourceUsagePageTwoHtml.includes(id));
@@ -2207,7 +2207,7 @@ try {
   });
   assert.equal(sourceUsagePreviousResponse.status, 200, "the previous cursor should return to the first window");
   const sourceUsagePreviousHtml = await sourceUsagePreviousResponse.text();
-  assert.match(sourceUsagePreviousHtml, /25(?:\\s|<!--.*?-->)*shown/);
+  assert.match(sourceUsagePreviousHtml, /25(?:\s|<!--.*?-->)*shown/);
   assert.doesNotMatch(sourceUsagePreviousHtml, /rel="prev"/, "the first window must not expose a previous cursor");
   const restrictedSourceUsageResponse = await fetch(localOrigin + "/admin/sources/" + articleSourceId, {
     headers: requestHeaders({ Cookie: managedAdminCookieHeader }),
@@ -2215,7 +2215,7 @@ try {
   });
   assert.equal(restrictedSourceUsageResponse.status, 200, "an authenticated Editor should be able to inspect visible Source usage");
   const restrictedSourceUsageHtml = await restrictedSourceUsageResponse.text();
-  assert.match(restrictedSourceUsageHtml, /0(?:\\s|<!--.*?-->)*visible links/, "an Editor must not receive workspace-wide usage counts for another author's content");
+  assert.match(restrictedSourceUsageHtml, /0(?:\s|<!--.*?-->)*visible links/, "an Editor must not receive workspace-wide usage counts for another author's content");
   assert.doesNotMatch(restrictedSourceUsageHtml, new RegExp(createdDraft.id), "an Editor must not see an Owner's linked draft");
   assert.doesNotMatch(restrictedSourceUsageHtml, /Performance records/, "Editors must not see Performance usage sections");
   assert.doesNotMatch(restrictedSourceUsageHtml, /Correct shared Source metadata/, "non-Owners must not receive the Source correction form");
@@ -2227,6 +2227,19 @@ try {
     redirect: "manual",
   });
   assert.equal(tamperedSourceUsageCursorResponse.status, 404, "a malformed cursor must fail closed");
+
+  const [sourceUsageCursorPayload, sourceUsageCursorSignature] = sourceUsageNextMatch[1].split(".");
+  assert.ok(sourceUsageCursorPayload && sourceUsageCursorSignature, "usage cursors must carry an integrity signature");
+  const alteredCursorEnvelope = JSON.parse(Buffer.from(sourceUsageCursorPayload, "base64url").toString("utf8"));
+  alteredCursorEnvelope.id = "forged-cursor-boundary";
+  const forgedUsageCursor = Buffer.from(JSON.stringify(alteredCursorEnvelope)).toString("base64url") + "." + sourceUsageCursorSignature;
+  const forgedSourceUsageCursorUrl = new URL("/admin/sources/" + articleSourceId, localOrigin);
+  forgedSourceUsageCursorUrl.searchParams.set("articlesCursor", forgedUsageCursor);
+  const forgedSourceUsageCursorResponse = await fetch(forgedSourceUsageCursorUrl, {
+    headers: requestHeaders({ Cookie: cookieHeader }),
+    redirect: "manual",
+  });
+  assert.equal(forgedSourceUsageCursorResponse.status, 404, "a modified but otherwise valid cursor payload must fail its integrity check");
 
   const crossSectionCursorUrl = new URL("/admin/sources/" + articleSourceId, localOrigin);
   crossSectionCursorUrl.searchParams.set("callsCursor", sourceUsageNextMatch[1]);
