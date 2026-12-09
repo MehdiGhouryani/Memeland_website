@@ -12,7 +12,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "OAI-SearchBot",
         allow: "/",
-        disallow: ["/api/", "/admin/"],
+        disallow: ["/api", "/api/", "/admin", "/admin/"],
       },
       {
         userAgent: "GPTBot",
