@@ -235,7 +235,9 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   assert.ok(!view.includes("targetLevels"));
   assert.ok(detail.includes("getAlphaPlusCallDetail"));
   assert.ok(detail.includes("getCurrentMember"));
-  assert.ok(detail.includes("indexable: !isAlphaPlus"));
+  assert.ok(detail.includes('if (isAlphaPlus)'));
+  assert.ok(detail.includes('robots: { index: false, follow: false }'));
+  assert.ok(detail.includes('indexable: locale === "en"'));
   assert.ok(detail.includes("!isAlphaPlus ? <JsonLd"));
 });
 
