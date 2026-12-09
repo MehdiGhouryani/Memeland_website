@@ -76,6 +76,6 @@ test("Article and Opportunity translation services create isolated Drafts from p
   assert.ok(button.includes("router.push"));
   assert.ok(articlePage.includes("LANGUAGE VERSIONS"));
   assert.ok(projectPage.includes("LANGUAGE VERSIONS"));
-  assert.ok(articleService.includes('status: "PUBLISHED"'));
-  assert.ok(projectService.includes('status: "PUBLISHED"'));
+  assert.ok(articleService.includes('source.status !== "PUBLISHED"'));
+  assert.ok(projectService.includes('source.status !== "PUBLISHED"'));
 });
