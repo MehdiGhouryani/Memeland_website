@@ -1254,21 +1254,12 @@ function encodeSourceUsageCursor(
   return payload + "." + signature;
 }
 
-function sourceUsageCursorFilter(cursor: DecodedSourceUsageCursor | null) {
+function sourceUsageCursorOptions(cursor: DecodedSourceUsageCursor | null) {
   if (!cursor) return {};
-  return cursor.direction === "after"
-    ? {
-        OR: [
-          { updatedAt: { lt: cursor.updatedAt } },
-          { updatedAt: cursor.updatedAt, id: { gt: cursor.id } },
-        ],
-      }
-    : {
-        OR: [
-          { updatedAt: { gt: cursor.updatedAt } },
-          { updatedAt: cursor.updatedAt, id: { lt: cursor.id } },
-        ],
-      };
+  return {
+    cursor: { id: cursor.id },
+    skip: 1,
+  };
 }
 
 function visibleSourceUsageItems<T extends { id: string; updatedAt: Date }>(
@@ -1363,28 +1354,45 @@ export async function getAdminSourceReference(
     ...ownPerformance,
     sources: { some: { sourceReferenceId } },
   };
-  const articleWhere: Prisma.ArticleTranslationWhereInput = {
-    ...articleVisibilityWhere,
-    ...sourceUsageCursorFilter(cursors.articles),
-  };
-  const opportunityWhere: Prisma.ProjectTranslationWhereInput = {
-    ...opportunityVisibilityWhere,
-    ...sourceUsageCursorFilter(cursors.opportunities),
-  };
-  const updateWhere: Prisma.ProjectUpdateTranslationWhereInput = {
-    ...updateVisibilityWhere,
-    ...sourceUsageCursorFilter(cursors.updates),
-  };
-  const callWhere: Prisma.OpportunityCallWhereInput = {
-    ...callVisibilityWhere,
-    ...sourceUsageCursorFilter(cursors.calls),
-  };
-  const performanceWhere: Prisma.PerformanceRecordWhereInput = {
-    ...performanceVisibilityWhere,
-    ...sourceUsageCursorFilter(cursors.performance),
-  };
+
 
   const performanceVisible = actor.role !== "EDITOR";
+
+  const [
+    articleCursorValid,
+    opportunityCursorValid,
+    updateCursorValid,
+    callCursorValid,
+    performanceCursorValid,
+  ] = await Promise.all([
+    cursors.articles
+      ? prisma.articleTranslation.count({ where: { id: cursors.articles.id, ...articleVisibilityWhere } })
+      : Promise.resolve(1),
+    cursors.opportunities
+      ? prisma.projectTranslation.count({ where: { id: cursors.opportunities.id, ...opportunityVisibilityWhere } })
+      : Promise.resolve(1),
+    cursors.updates
+      ? prisma.projectUpdateTranslation.count({ where: { id: cursors.updates.id, ...updateVisibilityWhere } })
+      : Promise.resolve(1),
+    cursors.calls
+      ? prisma.opportunityCall.count({ where: { id: cursors.calls.id, ...callVisibilityWhere } })
+      : Promise.resolve(1),
+    cursors.performance && performanceVisible
+      ? prisma.performanceRecord.count({ where: { id: cursors.performance.id, ...performanceVisibilityWhere } })
+      : cursors.performance
+        ? Promise.resolve(0)
+        : Promise.resolve(1),
+  ]);
+
+  if (
+    articleCursorValid === 0 ||
+    opportunityCursorValid === 0 ||
+    updateCursorValid === 0 ||
+    callCursorValid === 0 ||
+    performanceCursorValid === 0
+  ) {
+    invalidSourceUsageCursor();
+  }
   const [
     articleRows, articleTotal,
     projectRows, projectTotal,
@@ -1393,7 +1401,8 @@ export async function getAdminSourceReference(
     performanceRows, performanceTotal,
   ] = await Promise.all([
     prisma.articleTranslation.findMany({
-      where: articleWhere,
+      where: articleVisibilityWhere,
+      ...sourceUsageCursorOptions(cursors.articles),
       select: { id: true, title: true, slug: true, locale: true, status: true, updatedAt: true },
       orderBy: cursors.articles?.direction === "before"
         ? [{ updatedAt: "asc" }, { id: "desc" }]
@@ -1402,7 +1411,8 @@ export async function getAdminSourceReference(
     }),
     prisma.articleTranslation.count({ where: articleVisibilityWhere }),
     prisma.projectTranslation.findMany({
-      where: opportunityWhere,
+      where: opportunityVisibilityWhere,
+      ...sourceUsageCursorOptions(cursors.opportunities),
       select: { id: true, name: true, slug: true, locale: true, status: true, updatedAt: true },
       orderBy: cursors.opportunities?.direction === "before"
         ? [{ updatedAt: "asc" }, { id: "desc" }]
@@ -1411,7 +1421,8 @@ export async function getAdminSourceReference(
     }),
     prisma.projectTranslation.count({ where: opportunityVisibilityWhere }),
     prisma.projectUpdateTranslation.findMany({
-      where: updateWhere,
+      where: updateVisibilityWhere,
+      ...sourceUsageCursorOptions(cursors.updates),
       select: { id: true, title: true, locale: true, status: true, updatedAt: true },
       orderBy: cursors.updates?.direction === "before"
         ? [{ updatedAt: "asc" }, { id: "desc" }]
@@ -1420,7 +1431,8 @@ export async function getAdminSourceReference(
     }),
     prisma.projectUpdateTranslation.count({ where: updateVisibilityWhere }),
     prisma.opportunityCall.findMany({
-      where: callWhere,
+      where: callVisibilityWhere,
+      ...sourceUsageCursorOptions(cursors.calls),
       select: { id: true, title: true, slug: true, status: true, visibility: true, updatedAt: true },
       orderBy: cursors.calls?.direction === "before"
         ? [{ updatedAt: "asc" }, { id: "desc" }]
@@ -1430,7 +1442,8 @@ export async function getAdminSourceReference(
     prisma.opportunityCall.count({ where: callVisibilityWhere }),
     performanceVisible
       ? prisma.performanceRecord.findMany({
-          where: performanceWhere,
+          where: performanceVisibilityWhere,
+          ...sourceUsageCursorOptions(cursors.performance),
           select: { id: true, instrument: true, timeframe: true, direction: true, status: true, openedAt: true, updatedAt: true },
           orderBy: cursors.performance?.direction === "before"
             ? [{ updatedAt: "asc" }, { id: "desc" }]
