@@ -1929,6 +1929,22 @@ try {
   assert.equal(createdProject.author.id, provisionedOwnerId);
   assert.equal(createdProject.revisions.length, 1);
 
+  const privateProjectPreview = await fetch(localOrigin + `/admin/projects/${createdProject.id}/preview`, {
+    headers: requestHeaders({ Cookie: cookieHeader }),
+    redirect: "manual",
+  });
+  assert.equal(privateProjectPreview.status, 200, "an authorized admin must be able to preview an unpublished Opportunity");
+  const privateProjectPreviewHtml = await privateProjectPreview.text();
+  assert.ok(privateProjectPreviewHtml.includes("PRIVATE DRAFT"), "private Opportunity preview must be visibly marked as unpublished");
+  assert.ok(privateProjectPreviewHtml.includes(createdProject.name), "private Opportunity preview must render the draft title");
+  assert.match(privateProjectPreviewHtml, /noindex|robots/i, "private Opportunity preview must carry non-indexing metadata");
+
+  const anonymousProjectPreview = await fetch(localOrigin + `/admin/projects/${createdProject.id}/preview`, {
+    headers: requestHeaders(),
+    redirect: "manual",
+  });
+  assert.equal(anonymousProjectPreview.status, 307, "private Opportunity preview must require an admin session");
+
   const draftProjectPublicResponse = await fetch(localOrigin + "/projects/" + createdProject.slug, {
     headers: requestHeaders(),
     redirect: "manual",
