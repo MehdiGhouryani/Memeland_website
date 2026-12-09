@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AdminHeader } from "@/components/admin-header";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { listAdminSourceReferences } from "@/modules/content/article-service";
 import { SourceReferenceForm } from "./source-form";
@@ -28,7 +27,6 @@ export default async function AdminSourcesPage({ searchParams }: PageProps) {
 
   return (
     <main className="min-h-screen">
-      <AdminHeader displayName={adminUser.displayName} role={adminUser.role} />
       <section className="container py-14">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
           <div>

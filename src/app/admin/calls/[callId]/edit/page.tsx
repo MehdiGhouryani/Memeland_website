@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { AdminHeader } from "@/components/admin-header";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { listAdminSourceReferences } from "@/modules/content/article-service";
 import { getAdminCall } from "@/modules/content/call-service";
@@ -37,7 +36,6 @@ export default async function EditCallPage({ params }: PageProps) {
 
   return (
     <main className="min-h-screen">
-      <AdminHeader displayName={adminUser.displayName} role={adminUser.role} />
       <section className="container max-w-4xl py-14">
         <Link href={`/admin/calls/${callId}`} className="text-xs text-[var(--accent)]">← CALL / SETUP</Link>
         <p className="eyebrow mb-3 mt-8">REVISION CONTROLLED</p>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AdminHeader } from "@/components/admin-header";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { getAdminWorkspaceOverview } from "@/modules/identity/admin-overview-service";
 
@@ -19,7 +18,6 @@ export default async function AdminHomePage() {
 
   return (
     <main className="min-h-screen">
-      <AdminHeader displayName={adminUser.displayName} role={adminUser.role} />
       <section className="container py-14">
         <p className="eyebrow mb-4">EDITORIAL WORKSPACE · OPERATIONS</p>
         <h1 className="display max-w-3xl">Welcome, {adminUser.displayName}.</h1>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { AdminHeader } from "@/components/admin-header";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { getAdminProjectUpdate } from "@/modules/content/project-service";
 import { listAdminSourceReferences } from "@/modules/content/article-service";
@@ -35,7 +34,6 @@ export default async function EditProjectUpdatePage({ params }: PageProps) {
 
   return (
     <main className="min-h-screen">
-      <AdminHeader displayName={adminUser.displayName} role={adminUser.role} />
       <section className="container max-w-4xl py-14">
         <Link href={`/admin/project-updates/${translationId}`} className="text-xs text-[var(--accent)]">← OPPORTUNITY UPDATE</Link>
         <p className="eyebrow mb-3 mt-8">REVISION CONTROLLED</p>

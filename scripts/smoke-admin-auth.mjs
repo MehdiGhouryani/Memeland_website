@@ -853,6 +853,20 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         assert.equal(state.lang, "en", `admin Call route must remain English: ${target.name}`);
         assert.equal(state.direction, "ltr", `admin Call route must remain LTR: ${target.name}`);
         assert.match(state.title, target.title, `wrong admin Call page title: ${target.name}`);
+        const activeNavigation = viewport.width <= 850
+          ? adminPage.locator('.admin-header__mobile-menu .admin-nav-link[aria-current="page"]')
+          : adminPage.locator('.admin-header__desktop-links .admin-nav-link[aria-current="page"]');
+        assert.equal(await activeNavigation.count(), 1, `exactly one admin navigation item must be active: ${target.name}`);
+        const expectedActiveHref = target.path.startsWith("/admin/calls")
+          ? "/admin/calls"
+          : target.path.startsWith("/admin/projects")
+            ? "/admin/projects"
+            : target.path.startsWith("/admin/sources")
+              ? "/admin/sources"
+              : target.path.startsWith("/admin/audit")
+                ? "/admin/audit"
+                : "/admin";
+        assert.equal(await activeNavigation.getAttribute("href"), expectedActiveHref, `wrong active admin destination: ${target.name}`);
         assert.ok(
           state.documentWidth <= state.viewportWidth + 2,
           `admin Call route overflows at ${viewport.name}: ${target.name} / ${state.documentWidth}px in ${state.viewportWidth}px`,
@@ -1051,6 +1065,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         await adminPage.keyboard.press("Enter");
         assert.equal(await mobileMenu.evaluate((details) => details.open), true, "Enter must open the admin menu");
         const requiredAdminLinks = [
+          { href: "/admin", label: "Dashboard" },
           { href: "/admin/articles", label: "Research" },
           { href: "/admin/projects", label: "Opportunities" },
           { href: "/admin/calls", label: "Calls" },

@@ -87,3 +87,29 @@ test("project update admin list resolves the related opportunity in the update l
   assert.match(service, /translations: \{ select: \{ locale: true, name: true, slug: true \} \}/);
   assert.match(service, /translations\.find\(\(translation\) => translation\.locale === row\.locale\)/);
 });
+
+test("authenticated Admin pages share one route-aware shell and do not render duplicate headers", async () => {
+  const layout = await source("src/app/admin/layout.tsx");
+  const header = await source("src/components/admin-header.tsx");
+  const pages = [
+    "src/app/admin/page.tsx",
+    "src/app/admin/articles/page.tsx",
+    "src/app/admin/projects/page.tsx",
+    "src/app/admin/project-updates/page.tsx",
+    "src/app/admin/calls/page.tsx",
+    "src/app/admin/sources/page.tsx",
+    "src/app/admin/audit/page.tsx",
+    "src/app/admin/members/page.tsx",
+  ];
+
+  assert.match(layout, /getCurrentAdmin/);
+  assert.match(layout, /adminUser\s*\?\s*\(/);
+  assert.match(layout, /<AdminHeader displayName=\{adminUser\.displayName\} role=\{adminUser\.role\}/);
+  assert.match(header, /usePathname/);
+  assert.match(header, /aria-current=\{active \? "page" : undefined\}/);
+  assert.match(header, /role === "OWNER"/);
+
+  for (const path of pages) {
+    assert.doesNotMatch(await source(path), /AdminHeader/, path);
+  }
+});

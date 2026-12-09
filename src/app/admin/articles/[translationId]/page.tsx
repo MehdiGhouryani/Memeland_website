@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { AdminHeader } from "@/components/admin-header";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { getAdminArticle } from "@/modules/content/article-service";
 import { RichTextRenderer } from "@/modules/content/rich-text-renderer";
@@ -33,7 +32,6 @@ export default async function AdminArticleDetailPage({ params }: PageProps) {
 
   return (
     <main className="min-h-screen">
-      <AdminHeader displayName={adminUser.displayName} role={adminUser.role} />
       <section className="container py-12">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <Link href="/admin/articles" className="text-xs text-[var(--accent)]">← ARTICLES</Link>

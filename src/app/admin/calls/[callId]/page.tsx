@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { AdminHeader } from "@/components/admin-header";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { getAdminCall } from "@/modules/content/call-service";
 import { CallEventEditor } from "@/modules/content/call-editor";
@@ -41,7 +40,6 @@ export default async function AdminCallDetailPage({ params }: PageProps) {
 
   return (
     <main className="min-h-screen">
-      <AdminHeader displayName={adminUser.displayName} role={adminUser.role} />
       <section className="container admin-call-detail py-12">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <Link href="/admin/calls" className="text-xs text-[var(--accent)]">← CALLS & SETUPS</Link>

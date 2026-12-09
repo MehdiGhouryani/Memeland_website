@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { AdminHeader } from "@/components/admin-header";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { getAdminArticle, listAdminSourceReferences, listArticleCategories } from "@/modules/content/article-service";
 import { ArticleEditor } from "@/modules/content/article-editor";
@@ -36,7 +35,6 @@ export default async function EditArticlePage({ params }: PageProps) {
 
   return (
     <main className="min-h-screen">
-      <AdminHeader displayName={adminUser.displayName} role={adminUser.role} />
       <section className="container max-w-4xl py-14">
         <Link href={`/admin/articles/${translationId}`} className="text-xs text-[var(--accent)]">← ARTICLE</Link>
         <p className="eyebrow mb-3 mt-8">REVISION CONTROLLED</p>
