@@ -333,22 +333,185 @@ A page is not complete until all applicable items are verified:
 
 ## 8. SEO, GEO and AEO contract
 
-Treat discoverability as part of product and architecture quality. **No ranking or citation guarantees:** no implementation can guarantee ranking, indexing, grounding, or citations.
+Treat discoverability as a product capability with explicit technical, editorial, data-integrity, and operational owners. The goal is to make genuinely useful public MemeLand content discoverable, interpretable, attributable, and fast—not to manufacture rankings or citations. **No ranking, indexing, rich-result, grounding, or citation outcome is guaranteed.**
 
-- Render meaningful primary page content as server HTML with semantic landmarks, useful headings, crawlable internal links, stable URLs, HTTPS, and mobile-friendly layouts.
-- Give every indexable route a unique title, useful description, self-referencing canonical URL, correct locale metadata, and appropriate Open Graph metadata. Never invent authors, locations, social URLs, preview assets, or claims.
-- Keep crawl permission separate from index permission. Use noindex for drafts, previews, empty/thin placeholders, and private surfaces. Robots rules are not access control.
-- Sitemap entries must be canonical, public, approved, indexable URLs only. Exclude drafts, query variants, redirects, errors, admin, API, and private routes. Use lastmod only from a real modification timestamp.
-- Structured data must match visible content and verified facts. Do not fabricate reviews, ratings, people, FAQs, or unsupported rich-result properties.
-- Make important content and links available without requiring client-side JavaScript.
-- Distinguish facts, source data, analysis, opinion, and forecasts. Link primary evidence close to claims; preserve source date/context, methodology, limitations, and corrections.
-- AI-assisted copy and metadata require human fact-checking and editorial approval. Metadata, structured data, and alt text are factual claims too.
-- Keep Google and Bing discovery available. Allow OAI-SearchBot for potential ChatGPT Search discovery. Keep GPTBot training access as a separate owner decision and blocked by default. These crawler policies are not interchangeable.
-- Treat ChatGPT-User separately from automatic search crawlers. Do not claim that crawler permission is an index or privacy guarantee.
-- Add Bing IndexNow only for real publish/update/delete events on canonical public URLs, with a verified domain key and observable bounded delivery. Never submit drafts or every route on every deploy.
-- Configure Search Console and Bing Webmaster Tools only after domain ownership is verified. Monitor indexing, canonical, sitemap, structured-data, and Core Web Vitals health.
-- Use the actual visible content as the source for metadata and page summaries. Do not generate mass-produced low-value pages or an AI-only version of the site.
-- Respect genuine translated routes and only emit reciprocal hreflang for real equivalent published translations.
+### 8.1 Strategy and non-negotiable principles
+
+- SEO is the technical and editorial foundation. AEO/GEO are not separate magic markup systems; make the same accurate, accessible, well-structured public content easy for users, search crawlers, and answer systems to understand.
+- Google's May 2026 guidance says generative Search features rely on the same core Search and quality systems. Prioritize a clear technical structure and unique, expert-led, non-commodity content over hacks.
+- Do not create llms.txt, AI-only Markdown copies, arbitrary text-chunking schemes, repeated FAQ blocks, keyword-stuffed pages, fake mentions, or special schema solely to chase AI citations. Google explicitly says these are not required for Google generative Search.
+- Keep primary content in server-rendered, crawlable HTML. JavaScript may enhance interaction but must not be required to discover the title, summary, core facts, sources, and internal links.
+- Write for the intended DEX research audience first. Do not produce pages merely to capture search phrases. No arbitrary word-count targets or mass-generated thin pages.
+- Treat token and trading research as high-trust financial subject matter. Clearly distinguish verified facts, source observations, analysis, opinion, forecasts, hypothetical scenarios, and actual execution data.
+- Display real authorship, reviewer involvement where relevant, publication/update time, evidence, methodology, risks, conflicts of interest, corrections, and limitations. Never invent professional credentials, author profiles, team members, token facts, prices, outcomes, or testimonials.
+- Apply human fact-checking and editorial approval to AI-assisted body copy, translations, metadata, structured data, and image alt text.
+- AEO-friendly structure means descriptive titles/headings, a clear short summary, direct explanations where useful, semantic lists/tables, named entities with context, visible evidence, and source links. It does not mean formulaic FAQ stuffing or hiding important caveats.
+
+### 8.2 Verified current implementation audit — 2026-12-09
+
+This is a repository-code audit. No verified production hostname or deployed site was available in this review, so live crawl/index status, HTTP response behavior, Search Console data, Bing data, and field Core Web Vitals are **not yet verified**.
+
+**What already exists and should be retained**
+
+- The shared metadata helper in src/lib/metadata.ts centralizes page titles, descriptions, canonical URLs, Open Graph basics, Twitter metadata, and noindex behavior.
+- The root layout supplies a validated APP_URL metadata base and Organization/WebSite JSON-LD.
+- Article detail pages emit Article JSON-LD; Opportunity and Call detail pages currently emit Report JSON-LD.
+- Public Article and Opportunity detail metadata uses CMS SEO title/description with title/excerpt/summary fallback. CMS contracts already bound the fields (SEO title up to 70 characters; SEO description up to 160).
+- Public reads are server-side and publication-gated. Article/Opportunity pages only index the actual locale version; when the page presents source-language fallback, it shows a language notice and is not indexable.
+- Market listing metadata is deliberately indexable only for a non-empty, unfiltered, first-page English Public view. Alpha Plus and filtered/empty/other-locale Market views are noindex.
+- Track Record is deliberately noindex while the methodology and evidence pipeline remain unapproved. Contact is currently a placeholder and deliberately noindex. The /calls route redirects to Market and should not be listed as a sitemap URL.
+- Member login, Admin login, and privileged surfaces have noindex metadata. Server-side auth and entitlement checks are the actual privacy boundary; robots rules are never authorization.
+- robots currently allows OAI-SearchBot, blocks GPTBot, disallows /api/ and /admin/ for the wildcard crawler, and advertises the root sitemap. Keep search crawling separate from training-use policy.
+- Sitemap currently includes canonical public home/About variants, actual published Article and Opportunity translations, English Market/Public Call URLs, and the Updates listing when it has content. It correctly omits Contact and Track Record under their current noindex policies, and omits the /calls redirect.
+
+**Verified gaps and mismatches to fix before public launch**
+
+1. **No HTML alternate-language relationship is generated.** The metadata helper emits a canonical but no alternates.languages / rel="alternate" hreflang set. The current language switcher merely puts hrefLang on a normal navigation anchor and reuses the same path/slug; it does not identify a real translated sibling. ArticleTranslation and ProjectTranslation have a shared parent ID and separately stored locale-specific slugs, so the correct mapping is available but is not used by the switcher or page metadata.
+2. **Public Call detail indexability is inconsistent with Call language.** The Call model has no locale-specific translation and the public DAL requires an English-published Opportunity. The sitemap emits Calls under /en/calls/[slug], and the detail body identifies its trading thesis as English, but detail metadata currently indexes a public Call for either request locale. Make the English URL the sole indexable canonical Call URL; the Persian-shell version must not compete as a second language edition. Keep Alpha Plus detail private/noindex and outside all public discovery surfaces.
+3. **Structured-data modification dates are not trustworthy yet.** Article and Opportunity JSON-LD currently set dateModified equal to publishedAt. This is not a reliable later modification date. Publish a true public-content modification time derived from the last materially changed published revision, not a draft edit, internal workflow update, or fabricated refresh. Call event/issued-term semantics must remain distinct and immutable.
+4. **Open Graph sharing images are not a complete per-page system.** The shared metadata helper and root metadata do not currently define a consistent page-specific social image. Plan a real, accessible default MemeLand share image and accurate page-specific share images for high-value Article/Opportunity/Call pages only where a genuine image or verified data can support them.
+5. **Pagination and query canonical policy needs an explicit route-level decision.** Filtered views are appropriately noindex, but pagination pages have different record sets while current helper canonicals generally point to the base listing. Do not assume page 2 is a duplicate of page 1. Decide and test a separate policy for filters, search, channel, and pagination; preserve crawlable pagination and ensure every important detail URL is independently discoverable.
+6. **Sitemap lastmod is based on publication time.** It does not represent a later substantive published revision. Expose a safe public contentModifiedAt derived from the effective published revision/event and use it consistently in sitemap and applicable JSON-LD. Never leak private draft changes through lastmod.
+7. **Sitemap generation is dynamic and sequential.** It loops through published Article and Opportunity pages and queries the listing functions one page at a time; it also has a fixed 10,000-page loop guard. Keep the output correct, but plan bounded generation, caching/revalidation, observability, and a sitemap index before growth approaches protocol limits. A sitemap is limited to 50,000 URLs or 50 MB uncompressed per file.
+8. **robots path matching should cover the exact protected roots.** The current patterns use /admin/ and /api/; verify the root paths /admin and /api as well as descendants. Keep noindex discoverable where crawlers need to see it; do not use robots.txt to canonicalize or secure private content.
+9. **Production origin and webmaster ownership are unverified.** Local APP_URL defaults to localhost and CI uses memeland.test. There is no verified public production domain in the repository. Canonicals, sitemap URLs, Open Graph URLs, IndexNow, and webmaster properties must not ship against a placeholder host.
+10. **Structured-data coverage and entity identity need a controlled review.** Organization/WebSite, Article, and Report graphs exist. Validate whether Report accurately describes each Opportunity and Call page; connect publisher references to one stable Organization @id; add logo, author URLs, sameAs, and BreadcrumbList only when real/visible/owner-verified. There is no reason to invent ratings, financial product markup, reviews, or FAQ rich-result markup.
+11. **Content AEO governance is not yet a formal editorial checklist.** The site already has sources, author identity, risk fields, revisions, and publication review. The editor/reviewer workflow must also verify a useful summary, clear claims, locale-specific title/description, source provenance, current dates, risk/limitations, and accurate visible structured facts before a page is published.
+
+### 8.3 Indexability and URL policy — authoritative route matrix
+
+Maintain this matrix in the implementation tests whenever routes or publication rules change.
+
+| Route/content | Index policy | Canonical/sitemap policy |
+|---|---|---|
+| Home and About | Index only where the actual locale content is present | Self-canonical Persian root and English /en; include both in sitemap |
+| Research and Opportunity directories | Index only a non-empty, unfiltered first-page view for its actual locale | Self-canonical canonical locale URL; sitemap only when actual published content exists |
+| Article and Opportunity detail | Index only the matching published translation | Canonical to that translation's own locale-specific slug; emit hreflang only when equivalent published translations exist |
+| Source-language fallback page | Noindex while showing a different source language | Canonical to the actual published source-language page; never claim it is a translation |
+| Updates directory | Index only when published updates exist and for the base first-page view | One canonical localized listing URL; do not invent per-update URLs because updates are currently anchored in their Opportunity detail |
+| Market | English-only indexable base Public listing when non-empty, unfiltered, page 1 | Canonical /en/market; noindex query filters, pagination, Alpha Plus, and Persian UI variants while Call content itself remains English |
+| Public Call detail | English-only indexable | Canonical /en/calls/[slug]; Persian UI variant noindex/canonical to the English content URL |
+| Alpha Plus Calls | Noindex and private | Never in sitemap, public JSON-LD, public HTML, or public feeds; preserve server-side entitlement checks |
+| /calls | Redirect, not indexable content | Permanent redirect to the appropriate Market route; never in sitemap |
+| Contact | Currently noindex because it is a placeholder | Keep out of sitemap until owner-verified useful contact information and content exist |
+| Track Record | Noindex until methodology and evidence-backed reporting are approved | Keep out of sitemap until separately approved and fully evidenced |
+| Member, Admin, login, API, preview/draft | Never index | No sitemap entries; preserve server auth and no-store behavior |
+
+**Query and pagination rules**
+
+- Filters, search terms, sorting, Member state, and audience/channel parameters must never generate accidental indexable URL variants.
+- Decide separately whether each pagination page is self-canonical/indexable or noindex. Do not point unique page-2/page-3 content to page 1 as canonical merely because they share a template.
+- All important Article, Opportunity, and Public Call detail URLs must remain discoverable through HTML links and the sitemap even when a listing variant is noindex.
+- Do not include redirects, error URLs, parameter variants, empty lists, drafts, archived records, source fallbacks, private Call routes, or non-canonical locale aliases in the sitemap.
+- Use absolute URLs from the verified production origin. Include only real canonical public URLs. Keep sitemap output consistent with each page's canonical and robots state.
+
+### 8.4 Detailed implementation backlog
+
+Execute in this order; keep the work testable and separate it from general visual polish.
+
+**SEO-0 — Domain, policy, and route decisions (blocking precondition)**
+
+1. Confirm the production canonical hostname, HTTPS origin, www/non-www policy, trailing-slash behavior, and permanent redirect behavior. Set production APP_URL to that exact origin.
+2. Ensure staging, preview, test, and non-production domains are noindex and never appear in production sitemap/canonical/OG URLs.
+3. Approve a route-by-route indexability manifest from Section 8.3, including Market and Call English-only behavior, private Alpha Plus, Contact, and Track Record.
+4. Confirm crawler preferences before changing robots: retain OAI-SearchBot for ChatGPT Search and GPTBot blocked as the current training preference; explicitly decide Google-Extended. Google-Extended controls use for Gemini training and non-Search grounding but does not affect Google Search inclusion or AI Overviews/AI Mode. Those Search generative controls are managed separately in Search Console.
+5. Verify the canonical domain and DNS ownership before creating Search Console, Bing Webmaster Tools, IndexNow, or production analytics configuration.
+6. Approve official author biographies/credentials, reviewer attribution policy, conflict disclosures, organization logo/social URLs, and contact identity. Never fill gaps with invented entities.
+
+**SEO-1 — Technical SEO and international URL foundations**
+
+1. Audit every public page's initial HTML response, HTTP status, title, description, robots directives, canonical URL, Open Graph fields, locale, and language direction.
+2. Extend the shared metadata layer so every indexable page has a unique localized title and description, a correct absolute canonical URL, page-specific Open Graph/Twitter metadata, and the correct index policy.
+3. Implement hreflang in one authoritative place (prefer head metadata for this app). Emit reciprocal, self-referencing alternates only for genuinely equivalent published locale pages. Use the actual Article/Opportunity shared parent IDs to resolve translated slugs. Do not infer the translated slug by copying the current slug.
+4. Update the language switcher to navigate to the published sibling translation when one exists. If it does not exist, use a deliberate safe fallback (such as the localized directory) and retain the actual source-language notice; never create a broken or falsely translated URL.
+5. Make the English Call detail URL the only indexable canonical; keep the Persian shell accessible if desired but noindex it and canonicalize to the English content.
+6. Define and test canonical behavior for query variants and pagination. Avoid duplicate crawl paths while retaining access to unique records on later pages.
+7. Make robots rules explicit for /api and /admin roots and their descendants, preserve public Google/Bing/OAI search access, and keep robots policy separate from access control.
+8. Add automated route-manifest tests for indexable/noindex policy, status, canonical host/path, language/direction, hreflang reciprocity, redirect behavior, and absence of private content.
+
+**SEO-2 — Sitemap, discovery, and change notification**
+
+1. Keep sitemap entries exactly aligned with public canonical indexable pages and actual published locale versions.
+2. Correct sitemap lastmod using a true last meaningful published-content modification timestamp. Do not use a draft/internal updatedAt that has not changed public content.
+3. Optimize sitemap generation so requests do not execute an unbounded series of sequential page queries. Add cache/revalidation where safe, clear metrics/logging, and a sitemap index/partitioning strategy before 50,000 URLs or 50 MB per sitemap file.
+4. Keep a single root sitemap URL advertised in robots.txt. Submit it to verified Google Search Console and Bing Webmaster Tools.
+5. Implement Bing IndexNow only after domain/key ownership is ready. Make the key file available at its required public URL and notify only canonical public URLs after actual publish, substantial public update, archive/delete, or URL change. Use bounded retries and observable outcomes; never submit drafts, private Alpha Plus URLs, every route on deploy, or every routine database update.
+6. Test sitemap parity automatically: every sitemap URL must be canonical, publicly reachable, indexable, and non-redirecting; every intended public detail URL must be included or linked by a crawlable page.
+
+**SEO-3 — Structured data, social previews, and entity identity**
+
+1. Retain the global Organization and WebSite graph with stable @id values. Add the owner-approved logo and verified sameAs URLs only after confirmation.
+2. Keep Article markup on editorial Article pages. Review Report markup for Opportunity/Call detail semantics and retain it only where it accurately describes the visible content. Do not mark a Call as a purchasable financial product or investment outcome.
+3. Add stable author Person references and profile URLs only where the authors are real and their profiles are actually available. Represent reviewer/publisher data only when visible and factual.
+4. Correct dateModified and all publication timestamps. Add BreadcrumbList only when a corresponding visible breadcrumb trail and true hierarchy exist.
+5. Add accurate share images with real, licensed MemeLand assets or generated page previews; give them correct dimensions, alt text, and absolute URLs. No fake token logos, stock artwork passed off as project identity, fabricated social links, or private content in Open Graph previews.
+6. Validate JSON-LD syntax, graph links, canonical IDs, language, dates, source citations, and visible-content parity. Use Schema.org validation and Google's Rich Results Test where a supported Google feature applies. A valid schema graph does not guarantee a rich result or better ranking.
+7. Do not add FAQPage, rating, review, Product, or financial-performance markup unless the content and the relevant search feature rules genuinely support it. Never add structured data that is hidden from readers.
+
+**SEO-4 — Content quality and AEO/GEO editorial system**
+
+1. Create a query/intent map by audience and locale from actual Search Console/Bing data and audience research. Separate informational, research, comparison, and trading-intent questions; do not keyword-stuff or build pages for every phrase.
+2. Build topic clusters around the actual MemeLand product: DEX and memecoin research methodology, token identity/chain/contract verification, opportunity evaluation, risk and invalidation, setup mechanics, source quality, and market structure. Each page must add original evidence or analysis.
+3. For each Article: require a helpful summary, descriptive title, H2/H3 hierarchy, author/byline, publication and meaningful update time, primary sources, useful explanation beyond source paraphrase, and clear limitations/corrections.
+4. For each Opportunity: present verified identity, type, chain/symbol/contract where applicable, concise thesis, evidence, risks/catalysts, source dates, and genuinely related Calls/Updates. Separate facts from interpretation.
+5. For each Call: expose issue time, author, horizon, visibility, exact decimal terms and quote symbol, invalidation/risk condition, source evidence, and append-only later events. Keep the Public/Alpha Plus boundary intact.
+6. For each Update: keep the author, timestamp, parent Opportunity, distinct source evidence, and relationship to the original thesis visible. Do not silently rewrite past Calls.
+7. Add concise answer-first summaries and contextual definitions only where they help readers. Use comparison tables for comparable verified values. Use FAQs only when real user questions and reviewed answers exist; do not create FAQ blocks solely for schema.
+8. Maintain accurate Persian and English editorial versions. Machine translation alone is not a publishable translation. Each localized title, description, heading, body, source note, author attribution, and schema value must match the language of that version.
+9. Keep risk disclosures, conflicts of interest, methodology, and the distinction between observed movement, paper outcomes, and actual account returns close to relevant financial claims.
+10. Add an editorial publish checklist for source validity, originality, author/reviewer, title/description, language, visible schema facts, risk/limitations, dates, and correction path.
+
+**SEO-5 — Performance, accessibility, and runtime stability**
+
+1. Capture a Lighthouse/field baseline by route template and locale before optimization. Measure mobile and desktop, cold/warm visits, image/font loading, server response, and page transitions.
+2. Track Core Web Vitals at the 75th percentile where field data is available: LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1. Use lab data to diagnose; do not treat a Lighthouse score as field proof or a ranking guarantee.
+3. Public routes currently use dynamic rendering in several page modules and the DAL uses request-level React caching. Measure TTFB/database cost before changing this. Add shared caching only for published public content with explicit invalidation on publish/update/archive; Admin, Member, draft, entitlement, and personalized responses remain private/no-store.
+4. Optimize real LCP images, image dimensions/formats, layout reservations, local font loading/preload/subsetting, CSS delivery, and unused client JavaScript only after measurements show a bottleneck. Do not remove approved fonts or branding by assumption.
+5. Keep semantic HTML, crawlable <a href> links, correct heading structure, alt text, language and direction, keyboard accessibility, and mobile layouts as joint accessibility/SEO acceptance criteria.
+6. Maintain HTTPS, stable availability, correct HTTP status, bounded redirects, cache headers, compression, and safe security headers. A CSP is a separate security release gate and must be designed/tested for the actual Next.js runtime; do not claim CSP or SEO ranking benefits without evidence.
+7. Keep important public content visible in the initial response and test with JavaScript disabled or crawler-compatible HTML inspection where practical.
+
+**SEO-6 — Measurement and ongoing governance**
+
+1. After domain verification, configure Google Search Console and Bing Webmaster Tools. Submit the production sitemap, inspect representative URLs per route type and locale, and resolve crawl/index/canonical/manual-action/security issues.
+2. Use Search Console for impressions, clicks, CTR, query/page performance, indexing, Core Web Vitals, rich-result issues, and Google's generative Search reporting where available.
+3. Use Bing Webmaster Tools for crawl/index/sitemap health, IndexNow status, and the AI Performance report (cited URLs and aggregated grounding-query/citation trends). Treat AI citations as observed sampled activity, not ranking, traffic, causality, or authority.
+4. Monitor access logs and HTTP responses for verified Googlebot, Bingbot, OAI-SearchBot, and other permitted crawlers. Verify crawler identity using each provider's published verification/IP guidance; user-agent text alone can be spoofed.
+5. Monitor OpenAI Search visibility via permitted OAI-SearchBot crawl evidence and genuine referral data where available. Do not promise or claim a dedicated OpenAI citation dashboard, guaranteed citations, or ranking control.
+6. Establish a monthly technical review and a quarterly editorial/topic review. Compare by locale and page type; investigate loss of indexing, wrong canonical, stale content, crawl errors, Core Web Vitals regressions, and changes in AI citations without assuming a single cause.
+
+### 8.5 Release acceptance checklist
+
+SEO/GEO/AEO is not accepted until all applicable items pass:
+
+- The production domain is verified, HTTPS-only, and consistently canonical across redirects, metadata, sitemap, Open Graph, and internal links.
+- Every route has a documented index policy. Indexable pages return 200 and have unique correct-locale titles/descriptions, one correct canonical, and meaningful server-rendered content. Noindex/private routes are absent from sitemap.
+- Every genuine translated pair has reciprocal, self-inclusive hreflang and locale-specific canonical URLs. No source-language fallback is presented as a translation.
+- Public Calls are indexable only at the English canonical. Alpha Plus data never leaks into public HTML, JSON-LD, sitemap, metadata, or unprotected APIs.
+- robots.txt explicitly allows the intended search crawlers, excludes protected roots from routine crawling where appropriate, and matches the approved training policy.
+- Sitemap contains only canonical, public, published, indexable, non-redirecting URLs, with accurate meaningful lastmod values, correct pagination/locale coverage, and a scalable generation strategy.
+- Structured data parses, has stable entity references, matches visible facts, and has no invented properties or incorrect dates.
+- Social previews render with accurate page-specific metadata and images where available.
+- Content passes the page-type editorial checklist, with real authors, sources, methodology, risks, timestamps, and language review.
+- Automated tests cover route/index parity, metadata uniqueness, canonicals, hreflang, robots, sitemap, privacy boundaries, and schema parity.
+- Field Core Web Vitals and Search Console/Bing monitoring are established after production data exists. Do not claim field performance before sufficient data is available.
+
+### 8.6 External owner decisions and release dependencies
+
+- **Canonical production domain:** confirm the exact host and DNS ownership; this is required before valid production canonical URLs, sitemap submission, or webmaster verification.
+- **Google-Extended policy:** current wildcard robots behavior implicitly allows it. Decide whether to allow or disallow Google-Extended, understanding that it affects Gemini AI training and non-Search grounding, not Google Search inclusion or AI Overviews/AI Mode. Recheck Google's announced shared __usage_ai-training token support before launch in 2027.
+- **Verified organization identity:** approve the logo file, official organization details, and any public social URLs before adding them to Organization schema or sameAs.
+- **Real author profiles and reviewer policy:** approve the information that can be shown publicly; no fabricated bios/credentials.
+- **Public content policy:** approve when Contact can become indexable and when (if ever) Track Record can be made public after its methodology/evidence gate.
+- **AI crawler preference:** current policy allows OAI-SearchBot and blocks GPTBot. Revisit only with explicit owner approval; ChatGPT-User is user-initiated fetching, not the automatic search crawler.
+
+### 8.7 Official reference set — reviewed 2026-12-09
+
+- Google, Optimizing your website for generative AI features in Search: https://developers.google.com/search/docs/fundamentals/ai-optimization-guide and May 15, 2026 announcement: https://developers.google.com/search/blog/2026/05/a-new-resource-for-optimizing.
+- Google, Search Essentials: https://developers.google.com/search/docs/essentials, people-first content: https://developers.google.com/search/docs/fundamentals/creating-helpful-content, SEO developer guidance: https://developers.google.com/search/docs/fundamentals/get-started-developers, canonicalization: https://developers.google.com/search/docs/crawling-indexing/canonicalization, localized versions/hreflang: https://developers.google.com/search/docs/specialty/international/localized-versions, sitemaps: https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap, structured data policies: https://developers.google.com/search/docs/appearance/structured-data/sd-policies, and Core Web Vitals: https://developers.google.com/search/docs/appearance/core-web-vitals.
+- Google, Google-Extended token: https://developers.google.com/crawling/docs/google-extended and generative AI content controls: https://developers.google.com/search/docs/fundamentals/gen-ai-controls.
+- Bing, Webmaster Guidelines: https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a, IndexNow URL submission: https://www.bing.com/webmasters/help/URL-Submission-62f2860b, AI Performance report: https://www.bing.com/webmasters/help/ai-performance-9f8e7d6c, and AI Performance public preview announcement: https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/.
+- OpenAI, Crawler overview and robots controls: https://developers.openai.com/api/docs/bots.
 
 ## 9. Operations, configuration, and release safety
 
@@ -386,63 +549,62 @@ For visual changes, use the actual browser at desktop, tablet, and narrow/mobile
 
 ## 11. MVP delivery roadmap — the authoritative implementation sequence
 
-1. **Theme foundation and Member UX.** Implement the approved Dark/Light architecture, then refine Member sign-in and account pages without changing auth semantics.
-2. **Admin shell and OWNER surfaces.** Refine responsive navigation, dashboard, member entitlement management, and Audit.
-3. **Editorial operations.** Refine Articles, Categories, Sources, rich-text authoring, review feedback, and publishing.
-4. **Opportunities and Updates.** Refine Opportunity profiles and directories, source evidence, author/reviewer states, and pagination.
-5. **Calls and Setups.** Refine Call creation/review/publish, issued terms, event timeline, and audience visibility.
-6. **Public regression.** Verify every public route in both themes and supported locales; address only evidenced hierarchy, accessibility, and responsive issues.
-7. **Separate release gates.** Performance methodology approval, real market-data integration, production hosting/mail, screen-reader review, Core Web Vitals, backups, and operational restore drills remain separate work and must not be silently bundled into UI polish.
+**No implementation begins until the pre-implementation decisions in Section 8.6 are reviewed and the route/index/crawler policies are approved.** The current stage is planning and technical audit only.
+
+1. **Pre-implementation sign-off.** Confirm production domain, crawler/training preferences (including Google-Extended), author/organization identity, locale policy, and the public/indexable route manifest. Lock SEO, privacy, and performance acceptance criteria before changing code.
+2. **Shared foundations — design system and technical SEO.** Implement semantic design tokens and Dark/Light theme; in the same foundation phase implement canonical/robots/hreflang rules, locale-aware language switching, sitemap/lastmod parity, correct English-only Call indexing, social metadata, structured-data contracts, and automated SEO route tests.
+3. **Member UX.** Refine invitation-only OTP and account pages in both themes and locales; preserve all auth semantics and noindex/privacy boundaries.
+4. **Admin shell and OWNER controls.** Refine navigation, dashboard, members/Alpha Plus entitlements, Audit, keyboard/accessibility, and responsive data management without changing permission boundaries.
+5. **Editorial operations.** Refine Articles, Categories, Sources, rich-text authoring, review feedback, publication, author/reviewer attribution, SEO fields, and the page-type editorial publish checklist.
+6. **Opportunities and Updates.** Refine Opportunity profiles/directories, source evidence, locale-specific translations/slugs, translated route mapping, structured facts, author/reviewer states, and pagination.
+7. **Calls and Setups.** Refine Call creation/review/publish, exact terms, risk/invalidation, evidence, append-only timeline, Public/Alpha Plus boundaries, and English-only indexability.
+8. **Public UX and SEO regression.** Verify Home, Market, Research, Articles, Opportunities, Updates, Calls, About, Contact, and Track Record in both themes and supported locales. Confirm each route's canonical/index policy and do not redesign without an evidenced issue.
+9. **Search/GEO launch and operational measurement.** After a verified production domain exists, verify Google Search Console and Bing Webmaster Tools, submit sitemap, activate event-based IndexNow, establish Core Web Vitals and AI Performance baselines, and monitor index/citation changes.
+10. **Separate release gates.** Performance methodology approval, real market-data integration, production hosting/mail, security/CSP review, screen-reader review, off-instance backups/restore drill, and legal/editorial approval remain independent gates. Do not silently bundle them into UI polish or claim production readiness without evidence.
 
 ## 12. Current repository status and immediate next task
 
-### Second pre-implementation audit — verified 2026-12-09
+### Third pre-implementation audit — SEO/GEO/AEO verified 2026-12-09
 
-**Last successful full application/code baseline:** branch `main`, commit `8e17578d646b2d92166911cdfb771c70a666df21`; CI [48296387730](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48296387730) completed successfully. The follow-up from this second audit changes documentation only; the latest CI rechecks the project contract. Its verified stages include dependency installation and audit, Prisma validation/generation, SQLite migrations and schema-drift check, TypeScript, ESLint, all 166 tests, production build, Playwright Chromium installation, and Admin/Auth/Member browser smoke with screenshot artifact. This proves the automated baseline; it does not prove complete manual visual, screen-reader, field-performance, or production-readiness acceptance.
+**Verified repository baseline:** branch main, commit ec537b52ab06a05ee67fae40f58194627f36b101. CI [48299460844](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48299460844) completed successfully on this exact commit, including dependency/security audit, Prisma validation/generation, SQLite migration/drift, TypeScript, ESLint, all 166 tests, production build, Playwright Chromium, Admin/Auth/Member browser smoke, and screenshot artifact. This validates the docs-only planning change and existing app baseline; it does **not** prove field SEO, production indexing, or citation outcomes.
 
-**Repository inventory from the current Git tree:** 223 tracked files, including 145 files under `src/`, 36 App Router page entry files, 39 API route handlers, 31 test files, 11 Prisma migrations, 11 public brand/font files, and 2 specialist reference documents under `docs/`. Tracked file content is approximately 2.15 MB. The current docs directory contains only the brand/product brief and the unapproved Performance methodology draft. Do not recreate parallel plans or handoff files.
+**Repository inventory:** 223 tracked files: 145 under src/, 36 App Router page entry files, 39 API route handlers, 31 test files, 11 Prisma migrations, 11 public brand/font files, and 2 specialist reference docs under docs/. The sole project/AI implementation guide remains PROJECT.md; do not create parallel SEO plans or handoff files.
 
-**Findings and handling**
+**SEO/GEO/AEO audit evidence**
 
-1. **No additional safe deletion was established in this pass.** The earlier import/reference and CSS selector audits, the current tree review, and the test suite do not justify deleting more runtime files, assets, migrations, tests, or dependencies. Keep them. A file is removable only after exact caller/reference analysis and a passing test/CI result.
-2. **The application is still dark-only.** `src/app/globals.css` is approximately 64 KB / 2,184 lines and contains layered selector/media-query overrides. The current root defines `color-scheme: dark`; there is no `data-theme="light"` palette or theme preference behavior. A static scan found 23 hexadecimal color occurrences and 73 rgba/rgb-style color functions in this stylesheet. Repeated selectors often represent responsive or later component-specific overrides; they are not automatically dead duplicates.
-3. **Dark-only values exist outside the root tokens.** Hard-coded backgrounds/foregrounds remain in Member OTP, Admin login, Member management, Article/Opportunity/Call editors, Source forms, Audit filters, and some Admin list hover/table treatments. `src/app/global-error.tsx` contains a separate inline dark-only fallback stylesheet. A future Light theme must cover these paths and fallback states, not only change `:root` or the public page background.
-4. **Do not repeat a broad CSS rewrite.** A prior sweeping CSS cleanup caused regressions and was reverted. First establish semantic color tokens and a tested theme contract, then migrate one shared component/page group at a time. Preserve the Tailwind entrypoint, current selectors, responsive overrides, and exact existing behavior while migrating.
-5. **Maintainability hotspots are known, not immediate deletion targets.** `scripts/smoke-admin-auth.mjs` is about 128 KB and currently carries the real browser flows and screenshot capture. `src/modules/content/project-editor.tsx` contains both Opportunity and Update editor flows. `src/modules/content/public-dal.ts` contains several published-content read paths. Avoid opportunistic rewrites; split only when a focused implementation change demonstrates a clear boundary and can retain the same coverage.
-6. **Font optimization is a measurement task.** The three local font files total about 617 KB before compression/cache: Inter Variable 352 KB, Space Grotesk TTF 137 KB, and Estedad Variable 128 KB. All three are currently configured with `preload: false`. Do not remove fonts or alter typography by assumption. During the first visual/performance pass, inspect actual font requests, LCP/CLS, and locale-specific use; then decide whether route-aware preloading, subsetting, or WOFF2 conversion is justified.
-7. **Security and persistence foundations are present but production gates remain open.** The Next config currently includes nosniff, Referrer-Policy, X-Frame-Options, and Permissions-Policy headers. A production CSP has not yet been established in that config; design and test a nonce/hash-compatible policy separately before deployment. Production hosting/persistent disk, off-instance backup scheduling and restore drill, real Member email delivery, and secret configuration remain unverified.
-8. **Do not add a design framework or UI dependency for this work.** The current runtime stack is small and the existing CSS/component foundation is sufficient to implement the approved theme and UX direction. Reuse existing primitives; add a package only if an actual requirement cannot be met safely with the current stack.
+1. src/lib/metadata.ts centralizes canonical, title, description, Open Graph basics, Twitter basics, and noindex. Root metadataBase uses validated APP_URL. This is a useful base, not a complete multilingual metadata system.
+2. No head-level rel="alternate" hreflang set is generated. The visible language switcher reuses the current slug. Article and Opportunity translations are tied by shared parent IDs and can have different slugs; resolve the actual published sibling translation rather than copying the slug.
+3. Market is only indexable for a non-empty, unfiltered, first-page English Public view, and its sitemap entry is English-only. This is consistent with the English-only Call domain.
+4. Public Call detail metadata currently uses indexable: !isAlphaPlus without checking request locale, despite Call content being English and sitemap entries being English-only. This is a confirmed metadata/indexing mismatch. The only indexable Call canonical must be its English URL.
+5. Article and Opportunity detail JSON-LD currently set dateModified equal to publishedAt. This is not a reliable later modification date. Use the effective last meaningful published revision only.
+6. The global Organization/WebSite graph, Article graph, and Report graphs exist. The shared metadata layer does not define a consistent page-specific Open Graph image. Report semantics, Organization identity linkage, author URLs, logo, sameAs, and visible breadcrumbs need review before expansion; add only verified facts and meaningful supported types.
+7. Sitemap includes actual public Home/About and published Article/Opportunity/Call URLs plus the Updates listing. Contact is correctly absent because it is explicitly noindex; Track Record is correctly absent until its performance gate is cleared; /calls redirects and is not a sitemap entry. Do not "fix" these exclusions by indiscriminately indexing placeholders.
+8. Sitemap currently uses publication timestamps as lastmod; Article/Project JSON-LD also use publication time as dateModified. The current sitemap is dynamic and fetches paginated published content sequentially with a fixed page guard. Introduce accurate public-content modification timestamps, bounded/cached generation, and a sitemap-index strategy as content scale requires.
+9. robots currently allows OAI-SearchBot and disallows GPTBot. Google-Extended has no explicit group and therefore currently inherits wildcard behavior; because its policy combines Gemini training and non-Search grounding, obtain the owner's decision before changing it. The current /admin/ and /api/ disallow patterns should also be checked against exact root paths.
+10. SEO title/description fields and basic bounds already exist in Article and Opportunity editor contracts. Upgrade editorial quality/review workflow rather than adding duplicate metadata fields without need.
+11. No production hostname, DNS verification, Google Search Console property, Bing Webmaster Tools property, IndexNow key, or field Core Web Vitals baseline is verified. Current local/CI APP_URL values are not a production canonical origin.
+12. Bing AI Performance is available in Bing Webmaster Tools and can expose aggregated cited-page and grounding-query/citation trends. Google documents its Search generative AI reporting/control separately. OpenAI crawler controls distinguish OAI-SearchBot, GPTBot, and user-initiated ChatGPT-User. These controls and reports are not interchangeable.
 
-### Verified baseline
+**Other pre-implementation constraints still apply**
 
-- Current default branch: main.
-- Last verified commit: `8e17578d646b2d92166911cdfb771c70a666df21`.
-- CI run: [48296387730](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48296387730) — completed successfully on that commit.
-- The successful run includes dependency/security checks, Prisma/database validation and drift checks, TypeScript, ESLint, all 166 tests, production build, and Chromium Admin/Auth/Member smoke coverage. This is CI evidence, not production deployment or a full manual accessibility audit.
+- No additional source, asset, migration, test, or runtime dependency deletion is justified without exact reference analysis and passing regression coverage.
+- Keep the Dark/Light migration incremental. Do not repeat the broad CSS rewrite that previously caused regression.
+- Optimize fonts, caching, DAL reads, and sitemap generation from measurements; do not remove approved assets or cache Member/Admin/personalized responses.
+- Keep production hosting, SQLite persistence, email, CSP/security, backups, screen-reader review, and performance-methodology approval as explicit release gates.
 
+### Current implementation state — no implementation requested or performed in this review
 
-
-### Implemented and must be preserved
-
-- Next.js App Router, SQLite/Prisma persistence, committed migrations, role-based Admin, restricted Better Auth, invitation-only Member OTP, OWNER-managed Alpha Plus entitlements, and server-side private Call checks.
-- Article and Opportunity/Update CMS workflows, independent review, immutable revisions, source evidence, append-only audit/events, and published-only public data access.
-- Opportunity identity, separate multi-setup Call/Signal domain, exact-decimal price contracts, explicit quote symbols/invalidation rules, and public/private visibility gates.
-- Persian-default routing, English /en, RTL/LTR behavior, typed message catalog, locale switching, and honest source-language fallback.
-- Approved MemeLand visual assets, local fonts, responsive public/Admin navigation, page loading/error/empty states, and CI screenshot/keyboard/overflow checks.
-
-### Not yet implemented or not fully verified
-
-- Light theme, theme persistence, shared theme toggle, and full two-theme regression.
-- Full page-by-page Member and authenticated Admin/Editorial visual and interaction review.
-- Complete manual screen-reader and reduced-motion review.
-- Production host/deployment workflow, persistent production SQLite configuration, off-instance backup scheduling, restore drill, and real Member email delivery.
-- Live market-data integration.
-- Approved performance methodology and the evidence-backed performance pipeline.
-- Final domain verification, production search-console setup, and field Core Web Vitals review.
+- No source code, schema, database migration, API, robots route, sitemap route, or UI was changed in this SEO planning pass.
+- PROJECT.md is the only file that will be updated for this work.
+- Dark remains the existing theme; Light theme is still not implemented.
+- SEO/GEO/AEO foundation is planned but is not yet production-verified.
+- Contact and Track Record remain noindex under their current product/content policies.
+- Public Calls remain English content; the locale-indexing mismatch is a first-wave fix.
+- Current CI is green on the latest main commit cited above; there is no verified production indexing or search visibility data.
 
 ### Immediate next task
 
-Start with **Phase 0: shared theme foundation**, using the theme contract and acceptance checklist in Section 7. Audit the existing tokens and all shared controls before changing CSS. Keep Dark as the default, add a fully tokenized Light palette, implement server-rendered cookie preference and a shared accessible toggle, and extend automated tests. Once the foundation is proven, move to **Phase 1: Member login/account UX**. Do not perform a broad public redesign before the shared system and authenticated workflows are verified.
+Do **not** start coding yet. First review and approve the owner decisions in Section 8.6 and confirm the canonical production domain. After sign-off, the first implementation batch is the shared foundation: (1) route-index manifest and tests, (2) locale-aware translated slugs plus reciprocal hreflang, (3) English-only Call canonical/index rules, (4) canonical/robots/sitemap/lastmod consistency, (5) structured-data and Open Graph correctness, and (6) SEO performance baselines. Only after these foundations pass should page-by-page visual refinement continue.
 
 ---
 
