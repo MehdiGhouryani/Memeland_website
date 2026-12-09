@@ -64,6 +64,30 @@ test("public sitemap uses published article slugs rather than all database recor
   assert.ok(sitemap.includes('export const dynamic = "force-dynamic"'));
 });
 
+test("Source Library search is bounded and usage discovery is author-scoped", async () => {
+  const contracts = await readFile(join(root, "src/modules/content/contracts.ts"), "utf8");
+  const service = await readFile(join(root, "src/modules/content/article-service.ts"), "utf8");
+  const page = await readFile(join(root, "src/app/admin/sources/page.tsx"), "utf8");
+  const detail = await readFile(join(root, "src/app/admin/sources/[sourceReferenceId]/page.tsx"), "utf8");
+  const route = await readFile(join(root, "src/app/api/admin/sources/route.ts"), "utf8");
+
+  assert.match(contracts, /sourceReferenceListQuerySchema[\\s\\S]*q: adminContentSearchSchema/);
+  assert.ok(service.includes("export async function getAdminSourceReference"));
+  assert.ok(service.includes('requireAdminPermission("articles", "readPrivate")'));
+  assert.ok(service.includes('translation: { authorId: actor.id }'));
+  assert.ok(service.includes('call: { authorId: actor.id }'));
+  assert.ok(service.includes('performanceRecord: { createdById: actor.id }'));
+  assert.ok(service.includes("projectUpdateTranslationSource"));
+  assert.ok(service.includes("opportunityCallSource"));
+  assert.ok(page.includes('name="q"'));
+  assert.ok(page.includes("source.usage.total"));
+  assert.ok(page.includes("/admin/sources/"));
+  assert.ok(detail.includes("getAdminSourceReference"));
+  assert.ok(detail.includes("noarchive: true"));
+  assert.ok(detail.includes("/admin/project-updates/"));
+  assert.ok(route.includes('q: params.get("q") ?? undefined'));
+});
+
 test("admin content UI uses protected API routes and contains no direct database writes", async () => {
   const editor = await readFile(join(root, "src/modules/content/article-editor.tsx"), "utf8");
   const sourcePage = await readFile(join(root, "src/app/admin/sources/page.tsx"), "utf8");

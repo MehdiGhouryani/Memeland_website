@@ -843,10 +843,20 @@ export async function createArticleCategory(input: unknown) {
 
 
 export async function listAdminSourceReferences(input: unknown = {}) {
-  await requireAdminPermission("articles", "readPrivate");
+  const actor = await requireAdminPermission("articles", "readPrivate");
   const query = sourceReferenceListQuerySchema.parse(input);
   const prisma = await prepareDatabase();
+  const where: Prisma.SourceReferenceWhereInput = query.q
+    ? {
+        OR: [
+          { title: { contains: query.q } },
+          { canonicalUrl: { contains: query.q } },
+          { publisher: { contains: query.q } },
+        ],
+      }
+    : {};
   const rows = await prisma.sourceReference.findMany({
+    where,
     select: {
       id: true,
       canonicalUrl: true,
@@ -862,19 +872,207 @@ export async function listAdminSourceReferences(input: unknown = {}) {
   });
 
   const hasMore = rows.length > query.pageSize;
+  const items = rows.slice(0, query.pageSize);
+  const sourceIds = items.map((row) => row.id);
+  const ownArticleUsage = actor.role === "OWNER" ? {} : { translation: { authorId: actor.id } };
+  const ownProjectUsage = actor.role === "OWNER" ? {} : { translation: { authorId: actor.id } };
+  const ownUpdateUsage = actor.role === "OWNER" ? {} : { translation: { authorId: actor.id } };
+  const ownCallUsage = actor.role === "OWNER" ? {} : { call: { authorId: actor.id } };
+
+  const [articleRows, projectRows, updateRows, callRows] = await Promise.all([
+    prisma.articleTranslationSource.groupBy({
+      by: ["sourceReferenceId"],
+      where: { sourceReferenceId: { in: sourceIds }, ...ownArticleUsage },
+      _count: { _all: true },
+    }),
+    prisma.projectTranslationSource.groupBy({
+      by: ["sourceReferenceId"],
+      where: { sourceReferenceId: { in: sourceIds }, ...ownProjectUsage },
+      _count: { _all: true },
+    }),
+    prisma.projectUpdateTranslationSource.groupBy({
+      by: ["sourceReferenceId"],
+      where: { sourceReferenceId: { in: sourceIds }, ...ownUpdateUsage },
+      _count: { _all: true },
+    }),
+    prisma.opportunityCallSource.groupBy({
+      by: ["sourceReferenceId"],
+      where: { sourceReferenceId: { in: sourceIds }, ...ownCallUsage },
+      _count: { _all: true },
+    }),
+  ]);
+
+  const performanceRows = actor.role === "EDITOR"
+    ? []
+    : await prisma.performanceRecordSource.groupBy({
+        by: ["sourceReferenceId"],
+        where: {
+          sourceReferenceId: { in: sourceIds },
+          ...(actor.role === "OWNER" ? {} : { performanceRecord: { createdById: actor.id } }),
+        },
+        _count: { _all: true },
+      });
+
+  function countsBySource(rows: Array<{ sourceReferenceId: string; _count: { _all: number } }>) {
+    return new Map(rows.map((row) => [row.sourceReferenceId, row._count._all]));
+  }
+  const articleCounts = countsBySource(articleRows);
+  const projectCounts = countsBySource(projectRows);
+  const updateCounts = countsBySource(updateRows);
+  const callCounts = countsBySource(callRows);
+  const performanceCounts = countsBySource(performanceRows);
+
   return {
-    items: rows.slice(0, query.pageSize).map((row) => ({
-      id: row.id,
-      canonicalUrl: row.canonicalUrl,
-      title: row.title,
-      publisher: row.publisher,
-      publishedAt: row.publishedAt?.toISOString() ?? null,
-      retrievedAt: row.retrievedAt.toISOString(),
-      addedBy: row.addedBy,
-    })),
+    items: items.map((row) => {
+      const usage = {
+        articles: articleCounts.get(row.id) ?? 0,
+        opportunities: projectCounts.get(row.id) ?? 0,
+        updates: updateCounts.get(row.id) ?? 0,
+        calls: callCounts.get(row.id) ?? 0,
+        performance: performanceCounts.get(row.id) ?? 0,
+      };
+      return {
+        id: row.id,
+        canonicalUrl: row.canonicalUrl,
+        title: row.title,
+        publisher: row.publisher,
+        publishedAt: row.publishedAt?.toISOString() ?? null,
+        retrievedAt: row.retrievedAt.toISOString(),
+        addedBy: row.addedBy,
+        usage: { ...usage, total: Object.values(usage).reduce((sum, count) => sum + count, 0) },
+      };
+    }),
     page: query.page,
     pageSize: query.pageSize,
     hasMore,
+    q: query.q ?? "",
+  };
+}
+
+export async function getAdminSourceReference(sourceReferenceId: string) {
+  const actor = await requireAdminPermission("articles", "readPrivate");
+  const prisma = await prepareDatabase();
+  const source = await prisma.sourceReference.findUnique({
+    where: { id: sourceReferenceId },
+    select: {
+      id: true,
+      canonicalUrl: true,
+      title: true,
+      publisher: true,
+      publishedAt: true,
+      retrievedAt: true,
+      createdAt: true,
+      updatedAt: true,
+      addedBy: { select: { id: true, displayName: true } },
+    },
+  });
+  if (!source) notFound();
+
+  const ownTranslation = actor.role === "OWNER" ? {} : { authorId: actor.id };
+  const ownCall = actor.role === "OWNER" ? {} : { authorId: actor.id };
+  const [articleRows, projectRows, updateRows, callRows] = await Promise.all([
+    prisma.articleTranslationSource.findMany({
+      where: { sourceReferenceId, translation: ownTranslation },
+      select: {
+        translation: {
+          select: { id: true, title: true, slug: true, locale: true, status: true, updatedAt: true },
+        },
+      },
+      orderBy: { translation: { updatedAt: "desc" } },
+      take: 26,
+    }),
+    prisma.projectTranslationSource.findMany({
+      where: { sourceReferenceId, translation: ownTranslation },
+      select: {
+        translation: {
+          select: { id: true, name: true, slug: true, locale: true, status: true, updatedAt: true },
+        },
+      },
+      orderBy: { translation: { updatedAt: "desc" } },
+      take: 26,
+    }),
+    prisma.projectUpdateTranslationSource.findMany({
+      where: { sourceReferenceId, translation: ownTranslation },
+      select: {
+        translation: {
+          select: { id: true, title: true, locale: true, status: true, updatedAt: true },
+        },
+      },
+      orderBy: { translation: { updatedAt: "desc" } },
+      take: 26,
+    }),
+    prisma.opportunityCallSource.findMany({
+      where: { sourceReferenceId, call: ownCall },
+      select: {
+        call: {
+          select: { id: true, title: true, slug: true, status: true, visibility: true, updatedAt: true },
+        },
+      },
+      orderBy: { call: { updatedAt: "desc" } },
+      take: 26,
+    }),
+  ]);
+
+  const performanceRows = actor.role === "EDITOR"
+    ? []
+    : await prisma.performanceRecordSource.findMany({
+        where: {
+          sourceReferenceId,
+          ...(actor.role === "OWNER" ? {} : { performanceRecord: { createdById: actor.id } }),
+        },
+        select: {
+          performanceRecord: {
+            select: { id: true, instrument: true, timeframe: true, direction: true, status: true, openedAt: true },
+          },
+        },
+        orderBy: { performanceRecord: { updatedAt: "desc" } },
+        take: 26,
+      });
+
+  function visibleItems<T>(rows: T[]) {
+    return { items: rows.slice(0, 25), hasMore: rows.length > 25 };
+  }
+
+  return {
+    source: {
+      ...source,
+      publishedAt: source.publishedAt?.toISOString() ?? null,
+      retrievedAt: source.retrievedAt.toISOString(),
+      createdAt: source.createdAt.toISOString(),
+      updatedAt: source.updatedAt.toISOString(),
+    },
+    usage: {
+      articles: visibleItems(articleRows.map((row) => ({
+        ...row.translation,
+        href: `/admin/articles/${row.translation.id}`,
+        label: row.translation.title,
+        detail: `${row.translation.locale.toUpperCase()} · ${row.translation.status}`,
+      }))),
+      opportunities: visibleItems(projectRows.map((row) => ({
+        ...row.translation,
+        href: `/admin/projects/${row.translation.id}`,
+        label: row.translation.name,
+        detail: `${row.translation.locale.toUpperCase()} · ${row.translation.status}`,
+      }))),
+      updates: visibleItems(updateRows.map((row) => ({
+        ...row.translation,
+        href: `/admin/project-updates/${row.translation.id}`,
+        label: row.translation.title,
+        detail: `${row.translation.locale.toUpperCase()} · ${row.translation.status}`,
+      }))),
+      calls: visibleItems(callRows.map((row) => ({
+        ...row.call,
+        href: `/admin/calls/${row.call.id}`,
+        label: row.call.title,
+        detail: `${row.call.visibility === "ALPHA_PLUS" ? "Alpha Plus" : "Public"} · ${row.call.status}`,
+      }))),
+      performance: visibleItems(performanceRows.map((row) => ({
+        ...row.performanceRecord,
+        label: row.performanceRecord.instrument,
+        detail: `${row.performanceRecord.direction} · ${row.performanceRecord.timeframe} · ${row.performanceRecord.status}`,
+      }))),
+    },
+    canSeePerformanceUsage: actor.role !== "EDITOR",
   };
 }
 

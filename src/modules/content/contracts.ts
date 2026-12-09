@@ -306,6 +306,7 @@ export const sourceReferenceCreateSchema = z
 
 export const sourceReferenceListQuerySchema = z
   .object({
+    q: adminContentSearchSchema,
     page: z.coerce.number().int().min(1).max(10_000).default(1),
     pageSize: z.coerce.number().int().min(1).max(50).default(30),
   })
