@@ -742,7 +742,16 @@ export async function createProjectTranslationDraft(translationId: string, input
         seoTitle: source.seoTitle,
         seoDescription: source.seoDescription,
         sourceReferenceIds,
-        opportunity: source.project,
+        opportunity: {
+          opportunityType: source.project.opportunityType,
+          symbol: source.project.symbol,
+          chainId: source.project.chainId,
+          contractAddress: source.project.contractAddress,
+          dexUrl: source.project.dexUrl,
+          websiteUrl: source.project.websiteUrl,
+          twitterUrl: source.project.twitterUrl,
+          telegramUrl: source.project.telegramUrl,
+        },
       }),
     );
     await auditProjectAction(
