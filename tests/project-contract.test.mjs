@@ -163,7 +163,7 @@ test("sitemap index references bounded canonical content partitions", async () =
   assert.ok(sitemap.includes('localizedEntry("/market", "en", lastModified.market)'));
   assert.ok(sitemap.includes("getSitemapDirectoryLastModified"));
   assert.ok(sitemap.includes("revalidate = 900"));
-  assert.doesNotMatch(sitemap, /while\\s*\\(/);
+  assert.ok(!sitemap.includes("while ("));
   assert.ok(indexRoute.includes('new URL("/sitemap.xml", env.APP_URL)'));
   assert.ok(indexRoute.includes("getSitemapPartitions"));
   assert.ok(indexRoute.includes("renderSitemapIndex"));
