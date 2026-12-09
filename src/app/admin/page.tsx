@@ -46,23 +46,46 @@ export default async function AdminHomePage() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {overview.sections.map((section) => (
-              <Link key={section.key} href={section.href} className="panel flex flex-col gap-4 p-5 transition-colors hover:border-[var(--accent-strong)]">
+              <section key={section.key} className="panel flex flex-col gap-4 p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h3 className="font-semibold">{section.label}</h3>
                     <p className="muted mt-1 text-xs">{section.total} records</p>
                   </div>
-                  <span className="text-xs font-semibold text-[var(--accent)]">OPEN ↗</span>
+                  <Link href={section.href} className="text-xs font-semibold text-[var(--accent)]">OPEN WORKSPACE ↗</Link>
                 </div>
-                <div className="flex flex-wrap gap-x-4 gap-y-2 border-t border-[var(--line)] pt-3 text-xs">
-                  <span className="muted">Draft <strong className="ml-1 text-[var(--text)]">{section.statuses.DRAFT}</strong></span>
-                  <span className="muted">Review <strong className="ml-1 text-[var(--text)]">{section.statuses.IN_REVIEW}</strong></span>
-                  <span className="muted">Published <strong className="ml-1 text-[var(--text)]">{section.statuses.PUBLISHED}</strong></span>
+                <div className="grid grid-cols-2 gap-2 border-t border-[var(--line)] pt-3 text-xs sm:grid-cols-3">
+                  {([
+                    ["Draft", "DRAFT", section.statuses.DRAFT],
+                    ["In review", "IN_REVIEW", section.statuses.IN_REVIEW],
+                    ["Approved", "APPROVED", section.statuses.APPROVED],
+                    ["Published", "PUBLISHED", section.statuses.PUBLISHED],
+                    ["Archived", "ARCHIVED", section.statuses.ARCHIVED],
+                  ] as const).map(([label, status, count]) => (
+                    <Link
+                      key={status}
+                      href={`${section.href}?status=${status}`}
+                      className="flex items-center justify-between gap-2 rounded-lg px-2 py-2 text-[var(--muted)] transition-colors hover:bg-white/[.04] hover:text-[var(--text)]"
+                    >
+                      <span>{label}</span>
+                      <strong className="tabular-nums text-[var(--text)]">{count}</strong>
+                    </Link>
+                  ))}
                 </div>
-              </Link>
+              </section>
             ))}
           </div>
         </section>
+        {adminUser.role === "OWNER" ? (
+          <section className="mt-10">
+            <h2 className="mb-4 text-lg font-semibold">Owner controls</h2>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/admin/members" className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold hover:border-[var(--accent)]">MEMBERS & ALPHA PLUS</Link>
+              <Link href="/admin/articles/categories" className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold hover:border-[var(--accent)]">ARTICLE CATEGORIES</Link>
+              <Link href="/admin/audit" className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold hover:border-[var(--accent)]">AUDIT LOG</Link>
+            </div>
+          </section>
+        ) : null}
       </section>
     </main>
   );
