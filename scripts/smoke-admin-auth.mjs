@@ -2170,11 +2170,13 @@ try {
   assert.match(sourceUsageHtml, /27(?:\s|<!--.*?-->)*visible links/, "the exact visible usage count should accompany the cursor window");
   const sourceUsageFixtureIdsOnFirstPage = sourceUsageFixtureIds.filter((id) => sourceUsageHtml.includes(id));
   assert.equal(sourceUsageFixtureIdsOnFirstPage.length, 24, "the first window should contain 24 same-timestamp fixtures plus the newer API-created draft");
-  const sourceUsageNextMatch = sourceUsageHtml.match(/<a[^>]*href="[^"]*articlesCursor=([A-Za-z0-9_-]+[.][A-Za-z0-9_-]+)[^"]*"[^>]*rel="next"/);
-  assert.ok(sourceUsageNextMatch, "the first usage window should expose an opaque next cursor");
+  const sourceUsageNextAnchor = sourceUsageHtml.match(/<a\b(?=[^>]*articlesCursor=)(?=[^>]*rel="next")[^>]*>/)?.[0];
+  const sourceUsageNextEncoded = sourceUsageNextAnchor?.match(/articlesCursor=([^&#"]+)/)?.[1];
+  assert.ok(sourceUsageNextEncoded, "the first usage window should expose an opaque next cursor");
+  const sourceUsageNextCursor = decodeURIComponent(sourceUsageNextEncoded);
 
   const sourceUsagePageTwoUrl = new URL("/admin/sources/" + articleSourceId, localOrigin);
-  sourceUsagePageTwoUrl.searchParams.set("articlesCursor", sourceUsageNextMatch[1]);
+  sourceUsagePageTwoUrl.searchParams.set("articlesCursor", sourceUsageNextCursor);
   const sourceUsagePageTwoResponse = await fetch(sourceUsagePageTwoUrl, {
     headers: requestHeaders({ Cookie: cookieHeader }),
     redirect: "manual",
@@ -2197,10 +2199,12 @@ try {
     "the cursor boundary must neither duplicate nor skip rows with equal updatedAt values",
   );
 
-  const sourceUsagePreviousMatch = sourceUsagePageTwoHtml.match(/<a[^>]*href="[^"]*articlesCursor=([A-Za-z0-9_-]+[.][A-Za-z0-9_-]+)[^"]*"[^>]*rel="prev"/);
-  assert.ok(sourceUsagePreviousMatch, "the later usage window should encode its previous boundary");
+  const sourceUsagePreviousAnchor = sourceUsagePageTwoHtml.match(/<a\b(?=[^>]*articlesCursor=)(?=[^>]*rel="prev")[^>]*>/)?.[0];
+  const sourceUsagePreviousEncoded = sourceUsagePreviousAnchor?.match(/articlesCursor=([^&#"]+)/)?.[1];
+  assert.ok(sourceUsagePreviousEncoded, "the later usage window should encode its previous boundary");
+  const sourceUsagePreviousCursor = decodeURIComponent(sourceUsagePreviousEncoded);
   const sourceUsagePreviousUrl = new URL("/admin/sources/" + articleSourceId, localOrigin);
-  sourceUsagePreviousUrl.searchParams.set("articlesCursor", sourceUsagePreviousMatch[1]);
+  sourceUsagePreviousUrl.searchParams.set("articlesCursor", sourceUsagePreviousCursor);
   const sourceUsagePreviousResponse = await fetch(sourceUsagePreviousUrl, {
     headers: requestHeaders({ Cookie: cookieHeader }),
     redirect: "manual",
@@ -2228,7 +2232,7 @@ try {
   });
   assert.equal(tamperedSourceUsageCursorResponse.status, 404, "a malformed cursor must fail closed");
 
-  const [sourceUsageCursorPayload, sourceUsageCursorSignature] = sourceUsageNextMatch[1].split(".");
+  const [sourceUsageCursorPayload, sourceUsageCursorSignature] = sourceUsageNextCursor.split(".");
   assert.ok(sourceUsageCursorPayload && sourceUsageCursorSignature, "usage cursors must carry an integrity signature");
   const alteredCursorEnvelope = JSON.parse(Buffer.from(sourceUsageCursorPayload, "base64url").toString("utf8"));
   alteredCursorEnvelope.id = "forged-cursor-boundary";
@@ -2242,7 +2246,7 @@ try {
   assert.equal(forgedSourceUsageCursorResponse.status, 404, "a modified but otherwise valid cursor payload must fail its integrity check");
 
   const crossSectionCursorUrl = new URL("/admin/sources/" + articleSourceId, localOrigin);
-  crossSectionCursorUrl.searchParams.set("callsCursor", sourceUsageNextMatch[1]);
+  crossSectionCursorUrl.searchParams.set("callsCursor", sourceUsageNextCursor);
   const crossSectionCursorResponse = await fetch(crossSectionCursorUrl, {
     headers: requestHeaders({ Cookie: cookieHeader }),
     redirect: "manual",
