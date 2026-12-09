@@ -254,3 +254,14 @@
 - [x] CI #654 passed on commit `7416ef244b6d8aabcc85d22c52ab1fca0e859435`: 164 tests passed, zero failed; TypeScript, Lint, Prisma validation/deploy/drift, production build and Chromium Admin/Auth + Member OTP smoke passed.
 - [x] Reviewed Artifact `16208781226` for Article detail screenshots in both locale routes across 1440px, 1024px, 768px, 390px and 360px viewports.
 - [x] No production article records, editorial permissions, lifecycle rules, canonical policy, structured data or persistent database data were modified by this CI fixture.
+
+
+### 2026-12-09 — UI/UX refinement and Light/Dark preparation
+
+- [x] Re-read the current source-of-truth handoff and confirmed the remaining UX work is authenticated Member and Admin/editorial workspace QA; repository-wide imports/dependencies and the global CSS selector audit are already closed.
+- [x] Rechecked the actual route inventory: Member login/account; Admin login/dashboard, Members, Audit, Articles, categories, Sources, Opportunities, Updates and Calls; public routes continue to have existing CI visual coverage.
+- [x] Confirmed current theme support is Dark-only: RootLayout has no theme preference, globals.css sets dark color-scheme/root tokens, and SiteHeader/AdminHeader have no shared toggle. Existing hard-coded background/text colors in Member and Admin controls must be migrated to semantic variables before Light can be accepted.
+- [x] Added docs/ui-ux-implementation-plan.md with the minimal/content-first design rules, explicit two-theme decision, candidate palette, SSR-safe cookie persistence contract, page-by-page route order and acceptance checklist.
+- [ ] Implement the shared Dark/Light token foundation and ThemeToggle as a focused first code batch; add persistence, RTL/LTR, keyboard, contrast and Playwright screenshot regression coverage.
+- [ ] Continue with Member OTP/account pages, then Admin shell/dashboard/OWNER controls/Audit, followed by Editorial, Opportunities/Updates and Calls. Preserve all auth, permission, review, publication, audit, entitlement and exact-decimal contracts.
+- [ ] Manual screen-reader and assistive-technology review remains a human QA gate; no theme or page redesign is claimed complete by this planning/audit change.
