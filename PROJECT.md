@@ -83,7 +83,7 @@ MemeLand is an evidence-led DEX opportunity-intelligence platform and trading co
 - No public self-registration, pricing, checkout, payment processing, automatic renewal, or self-service upgrade without an explicit commercial decision.
 - No private Alpha Plus data in public HTML, APIs, metadata, structured data, search results, or sitemap.
 - No fabricated token facts, contract addresses, prices, signals, authors, testimonials, contributors, communities, or performance.
-- Keep Telegram bot code, database, storage, and credentials isolated. Any future integration requires a separate owner-approved security and data contract.
+- Keep Telegram bot code, database, storage, and credentials isolated. Bot integration stays disabled until a separately reviewed adapter and contract exist.
 
 ## 3. Product and engineering invariants
 
