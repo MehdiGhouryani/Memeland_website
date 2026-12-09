@@ -42,6 +42,7 @@ type AdminInboxItem = {
   status: string;
   href: string;
   activityAt: string;
+  ageDays: number;
 };
 
 type AdminInboxQueue = {
@@ -64,6 +65,8 @@ function toInboxItem(input: {
   activityAt: Date | null;
   updatedAt: Date;
 }): AdminInboxItem {
+  const activityAt = input.activityAt ?? input.updatedAt;
+  const ageDays = Math.max(0, Math.floor((Date.now() - activityAt.getTime()) / 86_400_000));
   return {
     key: `${input.kind}:${input.id}`,
     kind: input.kind,
@@ -72,7 +75,8 @@ function toInboxItem(input: {
     authorName: input.authorName,
     status: input.status,
     href: input.href,
-    activityAt: (input.activityAt ?? input.updatedAt).toISOString(),
+    activityAt: activityAt.toISOString(),
+    ageDays,
   };
 }
 
@@ -425,6 +429,78 @@ export async function getAdminWorkspaceOverview() {
       oldestFirst: true,
     }));
   }
+
+  const [
+    recentArticleRows, recentArticleCount,
+    recentProjectRows, recentProjectCount,
+    recentUpdateRows, recentUpdateCount,
+    recentCallRows, recentCallCount,
+  ] = await Promise.all([
+    prisma.articleTranslation.findMany({
+      where: scope,
+      select: { id: true, locale: true, title: true, status: true, updatedAt: true, author: { select: { displayName: true } } },
+      orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+      take: INBOX_ITEM_LIMIT,
+    }),
+    prisma.articleTranslation.count({ where: scope }),
+    prisma.projectTranslation.findMany({
+      where: scope,
+      select: { id: true, locale: true, name: true, status: true, updatedAt: true, author: { select: { displayName: true } } },
+      orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+      take: INBOX_ITEM_LIMIT,
+    }),
+    prisma.projectTranslation.count({ where: scope }),
+    prisma.projectUpdateTranslation.findMany({
+      where: scope,
+      select: { id: true, locale: true, title: true, status: true, updatedAt: true, author: { select: { displayName: true } } },
+      orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+      take: INBOX_ITEM_LIMIT,
+    }),
+    prisma.projectUpdateTranslation.count({ where: scope }),
+    prisma.opportunityCall.findMany({
+      where: callScope,
+      select: { id: true, title: true, status: true, updatedAt: true, author: { select: { displayName: true } } },
+      orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+      take: INBOX_ITEM_LIMIT,
+    }),
+    prisma.opportunityCall.count({ where: callScope }),
+  ]);
+
+  const recentItems = [
+    ...recentArticleRows.map((row) => toInboxItem({
+      id: row.id, kind: "Research article", title: row.title, locale: row.locale,
+      authorName: row.author.displayName, status: row.status, href: `/admin/articles/${row.id}`,
+      activityAt: row.updatedAt, updatedAt: row.updatedAt,
+    })),
+    ...recentProjectRows.map((row) => toInboxItem({
+      id: row.id, kind: "Opportunity", title: row.name, locale: row.locale,
+      authorName: row.author.displayName, status: row.status, href: `/admin/projects/${row.id}`,
+      activityAt: row.updatedAt, updatedAt: row.updatedAt,
+    })),
+    ...recentUpdateRows.map((row) => toInboxItem({
+      id: row.id, kind: "Opportunity update", title: row.title, locale: row.locale,
+      authorName: row.author.displayName, status: row.status, href: `/admin/project-updates/${row.id}`,
+      activityAt: row.updatedAt, updatedAt: row.updatedAt,
+    })),
+    ...recentCallRows.map((row) => toInboxItem({
+      id: row.id, kind: "Call / setup", title: row.title,
+      authorName: row.author.displayName, status: row.status, href: `/admin/calls/${row.id}`,
+      activityAt: row.updatedAt, updatedAt: row.updatedAt,
+    })),
+  ];
+
+  queues.push(toInboxQueue({
+    key: "recent-activity",
+    label: actor.role === "OWNER" ? "Recent workspace activity" : "Your recent activity",
+    description: actor.role === "OWNER"
+      ? "The latest changes across the editorial workspace."
+      : "Only content authored by your account is included. Non-OWNER Call activity remains Public-only.",
+    totalCount: recentArticleCount + recentProjectCount + recentUpdateCount + recentCallCount,
+    orderingNote: "Most recently updated first · showing up to eight",
+    items: recentItems,
+    oldestFirst: false,
+  }));
+
   return {
     scope: actor.role === "OWNER" ? "workspace" as const : "personal" as const,
     sections,
