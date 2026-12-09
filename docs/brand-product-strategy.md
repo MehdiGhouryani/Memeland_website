@@ -3,8 +3,8 @@
 **Status:** Owner brief consolidated; product decisions requiring approval are explicitly marked  
 **Date:** 2026-12-07  
 **Repository:** https://github.com/MehdiGhouryani/Memeland_website  
-**Branch:** main only  
-**Authority:** This document records brand and business intent only. PROJECT.md is the sole implementation contract for ChatGPT and developers, including current architecture, security, data contracts, UX priorities, acceptance gates, and execution order. This brief is not a parallel implementation roadmap.
+**Branch:** `main` only  
+**Authority:** This document records brand and business intent only. `PROJECT.md` is the sole implementation contract for ChatGPT and developers, including current architecture, security, data contracts, UX priorities, acceptance gates, and execution order. This brief is not a parallel implementation roadmap.
 
 ## 1. Brand identity
 
@@ -35,63 +35,243 @@ MemeLand is not merely a company brochure, article blog or signal feed. It is an
 
 ## 3. Product information architecture
 
-The requested business areas are retained. The public navigation remains simple and Market-first, as directed by the current implementation contract in PROJECT.md. This document records product intent and does not define a second route-by-route delivery plan.
+The requested eight business areas are retained. The public navigation remains simple and Market-first, as directed by the current implementation contract in `PROJECT.md`. This document records product intent and does not define a second route-by-route delivery plan.
 
 | Business area | Product role | Current route / proposed route |
 |---|---|---|
-| Home | Brand promise, discovery paths, verified highlights | / |
-| Market / Calls | Primary destination for Public and Alpha Plus Calls | /market; details /calls/:slug |
-| About Us | Mission, method, team and verified credentials | /about |
-| Research & Articles | Editorial library, education and analysis | /research |
-| Opportunities | Durable profiles and thesis for tokens, protocols, products and narratives | /projects |
-| Updates | Time-stamped Opportunity commentary | /updates |
-| Performance / Track Record | Evidence-led historical reporting, only after methodology approval | /track-record |
-| Community | Verified community and contributor destinations | Owner-approved routes only |
+| Home | Brand promise, discovery paths, verified highlights | `/` |
+| Market / Calls | Primary destination for Public and Alpha Plus Calls | `/market`; details `/calls/:slug` |
+| About Us | Mission, method, team and verified credentials | `/about` |
+| Research & Articles | Editorial library, education and analysis | `/research` |
+| Projects / Opportunities | Research profiles and project lifecycle | `/projects` |
+| Track Record | Methodology-backed record ledger and performance | `/track-record` (deferred/noindex until approved) |
+| Hall of Fame | Curated historical highlights linked to original records | proposed; do not launch until evidence workflow is ready |
+| Community & Rewards | Contributor profiles, Alpha Callers, Signal Providers and rewards | proposed; phased after policy approval |
+| Contact Us | Verified contact and collaboration channels | `/contact` |
 
-## 4. Content and integrity rules
+### Navigation rules
 
-- Every substantive claim should be traceable to evidence or clearly labeled as analysis/opinion.
-- Preserve author, reviewer, source, publication time, and correction history.
-- Distinguish observed price movement, paper-signal results, and actual execution/account returns.
-- Disclose conflicts, sponsorships, token holdings, or compensation where applicable.
-- Do not invent contributors, credentials, testimonials, token facts, market numbers, community sizes, or social destinations.
-- Do not imply that a maximum observed price was executable or that it represents member profit.
-- Do not claim guaranteed profit, risk-free outcomes, or certain investment results.
+- Market remains the primary product destination.
+- Research is the editorial destination and groups Articles, Opportunities and Updates.
+- Home is reached through the brand mark; mobile navigation remains focused on Home and Market.
+- About, Contact, Risk Disclosure and other utility/legal pages remain accessible from the footer.
+- Hall of Fame and Community can be introduced as discoverable destinations when their data, policy and admin workflows are ready; do not add empty or decorative navigation items.
+- Preserve existing stable URLs and redirect legacy routes rather than breaking bookmarks or search indexing.
 
-## 5. Product boundaries and non-goals
+## 4. Home page content contract
 
-- No trade execution or connection to user exchange accounts.
-- No wallet custody or private-key storage.
-- No reads/writes to the Telegram bot database.
-- No automatic import of Telegram posts.
-- No claims of verified execution where only a market-price observation exists.
-- No performance statistics from incomplete evidence.
-- No subscription sales or automatic renewal until policy and payment integration are approved.
-- No rewards or financial transfers until their policy and ledger are explicitly approved.
+The Home page should communicate what MemeLand does and direct visitors to useful, real content. Recommended sections:
 
-## 6. Visual identity and asset roles
+1. **Hero:** “The Future of DEX Discovery Starts Here.” Explain independent DEX research, early opportunity discovery and risk-aware analysis. Primary CTA: Market. Secondary CTA: Research.
+2. **What We Do:** Early Gem Discovery, DEX Research, Entry Strategy and Independent Analysis. Describe capabilities, not promised outcomes.
+3. **Verified Activity:** Only sourced, reproducible counts with definitions and an “as of” timestamp. Candidate metrics: projects reviewed, calls issued, active research coverage, community size and years/months of operation. Do not show a metric until its source and counting rule exist.
+4. **Latest Research:** Real published articles and research updates.
+5. **Selected Opportunities:** Real published profiles with accurate lifecycle status.
+6. **Track Record / Hall of Fame preview:** Only approved records with methodology, original issue evidence and loss/failed outcomes represented fairly.
+7. **Community:** Explain participation and link to verified community destinations; no fabricated member counts or testimonials.
 
-- **Primary identity:** public/brand/memeland-emblem.webp, the owner-approved geometric M ribbon. Retain it in shared BrandMark, header/footer, and generic brand states.
-- **Home signature:** public/brand/memeland-hero.webp, decorative DEX discovery artwork. Keep page copy and calls to action in HTML.
-- **Meme-culture accent:** public/brand/memeland-frog-coin.webp, original 288×288 transparent WebP. Use only in the existing About-page meme-culture editorial panel. The art is illustrative and does not depict a real token or imply endorsement or market coverage.
-- **Analytical accent:** public/brand/memeland-market-radar.webp, 128×128 transparent WebP. Use as a small decorative image in the Market filter summary control; do not promote it to a second logo.
-- Keep the approved local Estedad + Inter typography system. Do not copy another product's palette, logo, mascot, typography, imagery, wording, layout, or proprietary system.
-- Motion and emoji are supporting accents, never the only carrier of meaning or a substitute for the primary mark.
+Avoid a wall of statistics, fake live tickers, unsupported market widgets and repetitive feature cards. Every section must have a clear purpose and one primary action.
 
-## 7. Editorial, legal and risk language
+## 5. Research & Articles
 
-- Use clear, factual language. Distinguish research, opinion, educational content, signal/setup, and historical observation.
-- Disclose conflicts, sponsorships, token holdings, or compensation where applicable.
-- Explain that DEX and memecoin markets are volatile and may involve liquidity, contract, market-manipulation, custody, and execution risks.
+Research is the editorial library. It includes educational explainers, DEX and on-chain research, project/narrative analysis, methodology and risk education.
+
+Each article should support:
+- Title, slug, cover image and meaningful alt text
+- Category and tags (tags are a proposed extension; reuse current category system first)
+- Audience/reading level where useful
+- Author/analyst identity from verified admin/member records
+- Original publication and update timestamps
+- Locale and actual content language
+- Structured rich-text body
+- Source references and citations
+- Related articles, opportunities and updates
+- Draft, review, approved, published and archived lifecycle
+- Immutable revisions and audit trail
+
+Do not publish an untranslated article as if it were translated. Keep the existing source-language disclosure and locale-specific publication rules.
+
+## 6. Projects / Opportunities
+
+An Opportunity is a durable research profile; a Call is a distinct, time-stamped setup. Do not merge these entities.
+
+Each Opportunity may contain:
+- Project identity, category/type, ticker and canonical chain/contract identity when applicable
+- Official links and verified social channels
+- Launch date only when evidenced
+- Research thesis, catalysts, risks, strengths and weaknesses
+- Tokenomics and holder/liquidity/market-cap observations with source and observation time
+- Contract/security review and limitations of that review
+- Team/developer information only when attributable to public sources
+- Related articles, Calls, Updates and evidence
+- Locale-specific editorial status and immutable revisions
+
+Requested lifecycle vocabulary:
+- UNDER_RESEARCH
+- EARLY_DISCOVERY
+- ACTIVE
+- COMPLETED
+- ARCHIVED
+
+**Mapping rule:** These are product-facing concepts, not permission to change existing persisted enums blindly. Map them to existing Opportunity lifecycle/status fields where semantically correct. Any new enum or migration requires a compatibility review and migration tests. A status must not imply a financial recommendation.
+
+Token and chain data must include provenance, observation time and source. Historical snapshots must not be overwritten by a newer market value.
+
+## 7. Calls / Signals and immutable issue evidence
+
+The existing separate Call/Signal domain is the foundation. Preserve its contracts and stable details.
+
+A Call must preserve:
+- Opportunity identity and setup number
+- Audience: PUBLIC or ALPHA_PLUS
+- Delivery type and trading horizon as separate dimensions
+- Exact decimal price strings and explicit quote asset
+- Original issued timestamp (UTC), author and source evidence
+- Entry plan, targets, invalidation condition and risk disclosures
+- Review/approval/publication state
+- Immutable issued terms and revision/event history
+- Live updates, fills/observations and closure/cancellation/revocation events where supported
+
+**Critical rule:** once issued, the original timestamp, audience and terms cannot be silently edited. Corrections and amendments create attributed, timestamped events. An issued Call must not be deleted to hide an outcome.
+
+Community-submitted Calls must enter a separate submission/review workflow. They must not appear as official MemeLand Calls until verified and approved by an authorised reviewer.
+
+## 8. Track Record and Hall of Fame
+
+These are related but distinct experiences:
+
+- **Track Record** is the complete, methodology-governed population of eligible records, including losses, cancellations, open and revoked records with transparent status breakdowns.
+- **Hall of Fame** is a curated editorial view of notable historical discoveries. Every highlight must link to the original Call/Signal, immutable issue evidence, Opportunity profile and the corresponding Track Record record. It is not a substitute for the complete record ledger.
+
+Potential record fields:
+- Opportunity and original Call reference
+- Original issue date/time and timezone display
+- Market/price observation at issue, with venue/source, liquidity and timestamp
+- Subsequent observations and highest observed price/market cap, with source and timestamp
+- Calculation basis, quote asset and decimal precision
+- Public/Alpha Plus audience
+- Original source post URL or evidence artifact
+- Current lifecycle and correction status
+- Evidence completeness and independent reviewer
+- Methodology version
+
+A maximum observed market cap or price is not proof that a user could execute at that value. Disclose liquidity, venue, source, observation cadence, slippage limitations and whether the metric is merely an observed market move.
+
+The existing `docs/performance-methodology-v0.1.md` remains the controlling technical proposal. It is a DRAFT and requires owner approval. Do not implement public performance totals or ROI claims until its policy decisions, evidence pipeline and acceptance tests are approved and complete.
+
+## 9. Community, Alpha Callers and Signal Providers
+
+Two proposed contributor tracks:
+
+### Alpha Callers
+Community contributors who submit early project discoveries with evidence. Proposed flow:
+1. Submit an opportunity/call privately with source links and original timestamp evidence.
+2. System records submitter identity, submission time and immutable evidence.
+3. Authorised MemeLand reviewer checks novelty, evidence, contract/market risks and conflicts.
+4. Accepted submission is linked to an Opportunity and, if appropriate, a separately issued Call.
+5. Performance is monitored under the approved record methodology.
+6. Reward eligibility is determined only under published rules.
+
+### Top Signal Providers
+A contributor profile/leaderboard may evaluate:
+- Evidence quality and accuracy
+- Timeliness, measured against an explicit baseline
+- Risk disclosure and invalidation discipline
+- Analysis quality
+- Consistency across the full eligible record population
+- Transparency, corrections and conflict disclosure
+
+Do not rank by raw maximum multiplier alone. A ranking requires minimum sample size, observation window, weighting policy, risk treatment, handling of deleted/revoked/failed records, anti-gaming rules, appeals and a public methodology version.
+
+### Rewards policy — blocked decisions
+
+The brief proposes allocating 25% of subscription revenue to contributor rewards. This is a business proposal, not an implemented or approved financial rule.
+
+Before implementation, owner approval is required for:
+- Definition of eligible revenue (gross/net, refunds, taxes, payment fees and chargebacks)
+- Reward pool period, accrual and settlement
+- Contributor eligibility, minimum thresholds and disqualifying conduct
+- Allocation formula between Alpha Callers and Signal Providers
+- Fraud, collusion, self-referral and conflict-of-interest controls
+- Disputes, appeals, clawbacks, account suspension and audit
+- Jurisdictional, tax, consumer and financial-promotion legal review
+- Whether subscription billing will exist at all and how it relates to current invitation-only Alpha Plus access
+
+No payment, wallet payout, subscription checkout, automatic renewal or reward liability is to be implemented until these decisions are approved. Keep manual Alpha Plus entitlement separate from any future commercial subscription.
+
+## 10. Membership and access
+
+Current implementation:
+- Invitation-only member accounts and email OTP
+- Separate member identity/session from admin identity
+- OWNER-managed Alpha Plus entitlement, expiry and revocation
+- Server-side access enforcement and audit
+
+Do not introduce public self-registration, pricing, checkout, payment processing, automatic renewal or self-service upgrades without a separate approved commercial specification. “VIP” in the supplied brief should map to the existing product term **Alpha Plus** unless the owner explicitly approves a rename.
+
+## 11. Admin control plane — target capabilities
+
+The admin remains a role-gated workspace, not a second public website. Extend existing workbenches before introducing duplicate CMS systems.
+
+Target modules:
+- Overview and operational status (only real metrics)
+- Articles, categories, sources and translations
+- Opportunities, identity, revisions and updates
+- Calls/Signals, submissions, reviews, immutable event ledger
+- Track Record evidence, observations, methodology and approvals
+- Hall of Fame curation linked to approved records
+- Members, invitations, Alpha Plus entitlements and audit
+- Community contributors, submissions, moderation and leaderboard policy
+- Reward pool ledger and settlement approvals (only after policy approval)
+- Site settings, verified social/contact links, legal/risk disclosures
+- Audit log and role/permission management
+
+All state-changing operations must be authorised server-side, validated at boundaries, attributable and auditable. Avoid one giant admin page; use clear modules and role-specific navigation.
+
+## 12. Editorial, legal and risk language
+
+- Use clear, factual language. Distinguish research, opinion, educational content, signal/setup and historical observation.
+- Disclose conflicts, sponsorships, token holdings or compensation where applicable.
+- Explain that DEX and memecoin markets are volatile and may involve liquidity, contract, market-manipulation, custody and execution risks.
 - Do not say “guaranteed profit”, “risk-free”, “safe investment”, or imply a signal guarantees an outcome.
-- Obtain appropriate jurisdiction-specific legal review before public launch of recommendations, performance claims, paid access, or reward programmes.
-- Do not claim regulatory approval, licensing, GIPS compliance, or other certifications without verified basis and legal approval.
+- Add appropriate jurisdiction-specific legal review before public launch of recommendations, performance claims, paid access or reward programmes.
+- Do not claim regulatory approval, licensing, GIPS compliance or other certifications without verified basis and legal approval.
 
-## 8. Approved complementary asset family
+## 13. Visual and interaction direction
 
-The assets below have deliberately narrow roles. Do not add new role assignments or replace the primary mark without owner approval.
+Preserve MemeLand's near-black surfaces, mint accent, deep-teal/gold geometric M ribbon emblem and approved DEX discovery artwork (WebP), Estedad Persian font and Inter Latin/market font. The M ribbon remains the one primary brand mark. A purpose-limited frog-coin illustration may appear only in the About page's meme-culture editorial section; it must never become a site-wide mascot, token identity or endorsement. A minimal radar motif may support the Market filter control. Keep the visual balance premium research/market intelligence with a restrained meme-culture personality; avoid cartoon mascots and emoji-based marks.
 
-- Primary geometric M emblem: shared brand mark.
-- DEX discovery artwork: Home Hero only.
-- Frog coin: About editorial accent only.
-- Market radar: Market filter accent only.
+Priorities:
+- Clear information hierarchy and readable financial data
+- Consistent cards, badges, statuses, tables, filters and detail layouts
+- Strong Persian RTL and English LTR support
+- Responsive mobile-first behavior
+- Accessible keyboard and screen-reader interaction
+- Reduced-motion support
+- Real loading, empty, error, locked and success states
+- No decorative fake charts, counters or live indicators
+
+External products may inform interaction principles only; never copy their brand, design assets, wording or distinctive compositions.
+
+## 14. Explicit non-goals
+
+Unless separately approved, MemeLand website does not:
+- Execute trades or connect to user exchange accounts
+- Custody wallets or private keys
+- Read/write the Telegram bot database
+- Automatically import Telegram posts
+- Claim verified execution where only a price observation exists
+- Generate performance statistics from incomplete evidence
+- Sell subscriptions or issue automatic renewals
+- Pay rewards or make financial transfers
+- Fabricate contributors, teams, token facts or community numbers
+
+
+### Approved complementary asset family — 2026-12-08
+
+- **Primary identity:** `public/brand/memeland-emblem.webp`, the existing owner-approved geometric M ribbon. Retain it in shared BrandMark, header/footer and generic brand states.
+- **Home signature:** `public/brand/memeland-hero.webp`, the existing decorative DEX discovery artwork. Keep page copy and calls to action in HTML.
+- **Meme-culture accent:** `public/brand/memeland-frog-coin.webp`, original 288×288 transparent WebP. Use only in the existing About page's meme-culture editorial panel. The art is illustrative and does not depict a real token or imply endorsement or market coverage.
+- **Analytical accent:** `public/brand/memeland-market-radar.webp`, 128×128 transparent WebP. Use as a small decorative image in the Market filter summary control; do not promote it to a second logo.
+
+All four assets share the existing dark, mint, deep-teal and restrained warm-metal visual language. Supporting accents are optional context cues, not substitutes for the M identity. No logo text, product copy, data or CTA is embedded in the images.

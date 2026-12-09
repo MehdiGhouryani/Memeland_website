@@ -134,7 +134,7 @@ MemeLand is an evidence-led DEX opportunity-intelligence platform and trading co
 
 ### Feature-first modular monolith
 
-Use a **feature-first modular monolith**. Keep Next.js routes thin and put capability behavior in src/modules/<capability>/.
+Use a **feature-first modular monolith**. Keep Next.js routes thin and put capability behavior in src/modules/[capability]/.
 
 - Route files validate route context, invoke the application boundary, and render. They must not become business-rule or direct-Prisma-query layers.
 - Keep the **Data Access Layer (DAL)** server-only. Public and Member DTOs must be minimal and filtered before they leave the trusted server boundary.
@@ -184,7 +184,7 @@ Roles are OWNER, EDITOR, and ANALYST. Use deny-by-default authorization and enfo
 - Validate and bound external/admin input; sanitize rich content; use safe, non-sensitive errors.
 - Keep secrets out of Git, logs, client DTOs, error messages, and browser bundles. Validate required production configuration at startup.
 - Preserve auditability for authentication, denied access, permission changes, edits, review, publication, revocation, and imports.
-- Security tests must include negative cases that call trusted handlers/services/DAL directly, not just hide or disable interface controls.
+- Include negative security tests that call trusted handlers/services/DAL directly, not just hide or disable interface controls.
 - Verify backup restoration, migration recovery, rate limiting, and operational incident procedures before production.
 
 ### Rich-text safety
@@ -205,7 +205,7 @@ Roles are OWNER, EDITOR, and ANALYST. Use deny-by-default authorization and enfo
 - Admin routes remain English/LTR.
 - Set document lang and dir correctly. Persian is semantic RTL; English is LTR. Never simulate direction by reversing DOM order.
 - Use CSS logical properties rather than physical left/right declarations.
-- Isolate tickers, URLs, wallet/contract addresses, symbols, and numeric values with dir="ltr" or <bdi> where needed.
+- Isolate tickers, URLs, wallet/contract addresses, symbols, and numeric values with dir="ltr" or a bidi-isolation element where needed.
 - Keep strings in typed, namespaced Persian/English message dictionaries. Do not duplicate page implementations by locale.
 - UI translation is not editorial translation. If CMS content has no published translation, display source-language content only with its true lang/dir and an explicit source-language notice. Never imply that an unpublished translation exists.
 - Index only genuinely published locale versions. Preserve canonical and hreflang integrity.
