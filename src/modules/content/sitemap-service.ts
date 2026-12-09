@@ -404,16 +404,13 @@ export async function getSitemapDirectoryLastModified() {
       },
       orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
       take: 100,
-      select: { publishedAt: true, risks: true, catalysts: true, project: { select: {
+      select: { publishedAt: true, project: { select: {
         opportunityType: true, symbol: true, chainId: true, contractAddress: true,
         dexUrl: true, websiteUrl: true, twitterUrl: true, telegramUrl: true,
       } } },
     });
     const latest = latestRows.find((row) =>
-      row.publishedAt &&
-      projectOpportunitySchema.safeParse(row.project).success &&
-      projectRisksSchema.safeParse(row.risks).success &&
-      projectCatalystsSchema.safeParse(row.catalysts ?? []).success
+      row.publishedAt && projectOpportunitySchema.safeParse(row.project).success
     );
     return [locale, latest?.publishedAt ?? undefined] as const;
   }));
