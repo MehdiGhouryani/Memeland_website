@@ -1147,7 +1147,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       { waitUntil: "domcontentloaded", timeout: 60000 },
     );
     assert.ok(teamSessionsResponse?.ok(), "OWNER must be able to inspect an administrator's active sessions");
-    assert.match(await adminPage.locator("h1").innerText(), /CI Managed Administrator/);
+    assert.match(await adminPage.locator("h1").innerText(), /CI Independent Reviewer/);
     await adminPage.getByText("Session tokens are never displayed in this workspace.", { exact: true }).waitFor({ state: "visible" });
     assert.equal(await adminPage.getByRole("button", { name: "REVOKE SESSION", exact: true }).count(), 1,
       "the active target session must have a revoke control");
@@ -1590,7 +1590,7 @@ try {
 
   const managedAdminEmail = "ci-managed-admin-" + randomBytes(4).toString("hex") + "@memeland.test";
   const managedAdminPassword = `${randomBytes(32).toString("base64url")}C3!`;
-  const managedAdminName = "CI Managed Administrator";
+  const managedAdminName = "CI Independent Reviewer";
   const managedAdminCreateResponse = await fetch(`${localOrigin}/api/admin/team`, {
     method: "POST",
     headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
