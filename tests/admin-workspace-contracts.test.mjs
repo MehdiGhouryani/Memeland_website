@@ -148,3 +148,15 @@ test("non-OWNER Call directories are restricted to the author's Public calls", a
   const service = await source("src/modules/content/call-service.ts");
   assert.match(service, /actor\.role === "OWNER"[\s\S]*?visibility: "PUBLIC"/);
 });
+
+test("dashboard status counts open filtered workspaces and keep Owner tools restricted", async () => {
+  const dashboard = await source("src/app/admin/page.tsx");
+  const overview = await source("src/modules/identity/admin-overview-service.ts");
+  assert.ok(dashboard.includes('href={`${section.href}?status=${status}`}'));
+  assert.ok(dashboard.includes('adminUser.role === "OWNER"'));
+  for (const href of ["/admin/members", "/admin/articles/categories", "/admin/audit"]) {
+    assert.ok(dashboard.includes(href), href);
+  }
+  assert.match(overview, /const callScope = actor\.role === "OWNER"[\s\S]*?visibility: "PUBLIC" as const/);
+  assert.match(overview, /opportunityCall\.groupBy\([\s\S]*?where: callScope/);
+});

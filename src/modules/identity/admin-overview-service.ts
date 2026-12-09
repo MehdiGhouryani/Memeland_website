@@ -39,11 +39,14 @@ export async function getAdminWorkspaceOverview() {
 
   const prisma = await prepareDatabase();
   const scope = actor.role === "OWNER" ? {} : { authorId: actor.id };
+  const callScope = actor.role === "OWNER"
+    ? {}
+    : { authorId: actor.id, visibility: "PUBLIC" as const };
 
   const [articleRows, projectRows, callRows, updateRows] = await Promise.all([
     prisma.articleTranslation.groupBy({ by: ["status"], where: scope, _count: { _all: true } }),
     prisma.projectTranslation.groupBy({ by: ["status"], where: scope, _count: { _all: true } }),
-    prisma.opportunityCall.groupBy({ by: ["status"], where: scope, _count: { _all: true } }),
+    prisma.opportunityCall.groupBy({ by: ["status"], where: callScope, _count: { _all: true } }),
     prisma.projectUpdateTranslation.groupBy({ by: ["status"], where: scope, _count: { _all: true } }),
   ]);
 
