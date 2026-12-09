@@ -1166,7 +1166,7 @@ function decodeSourceUsageCursor(
   group: SourceUsageGroup,
 ): DecodedSourceUsageCursor | null {
   if (value === undefined || value === "") return null;
-  if (value.length > 1200 || !/^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$/.test(value)) {
+  if (value.length > 1200 || !/^[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+$/.test(value)) {
     invalidSourceUsageCursor();
   }
 
