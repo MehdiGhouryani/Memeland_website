@@ -161,9 +161,13 @@ test("Source usage sections use independent stable cursors and exact role-scoped
   assert.match(service, /id: \{ gt: cursor\.id \}/);
   assert.match(service, /id: \{ lt: cursor\.id \}/);
   assert.doesNotMatch(usageService, /\bskip:\s*\(/, "Source usage must not use offset/skip pagination");
-  assert.match(service, /translation: \{ updatedAt: "desc" \}.*translation: \{ id: "asc" \}/s);
-  assert.match(service, /call: \{ updatedAt: "desc" \}.*call: \{ id: "asc" \}/s);
-  assert.match(service, /performanceRecord: \{ updatedAt: "desc" \}.*performanceRecord: \{ id: "asc" \}/s);
+  for (const group of ["articles", "opportunities", "updates", "calls", "performance"]) {
+    assert.match(
+      service,
+      new RegExp("orderBy: cursors\\." + group + "\\?\\.direction === \\"before\\"[\\s\\S]*?updatedAt: \\"asc\\"[\\s\\S]*?id: \\"desc\\"[\\s\\S]*?updatedAt: \\"desc\\"[\\s\\S]*?id: \\"asc\\""),
+      "the " + group + " query must use the stable updatedAt/id keyset order",
+    );
+  }
 
   for (const model of [
     "articleTranslation",
