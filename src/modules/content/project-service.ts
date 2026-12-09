@@ -1116,10 +1116,18 @@ export async function listAdminProjectUpdates(input: unknown = {}) {
   const actor = await requireAdminPermission("projects", "readPrivate");
   const query = adminProjectUpdateListQuerySchema.parse(input);
   const prisma = await prepareDatabase();
+  const orderBy: Prisma.ProjectUpdateTranslationOrderByWithRelationInput[] = query.sort === "updated-asc"
+    ? [{ updatedAt: "asc" }, { id: "asc" }]
+    : query.sort === "title-asc"
+      ? [{ title: "asc" }, { id: "asc" }]
+      : query.sort === "title-desc"
+        ? [{ title: "desc" }, { id: "desc" }]
+        : [{ updatedAt: "desc" }, { id: "desc" }];
   const rows = await prisma.projectUpdateTranslation.findMany({
     where: {
       ...(query.locale ? { locale: query.locale } : {}),
       ...(query.status ? { status: query.status } : {}),
+      ...(actor.role === "OWNER" && query.authorId ? { authorId: query.authorId } : {}),
       ...(query.q ? { title: { contains: query.q } } : {}),
       ...(query.projectId ? { projectUpdate: { projectId: query.projectId } } : {}),
       ...(actor.role === "OWNER" ? {} : { authorId: actor.id }),
@@ -1138,7 +1146,7 @@ export async function listAdminProjectUpdates(input: unknown = {}) {
       },
       _count: { select: { revisions: true, sources: true } },
     },
-    orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+    orderBy,
     skip: (query.page - 1) * query.pageSize,
     take: query.pageSize + 1,
   });
