@@ -191,7 +191,8 @@ test("OWNER member directory supports bounded server-side search, lifecycle filt
   assert.match(page, /listMemberAccounts\(\{ page, pageSize: 20, q, status, alphaPlus \}\)/);
   assert.match(page, /ariaLabel="Member directory filters"/);
   assert.match(page, /label="Member directory pagination"/);
-  assert.match(page, /directoryControls=/);
+  assert.match(page, /directoryFilters=/);
+  assert.match(page, /directoryPagination=/);
   assert.match(manager, /totalCount\.toLocaleString/);
   assert.match(route, /url\.searchParams\.get\("alphaPlus"\)/);
   assert.match(route, /url\.searchParams\.get\("status"\)/);
