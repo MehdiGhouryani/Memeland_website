@@ -220,3 +220,21 @@ test("Article and Opportunity Update use the same validated rich-text block comp
   assert.match(blockEditor, /RichTextRenderer/);
   assert.match(blockEditor, /Preview/);
 });
+
+test("Article private preview is authorization-protected, noindex and reuses the public template", async () => {
+  const preview = await source("src/app/admin/articles/[translationId]/preview/page.tsx");
+  const adminDetail = await source("src/app/admin/articles/[translationId]/page.tsx");
+  const publicPage = await source("src/app/research/[slug]/page.tsx");
+  const template = await source("src/components/research-article-template.tsx");
+  assert.match(preview, /getCurrentAdmin/);
+  assert.match(preview, /getAdminArticle/);
+  assert.match(preview, /robots: \{ index: false, follow: false \}/);
+  assert.match(preview, /expectedPublicUrl/);
+  assert.match(preview, /SEO TITLE/);
+  assert.match(preview, /SEARCH DESCRIPTION/);
+  assert.match(preview, /<ResearchArticleTemplate/);
+  assert.match(adminDetail, /\/preview/);
+  assert.match(publicPage, /<ResearchArticleTemplate article=\{article\} locale=\{locale\}/);
+  assert.match(template, /<RichTextRenderer document=\{article\.body\}/);
+  assert.match(template, /contentEnglish/);
+});

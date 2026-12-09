@@ -35,6 +35,7 @@ export default async function AdminArticleDetailPage({ params }: PageProps) {
       <section className="container py-12">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <Link href="/admin/articles" className="text-xs text-[var(--accent)]">← ARTICLES</Link>
+          <Link href={`/admin/articles/${article.id}/preview`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">PRIVATE PREVIEW</Link>
           {canEdit ? (
             <Link href={`/admin/articles/${article.id}/edit`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">EDIT DRAFT</Link>
           ) : null}

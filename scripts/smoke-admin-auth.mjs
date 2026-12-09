@@ -1636,6 +1636,33 @@ try {
   assert.equal(createdDraft.revisions.length, 1);
   assert.equal(createdDraft.sources.length, 1);
 
+  const privatePreviewPath = "/admin/articles/" + createdDraft.id + "/preview";
+  const privatePreviewResponse = await adminPage.goto(localOrigin + privatePreviewPath, {
+    waitUntil: "domcontentloaded",
+    timeout: 60000,
+  });
+  assert.ok(privatePreviewResponse?.ok(), "OWNER must be able to open the private Article preview");
+  const previewRobots = await adminPage.locator('meta[name="robots"]').getAttribute("content");
+  assert.match(previewRobots ?? "", /noindex/i, "private Article preview must never be indexable");
+  assert.equal(await adminPage.getByRole("heading", { name: "Article publication preview", exact: true }).count(), 1);
+  assert.ok((await adminPage.locator("body").innerText()).includes("/research/ci-evidence-led-research-note"),
+    "private preview must disclose the expected public canonical path");
+  await adminPage.locator(".research-article__body").getByText("Research context", { exact: true }).waitFor({ state: "visible" });
+  if (process.env.CAPTURE_UI_SCREENSHOTS === "1") {
+    await adminPage.evaluate(() => document.fonts.ready);
+    await adminPage.screenshot({
+      path: resolve("artifacts/screenshots/desktop-admin-article-private-preview.png"),
+      fullPage: true,
+      animations: "disabled",
+    });
+  }
+  const anonymousPreview = await fetch(localOrigin + privatePreviewPath, {
+    headers: requestHeaders(),
+    redirect: "manual",
+  });
+  assert.ok([302, 307].includes(anonymousPreview.status),
+    "unauthenticated requests to private Article preview must redirect to Admin login");
+
   const injectedStatusResponse = await fetch(`${localOrigin}/api/admin/articles/${createdDraft.id}`, {
     method: "PATCH",
     headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
