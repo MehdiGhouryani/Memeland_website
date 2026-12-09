@@ -647,9 +647,9 @@ For visual changes, use the actual browser at desktop, tablet, and narrow/mobile
 
 ## 11. MVP delivery roadmap — the authoritative implementation sequence
 
-**No implementation begins until the pre-implementation decisions in Section 8.6 are reviewed and the route/index/crawler policies are approved.** The current stage is planning and technical audit only.
+Domain-independent Admin/CMS and UX implementation may proceed under this roadmap while production SEO configuration remains gated. Do not configure production canonical URLs, webmaster ownership, IndexNow, or crawler/training policy until the corresponding owner decisions in Section 8.6 are approved and the canonical production domain is verified.
 
-1. **Pre-implementation sign-off.** Confirm production domain, crawler/training preferences (including Google-Extended), author/organization identity, locale policy, and the public/indexable route manifest. Confirm that the current Admin visibility rule remains OWNER workspace-wide and EDITOR/ANALYST authored-record scope unless an explicit collaboration policy is approved. Lock SEO, privacy, and performance acceptance criteria before changing code.
+1. **Production SEO sign-off (blocks production SEO launch, not CMS work).** Confirm production domain, crawler/training preferences (including Google-Extended), author/organization identity, locale policy, and the public/indexable route manifest. Confirm that the current Admin visibility rule remains OWNER workspace-wide and EDITOR/ANALYST authored-record scope unless an explicit collaboration policy is approved. Lock SEO, privacy, and performance acceptance criteria before shipping discoverability changes.
 2. **Shared foundations — design system and technical SEO.** Implement semantic design tokens and Dark/Light theme; in the same foundation phase implement canonical/robots/hreflang rules, locale-aware language switching, sitemap/lastmod parity, correct English-only Call indexing, social metadata, structured-data contracts, and automated SEO route tests.
 3. **Admin foundations — CMS-1 and CMS-2.** Build the shared Admin shell/navigation and role-aware operations dashboard/work queues. Keep existing server-side permissions, author scope, independent review, and private-data boundaries unchanged.
 4. **Content operations — CMS-3 and CMS-4.** Add searchable/filterable directories, actionable triage views, structured authoring, private previews, consistent validation/save feedback, and safe revision comparison/restore-as-new-revision.
@@ -715,19 +715,39 @@ For visual changes, use the actual browser at desktop, tablet, and narrow/mobile
 - Preserve immutable revision history, Call issue semantics, source provenance, independent approval, Member/Admin identity separation, and Alpha Plus access control.
 - The planning audit does not make production claims and does not replace manual screenshot/usability review after implementation.
 
-### Current implementation state — no implementation requested or performed in this review
+### Current implementation state — verified implementation progress 2026-12-09
 
-- No source code, schema, database migration, API, Admin UI, robots route, or sitemap route was changed in the SEO/Admin planning reviews.
-- PROJECT.md is the sole project-control file and the only file changed by these planning updates.
-- Dark remains the existing theme; Light theme is still not implemented.
-- SEO/GEO/AEO foundation is planned but is not yet production-verified.
-- Contact and Track Record remain noindex under their current product/content policies.
-- Public Calls remain English content; the locale-indexing mismatch is a first-wave fix.
-- CI run 48301874482 is green on the latest verified code baseline 3381e72; the Admin/CMS planning change is documentation-only and does not modify runtime behavior. There is no verified production indexing or search visibility data.
+**Verified code baseline:** branch main, commit 786ff15d1a87156cd6c860a10b9cee2ab674d80c. CI [48318640719](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48318640719) completed successfully on this exact commit, including dependency/security audit, Prisma validation/generation, SQLite migration/drift checks, TypeScript, ESLint, all tests, production build, Playwright Chromium, Admin/Auth browser smoke, the Article block-editor interaction check, and screenshot upload. This is a verified code/test result, not a production deployment.
+
+**Implemented milestones**
+
+1. **Admin shell and navigation (CMS-1 foundation).** Authenticated Admin pages now share src/app/admin/layout.tsx. The shared header is rendered once, displays the active route with aria-current, groups navigation by task, keeps Owner-only links role-aware, and uses a viewport-bounded mobile menu. Existing route and service authorization remain authoritative.
+2. **Dashboard operations entry points (CMS-2 foundation).** Dashboard status counts link to the corresponding filtered workspace. Owner-only shortcuts lead to Members/Alpha Plus, Categories, and Audit. Non-Owner Call counts are scoped to the author's Public Calls, avoiding private Alpha Plus disclosure through aggregate counts. This is not yet a full review inbox or recent-activity queue.
+3. **Content triage and search (CMS-3 foundation).** Articles, Opportunities, Opportunity Updates, and Calls now expose bounded status filters and locale filters where applicable; Calls also expose audience visibility, with Alpha Plus filter options limited to OWNER. Search is applied server-side to the relevant text fields and accepts 2–100 characters. Filters/search are retained in URL query state and pagination. Lists remain bounded and paginated; no new database migration was needed.
+4. **Article block authoring (CMS-4 first slice).** ArticleEditor no longer exposes raw Rich Text JSON. It supports the existing V1 paragraph, H2/H3, bullet/ordered list, quote, code, and divider blocks; inline text segments, marks, and validated links; block/list-item ordering and editing; a live preview through the existing safe RichTextRenderer; a search-snippet preview; and an unsaved-changes warning. The existing Rich Text V1 schema and server-side validation are unchanged. Opportunity Update authoring remains paragraph-only for the next slice.
+5. **Verification.** Automated tests cover the shared shell, query-preserving filters/search, Call visibility scope, dashboard links/count scope, and Article block-editor contracts. Browser smoke now opens the real authenticated Article editor, adds a heading block, verifies the live preview, and captures an editor screenshot when screenshot capture is enabled.
+
+**Not yet implemented — do not imply otherwise**
+
+- A true role-aware review inbox with records awaiting the current actor, aging/blocked-work indicators, and scoped recent activity.
+- Sort controls and broader author/parent-Opportunity facets across all directories.
+- Public-template private preview, rich-text/SEO review checklist automation, revision diffs, and restore-as-new-revision.
+- A shared block composer for Opportunity Updates; its current editor remains paragraph-only.
+- Source search, usage/link discovery, audited metadata correction, multilingual taxonomy, and Article/Opportunity translation management.
+- Scalable Member search/filter/pagination; dedicated Admin-team/session management; safe non-secret Settings UI.
+- Complete Light theme, production SEO/GEO/AEO rollout, and production webmaster/crawler verification.
+- No production deployment is verified. Contact and Track Record remain noindex under their current product/content policies. Public Calls remain English-only content; the locale-indexing mismatch described in the SEO audit is still a required fix.
+
+**Security and data guarantees preserved**
+
+- OWNER retains workspace scope. EDITOR/ANALYST visibility remains author-scoped; the new search and dashboard links do not widen it.
+- Non-Owner Call lists and dashboard totals are Public-only. Alpha Plus records remain restricted by server-side checks.
+- Independent review, author/reviewer separation, append-only audit events, immutable revisions, and issued Call-term semantics are unchanged.
+- No schema migration, new runtime dependency, or production setting was added in these milestones.
 
 ### Immediate next task
 
-The planning/audit phase is complete; runtime implementation has not started. Before the first code batch, confirm the owner decisions in Section 8.6 and the canonical production domain. Then implement the shared foundation: (1) route-index manifest and tests, (2) locale-aware translated slugs plus reciprocal hreflang, (3) English-only Call canonical/index rules, (4) canonical/robots/sitemap/lastmod consistency, (5) structured-data and Open Graph correctness, and (6) SEO performance baselines. Follow this with CMS-1/2 Admin shell and role-aware operations dashboard, then CMS-3/4 content triage and authoring, CMS-5 evidence/taxonomy/localization, and CMS-6 Owner/Member management. CMS-7 and SEO-6 provide final role-based, responsive, accessibility, and search measurement acceptance. Do not begin production Admin/team controls until their audited role and bootstrap behavior is covered by tests.
+Continue CMS-4 and CMS-5 in small verified batches: (1) bring Opportunity Update authoring onto the same allowlisted block-editor model, (2) add private, authorization-protected preview using the actual public Article/Opportunity templates, and (3) add revision comparison plus restore-as-new-revision without mutating historical snapshots. Then implement Source search/usage discovery and multilingual Article/Opportunity/category workflows under CMS-5. CMS-6 Admin-team/member lifecycle controls remain a separately audited OWNER-only phase. Production SEO work (canonical domain, crawler preferences including Google-Extended, webmaster verification, hreflang, Call locale canonical, sitemap/lastmod, schema/OG) may proceed once the Section 8.6 owner decisions are approved; these decisions do not block domain-independent CMS work.
 
 ---
 
