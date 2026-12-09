@@ -310,6 +310,7 @@ test("public Updates archive exposes only published updates for published parent
   const updateEntry = await readFile(join(root, "src/components/opportunity-update-entry.tsx"), "utf8");
   const projectDetail = await readFile(join(root, "src/components/opportunity-detail-content.tsx"), "utf8");
   const sitemap = await readFile(join(root, "src/app/sitemap.ts"), "utf8");
+  const sitemapService = await readFile(join(root, "src/modules/content/sitemap-service.ts"), "utf8");
 
   assert.ok(dal.includes("export async function getPublishedProjectUpdateSummaries"));
   assert.ok(dal.includes("prisma.projectUpdateTranslation.findMany"));
@@ -331,11 +332,13 @@ test("public Updates archive exposes only published updates for published parent
   assert.ok(projectDetail.includes('id={"project-updates-" + update.id}'));
   assert.ok(projectDetail.includes("update.sources.length > 0"));
   assert.ok(projectDetail.includes("project-update__sources"));
-  assert.ok(sitemap.includes("getPublishedProjectUpdateSummaries"));
-  assert.ok(sitemap.includes("updateEntries.push(localizedEntry("));
-  assert.ok(sitemap.includes('"/updates",'));
-  assert.ok(sitemap.includes("updates.items.filter((item) => item.locale === locale)"));
-  assert.ok(sitemap.includes("updates.items.filter((item) => item.locale === locale)"));
+  assert.ok(sitemap.includes("getSitemapDirectoryLastModified"));
+  assert.ok(sitemap.includes("lastModified.updates[locale]"));
+  assert.ok(sitemapService.includes("projectUpdateTranslation.findMany"));
+  assert.ok(sitemapService.includes("updateTranslations"));
+  assert.ok(sitemapService.includes('translation.locale === parsedLocale.data'));
+  assert.ok(sitemapService.includes('translation.locale === "en"'));
+  assert.ok(!sitemapService.includes('group: "updates-en"'));
 });
 
 
