@@ -422,3 +422,30 @@ test("Opportunity review feedback is read from immutable audit events and shown 
   assert.ok(smoke.includes("the author must see the latest reviewer feedback on the Draft detail page"));
   assert.ok(smoke.includes("review feedback must no longer appear after the Update is published"));
 });
+
+test("Opportunity Update revision snapshot v2 is strict and restore input is bounded", async () => {
+  const { contracts, cleanup } = await loadProjectContracts();
+  try {
+    const snapshot = {
+      schemaVersion: 2,
+      locale: "en",
+      title: "A carefully documented Opportunity Update",
+      body: validBody,
+      sourceReferenceIds: ["source_project_001"],
+    };
+    assert.equal(contracts.projectUpdateRevisionSnapshotSchema.safeParse(snapshot).success, true);
+    for (const invalid of [
+      { ...snapshot, schemaVersion: 1 },
+      { ...snapshot, body: { schemaVersion: 1, blocks: [{ type: "html", html: "<script>" }] } },
+      { ...snapshot, sourceReferenceIds: ["source_project_001", "source_project_001"] },
+      { ...snapshot, status: "PUBLISHED" },
+    ]) {
+      assert.equal(contracts.projectUpdateRevisionSnapshotSchema.safeParse(invalid).success, false);
+    }
+    assert.equal(contracts.projectUpdateRevisionRestoreSchema.safeParse({ revisionNumber: 1 }).success, true);
+    assert.equal(contracts.projectUpdateRevisionRestoreSchema.safeParse({ revisionNumber: 0 }).success, false);
+    assert.equal(contracts.projectUpdateRevisionRestoreSchema.safeParse({ revisionNumber: 1, status: "PUBLISHED" }).success, false);
+  } finally {
+    await cleanup();
+  }
+});

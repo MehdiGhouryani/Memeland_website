@@ -261,3 +261,27 @@ test("Article revision comparison is private and restore appends a new draft rev
   assert.match(restoreButton, /\/restore/);
   assert.match(detail, /\/revisions\//);
 });
+
+test("Opportunity Update revision comparison is private and restore appends a new draft revision", async () => {
+  const service = await source("src/modules/content/project-service.ts");
+  const restoreRoute = await source("src/app/api/admin/project-updates/[translationId]/restore/route.ts");
+  const comparePage = await source("src/app/admin/project-updates/[translationId]/revisions/[revisionNumber]/page.tsx");
+  const restoreButton = await source("src/modules/content/project-update-revision-restore-button.tsx");
+  const detail = await source("src/app/admin/project-updates/[translationId]/page.tsx");
+
+  assert.match(service, /getAdminProjectUpdateRevision[\s\S]*requireAdminPermission\("projects", "readPrivate"\)/);
+  assert.match(service, /restoreProjectUpdateRevision[\s\S]*requireAdminPermission\("projects", "update"\)/);
+  assert.match(service, /current\.status !== "DRAFT"/);
+  assert.match(service, /assertAuthorAccess\(actor, current\.authorId\)/);
+  assert.match(service, /assertProjectParentAccess\(tx, parentTranslation\.id, actor\)/);
+  assert.match(service, /projectUpdateRevisionSnapshotSchema\.safeParse/);
+  assert.match(service, /writeProjectUpdateRevision\([\s\S]*projectUpdateSnapshot\(snapshot\.data\)/);
+  assert.match(service, /PROJECT_UPDATE_DRAFT_RESTORED/);
+  assert.match(restoreRoute, /restoreProjectUpdateRevision/);
+  assert.match(comparePage, /robots: \{ index: false, follow: false \}/);
+  assert.match(comparePage, /getAdminProjectUpdateRevision/);
+  assert.match(comparePage, /RichTextRenderer/);
+  assert.match(restoreButton, /RESTORE REVISION/);
+  assert.match(restoreButton, /\/restore/);
+  assert.match(detail, /\/revisions\//);
+});

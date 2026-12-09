@@ -148,6 +148,19 @@ export const projectUpdateDraftUpdateSchema = z.object({
   "Provide at least one field to update.",
 );
 
+export const projectUpdateRevisionSnapshotSchema = z.object({
+  schemaVersion: z.literal(2),
+  locale: contentLocaleSchema,
+  title: z.string().trim().min(8).max(180),
+  body: richTextDocumentSchema,
+  sourceReferenceIds: sourceReferenceIdsSchema,
+}).strict();
+
+export const projectUpdateRevisionRestoreSchema = z.object({
+  revisionNumber: z.number().int().min(1).max(1_000_000),
+}).strict();
+
+
 export const adminProjectUpdateListQuerySchema = z.object({
   projectId: z.string().trim().min(1).max(128).optional(),
   locale: contentLocaleSchema.optional(),
