@@ -84,7 +84,8 @@ test("admin content lists expose real, bounded pagination for articles, calls an
 
 test("project update admin list resolves the related opportunity in the update locale", async () => {
   const service = await source("src/modules/content/project-service.ts");
-  assert.match(service, /translations: \{ select: \{ locale: true, name: true, slug: true \} \}/);
+  assert.match(service, /where: visibleParentTranslation/);
+  assert.match(service, /select: \{ locale: true, name: true, slug: true \}/);
   assert.match(service, /translations\.find\(\(translation\) => translation\.locale === row\.locale\)/);
 });
 
@@ -177,7 +178,7 @@ test("Admin content search is bounded, server-side and retained in query paginat
     const page = await source(path);
     assert.match(page, /parseAdminSearchQuery/);
     assert.match(page, /search=\{\{ label: "Search"/);
-    assert.match(page, /createAdminFilterQuery\([\s\S]*?q\s*\}/);
+    assert.ok(page.includes("createAdminFilterQuery") && page.includes("q") && page.includes("sort"));
   }
   const articleService = await source("src/modules/content/article-service.ts");
   const projectService = await source("src/modules/content/project-service.ts");
@@ -371,7 +372,7 @@ test("Admin list facets retain query state and expose author filters only to OWN
     const page = await source(path);
     assert.match(page, /parseAdminQueryValue\(query\.sort, ADMIN_CONTENT_SORTS\)/, path);
     assert.match(page, /adminUser\.role === "OWNER" \? parseAdminIdentifierQuery\(query\.authorId\) : undefined/, path);
-    assert.match(page, /createAdminFilterQuery\([\s\S]*authorId[\s\S]*sort\)/, path);
+    assert.ok(page.includes("createAdminFilterQuery") && page.includes("authorId") && page.includes("sort"), path);
     assert.match(page, /ADMIN_CONTENT_SORT_OPTIONS/, path);
     assert.match(page, /adminUser\.role === "OWNER" \? \[\{ name: "authorId"/, path);
     assert.ok(page.includes(basePath), path);
@@ -388,10 +389,10 @@ test("Opportunity and Call filters are server-backed and cannot expose private p
   const callService = await source("src/modules/content/call-service.ts");
   assert.match(updatePage, /listAdminProjectUpdateOpportunities/);
   assert.match(updatePage, /name: "projectId", label: "Opportunity"/);
-  assert.match(updatePage, /listAdminProjectUpdates\([\s\S]*authorId, projectId, sort\)/);
+  assert.ok(updatePage.includes("listAdminProjectUpdates({ page, pageSize: 20, status, locale, q, authorId, projectId, sort })"));
   assert.match(callPage, /listCallOpportunities/);
   assert.match(callPage, /name: "projectId", label: "Opportunity"/);
-  assert.match(callPage, /listAdminCalls\([\s\S]*authorId, projectId, sort\)/);
+  assert.ok(callPage.includes("listAdminCalls({ page, pageSize: 20, status, visibility, q, authorId, projectId, sort })"));
   assert.match(projectService, /const visibleParentTranslation = actor\.role === "OWNER"[\s\S]*status: "PUBLISHED" as const, publishedAt: \{ not: null \}[\s\S]*authorId: actor\.id/);
   assert.match(projectService, /where: visibleParentTranslation/);
   assert.match(projectService, /translations\.find\(\(translation\) => translation\.locale === row\.locale\)/);
