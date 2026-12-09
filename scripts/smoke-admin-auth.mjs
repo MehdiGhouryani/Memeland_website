@@ -1567,7 +1567,7 @@ try {
         articleCategoryId,
         "fa",
         "پژوهش",
-        "pazhuhesh",
+        `pazhuhesh-${randomBytes(6).toString("hex")}`,
         now,
         now,
       );
