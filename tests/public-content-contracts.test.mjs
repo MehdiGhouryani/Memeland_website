@@ -147,6 +147,10 @@ test("Source usage sections use independent stable cursors and exact role-scoped
   }
   assert.match(service, /decodeSourceUsageCursor\(requestedCursors\.articlesCursor, sourceReferenceId, "articles"\)/);
   assert.match(service, /decodeSourceUsageCursor\(requestedCursors\.callsCursor, sourceReferenceId, "calls"\)/);
+  assert.match(service, /createHmac\("sha256", SOURCE_USAGE_CURSOR_SECRET\)/);
+  assert.match(service, /timingSafeEqual\(actualSignature, expectedSignature\)/);
+  assert.match(service, /const \[payload, suppliedSignature\] = value.split\("\."\)/);
+  assert.match(service, /return payload \+ "\." \+ signature/);
   assert.match(service, /cursor\.sourceReferenceId !== sourceReferenceId/);
   assert.match(service, /cursor\.group !== group/);
   assert.match(service, /cursor\.direction !== "after" && cursor\.direction !== "before"/);
