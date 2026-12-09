@@ -2166,14 +2166,66 @@ try {
   assert.match(sourceUsageHtml, /Correct shared Source metadata/);
   assert.match(sourceUsageHtml, /OWNER-ONLY/);
 
-  const sourceUsagePageTwoResponse = await fetch(
-    localOrigin + "/admin/sources/" + articleSourceId + "?articlesPage=2",
-    { headers: requestHeaders({ Cookie: cookieHeader }), redirect: "manual" },
-  );
-  assert.equal(sourceUsagePageTwoResponse.status, 200, "authorized Owner should navigate source usage pages");
+  assert.match(sourceUsageHtml, /25 shown/, "the first cursor window should be capped at 25 usage rows");
+  assert.match(sourceUsageHtml, /27 visible links/, "the exact visible usage count should accompany the cursor window");
+  const sourceUsageFixtureIdsOnFirstPage = sourceUsageFixtureIds.filter((id) => sourceUsageHtml.includes(id));
+  assert.equal(sourceUsageFixtureIdsOnFirstPage.length, 24, "the first window should contain 24 same-timestamp fixtures plus the newer API-created draft");
+  const sourceUsageNextMatch = sourceUsageHtml.match(/<a[^>]*href="[^"]*articlesCursor=([A-Za-z0-9_-]+)[^"]*"[^>]*rel="next"/);
+  assert.ok(sourceUsageNextMatch, "the first usage window should expose an opaque next cursor");
+
+  const sourceUsagePageTwoUrl = new URL("/admin/sources/" + articleSourceId, localOrigin);
+  sourceUsagePageTwoUrl.searchParams.set("articlesCursor", sourceUsageNextMatch[1]);
+  const sourceUsagePageTwoResponse = await fetch(sourceUsagePageTwoUrl, {
+    headers: requestHeaders({ Cookie: cookieHeader }),
+    redirect: "manual",
+  });
+  assert.equal(sourceUsagePageTwoResponse.status, 200, "authorized Owner should navigate to the next cursor window");
   const sourceUsagePageTwoHtml = await sourceUsagePageTwoResponse.text();
-  assert.match(sourceUsagePageTwoHtml, /Page(?:\s|<!-- -->)*2/, "usage page state should be reflected in the rendered section");
-  assert.match(sourceUsagePageTwoHtml, /rel="prev"/, "later usage pages should provide a previous-page link");
+  assert.match(sourceUsagePageTwoHtml, /2 shown/, "the final cursor window should contain the two remaining rows");
+  assert.match(sourceUsagePageTwoHtml, /27 visible links/, "the total count should stay constant across cursor windows");
+  assert.match(sourceUsagePageTwoHtml, /rel="prev"/, "later cursor windows should provide a previous-cursor link");
+  assert.doesNotMatch(sourceUsagePageTwoHtml, /rel="next"/, "the final cursor window should not expose a next cursor");
+  const sourceUsageFixtureIdsOnSecondPage = sourceUsageFixtureIds.filter((id) => sourceUsagePageTwoHtml.includes(id));
+  assert.deepEqual(
+    sourceUsageFixtureIdsOnSecondPage,
+    sourceUsageFixtureIds.slice(24),
+    "the stable id tie-breaker should place the remaining duplicate-timestamp rows together",
+  );
+  assert.deepEqual(
+    [...sourceUsageFixtureIdsOnFirstPage, ...sourceUsageFixtureIdsOnSecondPage],
+    sourceUsageFixtureIds,
+    "the cursor boundary must neither duplicate nor skip rows with equal updatedAt values",
+  );
+
+  const sourceUsagePreviousMatch = sourceUsagePageTwoHtml.match(/<a[^>]*href="[^"]*articlesCursor=([A-Za-z0-9_-]+)[^"]*"[^>]*rel="prev"/);
+  assert.ok(sourceUsagePreviousMatch, "the later usage window should encode its previous boundary");
+  const sourceUsagePreviousUrl = new URL("/admin/sources/" + articleSourceId, localOrigin);
+  sourceUsagePreviousUrl.searchParams.set("articlesCursor", sourceUsagePreviousMatch[1]);
+  const sourceUsagePreviousResponse = await fetch(sourceUsagePreviousUrl, {
+    headers: requestHeaders({ Cookie: cookieHeader }),
+    redirect: "manual",
+  });
+  assert.equal(sourceUsagePreviousResponse.status, 200, "the previous cursor should return to the first window");
+  const sourceUsagePreviousHtml = await sourceUsagePreviousResponse.text();
+  assert.match(sourceUsagePreviousHtml, /25 shown/);
+  assert.doesNotMatch(sourceUsagePreviousHtml, /rel="prev"/, "the first window must not expose a previous cursor");
+
+  const tamperedSourceUsageCursorUrl = new URL("/admin/sources/" + articleSourceId, localOrigin);
+  tamperedSourceUsageCursorUrl.searchParams.set("articlesCursor", "not-a-valid-cursor!");
+  const tamperedSourceUsageCursorResponse = await fetch(tamperedSourceUsageCursorUrl, {
+    headers: requestHeaders({ Cookie: cookieHeader }),
+    redirect: "manual",
+  });
+  assert.equal(tamperedSourceUsageCursorResponse.status, 404, "a malformed cursor must fail closed");
+
+  const crossSectionCursorUrl = new URL("/admin/sources/" + articleSourceId, localOrigin);
+  crossSectionCursorUrl.searchParams.set("callsCursor", sourceUsageNextMatch[1]);
+  const crossSectionCursorResponse = await fetch(crossSectionCursorUrl, {
+    headers: requestHeaders({ Cookie: cookieHeader }),
+    redirect: "manual",
+  });
+  assert.equal(crossSectionCursorResponse.status, 404, "an Article cursor must not be reusable in the Call section");
+
 
   const anonymousSourceUsage = await fetch(localOrigin + "/admin/sources/" + articleSourceId, {
     headers: requestHeaders(),
