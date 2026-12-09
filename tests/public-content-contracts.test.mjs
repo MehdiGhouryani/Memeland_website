@@ -64,6 +64,29 @@ test("public sitemap uses published article slugs rather than all database recor
   assert.ok(sitemap.includes('export const dynamic = "force-dynamic"'));
 });
 
+test("Article category translations are locale-specific, Owner-managed and audited", async () => {
+  const contracts = await readFile(join(root, "src/modules/content/contracts.ts"), "utf8");
+  const service = await readFile(join(root, "src/modules/content/article-service.ts"), "utf8");
+  const page = await readFile(join(root, "src/app/admin/articles/categories/page.tsx"), "utf8");
+  const form = await readFile(join(root, "src/app/admin/articles/categories/category-translation-form.tsx"), "utf8");
+  const route = await readFile(join(root, "src/app/api/admin/articles/categories/[categoryId]/translations/route.ts"), "utf8");
+
+  assert.ok(contracts.includes("articleCategoryTranslationCreateSchema"));
+  assert.ok(service.includes("export async function listAdminArticleCategories"));
+  assert.ok(service.includes("export async function createArticleCategoryTranslation"));
+  assert.ok(service.includes("ARTICLE_CATEGORY_TRANSLATION_CREATED"));
+  assert.ok(service.includes('actor.role !== "OWNER"'));
+  assert.ok(service.includes("This Article category already has a translation for the selected language."));
+  assert.ok(service.includes("Another Article category already uses this URL slug in the selected language."));
+  assert.ok(page.includes("listAdminArticleCategories"));
+  assert.ok(page.includes("ArticleCategoryTranslationForm"));
+  assert.ok(page.includes("Category translations"));
+  assert.ok(form.includes("/api/admin/articles/categories/"));
+  assert.ok(form.includes("router.refresh"));
+  assert.ok(route.includes("createArticleCategoryTranslation"));
+  assert.ok(route.includes("export async function POST"));
+});
+
 test("Source Library search is bounded and usage discovery is author-scoped", async () => {
   const contracts = await readFile(join(root, "src/modules/content/contracts.ts"), "utf8");
   const service = await readFile(join(root, "src/modules/content/article-service.ts"), "utf8");

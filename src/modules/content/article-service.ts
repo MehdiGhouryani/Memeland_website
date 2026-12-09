@@ -6,6 +6,7 @@ import { requireAdminPermission } from "@/lib/admin-session";
 import {
   adminArticleListQuerySchema,
   articleCategoryCreateSchema,
+  articleCategoryTranslationCreateSchema,
   contentTranslationCreateSchema,
   articleDraftCreateSchema,
   articleDraftUpdateSchema,
@@ -868,6 +869,67 @@ export async function listArticleCategories(locale = "en") {
       slug: translation.slug,
       articleCount: category._count.articles,
     }];
+  });
+}
+
+export async function listAdminArticleCategories() {
+  const actor = await requireAdminPermission("articles", "readPrivate");
+  if (actor.role !== "OWNER") {
+    throw new ArticleWorkflowError(403, "FORBIDDEN", "Only an OWNER can manage article categories.");
+  }
+  const prisma = await prepareDatabase();
+  const categories = await prisma.articleCategory.findMany({
+    orderBy: { key: "asc" },
+    select: {
+      id: true,
+      key: true,
+      translations: { orderBy: { locale: "asc" }, select: { locale: true, label: true, slug: true } },
+      _count: { select: { articles: true } },
+    },
+  });
+  return categories.map((category) => ({
+    id: category.id, key: category.key, translations: category.translations, articleCount: category._count.articles,
+  }));
+}
+
+export async function createArticleCategoryTranslation(categoryId: string, input: unknown) {
+  const actor = await requireAdminPermission("articles", "create");
+  if (actor.role !== "OWNER") {
+    throw new ArticleWorkflowError(403, "FORBIDDEN", "Only an OWNER can manage article categories.");
+  }
+  const parsed = articleCategoryTranslationCreateSchema.parse(input);
+  const prisma = await prepareDatabase();
+  return prisma.$transaction(async (tx) => {
+    const category = await tx.articleCategory.findUnique({
+      where: { id: categoryId }, select: { id: true, key: true },
+    });
+    if (!category) {
+      throw new ArticleWorkflowError(404, "ARTICLE_CATEGORY_NOT_FOUND", "Article category was not found.");
+    }
+    const existingLocale = await tx.articleCategoryTranslation.findFirst({
+      where: { categoryId, locale: parsed.locale }, select: { id: true },
+    });
+    if (existingLocale) conflict("This Article category already has a translation for the selected language.");
+    const existingSlug = await tx.articleCategoryTranslation.findFirst({
+      where: { locale: parsed.locale, slug: parsed.slug }, select: { id: true },
+    });
+    if (existingSlug) conflict("Another Article category already uses this URL slug in the selected language.");
+
+    const translation = await tx.articleCategoryTranslation.create({
+      data: { category: { connect: { id: categoryId } }, locale: parsed.locale, label: parsed.label, slug: parsed.slug },
+      select: { id: true, locale: true, label: true, slug: true },
+    });
+    await tx.auditEvent.create({
+      data: {
+        actorType: "ADMIN",
+        actorAdminId: actor.id,
+        action: "ARTICLE_CATEGORY_TRANSLATION_CREATED",
+        targetType: "ArticleCategory",
+        targetId: categoryId,
+        metadata: snapshotJson({ key: category.key, locale: translation.locale, label: translation.label, slug: translation.slug }),
+      },
+    });
+    return { categoryId, key: category.key, locale: translation.locale, label: translation.label, slug: translation.slug };
   });
 }
 

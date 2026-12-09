@@ -2,21 +2,26 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentAdmin } from "@/lib/admin-session";
-import { listArticleCategories } from "@/modules/content/article-service";
+import { listAdminArticleCategories } from "@/modules/content/article-service";
 import { ArticleCategoryForm } from "./category-form";
+import { ArticleCategoryTranslationForm } from "./category-translation-form";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Article categories | MemeLand Admin",
-  robots: { index: false, follow: false },
+  robots: { index: false, follow: false, noarchive: true },
 };
+
+const supportedLocales = [
+  { value: "en", label: "English" },
+  { value: "fa", label: "فارسی" },
+] as const;
 
 export default async function ArticleCategoriesPage() {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
   if (adminUser.role !== "OWNER") redirect("/admin/articles");
-
-  const categories = await listArticleCategories("en");
+  const categories = await listAdminArticleCategories();
 
   return (
     <main className="min-h-screen">
@@ -25,28 +30,54 @@ export default async function ArticleCategoriesPage() {
           <div>
             <p className="eyebrow mb-3">EDITORIAL TAXONOMY</p>
             <h1 className="section-title">Article categories</h1>
-            <p className="muted mt-3 max-w-xl text-sm leading-7">Create English categories for the initial publication workflow. Persian category translations will be enabled as part of the localization phase.</p>
+            <p className="muted mt-3 max-w-xl text-sm leading-7">
+              A stable category key is shared across locales. Each language keeps its own display name and URL slug, so translated Articles can use localized categories without duplicating taxonomy records.
+            </p>
           </div>
           <Link href="/admin/articles" className="text-xs text-[var(--accent)]">← Articles</Link>
         </div>
 
-        <div className="mb-10">
-          <h2 className="mb-4 text-lg">Existing English categories</h2>
+        <div className="mb-12">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg">Category translations</h2>
+            <p className="muted text-xs">English and فارسی · one stable category identity</p>
+          </div>
           {categories.length === 0 ? (
             <div className="panel p-6">
-              <p className="muted text-sm">No categories yet. Add one before creating the first article draft.</p>
+              <p className="muted text-sm">No categories yet. Add one below, then add its translations.</p>
             </div>
           ) : (
-            <div className="grid gap-3 md:grid-cols-2">
-              {categories.map((category) => (
-                <div key={category.id} className="panel flex items-center justify-between p-5">
-                  <div>
-                    <p className="font-semibold">{category.label}</p>
-                    <p className="muted mt-1 text-xs">{category.slug} · {category.key}</p>
-                  </div>
-                  <span className="text-xs text-[var(--muted)]">{category.articleCount} articles</span>
-                </div>
-              ))}
+            <div className="space-y-4">
+              {categories.map((category) => {
+                const missingLocales = supportedLocales.filter(
+                  (locale) => !category.translations.some((translation) => translation.locale === locale.value),
+                );
+                return (
+                  <article key={category.id} className="panel p-5">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <p className="font-semibold">{category.key}</p>
+                        <p className="muted mt-1 text-xs">{category.articleCount} articles linked to this category</p>
+                      </div>
+                      <span className="muted text-[10px]">{category.translations.length}/{supportedLocales.length} languages</span>
+                    </div>
+                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                      {category.translations.map((translation) => (
+                        <div key={translation.locale} className="rounded-lg border border-[var(--line)] p-4">
+                          <p className="eyebrow">{translation.locale.toUpperCase()}</p>
+                          <p className="mt-2 font-semibold">{translation.label}</p>
+                          <p className="muted mt-1 break-all text-xs">/{translation.slug}</p>
+                        </div>
+                      ))}
+                    </div>
+                    {missingLocales.length > 0 ? (
+                      <ArticleCategoryTranslationForm categoryId={category.id} availableLocales={missingLocales.map((locale) => ({ value: locale.value, label: locale.label }))} />
+                    ) : (
+                      <p className="muted mt-4 text-xs">All supported category translations are present.</p>
+                    )}
+                  </article>
+                );
+              })}
             </div>
           )}
         </div>
