@@ -195,7 +195,7 @@ export async function listAdminUsers(input: unknown = {}) {
 }
 
 export async function getAdminUserWithSessions(adminId: string) {
-  await requireAdminPermission("admins", "read");
+  await requireAdminPermission("admins", "listSessions");
   const prisma = await prepareDatabase();
   const now = new Date();
   const user = await prisma.adminUser.findUnique({
