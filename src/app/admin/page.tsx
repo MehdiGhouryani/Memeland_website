@@ -24,6 +24,12 @@ function formatInboxDate(value: string): string {
   }).format(new Date(value));
 }
 
+function formatAge(days: number): string {
+  if (days === 0) return "Today";
+  if (days === 1) return "1 day ago";
+  return days + " days ago";
+}
+
 export default async function AdminHomePage() {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
@@ -92,6 +98,16 @@ export default async function AdminHomePage() {
                           </span>
                           <span className="muted text-xs">
                             {item.authorName} · {formatInboxDate(item.activityAt)}
+                          </span>
+                          <span className={item.ageDays >= 7 && ["independent-review", "ready-to-publish", "submitted-work"].includes(queue.key)
+                            ? "text-xs font-semibold text-[var(--danger)]"
+                            : "muted text-xs"}>
+                            {["independent-review", "ready-to-publish", "submitted-work"].includes(queue.key)
+                              ? "Waiting " + formatAge(item.ageDays)
+                              : "Updated " + formatAge(item.ageDays)}
+                            {item.ageDays >= 7 && ["independent-review", "ready-to-publish", "submitted-work"].includes(queue.key)
+                              ? " · Needs attention"
+                              : ""}
                           </span>
                         </Link>
                       </li>
