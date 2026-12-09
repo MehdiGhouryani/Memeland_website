@@ -6,7 +6,7 @@ import type { SupportedLocale } from "@/lib/i18n/locales";
 import { getOpportunityTypeLabel } from "@/lib/i18n/content-labels";
 import { RichTextRenderer } from "@/modules/content/rich-text-renderer";
 import type { RichTextDocument } from "@/modules/content/contracts";
-import type { ProjectOpportunity, OpportunityType } from "@/modules/content/project-contracts";
+import type { ProjectOpportunity } from "@/modules/content/project-contracts";
 import type { PublicCallSummary } from "@/modules/content/public-call-dal";
 
 type OpportunityUpdateView = {
