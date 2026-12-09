@@ -24,10 +24,13 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   const pageNumber = requestedPage(params.page);
   const page = await getPublishedArticleSummaries({ locale, page: pageNumber, pageSize: 1 });
   const copy = getMessages(locale).research;
+  const canonicalLocale = page.items[0]?.locale ?? locale;
+  const canonicalPath = localizePathname("/research", canonicalLocale)
+    + (pageNumber > 1 ? "?page=" + pageNumber : "");
   return createPageMetadata({
     title: copy.title,
     description: copy.description,
-    path: localizePathname("/research", page.items[0]?.locale ?? locale),
+    path: canonicalPath,
     indexable: pageNumber === 1 && page.items.length > 0 && page.items.every((item) => item.locale === locale),
   });
 }
