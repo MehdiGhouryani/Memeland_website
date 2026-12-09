@@ -37,7 +37,7 @@ function slugCandidate(value: string) {
     .normalize("NFC")
     .trim()
     .toLowerCase()
-    .replace(/[\\s\\p{Z}\\u200c_-]+/gu, "-")
+    .replace(/[\s\p{Z}\u200c_-]+/gu, "-")
     .replace(/^-+|-+$/gu, "");
 }
 
