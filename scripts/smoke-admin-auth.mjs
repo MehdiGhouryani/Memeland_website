@@ -1952,7 +1952,7 @@ try {
   assert.equal(createdArticleTranslation.author.id, provisionedOwnerId);
   assert.equal(createdArticleTranslation.revisions.length, 1);
   assert.equal(createdArticleTranslation.sources.length, createdDraft.sources.length);
-  assert.equal(createdArticleTranslation.title, createdDraft.title, "the copied source-language title must remain clearly marked as an editable draft template");
+  assert.equal(createdArticleTranslation.title, updatedDraft.title, "the copied source-language title must match the final published version and remain an editable draft template");
   assert.match(createdArticleTranslation.slug, /-fa$/);
 
   const articleTranslationDetailResponse = await fetch(
