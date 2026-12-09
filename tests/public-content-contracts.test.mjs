@@ -79,8 +79,8 @@ test("Source Library search is bounded and usage discovery is author-scoped", as
   assert.ok(service.includes("changedFields"));
   assert.ok(service.includes("retrievedAt: source.retrievedAt.toISOString()"));
   assert.ok(contracts.includes("Provide at least one Source metadata field"));
-  assert.ok(page.includes("SourceReferenceMetadataForm"));
-  assert.ok(page.includes('adminUser.role === "OWNER"'));
+  assert.ok(detail.includes("SourceReferenceMetadataForm"));
+  assert.ok(detail.includes('adminUser.role === "OWNER"'));
   assert.match(contracts, /sourceReferenceUpdateSchema[\s\S]*canonicalUrl: publicSourceUrlSchema\.optional\(\)/);
   assert.ok(service.includes("export async function getAdminSourceReference"));
   assert.ok(service.includes('requireAdminPermission("articles", "readPrivate")'));
