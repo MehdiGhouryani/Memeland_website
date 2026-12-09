@@ -1679,27 +1679,7 @@ try {
     });
     assert.equal(updateArticleResponse.status, 200, "a draft edit must append a new Article revision");
     const updatedArticle = await updateArticleResponse.json();
-    const revisionDiagnostics = openDatabase();
-    let persistedRevisionRows;
-    let revisionAuditRows;
-    try {
-      persistedRevisionRows = revisionDiagnostics.prepare(
-        'SELECT "revisionNumber", "editorId", "createdAt" FROM "ArticleTranslationRevision" WHERE "translationId"=? ORDER BY "revisionNumber" ASC',
-      ).all(createdDraft.id);
-      revisionAuditRows = revisionDiagnostics.prepare(
-        'SELECT "action", "metadata" FROM "AuditEvent" WHERE "targetType"=? AND "targetId"=? ORDER BY "occurredAt" ASC',
-      ).all("ArticleTranslation", createdDraft.id);
-    } finally {
-      revisionDiagnostics.close();
-    }
-    assert.equal(
-      updatedArticle.revisions.length,
-      2,
-      "one explicit draft PATCH should append exactly one revision; API revisions=" +
-        JSON.stringify(updatedArticle.revisions) +
-        "; persisted revisions=" + JSON.stringify(persistedRevisionRows) +
-        "; audit=" + JSON.stringify(revisionAuditRows),
-    );
+    assert.equal(updatedArticle.revisions.length, 2, "one draft PATCH should append exactly one revision before restore");
 
     const comparisonResponse = await previewPage.goto(
       localOrigin + `/admin/articles/${createdDraft.id}/revisions/1`,
@@ -1801,7 +1781,12 @@ try {
   assert.equal(updateDraftResponse.status, 200);
   const updatedDraft = await updateDraftResponse.json();
   assert.equal(updatedDraft.status, "DRAFT");
-  assert.equal(updatedDraft.revisions.length, 2);
+  assert.equal(updatedDraft.revisions.length, 4, "the initial, edited, restored and post-feedback drafts must all remain in history");
+  assert.deepEqual(
+    updatedDraft.revisions.map((revision) => revision.revisionNumber),
+    [4, 3, 2, 1],
+    "editing after restoration must append revision 4 without mutating revisions 1–3",
+  );
 
   const resubmitResponse = await fetch(`${localOrigin}/api/admin/articles/${createdDraft.id}/submit`, {
     method: "POST",
