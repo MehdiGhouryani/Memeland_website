@@ -5,6 +5,7 @@ import { getCurrentAdmin } from "@/lib/admin-session";
 import { listAdminProjectUpdates, getAdminProject } from "@/modules/content/project-service";
 import { ProjectWorkflowActions } from "@/modules/content/project-workflow-actions";
 import { AdminReviewFeedback } from "@/components/admin-review-feedback";
+import { CreateContentTranslationButton } from "@/modules/content/create-translation-button";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -52,6 +53,27 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
             {canEdit ? <Link href={`/admin/projects/${project.id}/edit`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">EDIT DRAFT</Link> : null}
           </div>
         </div>
+        <section className="panel mb-8 p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="eyebrow">LANGUAGE VERSIONS</p>
+              <p className="muted mt-2 text-xs">Each locale has its own draft, revision history and independent review status. Opportunity identity remains shared.</p>
+            </div>
+            {project.status === "PUBLISHED" ? (
+              <CreateContentTranslationButton contentType="project" translationId={project.id} sourceLocale={project.locale} existingLocales={project.translations.map((translation) => translation.locale)} />
+            ) : null}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {project.translations.map((translation) => (
+              <Link key={translation.id} href={`/admin/projects/${translation.id}`} aria-current={translation.id === project.id ? "page" : undefined} className="rounded-full border border-[var(--line)] px-4 py-2 text-[10px] font-semibold">
+                {translation.locale.toUpperCase()} · {translation.status.replaceAll("_", " ")}{translation.id === project.id ? " · CURRENT" : ""}
+              </Link>
+            ))}
+          </div>
+        </section>
+        {project.status === "DRAFT" && project.translations.some((translation) => translation.locale !== project.locale && translation.status === "PUBLISHED") ? (
+          <p className="mb-6 rounded-lg border border-[var(--line)] p-4 text-xs leading-6">Translation draft template: the source-language text was copied as a starting point. Translate the name, summary, thesis, risks, catalysts and SEO fields before submitting it for independent review. Token and protocol identity is shared across locales.</p>
+        ) : null}
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0">
             <div className="mb-7 flex flex-wrap items-center gap-3">

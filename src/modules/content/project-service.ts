@@ -3,6 +3,7 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { prepareDatabase } from "@/lib/prisma";
 import { requireAdminPermission } from "@/lib/admin-session";
+import { contentTranslationCreateSchema } from "./contracts";
 import {
   adminProjectListQuerySchema,
   adminProjectUpdateListQuerySchema,
@@ -478,7 +479,15 @@ export async function getAdminProject(translationId: string) {
     translationId,
     "PROJECT_CHANGES_REQUESTED",
   );
-  return { ...toProjectDto(row), latestReviewFeedback };
+  const translations = await prisma.projectTranslation.findMany({
+    where: {
+      projectId: row.projectId,
+      ...(actor.role === "OWNER" ? {} : { OR: [{ status: "PUBLISHED" }, { authorId: actor.id }] }),
+    },
+    select: { id: true, locale: true, slug: true, name: true, status: true },
+    orderBy: { locale: "asc" },
+  });
+  return { ...toProjectDto(row), latestReviewFeedback, translations };
 }
 
 export async function getAdminProjectRevision(translationId: string, revisionNumber: number) {
@@ -642,6 +651,127 @@ export async function restoreProjectRevision(translationId: string, input: unkno
   });
 
   return getAdminProject(translationId);
+}
+
+export async function createProjectTranslationDraft(translationId: string, input: unknown) {
+  const actor = await requireAdminPermission("projects", "create");
+  const parsed = contentTranslationCreateSchema.parse(input);
+  const prisma = await prepareDatabase();
+
+  const newTranslationId = await prisma.$transaction(async (tx) => {
+    const source = await tx.projectTranslation.findUnique({
+      where: { id: translationId },
+      include: {
+        sources: { select: { sourceReferenceId: true } },
+        project: {
+          select: {
+            status: true,
+            opportunityType: true,
+            symbol: true,
+            chainId: true,
+            contractAddress: true,
+            dexUrl: true,
+            websiteUrl: true,
+            twitterUrl: true,
+            telegramUrl: true,
+          },
+        },
+      },
+    });
+    if (!source) notFound();
+    assertAuthorAccess(actor, source.authorId);
+    await assertProjectParentAccess(tx, translationId, actor);
+    if (source.status !== "PUBLISHED") {
+      conflict("Only a published Opportunity translation can be used as the source for another language.");
+    }
+    if (source.locale === parsed.locale) {
+      conflict("Choose a different language from the source Opportunity.");
+    }
+
+    const existing = await tx.projectTranslation.findFirst({
+      where: { projectId: source.projectId, locale: parsed.locale },
+      select: { id: true },
+    });
+    if (existing) conflict("A translation for this Opportunity language already exists.");
+
+    const sourceReferenceIds = source.sources.map((item) => item.sourceReferenceId);
+    await assertSources(tx, sourceReferenceIds);
+    const slug = `${source.slug.slice(0, 170).replace(/-+$/u, "")}-${parsed.locale}`;
+
+    const translation = await tx.projectTranslation.create({
+      data: {
+        project: { connect: { id: source.projectId } },
+        locale: parsed.locale,
+        slug,
+        name: source.name,
+        summary: source.summary,
+        thesis: source.thesis,
+        risks: source.risks as Prisma.InputJsonValue,
+        catalysts: source.catalysts === null
+          ? Prisma.JsonNull
+          : source.catalysts as Prisma.InputJsonValue,
+        seoTitle: source.seoTitle,
+        seoDescription: source.seoDescription,
+        status: "DRAFT",
+        author: { connect: { id: actor.id } },
+      },
+      select: { id: true },
+    });
+
+    if (sourceReferenceIds.length > 0) {
+      await tx.projectTranslationSource.createMany({
+        data: sourceReferenceIds.map((sourceReferenceId) => ({
+          translationId: translation.id,
+          sourceReferenceId,
+        })),
+      });
+    }
+
+    const revisionNumber = await writeProjectRevision(
+      tx,
+      translation.id,
+      actor.id,
+      projectSnapshot({
+        locale: parsed.locale,
+        slug,
+        name: source.name,
+        summary: source.summary,
+        thesis: source.thesis,
+        risks: source.risks,
+        catalysts: source.catalysts,
+        seoTitle: source.seoTitle,
+        seoDescription: source.seoDescription,
+        sourceReferenceIds,
+        opportunity: {
+          opportunityType: source.project.opportunityType,
+          symbol: source.project.symbol,
+          chainId: source.project.chainId,
+          contractAddress: source.project.contractAddress,
+          dexUrl: source.project.dexUrl,
+          websiteUrl: source.project.websiteUrl,
+          twitterUrl: source.project.twitterUrl,
+          telegramUrl: source.project.telegramUrl,
+        },
+      }),
+    );
+    await auditProjectAction(
+      tx,
+      actor.id,
+      "PROJECT_TRANSLATION_DRAFT_CREATED",
+      "ProjectTranslation",
+      translation.id,
+      {
+        projectId: source.projectId,
+        sourceTranslationId: source.id,
+        sourceLocale: source.locale,
+        targetLocale: parsed.locale,
+        revisionNumber,
+      },
+    );
+    return translation.id;
+  });
+
+  return getAdminProject(newTranslationId);
 }
 
 export async function createProjectDraft(input: unknown) {

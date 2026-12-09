@@ -6,6 +6,7 @@ import { requireAdminPermission } from "@/lib/admin-session";
 import {
   adminArticleListQuerySchema,
   articleCategoryCreateSchema,
+  contentTranslationCreateSchema,
   articleDraftCreateSchema,
   articleDraftUpdateSchema,
   articleReviewReasonSchema,
@@ -341,7 +342,15 @@ export async function getAdminArticle(translationId: string) {
 
   if (!row) notFound();
   assertAuthorAccess(actor, row.authorId);
-  return toArticleDto(row);
+  const translations = await prisma.articleTranslation.findMany({
+    where: {
+      articleId: row.articleId,
+      ...(actor.role === "OWNER" ? {} : { OR: [{ status: "PUBLISHED" }, { authorId: actor.id }] }),
+    },
+    select: { id: true, locale: true, slug: true, title: true, status: true },
+    orderBy: { locale: "asc" },
+  });
+  return { ...toArticleDto(row), translations };
 }
 
 export async function getAdminArticleRevision(translationId: string, revisionNumber: number) {
@@ -452,6 +461,90 @@ export async function restoreArticleRevision(translationId: string, input: unkno
   });
 
   return getAdminArticle(translationId);
+}
+
+export async function createArticleTranslationDraft(translationId: string, input: unknown) {
+  const actor = await requireAdminPermission("articles", "create");
+  const parsed = contentTranslationCreateSchema.parse(input);
+  const prisma = await prepareDatabase();
+
+  const newTranslationId = await prisma.$transaction(async (tx) => {
+    const source = await tx.articleTranslation.findUnique({
+      where: { id: translationId },
+      include: { sources: { select: { sourceReferenceId: true } } },
+    });
+    if (!source) notFound();
+    assertAuthorAccess(actor, source.authorId);
+    if (source.status !== "PUBLISHED") {
+      conflict("Only a published Article translation can be used as the source for another language.");
+    }
+    if (source.locale === parsed.locale) {
+      conflict("Choose a different language from the source Article.");
+    }
+
+    const existing = await tx.articleTranslation.findFirst({
+      where: { articleId: source.articleId, locale: parsed.locale },
+      select: { id: true },
+    });
+    if (existing) conflict("A translation for this Article language already exists.");
+
+    const sourceReferenceIds = source.sources.map((item) => item.sourceReferenceId);
+    await assertCategoryAndSources(tx, source.categoryId, parsed.locale, sourceReferenceIds);
+    const slug = `${source.slug.slice(0, 170).replace(/-+$/u, "")}-${parsed.locale}`;
+
+    const translation = await tx.articleTranslation.create({
+      data: {
+        article: { connect: { id: source.articleId } },
+        category: { connect: { id: source.categoryId } },
+        locale: parsed.locale,
+        slug,
+        title: source.title,
+        excerpt: source.excerpt,
+        body: source.body as Prisma.InputJsonValue,
+        seoTitle: source.seoTitle,
+        seoDescription: source.seoDescription,
+        status: "DRAFT",
+        author: { connect: { id: actor.id } },
+      },
+      select: { id: true },
+    });
+
+    if (sourceReferenceIds.length > 0) {
+      await tx.articleTranslationSource.createMany({
+        data: sourceReferenceIds.map((sourceReferenceId) => ({
+          translationId: translation.id,
+          sourceReferenceId,
+        })),
+      });
+    }
+
+    const revisionNumber = await writeRevision(
+      tx,
+      translation.id,
+      actor.id,
+      makeSnapshot({
+        locale: parsed.locale,
+        slug,
+        categoryId: source.categoryId,
+        title: source.title,
+        excerpt: source.excerpt,
+        body: source.body,
+        seoTitle: source.seoTitle,
+        seoDescription: source.seoDescription,
+        sourceReferenceIds,
+      }),
+    );
+    await auditArticleAction(tx, actor.id, "ARTICLE_TRANSLATION_DRAFT_CREATED", translation.id, {
+      articleId: source.articleId,
+      sourceTranslationId: source.id,
+      sourceLocale: source.locale,
+      targetLocale: parsed.locale,
+      revisionNumber,
+    });
+    return translation.id;
+  });
+
+  return getAdminArticle(newTranslationId);
 }
 
 export async function createArticleDraft(input: unknown) {

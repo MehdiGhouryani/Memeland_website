@@ -1578,6 +1578,17 @@ try {
         now,
         now,
       );
+    database.prepare(`INSERT INTO "ArticleCategoryTranslation"
+      ("id","categoryId","locale","label","slug","createdAt","updatedAt")
+      VALUES (?,?,?,?,?,?,?)`).run(
+        `category_translation_${randomBytes(8).toString("hex")}`,
+        articleCategoryId,
+        "fa",
+        "پژوهش",
+        `pazhuhesh-${randomBytes(6).toString("hex")}`,
+        now,
+        now,
+      );
     const insertSourceReference = database.prepare(`INSERT INTO "SourceReference"
       ("id","canonicalUrl","title","publisher","retrievedAt","createdAt","updatedAt","addedById")
       VALUES (?,?,?,?,?,?,?,?)`);
@@ -1938,8 +1949,105 @@ try {
   assert.equal(publishResponse.status, 200);
   assert.equal((await publishResponse.json()).status, "PUBLISHED");
 
+  const createArticleTranslationResponse = await fetch(
+    `${localOrigin}/api/admin/articles/${createdDraft.id}/translations`,
+    {
+      method: "POST",
+      headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+      body: JSON.stringify({ locale: "fa" }),
+    },
+  );
+  const createArticleTranslationText = await createArticleTranslationResponse.text();
+  assert.equal(
+    createArticleTranslationResponse.status,
+    201,
+    "OWNER should create a separate Farsi Article draft: " + createArticleTranslationText.slice(0, 1000),
+  );
+  const createdArticleTranslation = JSON.parse(createArticleTranslationText);
+  assert.equal(createdArticleTranslation.articleId, createdDraft.articleId);
+  assert.equal(createdArticleTranslation.locale, "fa");
+  assert.equal(createdArticleTranslation.status, "DRAFT");
+  assert.equal(createdArticleTranslation.author.id, provisionedOwnerId);
+  assert.equal(createdArticleTranslation.revisions.length, 1);
+  assert.equal(createdArticleTranslation.sources.length, createdDraft.sources.length);
+  assert.equal(createdArticleTranslation.title, updatedDraft.title, "the copied source-language title must match the final published version and remain an editable draft template");
+  assert.match(createdArticleTranslation.slug, /-fa$/);
+
+  const articleTranslationDetailResponse = await fetch(
+    `${localOrigin}/api/admin/articles/${createdArticleTranslation.id}`,
+    { headers: requestHeaders({ Cookie: cookieHeader }) },
+  );
+  assert.equal(articleTranslationDetailResponse.status, 200);
+  const articleTranslationDetail = await articleTranslationDetailResponse.json();
+  assert.deepEqual(
+    articleTranslationDetail.translations.map((translation) => translation.locale),
+    ["en", "fa"],
+    "the Article detail API should expose both visible language records",
+  );
+  assert.equal(articleTranslationDetail.translations.find((translation) => translation.id === createdArticleTranslation.id).status, "DRAFT");
+
+  const articleTranslationDetailPage = await fetch(
+    `${localOrigin}/admin/articles/${createdArticleTranslation.id}`,
+    { headers: requestHeaders({ Cookie: cookieHeader }) },
+  );
+  assert.equal(articleTranslationDetailPage.status, 200);
+  const articleTranslationDetailHtml = await articleTranslationDetailPage.text();
+  assert.match(articleTranslationDetailHtml, /LANGUAGE VERSIONS/);
+  assert.match(articleTranslationDetailHtml, /Translation draft template/);
+
+  const duplicateArticleTranslation = await fetch(
+    `${localOrigin}/api/admin/articles/${createdDraft.id}/translations`,
+    {
+      method: "POST",
+      headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+      body: JSON.stringify({ locale: "fa" }),
+    },
+  );
+  assert.equal(duplicateArticleTranslation.status, 409, "an Article can have only one translation per locale");
+
+  const anonymousArticleTranslation = await fetch(
+    `${localOrigin}/api/admin/articles/${createdDraft.id}/translations`,
+    {
+      method: "POST",
+      headers: requestHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ locale: "fa" }),
+    },
+  );
+  assert.equal(anonymousArticleTranslation.status, 401, "Article translation creation must require an Admin session");
+
+  const submitArticleTranslationResponse = await fetch(
+    `${localOrigin}/api/admin/articles/${createdArticleTranslation.id}/submit`,
+    { method: "POST", headers: requestHeaders({ Cookie: cookieHeader }) },
+  );
+  assert.equal(submitArticleTranslationResponse.status, 200);
+  assert.equal((await submitArticleTranslationResponse.json()).status, "IN_REVIEW");
+  const blockSelfApproveArticleTranslation = await fetch(
+    `${localOrigin}/api/admin/articles/${createdArticleTranslation.id}/approve`,
+    { method: "POST", headers: requestHeaders({ Cookie: cookieHeader }) },
+  );
+  assert.equal(blockSelfApproveArticleTranslation.status, 409, "a translation author cannot approve their own locale draft");
+  const returnArticleTranslationForChanges = await fetch(
+    `${localOrigin}/api/admin/articles/${createdArticleTranslation.id}/request-changes`,
+    {
+      method: "POST",
+      headers: requestHeaders({ Cookie: reviewerCookieHeader, "Content-Type": "application/json" }),
+      body: JSON.stringify({ reason: "Translate the copied source-language text and verify all local terminology." }),
+    },
+  );
+  assert.equal(returnArticleTranslationForChanges.status, 200);
+  assert.equal((await returnArticleTranslationForChanges.json()).status, "DRAFT");
+
   const articleAudit = openDatabase();
   try {
+    const translationEvent = articleAudit.prepare(
+      'SELECT "metadata" FROM "AuditEvent" WHERE "targetType"=? AND "targetId"=? AND "action"=? ORDER BY "occurredAt" DESC LIMIT 1',
+    ).get("ArticleTranslation", createdArticleTranslation.id, "ARTICLE_TRANSLATION_DRAFT_CREATED");
+    assert.ok(translationEvent, "Article translation creation must be audited");
+    const translationMetadata = JSON.parse(translationEvent.metadata);
+    assert.equal(translationMetadata.sourceTranslationId, createdDraft.id);
+    assert.equal(translationMetadata.sourceLocale, "en");
+    assert.equal(translationMetadata.targetLocale, "fa");
+
     const events = articleAudit.prepare(
       'SELECT "action" FROM "AuditEvent" WHERE "targetType"=? AND "targetId"=?',
     ).all("ArticleTranslation", createdDraft.id).map((event) => event.action);
@@ -2260,6 +2368,95 @@ try {
   assert.equal(publishProjectResponse.status, 200);
   assert.equal((await publishProjectResponse.json()).status, "PUBLISHED");
 
+  const createProjectTranslationResponse = await fetch(
+    localOrigin + "/api/admin/projects/" + createdProject.id + "/translations",
+    {
+      method: "POST",
+      headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+      body: JSON.stringify({ locale: "fa" }),
+    },
+  );
+  const createProjectTranslationText = await createProjectTranslationResponse.text();
+  assert.equal(
+    createProjectTranslationResponse.status,
+    201,
+    "OWNER should create a separate Farsi Opportunity draft: " + createProjectTranslationText.slice(0, 1000),
+  );
+  const createdProjectTranslation = JSON.parse(createProjectTranslationText);
+  assert.equal(createdProjectTranslation.projectId, createdProject.projectId);
+  assert.equal(createdProjectTranslation.locale, "fa");
+  assert.equal(createdProjectTranslation.status, "DRAFT");
+  assert.equal(createdProjectTranslation.author.id, provisionedOwnerId);
+  assert.equal(createdProjectTranslation.revisions.length, 1);
+  assert.equal(createdProjectTranslation.sources.length, createdProject.sources.length);
+  assert.equal(createdProjectTranslation.name, createdProject.name, "the copied source-language name must be visibly treated as an editable draft template");
+  assert.deepEqual(createdProjectTranslation.opportunity, createdProject.opportunity);
+  assert.match(createdProjectTranslation.slug, /-fa$/);
+
+  const projectTranslationDetailResponse = await fetch(
+    localOrigin + "/api/admin/projects/" + createdProjectTranslation.id,
+    { headers: requestHeaders({ Cookie: cookieHeader }) },
+  );
+  assert.equal(projectTranslationDetailResponse.status, 200);
+  const projectTranslationDetail = await projectTranslationDetailResponse.json();
+  assert.deepEqual(
+    projectTranslationDetail.translations.map((translation) => translation.locale),
+    ["en", "fa"],
+    "the Opportunity detail API should expose both visible language records",
+  );
+  assert.equal(projectTranslationDetail.translations.find((translation) => translation.id === createdProjectTranslation.id).status, "DRAFT");
+
+  const projectTranslationDetailPage = await fetch(
+    localOrigin + "/admin/projects/" + createdProjectTranslation.id,
+    { headers: requestHeaders({ Cookie: cookieHeader }) },
+  );
+  assert.equal(projectTranslationDetailPage.status, 200);
+  const projectTranslationDetailHtml = await projectTranslationDetailPage.text();
+  assert.match(projectTranslationDetailHtml, /LANGUAGE VERSIONS/);
+  assert.match(projectTranslationDetailHtml, /Translation draft template/);
+
+  const duplicateProjectTranslation = await fetch(
+    localOrigin + "/api/admin/projects/" + createdProject.id + "/translations",
+    {
+      method: "POST",
+      headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+      body: JSON.stringify({ locale: "fa" }),
+    },
+  );
+  assert.equal(duplicateProjectTranslation.status, 409, "an Opportunity can have only one translation per locale");
+
+  const anonymousProjectTranslation = await fetch(
+    localOrigin + "/api/admin/projects/" + createdProject.id + "/translations",
+    {
+      method: "POST",
+      headers: requestHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ locale: "fa" }),
+    },
+  );
+  assert.equal(anonymousProjectTranslation.status, 401, "Opportunity translation creation must require an Admin session");
+
+  const submitProjectTranslationResponse = await fetch(
+    localOrigin + "/api/admin/projects/" + createdProjectTranslation.id + "/submit",
+    { method: "POST", headers: requestHeaders({ Cookie: cookieHeader }) },
+  );
+  assert.equal(submitProjectTranslationResponse.status, 200);
+  assert.equal((await submitProjectTranslationResponse.json()).status, "IN_REVIEW");
+  const blockSelfApproveProjectTranslation = await fetch(
+    localOrigin + "/api/admin/projects/" + createdProjectTranslation.id + "/approve",
+    { method: "POST", headers: requestHeaders({ Cookie: cookieHeader }) },
+  );
+  assert.equal(blockSelfApproveProjectTranslation.status, 409, "a translation author cannot approve their own locale draft");
+  const returnProjectTranslationForChanges = await fetch(
+    localOrigin + "/api/admin/projects/" + createdProjectTranslation.id + "/request-changes",
+    {
+      method: "POST",
+      headers: requestHeaders({ Cookie: reviewerCookieHeader, "Content-Type": "application/json" }),
+      body: JSON.stringify({ reason: "Translate the copied source-language content and verify local terminology and disclosure language." }),
+    },
+  );
+  assert.equal(returnProjectTranslationForChanges.status, 200);
+  assert.equal((await returnProjectTranslationForChanges.json()).status, "DRAFT");
+
   const restorePublishedProject = await fetch(localOrigin + "/api/admin/projects/" + createdProject.id + "/restore", {
     method: "POST",
     headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
@@ -2468,6 +2665,15 @@ try {
 
   const projectAudit = openDatabase();
   try {
+    const projectTranslationEvent = projectAudit.prepare(
+      'SELECT "metadata" FROM "AuditEvent" WHERE "targetType"=? AND "targetId"=? AND "action"=? ORDER BY "occurredAt" DESC LIMIT 1',
+    ).get("ProjectTranslation", createdProjectTranslation.id, "PROJECT_TRANSLATION_DRAFT_CREATED");
+    assert.ok(projectTranslationEvent, "Opportunity translation creation must be audited");
+    const projectTranslationMetadata = JSON.parse(projectTranslationEvent.metadata);
+    assert.equal(projectTranslationMetadata.sourceTranslationId, createdProject.id);
+    assert.equal(projectTranslationMetadata.sourceLocale, "en");
+    assert.equal(projectTranslationMetadata.targetLocale, "fa");
+
     const sourceCorrectionEvent = projectAudit.prepare(
       'SELECT "metadata" FROM "AuditEvent" WHERE "targetType"=? AND "targetId"=? AND "action"=? ORDER BY "occurredAt" DESC LIMIT 1',
     ).get("SourceReference", articleSourceId, "SOURCE_REFERENCE_UPDATED");
