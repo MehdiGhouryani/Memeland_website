@@ -1691,7 +1691,7 @@ try {
   assert.equal(sourceSearchResponse.status, 200, "authorized Owner should search the Source Library");
   const sourceSearchHtml = await sourceSearchResponse.text();
   assert.match(sourceSearchHtml, /Independent primary source/);
-  assert.match(sourceSearchHtml, /1 Articles/);
+  assert.match(sourceSearchHtml.replace(/<!--.*?-->/g, ""), /1 Articles/);
   assert.match(sourceSearchHtml, new RegExp("/admin/sources/" + articleSourceId));
 
   const sourceApiSearchResponse = await fetch(
