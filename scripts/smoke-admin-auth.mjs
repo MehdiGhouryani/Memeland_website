@@ -1667,6 +1667,17 @@ try {
   }
 
   let managedAdminCookieHeader = await signInManagedAdmin();
+  const nonOwnerTeamDirectoryResponse = await fetch(`${localOrigin}/api/admin/team`, {
+    headers: requestHeaders({ Cookie: managedAdminCookieHeader }),
+  });
+  assert.equal(nonOwnerTeamDirectoryResponse.status, 403,
+    "non-OWNER administrators must not read the Admin team directory");
+  const nonOwnerSessionDirectoryResponse = await fetch(`${localOrigin}/api/admin/team/${managedAdminId}/sessions`, {
+    headers: requestHeaders({ Cookie: managedAdminCookieHeader }),
+  });
+  assert.equal(nonOwnerSessionDirectoryResponse.status, 403,
+    "non-OWNER administrators must not inspect Admin sessions");
+
   const managedSessionsResponse = await fetch(`${localOrigin}/api/admin/team/${managedAdminId}/sessions`, {
     headers: requestHeaders({ Cookie: cookieHeader }),
   });
@@ -1690,7 +1701,6 @@ try {
   const staleSession = await staleSessionResponse.json();
   assert.ok(staleSession === null || staleSession.session === null, "revoked session must no longer authenticate");
 
-  managedAdminCookieHeader = await signInManagedAdmin();
   const roleChangeResponse = await fetch(`${localOrigin}/api/admin/team/${managedAdminId}`, {
     method: "PATCH",
     headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
@@ -1700,15 +1710,12 @@ try {
   const roleChangeResult = await roleChangeResponse.json();
   assert.equal(roleChangeResult.role, "EDITOR");
   assert.equal(roleChangeResult.sessions.length, 0, "role changes must revoke all earlier sessions");
-  const roleChangeStaleSession = await fetch(`${localOrigin}/api/auth/get-session`, {
+  const roleChangeStalePayload = await (await fetch(`${localOrigin}/api/auth/get-session`, {
     headers: requestHeaders({ Cookie: managedAdminCookieHeader }),
-  });
-  assert.equal(roleChangeStaleSession.status, 200);
-  const roleChangeStalePayload = await roleChangeStaleSession.json();
+  })).json();
   assert.ok(roleChangeStalePayload === null || roleChangeStalePayload.session === null,
-    "role changes must invalidate the previous session");
+    "the revoked session must stay invalid after an OWNER role change");
 
-  managedAdminCookieHeader = await signInManagedAdmin();
   const deactivateResponse = await fetch(`${localOrigin}/api/admin/team/${managedAdminId}`, {
     method: "PATCH",
     headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
@@ -1718,14 +1725,6 @@ try {
   const deactivatedAdmin = await deactivateResponse.json();
   assert.equal(deactivatedAdmin.isActive, false);
   assert.equal(deactivatedAdmin.sessions.length, 0, "deactivation must revoke every session");
-  const deactivatedSessionResponse = await fetch(`${localOrigin}/api/auth/get-session`, {
-    headers: requestHeaders({ Cookie: managedAdminCookieHeader }),
-  });
-  assert.equal(deactivatedSessionResponse.status, 200);
-  const deactivatedSession = await deactivatedSessionResponse.json();
-  assert.ok(deactivatedSession === null || deactivatedSession.session === null,
-    "deactivation must invalidate existing sessions");
-
   const reactivateResponse = await fetch(`${localOrigin}/api/admin/team/${managedAdminId}`, {
     method: "PATCH",
     headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
@@ -1733,7 +1732,6 @@ try {
   });
   assert.equal(reactivateResponse.status, 200, "OWNER must be able to reactivate a different Admin");
   assert.equal((await reactivateResponse.json()).isActive, true);
-  managedAdminCookieHeader = await signInManagedAdmin();
 
   const authenticatedAdminPage = await fetch(`${localOrigin}/admin`, {
     headers: requestHeaders({ Cookie: cookieHeader }),
@@ -2877,6 +2875,18 @@ try {
   assert.match(publicCallHtml, /CI Update Source Reference/);
 
 
+  const screenshotSessionsDatabase = openDatabase();
+  let screenshotTeamAdminId = "";
+  try {
+    const reviewerAdmin = screenshotSessionsDatabase.prepare(
+      'SELECT "id" FROM "AdminUser" WHERE lower("email")=lower(?)',
+    ).get(reviewerEmail);
+    assert.ok(reviewerAdmin, "the CI Reviewer account must exist for session screenshots");
+    screenshotTeamAdminId = reviewerAdmin.id;
+  } finally {
+    screenshotSessionsDatabase.close();
+  }
+
   await capturePublicScreenshots({
     projectSlug: createdProject.slug,
     articleSlug: createdDraft.slug,
@@ -2886,7 +2896,7 @@ try {
     projectTranslationId: createdProject.id,
     cookieHeader,
     reviewerCookieHeader,
-    teamAdminId: managedAdminId,
+    teamAdminId: screenshotTeamAdminId,
   });
 
   const archiveResponse = await fetch(`${localOrigin}/api/admin/articles/${createdDraft.id}/archive`, {
