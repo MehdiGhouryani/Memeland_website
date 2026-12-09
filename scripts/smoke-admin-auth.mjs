@@ -1697,6 +1697,10 @@ try {
         animations: "disabled",
       });
     }
+    previewPage.once("dialog", async (dialog) => {
+      assert.equal(dialog.type(), "confirm");
+      await dialog.accept();
+    });
     await previewPage.getByRole("button", { name: "RESTORE REVISION 1", exact: true }).click();
     await previewPage.waitForURL((url) => url.pathname === `/admin/articles/${createdDraft.id}`, { timeout: 30000 });
 
