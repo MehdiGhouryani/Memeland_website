@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AdminSignOutButton } from "./admin-sign-out-button";
 import { BrandMark, BrandWordmark } from "./brand-mark";
+import { ThemeToggle } from "./theme-toggle";
 
 type NavigationItem = { href: string; label: string };
 
@@ -87,6 +88,7 @@ export function AdminHeader({ displayName, role }: { displayName: string; role: 
 
         <div className="admin-header__account">
           <span className="muted hidden text-xs sm:inline">{displayName} · {role}</span>
+          <ThemeToggle locale="en" />
           <AdminSignOutButton />
         </div>
       </nav>

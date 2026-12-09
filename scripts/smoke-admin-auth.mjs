@@ -135,6 +135,95 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
   ];
 
   try {
+    const themeContext = await browser.newContext({
+      viewport: { width: 1440, height: 1000 },
+      deviceScaleFactor: 1,
+    });
+    try {
+      const themePage = await themeContext.newPage();
+      const englishThemeResponse = await themePage.goto(localOrigin + "/en", {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      assert.ok(englishThemeResponse?.ok(), "English home must load for theme smoke");
+      assert.equal(await themePage.locator("html").getAttribute("data-theme"), "dark",
+        "new visitors must start in the documented Dark theme");
+      const desktopThemeToggle = themePage.locator(".site-nav__links .theme-toggle");
+      assert.equal(await desktopThemeToggle.count(), 1);
+      await desktopThemeToggle.click();
+      await themePage.waitForFunction(() => document.documentElement.dataset.theme === "light");
+      assert.match(await themePage.evaluate(() => document.cookie), /memeland_theme=light/);
+
+      await themePage.setViewportSize({ width: 390, height: 844 });
+      const synchronizedMobileMenu = themePage.locator("details.site-mobile-menu");
+      await synchronizedMobileMenu.locator("summary").click();
+      const synchronizedMobileToggle = synchronizedMobileMenu.locator(".theme-toggle");
+      assert.equal(await synchronizedMobileToggle.getAttribute("aria-pressed"), "true",
+        "the hidden mobile toggle must synchronize to the desktop Light selection");
+      await synchronizedMobileToggle.click();
+      await themePage.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+      assert.equal(await synchronizedMobileToggle.getAttribute("aria-pressed"), "false",
+        "the mobile toggle must update its own state");
+      await synchronizedMobileToggle.click();
+      await themePage.waitForFunction(() => document.documentElement.dataset.theme === "light");
+      await themePage.setViewportSize({ width: 1440, height: 1000 });
+      assert.equal(await desktopThemeToggle.getAttribute("aria-pressed"), "true",
+        "the desktop toggle must synchronize after a mobile interaction");
+
+      await themePage.evaluate(() => document.fonts.ready);
+      await themePage.screenshot({
+        path: resolve(outputDirectory, "desktop-home-light-en.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+      const reloadedEnglishTheme = await themePage.reload({ waitUntil: "domcontentloaded" });
+      assert.ok(reloadedEnglishTheme?.ok());
+      assert.equal(await themePage.locator("html").getAttribute("data-theme"), "light",
+        "the Light theme preference must survive a full page reload");
+
+      await themePage.setViewportSize({ width: 390, height: 844 });
+      const persianThemeResponse = await themePage.goto(localOrigin + "/", {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      assert.ok(persianThemeResponse?.ok(), "Persian home must load for RTL theme smoke");
+      const persianThemeState = await themePage.evaluate(() => ({
+        theme: document.documentElement.dataset.theme,
+        lang: document.documentElement.lang,
+        direction: document.documentElement.dir,
+        viewportWidth: document.documentElement.clientWidth,
+        documentWidth: document.documentElement.scrollWidth,
+      }));
+      assert.equal(persianThemeState.theme, "light");
+      assert.equal(persianThemeState.lang, "fa");
+      assert.equal(persianThemeState.direction, "rtl");
+      assert.ok(persianThemeState.documentWidth <= persianThemeState.viewportWidth + 2,
+        "Persian Light theme must not introduce horizontal overflow");
+
+      const mobileMenu = themePage.locator("details.site-mobile-menu");
+      await mobileMenu.locator("summary").click();
+      const mobileThemeToggle = mobileMenu.locator(".theme-toggle");
+      assert.equal(await mobileThemeToggle.count(), 1);
+      await mobileThemeToggle.click();
+      await themePage.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+      const reloadedPersianTheme = await themePage.reload({ waitUntil: "domcontentloaded" });
+      assert.ok(reloadedPersianTheme?.ok());
+      assert.equal(await themePage.locator("html").getAttribute("data-theme"), "dark",
+        "switching back to Dark must also persist across reloads");
+
+      await themePage.locator("details.site-mobile-menu > summary").click();
+      await themePage.locator("details.site-mobile-menu .theme-toggle").click();
+      await themePage.waitForFunction(() => document.documentElement.dataset.theme === "light");
+      await themePage.evaluate(() => document.fonts.ready);
+      await themePage.screenshot({
+        path: resolve(outputDirectory, "mobile-home-light-fa.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+    } finally {
+      await themeContext.close();
+    }
+
     for (const viewport of [
       { name: "desktop", width: 1440, height: 1000, isMobile: false, targetGroup: "desktop" },
       { name: "laptop", width: 1024, height: 900, isMobile: false, targetGroup: "desktop" },

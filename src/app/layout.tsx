@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { cookies } from "next/headers";
 import { JsonLd } from "@/components/json-ld";
 import { env } from "@/lib/env";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -64,6 +65,8 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getRequestLocale();
   const localeConfig = LOCALE_CONFIG[locale];
+  const cookieStore = await cookies();
+  const theme = cookieStore.get("memeland_theme")?.value === "light" ? "light" : "dark";
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -88,7 +91,7 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang={localeConfig.htmlLang} dir={localeConfig.direction} className={`${estedad.variable} ${inter.variable} ${spaceGrotesk.variable}`}>
+    <html lang={localeConfig.htmlLang} dir={localeConfig.direction} data-theme={theme} className={`${estedad.variable} ${inter.variable} ${spaceGrotesk.variable}`}>
       <body>
         <JsonLd data={structuredData} />
         {children}
