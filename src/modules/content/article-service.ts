@@ -1254,7 +1254,14 @@ function encodeSourceUsageCursor(
   return payload + "." + signature;
 }
 
-function sourceUsageCursorOptions(cursor: DecodedSourceUsageCursor | null) {
+type SourceUsageCursorOptions = {
+  cursor?: { id: string };
+  skip?: number;
+};
+
+function sourceUsageCursorOptions(
+  cursor: DecodedSourceUsageCursor | null,
+): SourceUsageCursorOptions {
   if (!cursor) return {};
   return {
     cursor: { id: cursor.id },
