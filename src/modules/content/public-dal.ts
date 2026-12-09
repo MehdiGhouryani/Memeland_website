@@ -141,22 +141,7 @@ const loadPublishedArticleSummaries = cache(
         excerpt: true,
         publishedAt: true,
         article: {
-          select: {
-            featured: true,
-            translations: {
-              where: { status: "PUBLISHED", publishedAt: { not: null } },
-              select: {
-                locale: true,
-                slug: true,
-                body: true,
-                category: {
-                  select: {
-                    translations: { select: { locale: true } },
-                  },
-                },
-              },
-            },
-          },
+          select: { featured: true },
         },
         category: {
           select: {
