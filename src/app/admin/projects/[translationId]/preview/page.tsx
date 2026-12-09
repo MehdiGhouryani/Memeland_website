@@ -3,7 +3,6 @@ import { notFound, redirect } from "next/navigation";
 import { PageFrame } from "@/components/page-frame";
 import { OpportunityDetailContent } from "@/components/opportunity-detail-content";
 import { getCurrentAdmin } from "@/lib/admin-session";
-import { getMessages } from "@/lib/i18n/messages";
 import { getAdminProject } from "@/modules/content/project-service";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +24,6 @@ export default async function AdminProjectPreviewPage({ params }: PageProps) {
     notFound();
   }
 
-  const copy = getMessages(draft.locale as "en" | "fa").projectDetail;
   const previewProject = {
     projectId: draft.projectId,
     slug: draft.slug,
@@ -59,7 +57,6 @@ export default async function AdminProjectPreviewPage({ params }: PageProps) {
         <a href={`/admin/projects/${draft.id}`} className="text-[var(--accent)] hover:underline">Back to CMS ↗</a>
       </div>
       <OpportunityDetailContent project={previewProject} calls={[]} locale={draft.locale as "en" | "fa"} />
-      <p className="muted mt-8 text-center text-xs">{copy.disclaimer}</p>
     </PageFrame>
   );
 }
