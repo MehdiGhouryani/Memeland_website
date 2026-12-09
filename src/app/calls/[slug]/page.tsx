@@ -38,12 +38,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const { call, isAlphaPlus } = result;
-  const canonicalPath = localizePathname("/calls/" + call.slug, locale);
+  if (isAlphaPlus) {
+    return {
+      title: call.title,
+      robots: { index: false, follow: false },
+    };
+  }
+
   return createPageMetadata({
     title: call.title,
     description: `${call.opportunity.name} (${call.opportunity.symbol}) · ${copy.setup} #${call.setupNumber}.`,
-    path: canonicalPath,
-    indexable: !isAlphaPlus,
+    path: localizePathname("/calls/" + call.slug, "en"),
+    indexable: locale === "en",
   });
 }
 
@@ -54,7 +60,7 @@ export default async function PublicCallDetailPage({ params }: PageProps) {
 
   const { call, isAlphaPlus } = result;
   const copy = getMessages(locale).calls;
-  const canonicalPath = localizePathname("/calls/" + call.slug, locale);
+  const canonicalPath = localizePathname("/calls/" + call.slug, "en");
   const canonicalUrl = new URL(canonicalPath, env.APP_URL).toString();
   const deliveryType = call.deliveryType === "COMMUNITY_CALL"
     ? copy.deliveryTypes.community : copy.deliveryTypes.personal;
