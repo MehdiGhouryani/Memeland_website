@@ -1679,7 +1679,27 @@ try {
     });
     assert.equal(updateArticleResponse.status, 200, "a draft edit must append a new Article revision");
     const updatedArticle = await updateArticleResponse.json();
-    assert.equal(updatedArticle.revisions.length, 2);
+    const revisionDiagnostics = openDatabase();
+    let persistedRevisionRows;
+    let revisionAuditRows;
+    try {
+      persistedRevisionRows = revisionDiagnostics.prepare(
+        'SELECT "revisionNumber", "editorId", "createdAt" FROM "ArticleTranslationRevision" WHERE "translationId"=? ORDER BY "revisionNumber" ASC',
+      ).all(createdDraft.id);
+      revisionAuditRows = revisionDiagnostics.prepare(
+        'SELECT "action", "metadata" FROM "AuditEvent" WHERE "targetType"=? AND "targetId"=? ORDER BY "occurredAt" ASC',
+      ).all("ArticleTranslation", createdDraft.id);
+    } finally {
+      revisionDiagnostics.close();
+    }
+    assert.equal(
+      updatedArticle.revisions.length,
+      2,
+      "one explicit draft PATCH should append exactly one revision; API revisions=" +
+        JSON.stringify(updatedArticle.revisions) +
+        "; persisted revisions=" + JSON.stringify(persistedRevisionRows) +
+        "; audit=" + JSON.stringify(revisionAuditRows),
+    );
 
     const comparisonResponse = await previewPage.goto(
       localOrigin + `/admin/articles/${createdDraft.id}/revisions/1`,
