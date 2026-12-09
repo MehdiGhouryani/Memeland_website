@@ -2338,13 +2338,20 @@ try {
       "PROJECT_UPDATE_SUBMITTED_FOR_REVIEW",
       "PROJECT_UPDATE_CHANGES_REQUESTED",
       "PROJECT_UPDATE_DRAFT_UPDATED",
-      "PROJECT_UPDATE_DRAFT_RESTORED",
       "PROJECT_UPDATE_APPROVED",
       "PROJECT_UPDATE_PUBLISHED",
       "PROJECT_UPDATE_ARCHIVED",
     ]) {
       assert.ok(updateEvents.includes(action), "missing project update audit event " + action + ": " + JSON.stringify(updateEvents));
     }
+
+    const browserUpdateRestoreEvent = projectAudit.prepare(
+      'SELECT "metadata" FROM "AuditEvent" WHERE "targetType"=? AND "targetId"=? AND "action"=? ORDER BY "occurredAt" DESC LIMIT 1',
+    ).get("ProjectUpdateTranslation", browserUpdateId, "PROJECT_UPDATE_DRAFT_RESTORED");
+    assert.ok(browserUpdateRestoreEvent, "browser-created Opportunity Update restore must append an audit event");
+    const browserUpdateRestoreMetadata = JSON.parse(browserUpdateRestoreEvent.metadata);
+    assert.equal(browserUpdateRestoreMetadata.revisionNumber, 3, "the Update restore event must identify the newly appended revision");
+    assert.equal(browserUpdateRestoreMetadata.restoredFromRevision, 1, "the Update restore event must identify its historical source revision");
 
     assert.equal(
       projectAudit.prepare('SELECT COUNT(*) AS count FROM "ProjectTranslationRevision" WHERE "translationId"=?').get(createdProject.id).count,
