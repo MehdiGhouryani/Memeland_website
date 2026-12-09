@@ -1116,6 +1116,14 @@ export async function listAdminProjectUpdates(input: unknown = {}) {
   const actor = await requireAdminPermission("projects", "readPrivate");
   const query = adminProjectUpdateListQuerySchema.parse(input);
   const prisma = await prepareDatabase();
+  const visibleParentTranslation = actor.role === "OWNER"
+    ? {}
+    : {
+        OR: [
+          { status: "PUBLISHED" as const, publishedAt: { not: null } },
+          { authorId: actor.id },
+        ],
+      };
   const orderBy: Prisma.ProjectUpdateTranslationOrderByWithRelationInput[] = query.sort === "updated-asc"
     ? [{ updatedAt: "asc" }, { id: "asc" }]
     : query.sort === "title-asc"
@@ -1140,7 +1148,12 @@ export async function listAdminProjectUpdates(input: unknown = {}) {
         select: {
           projectId: true,
           project: {
-            select: { translations: { select: { locale: true, name: true, slug: true } } },
+            select: {
+              translations: {
+                where: visibleParentTranslation,
+                select: { locale: true, name: true, slug: true },
+              },
+            },
           },
         },
       },
