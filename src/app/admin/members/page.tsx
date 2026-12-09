@@ -65,25 +65,25 @@ export default async function AdminMembersPage({ searchParams }: PageProps) {
         <MemberManager
           members={result.items}
           totalCount={result.totalCount}
-          directoryControls={
-            <>
-              <AdminListFilters
-                action="/admin/members"
-                ariaLabel="Member directory filters"
-                search={{ label: "Search", value: q, placeholder: "Name or email address" }}
-                fields={[
-                  { name: "status", label: "Account status", value: status, options: MEMBER_ACCOUNT_STATUS_OPTIONS },
-                  { name: "alphaPlus", label: "Alpha Plus access", value: alphaPlus, options: MEMBER_ALPHA_PLUS_OPTIONS },
-                ]}
-              />
-              <AdminPagination
-                page={result.page}
-                hasMore={result.hasMore}
-                basePath="/admin/members"
-                label="Member directory pagination"
-                query={filterQuery}
-              />
-            </>
+          directoryFilters={
+            <AdminListFilters
+              action="/admin/members"
+              ariaLabel="Member directory filters"
+              search={{ label: "Search", value: q, placeholder: "Name or email address" }}
+              fields={[
+                { name: "status", label: "Account status", value: status, options: MEMBER_ACCOUNT_STATUS_OPTIONS },
+                { name: "alphaPlus", label: "Alpha Plus access", value: alphaPlus, options: MEMBER_ALPHA_PLUS_OPTIONS },
+              ]}
+            />
+          }
+          directoryPagination={
+            <AdminPagination
+              page={result.page}
+              hasMore={result.hasMore}
+              basePath="/admin/members"
+              label="Member directory pagination"
+              query={filterQuery}
+            />
           }
         />
       </section>
