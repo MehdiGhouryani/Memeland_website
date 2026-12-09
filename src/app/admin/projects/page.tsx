@@ -84,7 +84,7 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
               <p className="muted mt-3 text-sm">There are no opportunities on this page.</p>
             </div>
           )
-        ) : (
+        )) : (
           <div className="overflow-hidden rounded-2xl border border-[var(--line)]">
             <div className="hidden grid-cols-[minmax(0,1.8fr)_130px_160px_120px] gap-4 border-b border-[var(--line)] bg-[#101720] px-6 py-4 text-[10px] tracking-wider text-[var(--muted)] md:grid">
               <span>OPPORTUNITY</span><span>STATUS</span><span>AUTHOR</span><span>UPDATED</span>
