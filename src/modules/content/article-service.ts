@@ -1,5 +1,7 @@
 import "server-only";
 
+import { Buffer } from "node:buffer";
+
 import type { Prisma } from "@/generated/prisma/client";
 import { prepareDatabase } from "@/lib/prisma";
 import { requireAdminPermission } from "@/lib/admin-session";
@@ -1115,17 +1117,184 @@ export async function listAdminSourceReferences(input: unknown = {}) {
 }
 
 const SOURCE_USAGE_PAGE_SIZE = 25;
-type SourceUsagePages = {
-  articlesPage?: number;
-  opportunitiesPage?: number;
-  updatesPage?: number;
-  callsPage?: number;
-  performancePage?: number;
+
+type SourceUsageGroup =
+  | "articles"
+  | "opportunities"
+  | "updates"
+  | "calls"
+  | "performance";
+
+type SourceUsageCursorKey =
+  | "articlesCursor"
+  | "opportunitiesCursor"
+  | "updatesCursor"
+  | "callsCursor"
+  | "performanceCursor";
+
+type SourceUsageCursors = Partial<Record<SourceUsageCursorKey, string>>;
+
+type DecodedSourceUsageCursor = {
+  direction: "after" | "before";
+  updatedAt: Date;
+  id: string;
 };
+
+type SourceUsageCursorEnvelope = {
+  version: 1;
+  sourceReferenceId: string;
+  group: SourceUsageGroup;
+  direction: "after" | "before";
+  updatedAt: string;
+  id: string;
+};
+
+function invalidSourceUsageCursor(): never {
+  throw new ArticleWorkflowError(
+    400,
+    "INVALID_SOURCE_USAGE_CURSOR",
+    "The Source usage cursor is invalid or belongs to a different Source section.",
+  );
+}
+
+function decodeSourceUsageCursor(
+  value: string | undefined,
+  sourceReferenceId: string,
+  group: SourceUsageGroup,
+): DecodedSourceUsageCursor | null {
+  if (value === undefined || value === "") return null;
+  if (value.length > 1024 || !/^[A-Za-z0-9_-]+$/.test(value)) {
+    invalidSourceUsageCursor();
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(Buffer.from(value, "base64url").toString("utf8"));
+  } catch {
+    invalidSourceUsageCursor();
+  }
+
+  if (
+    !parsed ||
+    typeof parsed !== "object" ||
+    !("version" in parsed) ||
+    !("sourceReferenceId" in parsed) ||
+    !("group" in parsed) ||
+    !("direction" in parsed) ||
+    !("updatedAt" in parsed) ||
+    !("id" in parsed)
+  ) {
+    invalidSourceUsageCursor();
+  }
+
+  const cursor = parsed as SourceUsageCursorEnvelope;
+  const timestamp = typeof cursor.updatedAt === "string" ? new Date(cursor.updatedAt) : null;
+  if (
+    cursor.version !== 1 ||
+    cursor.sourceReferenceId !== sourceReferenceId ||
+    cursor.group !== group ||
+    (cursor.direction !== "after" && cursor.direction !== "before") ||
+    typeof cursor.id !== "string" ||
+    cursor.id.length < 1 ||
+    cursor.id.length > 128 ||
+    !timestamp ||
+    !Number.isFinite(timestamp.getTime()) ||
+    timestamp.toISOString() !== cursor.updatedAt
+  ) {
+    invalidSourceUsageCursor();
+  }
+
+  return {
+    direction: cursor.direction,
+    updatedAt: timestamp,
+    id: cursor.id,
+  };
+}
+
+function encodeSourceUsageCursor(
+  sourceReferenceId: string,
+  group: SourceUsageGroup,
+  direction: "after" | "before",
+  row: { id: string; updatedAt: Date },
+): string {
+  const envelope: SourceUsageCursorEnvelope = {
+    version: 1,
+    sourceReferenceId,
+    group,
+    direction,
+    updatedAt: row.updatedAt.toISOString(),
+    id: row.id,
+  };
+  return Buffer.from(JSON.stringify(envelope)).toString("base64url");
+}
+
+function sourceUsageCursorFilter(cursor: DecodedSourceUsageCursor | null) {
+  if (!cursor) return {};
+  return cursor.direction === "after"
+    ? {
+        OR: [
+          { updatedAt: { lt: cursor.updatedAt } },
+          { updatedAt: cursor.updatedAt, id: { gt: cursor.id } },
+        ],
+      }
+    : {
+        OR: [
+          { updatedAt: { gt: cursor.updatedAt } },
+          { updatedAt: cursor.updatedAt, id: { lt: cursor.id } },
+        ],
+      };
+}
+
+function sourceUsageOrder(
+  cursor: DecodedSourceUsageCursor | null,
+  relation: "translation" | "call" | "performanceRecord",
+) {
+  const direction = cursor?.direction === "before" ? "asc" : "desc";
+  const tieBreakDirection = cursor?.direction === "before" ? "desc" : "asc";
+  return [
+    { [relation]: { updatedAt: direction } },
+    { [relation]: { id: tieBreakDirection } },
+  ];
+}
+
+function visibleSourceUsageItems<T extends { id: string; updatedAt: Date }>(
+  rows: T[],
+  cursor: DecodedSourceUsageCursor | null,
+  sourceReferenceId: string,
+  group: SourceUsageGroup,
+  totalCount: number,
+) {
+  const hasExtra = rows.length > SOURCE_USAGE_PAGE_SIZE;
+  const selected = rows.slice(0, SOURCE_USAGE_PAGE_SIZE);
+  const items = cursor?.direction === "before" ? selected.reverse() : selected;
+  const hasPrevious = items.length > 0 && (
+    cursor?.direction === "after" ||
+    (cursor?.direction === "before" && hasExtra)
+  );
+  const hasNext = items.length > 0 && (
+    cursor?.direction === "before" ||
+    hasExtra
+  );
+  const first = items[0];
+  const last = items[items.length - 1];
+
+  return {
+    items,
+    totalCount,
+    hasPrevious,
+    hasNext,
+    previousCursor: hasPrevious && first
+      ? encodeSourceUsageCursor(sourceReferenceId, group, "before", first)
+      : null,
+    nextCursor: hasNext && last
+      ? encodeSourceUsageCursor(sourceReferenceId, group, "after", last)
+      : null,
+  };
+}
 
 export async function getAdminSourceReference(
   sourceReferenceId: string,
-  requestedPages: SourceUsagePages = {},
+  requestedCursors: SourceUsageCursors = {},
 ) {
   const actor = await requireAdminPermission("articles", "readPrivate");
   const prisma = await prepareDatabase();
@@ -1145,104 +1314,122 @@ export async function getAdminSourceReference(
   });
   if (!source) notFound();
 
-  function safePage(value: number | undefined) {
-    return Number.isSafeInteger(value) && value! >= 1 && value! <= 10_000 ? value! : 1;
-  }
-  const pages = {
-    articlesPage: safePage(requestedPages.articlesPage),
-    opportunitiesPage: safePage(requestedPages.opportunitiesPage),
-    updatesPage: safePage(requestedPages.updatesPage),
-    callsPage: safePage(requestedPages.callsPage),
-    performancePage: safePage(requestedPages.performancePage),
+  const cursors = {
+    articles: decodeSourceUsageCursor(requestedCursors.articlesCursor, sourceReferenceId, "articles"),
+    opportunities: decodeSourceUsageCursor(requestedCursors.opportunitiesCursor, sourceReferenceId, "opportunities"),
+    updates: decodeSourceUsageCursor(requestedCursors.updatesCursor, sourceReferenceId, "updates"),
+    calls: decodeSourceUsageCursor(requestedCursors.callsCursor, sourceReferenceId, "calls"),
+    performance: decodeSourceUsageCursor(requestedCursors.performanceCursor, sourceReferenceId, "performance"),
   };
   const ownTranslation = actor.role === "OWNER" ? {} : { authorId: actor.id };
-  const ownCall = actor.role === "OWNER" ? {} : { authorId: actor.id };
-  const [articleRows, projectRows, updateRows, callRows] = await Promise.all([
+  const ownCall = actor.role === "OWNER"
+    ? {}
+    : { authorId: actor.id, visibility: "PUBLIC" as const };
+  const ownPerformance = actor.role === "OWNER"
+    ? {}
+    : { createdById: actor.id };
+
+  const articleVisibilityWhere = { sourceReferenceId, translation: ownTranslation };
+  const opportunityVisibilityWhere = { sourceReferenceId, translation: ownTranslation };
+  const updateVisibilityWhere = { sourceReferenceId, translation: ownTranslation };
+  const callVisibilityWhere = { sourceReferenceId, call: ownCall };
+  const performanceVisibilityWhere = {
+    sourceReferenceId,
+    ...(actor.role === "EDITOR" ? { performanceRecordId: "__hidden_for_editor__" } : {}),
+    performanceRecord: ownPerformance,
+  };
+
+  const articleWhere = {
+    sourceReferenceId,
+    translation: { ...ownTranslation, ...sourceUsageCursorFilter(cursors.articles) },
+  };
+  const opportunityWhere = {
+    sourceReferenceId,
+    translation: { ...ownTranslation, ...sourceUsageCursorFilter(cursors.opportunities) },
+  };
+  const updateWhere = {
+    sourceReferenceId,
+    translation: { ...ownTranslation, ...sourceUsageCursorFilter(cursors.updates) },
+  };
+  const callWhere = {
+    sourceReferenceId,
+    call: { ...ownCall, ...sourceUsageCursorFilter(cursors.calls) },
+  };
+  const performanceWhere = {
+    sourceReferenceId,
+    performanceRecord: { ...ownPerformance, ...sourceUsageCursorFilter(cursors.performance) },
+  };
+
+  const performanceVisible = actor.role !== "EDITOR";
+  const [
+    articleRows, articleTotal,
+    projectRows, projectTotal,
+    updateRows, updateTotal,
+    callRows, callTotal,
+    performanceRows, performanceTotal,
+  ] = await Promise.all([
     prisma.articleTranslationSource.findMany({
-      where: { sourceReferenceId, translation: ownTranslation },
+      where: articleWhere,
       select: {
         translation: {
           select: { id: true, title: true, slug: true, locale: true, status: true, updatedAt: true },
         },
       },
-      orderBy: [
-        { translation: { updatedAt: "desc" } },
-        { translation: { id: "asc" } },
-      ],
-      skip: (pages.articlesPage - 1) * SOURCE_USAGE_PAGE_SIZE,
+      orderBy: sourceUsageOrder(cursors.articles, "translation"),
       take: SOURCE_USAGE_PAGE_SIZE + 1,
     }),
+    prisma.articleTranslationSource.count({ where: articleVisibilityWhere }),
     prisma.projectTranslationSource.findMany({
-      where: { sourceReferenceId, translation: ownTranslation },
+      where: opportunityWhere,
       select: {
         translation: {
           select: { id: true, name: true, slug: true, locale: true, status: true, updatedAt: true },
         },
       },
-      orderBy: [
-        { translation: { updatedAt: "desc" } },
-        { translation: { id: "asc" } },
-      ],
-      skip: (pages.opportunitiesPage - 1) * SOURCE_USAGE_PAGE_SIZE,
+      orderBy: sourceUsageOrder(cursors.opportunities, "translation"),
       take: SOURCE_USAGE_PAGE_SIZE + 1,
     }),
+    prisma.projectTranslationSource.count({ where: opportunityVisibilityWhere }),
     prisma.projectUpdateTranslationSource.findMany({
-      where: { sourceReferenceId, translation: ownTranslation },
+      where: updateWhere,
       select: {
         translation: {
           select: { id: true, title: true, locale: true, status: true, updatedAt: true },
         },
       },
-      orderBy: [
-        { translation: { updatedAt: "desc" } },
-        { translation: { id: "asc" } },
-      ],
-      skip: (pages.updatesPage - 1) * SOURCE_USAGE_PAGE_SIZE,
+      orderBy: sourceUsageOrder(cursors.updates, "translation"),
       take: SOURCE_USAGE_PAGE_SIZE + 1,
     }),
+    prisma.projectUpdateTranslationSource.count({ where: updateVisibilityWhere }),
     prisma.opportunityCallSource.findMany({
-      where: { sourceReferenceId, call: ownCall },
+      where: callWhere,
       select: {
         call: {
           select: { id: true, title: true, slug: true, status: true, visibility: true, updatedAt: true },
         },
       },
-      orderBy: [
-        { call: { updatedAt: "desc" } },
-        { call: { id: "asc" } },
-      ],
-      skip: (pages.callsPage - 1) * SOURCE_USAGE_PAGE_SIZE,
+      orderBy: sourceUsageOrder(cursors.calls, "call"),
       take: SOURCE_USAGE_PAGE_SIZE + 1,
     }),
-  ]);
-
-  const performanceRows = actor.role === "EDITOR"
-    ? []
-    : await prisma.performanceRecordSource.findMany({
-        where: {
-          sourceReferenceId,
-          ...(actor.role === "OWNER" ? {} : { performanceRecord: { createdById: actor.id } }),
-        },
-        select: {
-          performanceRecord: {
-            select: { id: true, instrument: true, timeframe: true, direction: true, status: true, openedAt: true, updatedAt: true },
+    prisma.opportunityCallSource.count({ where: callVisibilityWhere }),
+    performanceVisible
+      ? prisma.performanceRecordSource.findMany({
+          where: performanceWhere,
+          select: {
+            performanceRecord: {
+              select: { id: true, instrument: true, timeframe: true, direction: true, status: true, openedAt: true, updatedAt: true },
+            },
           },
-        },
-        orderBy: [
-          { performanceRecord: { updatedAt: "desc" } },
-          { performanceRecord: { id: "asc" } },
-        ],
-        skip: (pages.performancePage - 1) * SOURCE_USAGE_PAGE_SIZE,
-        take: SOURCE_USAGE_PAGE_SIZE + 1,
-      });
-
-  function visibleItems<T>(rows: T[], page: number) {
-    return {
-      items: rows.slice(0, SOURCE_USAGE_PAGE_SIZE),
-      page,
-      hasMore: rows.length > SOURCE_USAGE_PAGE_SIZE,
-    };
-  }
+          orderBy: sourceUsageOrder(cursors.performance, "performanceRecord"),
+          take: SOURCE_USAGE_PAGE_SIZE + 1,
+        })
+      : Promise.resolve([]),
+    performanceVisible
+      ? prisma.performanceRecordSource.count({
+          where: { sourceReferenceId, performanceRecord: ownPerformance },
+        })
+      : Promise.resolve(0),
+  ]);
 
   return {
     source: {
@@ -1253,38 +1440,43 @@ export async function getAdminSourceReference(
       updatedAt: source.updatedAt.toISOString(),
     },
     usage: {
-      articles: visibleItems(articleRows.map((row) => ({
-        ...row.translation,
-        href: `/admin/articles/${row.translation.id}`,
-        label: row.translation.title,
-        detail: `${row.translation.locale.toUpperCase()} · ${row.translation.status}`,
-      })), pages.articlesPage),
-      opportunities: visibleItems(projectRows.map((row) => ({
-        ...row.translation,
-        href: `/admin/projects/${row.translation.id}`,
-        label: row.translation.name,
-        detail: `${row.translation.locale.toUpperCase()} · ${row.translation.status}`,
-      })), pages.opportunitiesPage),
-      updates: visibleItems(updateRows.map((row) => ({
-        ...row.translation,
-        href: `/admin/project-updates/${row.translation.id}`,
-        label: row.translation.title,
-        detail: `${row.translation.locale.toUpperCase()} · ${row.translation.status}`,
-      })), pages.updatesPage),
-      calls: visibleItems(callRows.map((row) => ({
-        ...row.call,
-        href: `/admin/calls/${row.call.id}`,
-        label: row.call.title,
-        detail: `${row.call.visibility === "ALPHA_PLUS" ? "Alpha Plus" : "Public"} · ${row.call.status}`,
-      })), pages.callsPage),
-      performance: visibleItems(performanceRows.map((row) => ({
-        ...row.performanceRecord,
-        label: row.performanceRecord.instrument,
-        detail: `${row.performanceRecord.direction} · ${row.performanceRecord.timeframe} · ${row.performanceRecord.status}`,
-      })), pages.performancePage),
+      articles: visibleSourceUsageItems(
+        articleRows.map((row) => row.translation),
+        cursors.articles,
+        sourceReferenceId,
+        "articles",
+        articleTotal,
+      ).items,
+      opportunities: visibleSourceUsageItems(
+        projectRows.map((row) => row.translation),
+        cursors.opportunities,
+        sourceReferenceId,
+        "opportunities",
+        projectTotal,
+      ).items,
+      updates: visibleSourceUsageItems(
+        updateRows.map((row) => row.translation),
+        cursors.updates,
+        sourceReferenceId,
+        "updates",
+        updateTotal,
+      ).items,
+      calls: visibleSourceUsageItems(
+        callRows.map((row) => row.call),
+        cursors.calls,
+        sourceReferenceId,
+        "calls",
+        callTotal,
+      ).items,
+      performance: visibleSourceUsageItems(
+        performanceRows.map((row) => row.performanceRecord),
+        cursors.performance,
+        sourceReferenceId,
+        "performance",
+        performanceTotal,
+      ).items,
     },
-    pages,
-    canSeePerformanceUsage: actor.role !== "EDITOR",
+    canSeePerformanceUsage: performanceVisible,
   };
 }
 
