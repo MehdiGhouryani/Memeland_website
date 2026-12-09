@@ -20,7 +20,8 @@ test("Research article route keeps canonical metadata and structured data while 
   const template = await readFile(join(root, "src/components/research-article-template.tsx"), "utf8");
   assert.match(page, /getPublishedArticleDetail/);
   assert.match(page, /canonicalPath/);
-  assert.match(page, /isMatchingLocale = article\.locale === locale/);\n  assert.match(page, /indexable: isMatchingLocale/);
+  assert.match(page, /isMatchingLocale = article\.locale === locale/);
+  assert.match(page, /indexable: isMatchingLocale/);
   assert.match(page, /\"@type\": \"Article\"/);
   assert.match(page, /citation: article\.sources\.map/);
   assert.match(page, /<ResearchArticleTemplate article=\{article\} locale=\{locale\}/);
