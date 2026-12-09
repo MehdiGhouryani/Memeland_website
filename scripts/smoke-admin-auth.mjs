@@ -2166,7 +2166,8 @@ try {
   assert.match(sourceUsageHtml, /Correct shared Source metadata/);
   assert.match(sourceUsageHtml, /OWNER-ONLY/);
 
-  assert.match(sourceUsageHtml, /25(?:\s|<!--.*?-->)*shown/, "the first cursor window should be capped at 25 usage rows");
+  const sourceUsageArticleSection = sourceUsageHtml.match(/<section id="usage-articles"[^>]*>[\\s\\S]*?<\\/section>/)?.[0] ?? "";
+  assert.match(sourceUsageArticleSection, /25(?:\\s|<!--.*?-->)*shown/, "the first Article cursor window should be capped at 25 usage rows");
   assert.match(sourceUsageHtml, /27(?:\s|<!--.*?-->)*visible links/, "the exact visible usage count should accompany the cursor window");
   const sourceUsageFixtureIdsOnFirstPage = sourceUsageFixtureIds.filter((id) => sourceUsageHtml.includes(id));
   assert.equal(sourceUsageFixtureIdsOnFirstPage.length, 24, "the first window should contain 24 same-timestamp fixtures plus the newer API-created draft");
@@ -2183,7 +2184,8 @@ try {
   });
   assert.equal(sourceUsagePageTwoResponse.status, 200, "authorized Owner should navigate to the next cursor window");
   const sourceUsagePageTwoHtml = await sourceUsagePageTwoResponse.text();
-  const sourceUsagePageTwoSummary = sourceUsagePageTwoHtml.match(/(\d+)(?:\s|<!--.*?-->)*shown/);
+  const sourceUsagePageTwoArticleSection = sourceUsagePageTwoHtml.match(/<section id="usage-articles"[^>]*>[\\s\\S]*?<\\/section>/)?.[0] ?? "";
+  const sourceUsagePageTwoSummary = sourceUsagePageTwoArticleSection.match(/(\\d+)(?:\\s|<!--.*?-->)*shown/);
   const cursorDebugPayload = JSON.parse(Buffer.from(sourceUsageNextCursor.split(".")[0], "base64url").toString("utf8"));
   const cursorDebugDb = openDatabase();
   let cursorDebug;
@@ -2226,7 +2228,8 @@ try {
   });
   assert.equal(sourceUsagePreviousResponse.status, 200, "the previous cursor should return to the first window");
   const sourceUsagePreviousHtml = await sourceUsagePreviousResponse.text();
-  assert.match(sourceUsagePreviousHtml, /25(?:\s|<!--.*?-->)*shown/);
+  const sourceUsagePreviousArticleSection = sourceUsagePreviousHtml.match(/<section id="usage-articles"[^>]*>[\\s\\S]*?<\\/section>/)?.[0] ?? "";
+  assert.match(sourceUsagePreviousArticleSection, /25(?:\\s|<!--.*?-->)*shown/);
   assert.doesNotMatch(sourceUsagePreviousHtml, /rel="prev"/, "the first window must not expose a previous cursor");
   const restrictedSourceUsageResponse = await fetch(localOrigin + "/admin/sources/" + articleSourceId, {
     headers: requestHeaders({ Cookie: managedAdminCookieHeader }),
