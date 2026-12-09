@@ -77,7 +77,7 @@ test("Source Library search is bounded and usage discovery is author-scoped", as
   assert.ok(service.includes('actor.role !== "OWNER"'));
   assert.ok(service.includes('"SOURCE_REFERENCE_UPDATED"'));
   assert.ok(service.includes("changedFields"));
-  assert.ok(service.includes("retrievedAt: updated.retrievedAt.toISOString()"));
+  assert.ok(service.includes("retrievedAt: source.retrievedAt.toISOString()"));
   assert.ok(contracts.includes("Provide at least one Source metadata field"));
   assert.ok(page.includes("SourceReferenceMetadataForm"));
   assert.ok(page.includes('adminUser.role === "OWNER"'));
