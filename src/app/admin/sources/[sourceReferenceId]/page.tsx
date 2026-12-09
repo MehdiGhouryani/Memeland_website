@@ -11,44 +11,47 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, noarchive: true },
 };
 
-type SourceUsagePageKey =
-  | "articlesPage"
-  | "opportunitiesPage"
-  | "updatesPage"
-  | "callsPage"
-  | "performancePage";
+type SourceUsageCursorKey =
+  | "articlesCursor"
+  | "opportunitiesCursor"
+  | "updatesCursor"
+  | "callsCursor"
+  | "performanceCursor";
 
-type SourceUsagePages = Record<SourceUsagePageKey, number>;
+type SourceUsageCursors = Record<SourceUsageCursorKey, string | undefined>;
 type PageProps = {
   params: Promise<{ sourceReferenceId: string }>;
-  searchParams: Promise<Partial<Record<SourceUsagePageKey, string>>>;
+  searchParams: Promise<Partial<Record<SourceUsageCursorKey, string | string[]>>>;
 };
 
+type UsageItem = { id: string; label: string; detail: string; href?: string };
 type UsageGroup = {
   id: string;
-  pageParam: SourceUsagePageKey;
+  cursorParam: SourceUsageCursorKey;
   title: string;
   description: string;
-  items: Array<{ id: string; label: string; detail: string; href?: string }>;
-  page: number;
-  hasMore: boolean;
+  items: UsageItem[];
+  totalCount: number;
+  hasPrevious: boolean;
+  hasNext: boolean;
+  previousCursor: string | null;
+  nextCursor: string | null;
 };
 
-function parseUsagePage(value: string | undefined) {
-  const page = Number(value ?? "1");
-  return Number.isSafeInteger(page) && page >= 1 && page <= 10_000 ? page : 1;
+function firstQueryValue(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
 }
 
-function sourceUsagePageHref(
+function sourceUsageCursorHref(
   sourceReferenceId: string,
-  group: Pick<UsageGroup, "id" | "pageParam">,
-  page: number,
-  pages: SourceUsagePages,
+  group: Pick<UsageGroup, "id" | "cursorParam">,
+  cursor: string | null,
+  cursors: SourceUsageCursors,
 ) {
-  const nextPages = { ...pages, [group.pageParam]: page };
+  const nextCursors = { ...cursors, [group.cursorParam]: cursor ?? undefined };
   const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(nextPages)) {
-    if (value > 1) query.set(key, String(value));
+  for (const [key, value] of Object.entries(nextCursors)) {
+    if (value) query.set(key, value);
   }
   const search = query.toString();
   return `/admin/sources/${encodeURIComponent(sourceReferenceId)}${search ? `?${search}` : ""}#usage-${group.id}`;
@@ -57,11 +60,11 @@ function sourceUsagePageHref(
 function UsageSection({
   group,
   sourceReferenceId,
-  pages,
+  cursors,
 }: {
   group: UsageGroup;
   sourceReferenceId: string;
-  pages: SourceUsagePages;
+  cursors: SourceUsageCursors;
 }) {
   return (
     <section id={`usage-${group.id}`} className="panel p-5">
@@ -71,12 +74,12 @@ function UsageSection({
           <p className="muted mt-1 text-xs">{group.description}</p>
         </div>
         <span className="muted text-xs">
-          {group.items.length}{group.hasMore ? "+" : ""} shown · Page {group.page}
+          {group.totalCount.toLocaleString("en-US")} visible links · {group.items.length} shown
         </span>
       </div>
       {group.items.length === 0 ? (
         <p className="muted text-sm">
-          {group.page > 1 ? "No visible usage on this page." : "No visible usage."}
+          {group.totalCount > 0 ? "No records are available at this cursor." : "No visible usage."}
         </p>
       ) : (
         <ul className="space-y-3">
@@ -92,22 +95,22 @@ function UsageSection({
           ))}
         </ul>
       )}
-      {(group.page > 1 || group.hasMore) ? (
+      {(group.hasPrevious || group.hasNext) ? (
         <nav className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--line)] pt-4"
           aria-label={`${group.title} usage pagination`}>
-          {group.page > 1 ? (
+          {group.hasPrevious && group.previousCursor ? (
             <Link
-              href={sourceUsagePageHref(sourceReferenceId, group, group.page - 1, pages)}
+              href={sourceUsageCursorHref(sourceReferenceId, group, group.previousCursor, cursors)}
               rel="prev"
               className="rounded-full border border-[var(--line-strong)] px-4 py-2 text-[10px] font-semibold"
             >
               ← Previous
             </Link>
           ) : <span />}
-          <span className="muted text-[10px]">Page {group.page}</span>
-          {group.hasMore ? (
+          <span className="muted text-[10px]">Stable cursor navigation</span>
+          {group.hasNext && group.nextCursor ? (
             <Link
-              href={sourceUsagePageHref(sourceReferenceId, group, group.page + 1, pages)}
+              href={sourceUsageCursorHref(sourceReferenceId, group, group.nextCursor, cursors)}
               rel="next"
               className="rounded-full border border-[var(--line-strong)] px-4 py-2 text-[10px] font-semibold"
             >
@@ -124,37 +127,40 @@ export default async function AdminSourceUsagePage({ params, searchParams }: Pag
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
   const [{ sourceReferenceId }, query] = await Promise.all([params, searchParams]);
-  const pages: SourceUsagePages = {
-    articlesPage: parseUsagePage(query.articlesPage),
-    opportunitiesPage: parseUsagePage(query.opportunitiesPage),
-    updatesPage: parseUsagePage(query.updatesPage),
-    callsPage: parseUsagePage(query.callsPage),
-    performancePage: parseUsagePage(query.performancePage),
+  const cursors: SourceUsageCursors = {
+    articlesCursor: firstQueryValue(query.articlesCursor),
+    opportunitiesCursor: firstQueryValue(query.opportunitiesCursor),
+    updatesCursor: firstQueryValue(query.updatesCursor),
+    callsCursor: firstQueryValue(query.callsCursor),
+    performanceCursor: firstQueryValue(query.performanceCursor),
   };
 
   let result: Awaited<ReturnType<typeof getAdminSourceReference>>;
   try {
-    result = await getAdminSourceReference(sourceReferenceId, pages);
+    result = await getAdminSourceReference(sourceReferenceId, cursors);
   } catch {
     notFound();
   }
 
   const { source, usage } = result;
   const groups: UsageGroup[] = [
-    { id: "articles", pageParam: "articlesPage", title: "Articles", description: "Article translations linked to this evidence source.", items: usage.articles.items, page: usage.articles.page, hasMore: usage.articles.hasMore },
-    { id: "opportunities", pageParam: "opportunitiesPage", title: "Opportunities", description: "Opportunity translations linked to this evidence source.", items: usage.opportunities.items, page: usage.opportunities.page, hasMore: usage.opportunities.hasMore },
-    { id: "updates", pageParam: "updatesPage", title: "Opportunity updates", description: "Update translations linked to this evidence source.", items: usage.updates.items, page: usage.updates.page, hasMore: usage.updates.hasMore },
-    { id: "calls", pageParam: "callsPage", title: "Calls", description: "Public and Alpha Plus Calls linked to this evidence source.", items: usage.calls.items, page: usage.calls.page, hasMore: usage.calls.hasMore },
+    { id: "articles", cursorParam: "articlesCursor", title: "Articles", description: "Article translations linked to this evidence source.", items: usage.articles.items, totalCount: usage.articles.totalCount, hasPrevious: usage.articles.hasPrevious, hasNext: usage.articles.hasNext, previousCursor: usage.articles.previousCursor, nextCursor: usage.articles.nextCursor },
+    { id: "opportunities", cursorParam: "opportunitiesCursor", title: "Opportunities", description: "Opportunity translations linked to this evidence source.", items: usage.opportunities.items, totalCount: usage.opportunities.totalCount, hasPrevious: usage.opportunities.hasPrevious, hasNext: usage.opportunities.hasNext, previousCursor: usage.opportunities.previousCursor, nextCursor: usage.opportunities.nextCursor },
+    { id: "updates", cursorParam: "updatesCursor", title: "Opportunity updates", description: "Update translations linked to this evidence source.", items: usage.updates.items, totalCount: usage.updates.totalCount, hasPrevious: usage.updates.hasPrevious, hasNext: usage.updates.hasNext, previousCursor: usage.updates.previousCursor, nextCursor: usage.updates.nextCursor },
+    { id: "calls", cursorParam: "callsCursor", title: "Calls", description: "Public and Alpha Plus Calls linked to this evidence source.", items: usage.calls.items, totalCount: usage.calls.totalCount, hasPrevious: usage.calls.hasPrevious, hasNext: usage.calls.hasNext, previousCursor: usage.calls.previousCursor, nextCursor: usage.calls.nextCursor },
   ];
   if (result.canSeePerformanceUsage) {
     groups.push({
       id: "performance",
-      pageParam: "performancePage",
+      cursorParam: "performanceCursor",
       title: "Performance records",
       description: "Performance records linked to this evidence source.",
       items: usage.performance.items,
-      page: usage.performance.page,
-      hasMore: usage.performance.hasMore,
+      totalCount: usage.performance.totalCount,
+      hasPrevious: usage.performance.hasPrevious,
+      hasNext: usage.performance.hasNext,
+      previousCursor: usage.performance.previousCursor,
+      nextCursor: usage.performance.nextCursor,
     });
   }
 
@@ -183,7 +189,7 @@ export default async function AdminSourceUsagePage({ params, searchParams }: Pag
 
         <div className="mb-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {groups.map((group) => (
-            <UsageSection key={group.id} group={group} sourceReferenceId={sourceReferenceId} pages={pages} />
+            <UsageSection key={group.id} group={group} sourceReferenceId={sourceReferenceId} cursors={cursors} />
           ))}
         </div>
       </section>
