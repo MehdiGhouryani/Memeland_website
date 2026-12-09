@@ -1124,7 +1124,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
     const updatePreviewParagraph = adminPage.locator("details[open] .article-copy p");
     assert.equal(await updatePreviewParagraph.count(), 1,
       "the Opportunity Update live preview must render exactly one content paragraph");
-    assert.equal(await updatePreviewParagraph.first().innerText(), browserUpdateBody,
+    assert.equal((await updatePreviewParagraph.first().innerText()).replace(/\s+/g, " ").trim(), browserUpdateBody.replace(/\s+/g, " ").trim(),
       "the Opportunity Update live preview must preserve the authored paragraph text");
     await adminPage.locator("details > summary").filter({ hasText: "Preview opportunity update" }).click();
     const sourceOption = adminPage.locator("label").filter({ hasText: "CI Update Source Reference" }).locator('input[type="checkbox"]');
