@@ -22,7 +22,7 @@ const statusLabel: Record<string, string> = {
   ARCHIVED: "Archived",
 };
 
-type PageProps = { searchParams: Promise<{ page?: string | string[]; status?: string | string[]; locale?: string | string[] ; q?: string | string[] }> };
+type PageProps = { searchParams: Promise<{ page?: string | string[]; status?: string | string[]; locale?: string | string[]; q?: string | string[]; authorId?: string | string[]; sort?: string | string[] }> };
 
 function parsePage(value: string | string[] | undefined): number {
   const raw = Array.isArray(value) ? value[0] : value;
@@ -40,9 +40,12 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
   const status = parseAdminQueryValue(query.status, ADMIN_CONTENT_STATUSES);
   const locale = parseAdminQueryValue(query.locale, ADMIN_CONTENT_LOCALES);
   const q = parseAdminSearchQuery(query.q);
-  const filterQuery = createAdminFilterQuery({ status, locale, q });
-  const filterActive = Boolean(status || locale || q);
-  const result = await listAdminArticles({ page, pageSize: 20, status, locale, q });
+  const sort = parseAdminQueryValue(query.sort, ADMIN_CONTENT_SORTS) ?? "updated-desc";
+  const authorId = adminUser.role === "OWNER" ? parseAdminIdentifierQuery(query.authorId) : undefined;
+  const authorOptions = adminUser.role === "OWNER" ? await listAdminContentAuthorOptions() : [];
+  const filterQuery = createAdminFilterQuery({ status, locale, q, authorId, sort });
+  const filterActive = Boolean(status || locale || q || authorId);
+  const result = await listAdminArticles({ page, pageSize: 20, status, locale, q, authorId, sort });
 
   return (
     <main className="min-h-screen">
@@ -67,6 +70,8 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
           fields={[
             { name: "status", label: "Status", value: status, options: ADMIN_CONTENT_STATUS_OPTIONS },
             { name: "locale", label: "Language", value: locale, options: ADMIN_CONTENT_LOCALE_OPTIONS },
+            { name: "sort", label: "Sort", value: sort, options: ADMIN_CONTENT_SORT_OPTIONS },
+            ...(adminUser.role === "OWNER" ? [{ name: "authorId", label: "Author", value: authorId, options: authorOptions }] : []),
           ]}
         />
 
