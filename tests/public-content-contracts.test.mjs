@@ -53,15 +53,24 @@ test("public article route delegates rendering to the shared template after publ
   assert.ok(template.includes("<RichTextRenderer document={article.body}"));
 });
 
-test("public sitemap uses published article slugs rather than all database records", async () => {
+test("public sitemap partitions only published and renderable Article and Opportunity details", async () => {
   const sitemap = await readFile(join(root, "src/app/sitemap.ts"), "utf8");
-  assert.ok(sitemap.includes("getPublishedArticleSummaries"));
-  assert.ok(sitemap.includes('localizedEntry("/research/" + article.slug, locale'));
-  assert.ok(sitemap.includes("article.publishedAt"));
-  assert.ok(sitemap.includes("getPublishedProjectSummaries"));
-  assert.ok(sitemap.includes('localizedEntry("/projects/" + project.slug, locale'));
-  assert.ok(sitemap.includes("project.publishedAt"));
-  assert.ok(sitemap.includes('export const dynamic = "force-dynamic"'));
+  const service = await readFile(join(root, "src/modules/content/sitemap-service.ts"), "utf8");
+  const indexRoute = await readFile(join(root, "src/app/sitemap-index.xml/route.ts"), "utf8");
+
+  assert.ok(sitemap.includes("getSitemapDirectoryLastModified"));
+  assert.ok(sitemap.includes("lastModified.articles[locale]"));
+  assert.ok(sitemap.includes("lastModified.projects[locale]"));
+  assert.ok(service.includes('status: "PUBLISHED"'));
+  assert.ok(service.includes('category: { translations: { some: { locale } } }'));
+  assert.ok(service.includes("richTextDocumentSchema.safeParse(row.body)"));
+  assert.ok(service.includes('absoluteLocalizedUrl("/research/" + row.slug, parsedLocale.data)'));
+  assert.ok(service.includes('absoluteLocalizedUrl("/projects/" + row.slug, parsedLocale.data)'));
+  assert.ok(service.includes("projectRisksSchema.safeParse(row.risks)"));
+  assert.ok(service.includes("projectCatalystsSchema.safeParse(row.catalysts ?? [])"));
+  assert.ok(service.includes("latestUpdateByProject"));
+  assert.ok(service.includes("latestCallsByProject"));
+  assert.ok(indexRoute.includes("getSitemapPartitions"));
 });
 
 test("Article category translations are locale-specific, Owner-managed and audited", async () => {
@@ -301,6 +310,7 @@ test("public Updates archive exposes only published updates for published parent
   const updateEntry = await readFile(join(root, "src/components/opportunity-update-entry.tsx"), "utf8");
   const projectDetail = await readFile(join(root, "src/components/opportunity-detail-content.tsx"), "utf8");
   const sitemap = await readFile(join(root, "src/app/sitemap.ts"), "utf8");
+  const sitemapService = await readFile(join(root, "src/modules/content/sitemap-service.ts"), "utf8");
 
   assert.ok(dal.includes("export async function getPublishedProjectUpdateSummaries"));
   assert.ok(dal.includes("prisma.projectUpdateTranslation.findMany"));
@@ -322,11 +332,13 @@ test("public Updates archive exposes only published updates for published parent
   assert.ok(projectDetail.includes('id={"project-updates-" + update.id}'));
   assert.ok(projectDetail.includes("update.sources.length > 0"));
   assert.ok(projectDetail.includes("project-update__sources"));
-  assert.ok(sitemap.includes("getPublishedProjectUpdateSummaries"));
-  assert.ok(sitemap.includes("updateEntries.push(localizedEntry("));
-  assert.ok(sitemap.includes('"/updates",'));
-  assert.ok(sitemap.includes("updates.items.filter((item) => item.locale === locale)"));
-  assert.ok(sitemap.includes("updates.items.filter((item) => item.locale === locale)"));
+  assert.ok(sitemap.includes("getSitemapDirectoryLastModified"));
+  assert.ok(sitemap.includes("lastModified.updates[locale]"));
+  assert.ok(sitemapService.includes("projectUpdateTranslation.findMany"));
+  assert.ok(sitemapService.includes("updateTranslations"));
+  assert.ok(sitemapService.includes('translation.locale === parsedLocale.data'));
+  assert.ok(sitemapService.includes('translation.locale === "en"'));
+  assert.ok(!sitemapService.includes('group: "updates-en"'));
 });
 
 

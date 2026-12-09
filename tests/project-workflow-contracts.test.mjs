@@ -287,6 +287,7 @@ test("public project pages and DAL expose published records only and fail closed
   const detail = await readFile(join(root, "src/app/projects/[slug]/page.tsx"), "utf8");
   const detailContent = await readFile(join(root, "src/components/opportunity-detail-content.tsx"), "utf8");
   const sitemap = await readFile(join(root, "src/app/sitemap.ts"), "utf8");
+  const sitemapService = await readFile(join(root, "src/modules/content/sitemap-service.ts"), "utf8");
   assert.ok(dal.includes('export async function getPublishedProjectSummaries'));
   assert.ok(dal.includes('export async function getPublishedProjectDetail'));
   assert.ok(dal.includes('projectRisksSchema.safeParse(row.risks)'));
@@ -297,8 +298,11 @@ test("public project pages and DAL expose published records only and fail closed
   assert.ok(detail.includes("<JsonLd data={structuredData} />"));
   assert.ok(detailContent.includes('id="project-updates"'));
   assert.ok(detailContent.includes('id={"project-updates-" + update.id}'));
-  assert.ok(sitemap.includes("getPublishedProjectSummaries"));
-  assert.ok(sitemap.includes("project.publishedAt"));
+  assert.ok(sitemap.includes("getSitemapDirectoryLastModified"));
+  assert.ok(sitemapService.includes("latestUpdateByProject"));
+  assert.ok(sitemapService.includes("latestCallsByProject"));
+  assert.ok(sitemapService.includes("projectUpdateId"));
+  assert.ok(sitemapService.includes('translation.locale === parsedLocale.data'));
 });
 
 test("project authoring UI writes only through the protected project API", async () => {

@@ -146,19 +146,34 @@ test("robots policy allows search discovery while keeping AI training policy sep
   assert.ok(robots.includes('userAgent: "*"'));
   assert.ok(robots.includes('userAgent: "OAI-SearchBot"'));
   assert.ok(robots.includes('userAgent: "GPTBot",\n        disallow: "/",'));
-  assert.ok(robots.includes('sitemap: new URL("/sitemap.xml", env.APP_URL)'));
+  assert.ok(robots.includes('sitemap: new URL("/sitemap-index.xml", env.APP_URL)'));
 });
 
-test("sitemap contains only intentionally indexable public pages", async () => {
+test("sitemap index references bounded canonical content partitions", async () => {
   const sitemap = await readFile(join(root, "src", "app", "sitemap.ts"), "utf8");
-  assert.ok(sitemap.includes('localizedEntries("/")'));
-  assert.ok(sitemap.includes('localizedEntries("/about")'));
-  assert.doesNotMatch(sitemap, /localizedEntry\("\/about", "en"\)/);
-  assert.ok(sitemap.includes("localizePathname(path, locale)"));
-  assert.ok(sitemap.includes("SUPPORTED_LOCALES"));
-  assert.ok(sitemap.includes("getPublishedArticleSummaries"));
-  assert.ok(sitemap.includes('localizedEntry("/research/" + article.slug, locale'));
-  assert.ok(sitemap.includes("article.publishedAt"));
+  const indexRoute = await readFile(join(root, "src", "app", "sitemap-index.xml", "route.ts"), "utf8");
+  const service = await readFile(join(root, "src", "modules", "content", "sitemap-service.ts"), "utf8");
+  const chunks = await readFile(join(root, "src", "app", "sitemaps", "[group]", "[id]", "route.ts"), "utf8");
+
+  assert.ok(sitemap.includes('localizedEntry("/", locale)'));
+  assert.ok(sitemap.includes('localizedEntry("/about", locale)'));
+  assert.ok(sitemap.includes('localizedEntry("/research", locale, articleDate)'));
+  assert.ok(sitemap.includes('localizedEntry("/projects", locale, projectDate)'));
+  assert.ok(sitemap.includes('localizedEntry("/updates", locale, updatesDate)'));
+  assert.ok(sitemap.includes('localizedEntry("/market", "en", lastModified.market)'));
+  assert.ok(sitemap.includes("getSitemapDirectoryLastModified"));
+  assert.ok(sitemap.includes("revalidate = 900"));
+  assert.ok(!sitemap.includes("while ("));
+  assert.ok(indexRoute.includes('new URL("/sitemap.xml", env.APP_URL)'));
+  assert.ok(indexRoute.includes("getSitemapPartitions"));
+  assert.ok(indexRoute.includes("renderSitemapIndex"));
+  assert.ok(service.includes("SITEMAP_CHUNK_SIZE = 10_000"));
+  assert.ok(service.includes("prisma.articleTranslation.count"));
+  assert.ok(service.includes("prisma.projectTranslation.count"));
+  assert.ok(service.includes("prisma.opportunityCall.count"));
+  assert.ok(service.includes("projectOpportunitySchema.safeParse"));
+  assert.ok(chunks.includes("getSitemapEntries"));
+  assert.ok(chunks.includes("X-Sitemap-Entries"));
 });
 
 test("empty public content sections are not indexed until substantive content exists", async () => {

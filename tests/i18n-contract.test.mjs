@@ -189,9 +189,13 @@ test("CMS fallback language is visibly disclosed instead of presenting English a
   assert.ok(articleTemplate.includes("contentEnglish"), "Article fallback language must be disclosed by the shared public template");
   assert.ok(articleTemplate.includes("contentPersian"), "Persian-origin fallback must also be disclosed");
   const sitemap = await source("src/app/sitemap.ts");
-  assert.match(sitemap, /result\.items\.filter\(\(article\) => article\.locale === locale\)/);
-  assert.match(sitemap, /result\.items\.filter\(\(project\) => project\.locale === locale\)/);
-  assert.match(sitemap, /updates\.items\.filter\(\(item\) => item\.locale === locale\)/);
+  const sitemapService = await source("src/modules/content/sitemap-service.ts");
+  assert.match(sitemap, /lastModified\.articles\[locale\]/);
+  assert.match(sitemap, /lastModified\.projects\[locale\]/);
+  assert.match(sitemap, /lastModified\.updates\[locale\]/);
+  assert.match(sitemapService, /locale,\s*status: "PUBLISHED"/);
+  assert.match(sitemapService, /category: \{ translations: \{ some: \{ locale \} \} \}/);
+  assert.match(sitemapService, /translation\.locale === parsedLocale\.data/);
 });
 
 
