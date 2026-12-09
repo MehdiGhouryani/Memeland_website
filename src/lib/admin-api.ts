@@ -8,6 +8,7 @@ import { ArticleWorkflowError } from "@/modules/content/article-service";
 import { ProjectWorkflowError } from "@/modules/content/project-service";
 import { CallWorkflowError } from "@/modules/content/call-service";
 import { MemberManagementError } from "@/modules/identity/member-service";
+import { AdminTeamManagementError } from "@/modules/identity/admin-team-service";
 
 class AdminApiInputError extends Error {
   readonly statusCode: number;
@@ -83,7 +84,7 @@ function toAdminApiErrorResponse(error: unknown): NextResponse {
     );
   }
 
-  if (error instanceof ArticleWorkflowError || error instanceof ProjectWorkflowError || error instanceof CallWorkflowError || error instanceof MemberManagementError || error instanceof AdminApiInputError) {
+  if (error instanceof ArticleWorkflowError || error instanceof ProjectWorkflowError || error instanceof CallWorkflowError || error instanceof MemberManagementError || error instanceof AdminTeamManagementError || error instanceof AdminApiInputError) {
     return NextResponse.json(
       { error: error.code, message: error.message },
       { status: error.statusCode, headers: { "Cache-Control": "no-store" } },
