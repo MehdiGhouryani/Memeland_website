@@ -1059,6 +1059,51 @@ export async function archiveProject(translationId: string) {
   return getAdminProject(translationId);
 }
 
+export async function listAdminProjectUpdateOpportunities() {
+  const actor = await requireAdminPermission("projects", "readPrivate");
+  const prisma = await prepareDatabase();
+  const visibleParentTranslation = actor.role === "OWNER"
+    ? {}
+    : {
+        OR: [
+          { status: "PUBLISHED" as const, publishedAt: { not: null } },
+          { authorId: actor.id },
+        ],
+      };
+
+  const projects = await prisma.project.findMany({
+    where: {
+      updates: {
+        some: {
+          translations: {
+            some: actor.role === "OWNER" ? {} : { authorId: actor.id },
+          },
+        },
+      },
+    },
+    select: {
+      id: true,
+      translations: {
+        where: visibleParentTranslation,
+        orderBy: [{ locale: "asc" }, { updatedAt: "desc" }],
+        select: { locale: true, name: true },
+      },
+    },
+    orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+    take: 200,
+  });
+
+  return projects.map((project) => {
+    const preferredTranslation = project.translations.find((translation) => translation.locale === "en")
+      ?? project.translations[0]
+      ?? null;
+    return {
+      value: project.id,
+      label: preferredTranslation?.name ?? "Opportunity",
+    };
+  });
+}
+
 export async function listAdminProjectUpdates(input: unknown = {}) {
   const actor = await requireAdminPermission("projects", "readPrivate");
   const query = adminProjectUpdateListQuerySchema.parse(input);
