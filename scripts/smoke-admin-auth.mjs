@@ -267,7 +267,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           assert.ok(articleText.includes("Updated research context"), "updated rich-text article body must be visible");
           assert.ok(articleText.includes("The updated draft responds to reviewer feedback"),
             "published article body must retain its approved revision");
-          assert.ok(articleText.includes("Independent primary source"),
+          assert.ok(articleText.includes("Corrected primary research source"),
             "the published article must display its source provenance");
           assert.ok(articleText.includes("CI Test Owner"), "the published article author must be visible");
           assert.equal(await articleDetail.locator(".research-article__meta-item").count(), 3,
@@ -1732,12 +1732,39 @@ try {
   assert.match(sourceUsageHtml, new RegExp(createdDraft.id));
   assert.match(sourceUsageHtml, /A carefully sourced digital asset research note/);
   assert.match(sourceUsageHtml, new RegExp("/admin/articles/" + createdDraft.id));
+  assert.match(sourceUsageHtml, /Correct shared Source metadata/);
+  assert.match(sourceUsageHtml, /OWNER-ONLY/);
 
   const anonymousSourceUsage = await fetch(localOrigin + "/admin/sources/" + articleSourceId, {
     headers: requestHeaders(),
     redirect: "manual",
   });
   assert.equal(anonymousSourceUsage.status, 307, "private source usage must redirect anonymous visitors");
+
+  const beforeSourceCorrection = searchedArticleSource.retrievedAt;
+  const sourceCorrectionResponse = await fetch(localOrigin + "/api/admin/sources/" + articleSourceId, {
+    method: "PATCH",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({
+      title: "Corrected primary research source",
+      publisher: "Corrected Research Institute",
+      publishedAt: "2026-04-15T00:00:00.000Z",
+    }),
+  });
+  const sourceCorrectionText = await sourceCorrectionResponse.text();
+  assert.equal(sourceCorrectionResponse.status, 200, "Owner should correct shared Source metadata: " + sourceCorrectionText.slice(0, 1000));
+  const correctedSource = JSON.parse(sourceCorrectionText);
+  assert.equal(correctedSource.title, "Corrected primary research source");
+  assert.equal(correctedSource.publisher, "Corrected Research Institute");
+  assert.equal(correctedSource.publishedAt, "2026-04-15T00:00:00.000Z");
+  assert.equal(correctedSource.retrievedAt, beforeSourceCorrection, "metadata correction must preserve the system retrieval timestamp");
+
+  const anonymousSourceCorrection = await fetch(localOrigin + "/api/admin/sources/" + articleSourceId, {
+    method: "PATCH",
+    headers: requestHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ title: "Unauthorized metadata change" }),
+  });
+  assert.equal(anonymousSourceCorrection.status, 401, "Source metadata correction must require an Admin session");
 
   const privatePreviewPath = "/admin/articles/" + createdDraft.id + "/preview";
   const previewPlaywrightModule = process.env.PLAYWRIGHT_MODULE_PATH ?? "playwright";
@@ -2441,6 +2468,17 @@ try {
 
   const projectAudit = openDatabase();
   try {
+    const sourceCorrectionEvent = projectAudit.prepare(
+      'SELECT "metadata" FROM "AuditEvent" WHERE "targetType"=? AND "targetId"=? AND "action"=? ORDER BY "occurredAt" DESC LIMIT 1',
+    ).get("SourceReference", articleSourceId, "SOURCE_REFERENCE_UPDATED");
+    assert.ok(sourceCorrectionEvent, "Source metadata correction must append an audit event");
+    const sourceCorrectionAudit = JSON.parse(sourceCorrectionEvent.metadata);
+    assert.deepEqual(sourceCorrectionAudit.changedFields, ["title", "publisher", "publishedAt"]);
+    assert.equal(sourceCorrectionAudit.before.title, "Independent primary source");
+    assert.equal(sourceCorrectionAudit.after.title, "Corrected primary research source");
+    assert.equal(sourceCorrectionAudit.before.publisher, "Research Institute");
+    assert.equal(sourceCorrectionAudit.after.publisher, "Corrected Research Institute");
+
     const projectEvents = projectAudit.prepare(
       'SELECT "action" FROM "AuditEvent" WHERE "targetType"=? AND "targetId"=?',
     ).all("ProjectTranslation", createdProject.id).map((event) => event.action);

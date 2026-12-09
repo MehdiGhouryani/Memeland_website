@@ -304,6 +304,16 @@ export const sourceReferenceCreateSchema = z
   })
   .strict();
 
+export const sourceReferenceUpdateSchema = z
+  .object({
+    canonicalUrl: publicSourceUrlSchema.optional(),
+    title: z.string().trim().min(2).max(180).optional(),
+    publisher: z.string().trim().min(1).max(120).nullable().optional(),
+    publishedAt: z.string().datetime().nullable().optional(),
+  })
+  .strict()
+  .refine((value) => Object.keys(value).length > 0, "Provide at least one Source metadata field to update.");
+
 export const sourceReferenceListQuerySchema = z
   .object({
     q: adminContentSearchSchema,
