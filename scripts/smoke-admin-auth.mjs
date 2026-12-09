@@ -1411,7 +1411,7 @@ let serverOutput = "";
 child.stdout.on("data", (chunk) => { serverOutput += chunk.toString(); });
 child.stderr.on("data", (chunk) => { serverOutput += chunk.toString(); });
 
-let browserUpdateId: string | undefined;
+let browserUpdateId;
 
 try {
   await waitForServer(child, () => serverOutput.slice(-6000));
