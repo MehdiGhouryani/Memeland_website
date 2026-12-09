@@ -145,10 +145,18 @@ export default async function AdminSourceUsagePage({ params, searchParams }: Pag
     { id: "opportunities", pageParam: "opportunitiesPage", title: "Opportunities", description: "Opportunity translations linked to this evidence source.", items: usage.opportunities.items, page: usage.opportunities.page, hasMore: usage.opportunities.hasMore },
     { id: "updates", pageParam: "updatesPage", title: "Opportunity updates", description: "Update translations linked to this evidence source.", items: usage.updates.items, page: usage.updates.page, hasMore: usage.updates.hasMore },
     { id: "calls", pageParam: "callsPage", title: "Calls", description: "Public and Alpha Plus Calls linked to this evidence source.", items: usage.calls.items, page: usage.calls.page, hasMore: usage.calls.hasMore },
-    ...(result.canSeePerformanceUsage ? [
-      { id: "performance", pageParam: "performancePage", title: "Performance records", description: "Performance records linked to this evidence source.", items: usage.performance.items, page: usage.performance.page, hasMore: usage.performance.hasMore },
-    ] : []),
   ];
+  if (result.canSeePerformanceUsage) {
+    groups.push({
+      id: "performance",
+      pageParam: "performancePage",
+      title: "Performance records",
+      description: "Performance records linked to this evidence source.",
+      items: usage.performance.items,
+      page: usage.performance.page,
+      hasMore: usage.performance.hasMore,
+    });
+  }
 
   return (
     <main className="min-h-screen">
