@@ -253,6 +253,31 @@ export const articleDraftUpdateSchema = z
     "Source references must be unique.",
   );
 
+export const articleRevisionSnapshotSchema = z
+  .object({
+    schemaVersion: z.literal(1),
+    locale: contentLocaleSchema,
+    slug: contentSlugSchema,
+    categoryId: z.string().trim().min(1).max(128),
+    title: z.string().trim().min(8).max(180),
+    excerpt: z.string().trim().min(20).max(500),
+    body: richTextDocumentSchema,
+    seoTitle: z.string().trim().min(1).max(70).nullable(),
+    seoDescription: z.string().trim().min(1).max(160).nullable(),
+    sourceReferenceIds: z.array(z.string().trim().min(1).max(128)).max(20),
+  })
+  .strict()
+  .refine(
+    (value) => new Set(value.sourceReferenceIds).size === value.sourceReferenceIds.length,
+    "Source references must be unique.",
+  );
+
+export const articleRevisionRestoreSchema = z
+  .object({
+    revisionNumber: z.number().int().min(1).max(1_000_000),
+  })
+  .strict();
+
 export const articleReviewReasonSchema = z
   .object({
     reason: z.string().trim().min(10).max(500),

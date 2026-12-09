@@ -1662,6 +1662,47 @@ try {
     assert.ok((await previewPage.locator("body").innerText()).includes("/research/ci-evidence-led-research-note"),
       "private preview must disclose the expected public canonical path");
     await previewPage.locator(".research-article__body").getByText("Research context", { exact: true }).waitFor({ state: "visible" });
+
+    const revisedArticleTitle = "An updated, evidence-led digital asset research note";
+    const updateArticleResponse = await fetch(`${localOrigin}/api/admin/articles/${createdDraft.id}`, {
+      method: "PATCH",
+      headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+      body: JSON.stringify({ title: revisedArticleTitle }),
+    });
+    assert.equal(updateArticleResponse.status, 200, "a draft edit must append a new Article revision");
+    const updatedArticle = await updateArticleResponse.json();
+    assert.equal(updatedArticle.revisions.length, 2);
+
+    const comparisonResponse = await previewPage.goto(
+      localOrigin + `/admin/articles/${createdDraft.id}/revisions/1`,
+      { waitUntil: "domcontentloaded", timeout: 60000 },
+    );
+    assert.ok(comparisonResponse?.ok(), "OWNER must be able to compare an earlier Article revision");
+    assert.equal(await previewPage.getByRole("heading", { name: "Revision comparison", exact: true }).count(), 1);
+    assert.equal(await previewPage.getByText(draftPayload.title, { exact: true }).count(), 1);
+    assert.equal(await previewPage.getByText(revisedArticleTitle, { exact: true }).count(), 1);
+    await previewPage.getByRole("button", { name: "RESTORE REVISION 1", exact: true }).click();
+    await previewPage.waitForURL((url) => url.pathname === `/admin/articles/${createdDraft.id}`, { timeout: 30000 });
+
+    const restoredArticleResponse = await fetch(`${localOrigin}/api/admin/articles/${createdDraft.id}`, {
+      headers: requestHeaders({ Cookie: cookieHeader }),
+    });
+    assert.equal(restoredArticleResponse.status, 200);
+    const restoredArticle = await restoredArticleResponse.json();
+    assert.equal(restoredArticle.title, draftPayload.title, "restoring a revision must restore its original title");
+    assert.equal(restoredArticle.revisions.length, 3, "restore must append rather than overwrite a revision");
+    assert.equal(restoredArticle.revisions[0].revisionNumber, 3, "the restored content must be stored as the newest revision");
+    assert.equal(restoredArticle.revisions[1].revisionNumber, 2, "the intervening revision must remain immutable");
+    assert.equal(restoredArticle.revisions[2].revisionNumber, 1, "the restored source revision must remain immutable");
+
+    if (process.env.CAPTURE_UI_SCREENSHOTS === "1") {
+      await previewPage.evaluate(() => document.fonts.ready);
+      await previewPage.screenshot({
+        path: resolve("artifacts/screenshots/desktop-admin-article-revision-comparison.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+    }
     if (process.env.CAPTURE_UI_SCREENSHOTS === "1") {
       await previewPage.evaluate(() => document.fonts.ready);
       await previewPage.screenshot({

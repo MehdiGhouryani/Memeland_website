@@ -9,6 +9,8 @@ import {
   articleDraftCreateSchema,
   articleDraftUpdateSchema,
   articleReviewReasonSchema,
+  articleRevisionRestoreSchema,
+  articleRevisionSnapshotSchema,
   sourceReferenceCreateSchema,
   sourceReferenceListQuerySchema,
 } from "./contracts";
@@ -339,6 +341,116 @@ export async function getAdminArticle(translationId: string) {
   if (!row) notFound();
   assertAuthorAccess(actor, row.authorId);
   return toArticleDto(row);
+}
+
+export async function getAdminArticleRevision(translationId: string, revisionNumber: number) {
+  const actor = await requireAdminPermission("articles", "readPrivate");
+  if (!Number.isSafeInteger(revisionNumber) || revisionNumber < 1) notFound();
+
+  const prisma = await prepareDatabase();
+  const current = await prisma.articleTranslation.findUnique({
+    where: { id: translationId },
+    select: { authorId: true },
+  });
+  if (!current) notFound();
+  assertAuthorAccess(actor, current.authorId);
+
+  const revision = await prisma.articleTranslationRevision.findUnique({
+    where: { translationId_revisionNumber: { translationId, revisionNumber } },
+    select: {
+      revisionNumber: true,
+      editorId: true,
+      createdAt: true,
+      schemaVersion: true,
+      snapshot: true,
+    },
+  });
+  if (!revision) notFound();
+  if (revision.schemaVersion !== 1) conflict("This article revision uses an unsupported snapshot format.");
+
+  const snapshot = articleRevisionSnapshotSchema.safeParse(revision.snapshot);
+  if (!snapshot.success) conflict("This article revision is not valid and cannot be compared or restored.");
+
+  return {
+    revisionNumber: revision.revisionNumber,
+    editorId: revision.editorId,
+    createdAt: revision.createdAt.toISOString(),
+    snapshot: snapshot.data,
+  };
+}
+
+export async function restoreArticleRevision(translationId: string, input: unknown) {
+  const actor = await requireAdminPermission("articles", "update");
+  const parsed = articleRevisionRestoreSchema.parse(input);
+  const prisma = await prepareDatabase();
+
+  await prisma.$transaction(async (tx) => {
+    const current = await tx.articleTranslation.findUnique({
+      where: { id: translationId },
+      select: {
+        authorId: true,
+        locale: true,
+        status: true,
+      },
+    });
+    if (!current) notFound();
+    assertAuthorAccess(actor, current.authorId);
+    if (current.status !== "DRAFT") {
+      conflict("Only draft articles can restore an earlier revision. Published or in-review content must go through the editorial workflow.");
+    }
+
+    const revision = await tx.articleTranslationRevision.findUnique({
+      where: { translationId_revisionNumber: { translationId, revisionNumber: parsed.revisionNumber } },
+      select: { schemaVersion: true, snapshot: true },
+    });
+    if (!revision) notFound();
+    if (revision.schemaVersion !== 1) conflict("This article revision uses an unsupported snapshot format.");
+
+    const snapshot = articleRevisionSnapshotSchema.safeParse(revision.snapshot);
+    if (!snapshot.success) conflict("This article revision is not valid and cannot be restored.");
+    if (snapshot.data.locale !== current.locale) {
+      conflict("An article revision cannot change the translation locale.");
+    }
+
+    await assertCategoryAndSources(
+      tx,
+      snapshot.data.categoryId,
+      snapshot.data.locale,
+      snapshot.data.sourceReferenceIds,
+    );
+
+    await tx.articleTranslation.update({
+      where: { id: translationId },
+      data: {
+        slug: snapshot.data.slug,
+        category: { connect: { id: snapshot.data.categoryId } },
+        title: snapshot.data.title,
+        excerpt: snapshot.data.excerpt,
+        body: snapshot.data.body as Prisma.InputJsonValue,
+        seoTitle: snapshot.data.seoTitle,
+        seoDescription: snapshot.data.seoDescription,
+      },
+    });
+
+    await tx.articleTranslationSource.deleteMany({ where: { translationId } });
+    if (snapshot.data.sourceReferenceIds.length > 0) {
+      await tx.articleTranslationSource.createMany({
+        data: snapshot.data.sourceReferenceIds.map((sourceReferenceId) => ({
+          translationId,
+          sourceReferenceId,
+        })),
+      });
+    }
+
+    const restoredSnapshot = makeSnapshot(snapshot.data);
+    const newRevisionNumber = await writeRevision(tx, translationId, actor.id, restoredSnapshot);
+    await auditArticleAction(tx, actor.id, "ARTICLE_DRAFT_RESTORED", translationId, {
+      revisionNumber: newRevisionNumber,
+      restoredFromRevision: parsed.revisionNumber,
+    });
+  });
+
+  return getAdminArticle(translationId);
 }
 
 export async function createArticleDraft(input: unknown) {

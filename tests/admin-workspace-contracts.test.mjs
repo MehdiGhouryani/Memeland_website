@@ -238,3 +238,26 @@ test("Article private preview is authorization-protected, noindex and reuses the
   assert.match(template, /<RichTextRenderer document=\{article\.body\}/);
   assert.match(template, /contentEnglish/);
 });
+
+test("Article revision comparison is private and restore appends a new draft revision", async () => {
+  const service = await source("src/modules/content/article-service.ts");
+  const restoreRoute = await source("src/app/api/admin/articles/[translationId]/restore/route.ts");
+  const comparePage = await source("src/app/admin/articles/[translationId]/revisions/[revisionNumber]/page.tsx");
+  const restoreButton = await source("src/modules/content/article-revision-restore-button.tsx");
+  const detail = await source("src/app/admin/articles/[translationId]/page.tsx");
+
+  assert.match(service, /getAdminArticleRevision[\s\S]*requireAdminPermission\("articles", "readPrivate"\)/);
+  assert.match(service, /restoreArticleRevision[\s\S]*requireAdminPermission\("articles", "update"\)/);
+  assert.match(service, /current\.status !== "DRAFT"/);
+  assert.match(service, /assertAuthorAccess\(actor, current\.authorId\)/);
+  assert.match(service, /articleRevisionSnapshotSchema\.safeParse/);
+  assert.match(service, /writeRevision\(tx, translationId, actor\.id, restoredSnapshot\)/);
+  assert.match(service, /ARTICLE_DRAFT_RESTORED/);
+  assert.match(restoreRoute, /restoreArticleRevision/);
+  assert.match(comparePage, /robots: \{ index: false, follow: false \}/);
+  assert.match(comparePage, /getAdminArticleRevision/);
+  assert.match(comparePage, /RichTextRenderer/);
+  assert.match(restoreButton, /RESTORE REVISION/);
+  assert.match(restoreButton, /\/restore/);
+  assert.match(detail, /\/revisions\//);
+});

@@ -136,3 +136,29 @@ test("admin article list query bounds pagination and accepts only known content 
     await cleanup();
   }
 });
+
+test("article revision snapshots are strict, locale-bound and contain valid V1 content", async () => {
+  const { contracts, cleanup } = await loadContracts();
+  try {
+    const snapshot = {
+      schemaVersion: 1,
+      ...validDraft(),
+      seoTitle: "Evidence-led research | MEMELAND",
+      seoDescription: "A concise, source-backed research note with transparent limitations.",
+    };
+    assert.equal(contracts.articleRevisionSnapshotSchema.safeParse(snapshot).success, true);
+    for (const invalid of [
+      { ...snapshot, schemaVersion: 2 },
+      { ...snapshot, body: { schemaVersion: 1, blocks: [{ type: "html", html: "<script>" }] } },
+      { ...snapshot, sourceReferenceIds: ["source_test_001", "source_test_001"] },
+      { ...snapshot, status: "PUBLISHED" },
+    ]) {
+      assert.equal(contracts.articleRevisionSnapshotSchema.safeParse(invalid).success, false);
+    }
+    assert.equal(contracts.articleRevisionRestoreSchema.safeParse({ revisionNumber: 1 }).success, true);
+    assert.equal(contracts.articleRevisionRestoreSchema.safeParse({ revisionNumber: 0 }).success, false);
+    assert.equal(contracts.articleRevisionRestoreSchema.safeParse({ revisionNumber: 1, status: "PUBLISHED" }).success, false);
+  } finally {
+    await cleanup();
+  }
+});
