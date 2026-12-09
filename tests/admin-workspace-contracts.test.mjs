@@ -378,7 +378,7 @@ test("Admin list facets retain query state and expose author filters only to OWN
     assert.ok(page.includes(basePath), path);
   }
   const projects = await source("src/app/admin/projects/page.tsx");
-  assert.match(projects, /listAdminProjects\([\s\S]*authorId, sort\)/);
+  assert.ok(projects.includes("listAdminProjects({ page, pageSize, status, locale, q, authorId, sort })"));
   assert.match(projects, /projectPageHref/);
 });
 
