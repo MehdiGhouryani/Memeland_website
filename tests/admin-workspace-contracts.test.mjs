@@ -186,3 +186,19 @@ test("Admin content search is bounded, server-side and retained in query paginat
     assert.match(service, /query\.q[\s\S]*?contains: query\.q/);
   }
 });
+
+test("ArticleEditor builds safe rich-text blocks with preview and unsaved-change protection", async () => {
+  const editor = await source("src/modules/content/article-editor.tsx");
+  const renderer = await source("src/modules/content/rich-text-renderer.tsx");
+  for (const blockType of ["paragraph", "heading", "bulletList", "orderedList", "blockquote", "codeBlock", "divider"]) {
+    assert.ok(editor.includes('value: "' + blockType + '"'), blockType);
+  }
+  assert.match(editor, /richTextDocumentSchema\.safeParse/);
+  assert.match(editor, /<RichTextRenderer document=/);
+  assert.match(editor, /Preview article content/);
+  assert.match(editor, /beforeunload/);
+  assert.match(editor, /Add list item/);
+  assert.match(editor, /\+ Link/);
+  assert.doesNotMatch(renderer, /dangerouslySetInnerHTML/);
+  assert.doesNotMatch(editor, /JSON\.parse\(bodyText\)|RICH TEXT DOCUMENT · V1 JSON/);
+});

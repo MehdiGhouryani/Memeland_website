@@ -1538,6 +1538,55 @@ try {
     throw error;
   }
 
+  // Exercise the structured Article block editor with the authenticated OWNER session.
+  const articlePlaywrightModule = process.env.PLAYWRIGHT_MODULE_PATH ?? "playwright";
+  const { chromium: articleChromium } = await import(articlePlaywrightModule);
+  const articleEditorBrowser = await articleChromium.launch({ headless: true });
+  try {
+    const articleEditorContext = await articleEditorBrowser.newContext({
+      viewport: { width: 1440, height: 1000 },
+      deviceScaleFactor: 1,
+      extraHTTPHeaders: {
+        Cookie: cookieHeader,
+        "X-Forwarded-Host": host,
+        "X-Forwarded-Proto": "https",
+      },
+    });
+    const articleEditorPage = await articleEditorContext.newPage();
+    const articleEditorResponse = await articleEditorPage.goto(localOrigin + "/admin/articles/new", {
+      waitUntil: "domcontentloaded",
+      timeout: 60000,
+    });
+    assert.ok(articleEditorResponse?.ok(), "OWNER must be able to open the Article block editor");
+    assert.equal(await articleEditorPage.locator("#article-add-block-type").count(), 1);
+    assert.equal(await articleEditorPage.locator('[aria-label="Content block 1"]').count(), 1);
+    await articleEditorPage.locator("#article-add-block-type").selectOption("heading");
+    await articleEditorPage.getByRole("button", { name: "Add block", exact: true }).click();
+    assert.equal(await articleEditorPage.locator('[aria-label="Content block 2"]').count(), 1);
+    await articleEditorPage.locator('[aria-label="Block type 2"]').selectOption("heading");
+    await articleEditorPage.locator('[aria-label="Heading level 2"]').selectOption("3");
+    await articleEditorPage.getByLabel("Block 2 · text 1").fill("Block composer preview heading");
+    await articleEditorPage.locator("details > summary").filter({ hasText: "Preview article content" }).click();
+    assert.equal(
+      await articleEditorPage.locator(".article-copy h3").textContent(),
+      "Block composer preview heading",
+      "the live preview must render the selected heading level and block text",
+    );
+    assert.equal(await articleEditorPage.getByText("Unsaved changes.", { exact: false }).count(), 1);
+    if (process.env.CAPTURE_UI_SCREENSHOTS === "1") {
+      await mkdir(resolve("artifacts/screenshots"), { recursive: true });
+      await articleEditorPage.evaluate(() => document.fonts.ready);
+      await articleEditorPage.screenshot({
+        path: resolve("artifacts/screenshots/desktop-admin-article-block-editor.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+    }
+    await articleEditorContext.close();
+  } finally {
+    await articleEditorBrowser.close();
+  }
+
   const anonymousArticleList = await fetch(`${localOrigin}/api/admin/articles`, {
     headers: requestHeaders(),
     redirect: "manual",
