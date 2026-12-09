@@ -131,6 +131,8 @@ export const adminCallListQuerySchema = z.object({
   projectId: z.string().trim().min(1).max(128).optional(),
   status: z.enum(["DRAFT", "IN_REVIEW", "APPROVED", "PUBLISHED", "ARCHIVED"]).optional(),
   visibility: callVisibilitySchema.optional(),
+  authorId: z.string().trim().min(1).max(128).optional(),
+  sort: z.enum(["updated-desc", "updated-asc", "title-asc", "title-desc"]).default("updated-desc"),
   q: adminContentSearchSchema,
   page: z.coerce.number().int().min(1).max(10_000).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
