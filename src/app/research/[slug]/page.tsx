@@ -4,7 +4,7 @@ import { JsonLd } from "@/components/json-ld";
 import { env } from "@/lib/env";
 import { getMessages } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
-import { localizePathname } from "@/lib/i18n/locales";
+import { getPublishedLocaleAlternates, getPublishedLocaleSwitchLinks, localizePathname } from "@/lib/i18n/locales";
 import { createPageMetadata } from "@/lib/metadata";
 import { getPublishedArticleDetail } from "@/modules/content/public-dal";
 import { ResearchArticleTemplate } from "@/components/research-article-template";
@@ -25,11 +25,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: copy.notFound + " | MemeLand", robots: { index: false, follow: false } };
   }
 
+  const isMatchingLocale = article.locale === locale;
   const metadata = createPageMetadata({
     title: article.seoTitle ?? article.title,
     description: article.seoDescription ?? article.excerpt,
     path: localizePathname("/research/" + article.slug, article.locale),
-    indexable: article.locale === locale,
+    indexable: isMatchingLocale,
+    languages: isMatchingLocale
+      ? getPublishedLocaleAlternates(article.publishedTranslations, (translationSlug) => "/research/" + translationSlug)
+      : undefined,
   });
 
   return {
@@ -52,6 +56,11 @@ export default async function ResearchArticlePage({ params }: PageProps) {
 
   const canonicalPath = localizePathname("/research/" + article.slug, article.locale);
   const canonicalUrl = new URL(canonicalPath, env.APP_URL).toString();
+  const languageSwitchLinks = getPublishedLocaleSwitchLinks(
+    article.publishedTranslations,
+    (translationSlug) => "/research/" + translationSlug,
+    "/research",
+  );
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -75,7 +84,7 @@ export default async function ResearchArticlePage({ params }: PageProps) {
   return (
     <>
       <JsonLd data={structuredData} />
-      <ResearchArticleTemplate article={article} locale={locale} />
+      <ResearchArticleTemplate article={article} locale={locale} languageSwitchLinks={languageSwitchLinks} />
     </>
   );
 }
