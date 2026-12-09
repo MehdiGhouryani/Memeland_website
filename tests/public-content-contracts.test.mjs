@@ -134,9 +134,13 @@ test("Source Library search is bounded and usage discovery is author-scoped", as
 
 test("Source usage sections use independent stable cursors and exact role-scoped counts", async () => {
   const service = await readFile(join(root, "src/modules/content/article-service.ts"), "utf8");
+  const usageStart = service.indexOf("const SOURCE_USAGE_PAGE_SIZE = 25;");
+  const usageEnd = service.indexOf("\nexport async function updateSourceReference", usageStart);
+  assert.ok(usageStart >= 0 && usageEnd > usageStart, "Source usage service block should be identifiable");
+  const usageService = service.slice(usageStart, usageEnd);
   const detail = await readFile(join(root, "src/app/admin/sources/[sourceReferenceId]/page.tsx"), "utf8");
 
-  assert.ok(service.includes("SOURCE_USAGE_PAGE_SIZE = 25"));
+  assert.ok(usageService.includes("SOURCE_USAGE_PAGE_SIZE = 25"));
   for (const cursor of ["articlesCursor", "opportunitiesCursor", "updatesCursor", "callsCursor", "performanceCursor"]) {
     assert.ok(service.includes(cursor), "missing service cursor " + cursor);
     assert.ok(detail.includes(cursor), "missing route cursor " + cursor);
@@ -151,7 +155,7 @@ test("Source usage sections use independent stable cursors and exact role-scoped
   assert.match(service, /updatedAt: \{ gt: cursor\.updatedAt \}/);
   assert.match(service, /id: \{ gt: cursor\.id \}/);
   assert.match(service, /id: \{ lt: cursor\.id \}/);
-  assert.doesNotMatch(service, /\bskip:\s*\(/, "Source usage must not use offset/skip pagination");
+  assert.doesNotMatch(usageService, /\bskip:\s*\(/, "Source usage must not use offset/skip pagination");
   assert.match(service, /translation: \{ updatedAt: "desc" \}.*translation: \{ id: "asc" \}/s);
   assert.match(service, /call: \{ updatedAt: "desc" \}.*call: \{ id: "asc" \}/s);
   assert.match(service, /performanceRecord: \{ updatedAt: "desc" \}.*performanceRecord: \{ id: "asc" \}/s);
