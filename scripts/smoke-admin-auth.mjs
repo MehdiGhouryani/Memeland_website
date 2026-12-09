@@ -1826,7 +1826,12 @@ try {
   assert.equal(updateDraftResponse.status, 200);
   const updatedDraft = await updateDraftResponse.json();
   assert.equal(updatedDraft.status, "DRAFT");
-  assert.equal(updatedDraft.revisions.length, 2);
+  assert.equal(updatedDraft.revisions.length, 4, "initial, edited, restored and post-feedback drafts must all remain in history");
+  assert.deepEqual(
+    updatedDraft.revisions.map((revision) => revision.revisionNumber),
+    [4, 3, 2, 1],
+    "editing after restoration must append revision 4 without mutating revisions 1–3",
+  );
 
   const resubmitResponse = await fetch(`${localOrigin}/api/admin/articles/${createdDraft.id}/submit`, {
     method: "POST",
@@ -1858,15 +1863,19 @@ try {
       "ARTICLE_SUBMITTED_FOR_REVIEW",
       "ARTICLE_CHANGES_REQUESTED",
       "ARTICLE_DRAFT_UPDATED",
+      "ARTICLE_DRAFT_RESTORED",
       "ARTICLE_APPROVED",
       "ARTICLE_PUBLISHED",
     ]) {
       assert.ok(events.includes(action), `missing audit event ${action}: ${JSON.stringify(events)}`);
     }
-    assert.equal(
-      articleAudit.prepare('SELECT COUNT(*) AS count FROM "ArticleTranslationRevision" WHERE "translationId"=?')
-        .get(createdDraft.id).count,
-      2,
+    const articleRevisionRows = articleAudit.prepare(
+      'SELECT "revisionNumber" FROM "ArticleTranslationRevision" WHERE "translationId"=? ORDER BY "revisionNumber" ASC',
+    ).all(createdDraft.id);
+    assert.deepEqual(
+      articleRevisionRows.map((revision) => revision.revisionNumber),
+      [1, 2, 3, 4],
+      "restore and subsequent post-review edits must append revisions without changing historical snapshots",
     );
   } finally {
     articleAudit.close();
@@ -2628,8 +2637,9 @@ try {
 
   console.log("Admin/Auth + Member OTP E2E smoke tests passed: OWNER provisioning, non-enumerating unknown-email behavior, mocked Resend delivery, hashed OTP storage, invalid-code rejection, valid OTP sign-in, isolated secure member sessions, expiry-aware VIP grant, immediate revocation, audit trail and public/private role boundaries.");
 } catch (error) {
+  const failureDetails = error instanceof Error ? error.stack ?? error.message : String(error);
   throw new Error(
-    `Admin auth smoke test failed: ${error instanceof Error ? error.message : String(error)}. Next.js output: ${serverOutput.slice(-6000)}`,
+    `Admin auth smoke test failed: ${failureDetails}. Next.js output: ${serverOutput.slice(-6000)}`,
   );
 } finally {
   await stopServer(child);
