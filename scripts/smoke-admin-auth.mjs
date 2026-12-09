@@ -1712,7 +1712,7 @@ try {
   assert.equal(sourceUsageResponse.status, 200, "authorized Owner should inspect source usage");
   const sourceUsageHtml = await sourceUsageResponse.text();
   assert.match(sourceUsageHtml, new RegExp(createdDraft.id));
-  assert.match(sourceUsageHtml, /Evidence-led digital asset research/);
+  assert.match(sourceUsageHtml, /A carefully sourced digital asset research note/);
   assert.match(sourceUsageHtml, new RegExp("/admin/articles/" + createdDraft.id));
 
   const anonymousSourceUsage = await fetch(localOrigin + "/admin/sources/" + articleSourceId, {
