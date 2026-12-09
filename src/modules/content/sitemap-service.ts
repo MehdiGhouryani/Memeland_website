@@ -379,72 +379,74 @@ export async function getSitemapEntries(
 
 export async function getSitemapDirectoryLastModified() {
   const prisma = await prepareDatabase();
-  const articleLocales = await Promise.all(SUPPORTED_LOCALES.map(async (locale) => {
-    const latest = await prisma.articleTranslation.findFirst({
-      where: {
-        locale,
-        status: "PUBLISHED",
-        publishedAt: { not: null },
-        category: { translations: { some: { locale } } },
-      },
-      orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
-      select: { publishedAt: true },
-    });
-    return [locale, latest?.publishedAt ?? undefined] as const;
-  }));
-  const projectLocales = await Promise.all(SUPPORTED_LOCALES.map(async (locale) => {
-    const latestRows = await prisma.projectTranslation.findMany({
-      where: {
-        locale,
-        status: "PUBLISHED",
-        publishedAt: { not: null },
-        project: { is: { status: { not: "ARCHIVED" } } },
-      },
+  const [articleLocales, projectLocales, updateLocales, latestCalls] = await Promise.all([
+    Promise.all(SUPPORTED_LOCALES.map(async (locale) => {
+      const latest = await prisma.articleTranslation.findFirst({
+        where: {
+          locale,
+          status: "PUBLISHED",
+          publishedAt: { not: null },
+          category: { translations: { some: { locale } } },
+        },
+        orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+        select: { publishedAt: true },
+      });
+      return [locale, latest?.publishedAt ?? undefined] as const;
+    })),
+    Promise.all(SUPPORTED_LOCALES.map(async (locale) => {
+      const latestRows = await prisma.projectTranslation.findMany({
+        where: {
+          locale,
+          status: "PUBLISHED",
+          publishedAt: { not: null },
+          project: { is: { status: { not: "ARCHIVED" } } },
+        },
+        orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+        take: 24,
+        select: { publishedAt: true, project: { select: {
+          opportunityType: true, symbol: true, chainId: true, contractAddress: true,
+          dexUrl: true, websiteUrl: true, twitterUrl: true, telegramUrl: true,
+        } } },
+      });
+      const latest = latestRows.find((row) =>
+        row.publishedAt && projectOpportunitySchema.safeParse(row.project).success
+      );
+      return [locale, latest?.publishedAt ?? undefined] as const;
+    })),
+    Promise.all(SUPPORTED_LOCALES.map(async (locale) => {
+      const latestRows = await prisma.projectUpdateTranslation.findMany({
+        where: {
+          locale,
+          status: "PUBLISHED",
+          publishedAt: { not: null },
+          projectUpdate: { is: { project: { is: { status: { not: "ARCHIVED" }, translations: {
+            some: { locale, status: "PUBLISHED", publishedAt: { not: null } },
+          } } } } },
+        },
+        orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+        take: 24,
+        select: { publishedAt: true, body: true },
+      });
+      const latest = latestRows.find((row) =>
+        row.publishedAt && richTextDocumentSchema.safeParse(row.body).success
+      );
+      return [locale, latest?.publishedAt ?? undefined] as const;
+    })),
+    prisma.opportunityCall.findMany({
+      where: PUBLIC_CALL_WHERE,
       orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
       take: 24,
-      select: { publishedAt: true, project: { select: {
-        opportunityType: true, symbol: true, chainId: true, contractAddress: true,
-        dexUrl: true, websiteUrl: true, twitterUrl: true, telegramUrl: true,
-      } } },
-    });
-    const latest = latestRows.find((row) =>
-      row.publishedAt && projectOpportunitySchema.safeParse(row.project).success
-    );
-    return [locale, latest?.publishedAt ?? undefined] as const;
-  }));
-  const updateLocales = await Promise.all(SUPPORTED_LOCALES.map(async (locale) => {
-    const latestRows = await prisma.projectUpdateTranslation.findMany({
-      where: {
-        locale,
-        status: "PUBLISHED",
-        publishedAt: { not: null },
-        projectUpdate: { is: { project: { is: { status: { not: "ARCHIVED" }, translations: {
-          some: { locale, status: "PUBLISHED", publishedAt: { not: null } },
-        } } } } },
+      select: {
+        publishedAt: true,
+        entryMin: true,
+        entryMax: true,
+        quoteSymbol: true,
+        invalidationRule: true,
+        project: { select: { symbol: true, chainId: true, contractAddress: true } },
       },
-      orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
-      take: 24,
-      select: { publishedAt: true, body: true },
-    });
-    const latest = latestRows.find((row) =>
-      row.publishedAt && richTextDocumentSchema.safeParse(row.body).success
-    );
-    return [locale, latest?.publishedAt ?? undefined] as const;
-  }));
+    }),
+  ]);
 
-  const latestCalls = await prisma.opportunityCall.findMany({
-    where: PUBLIC_CALL_WHERE,
-    orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
-    take: 24,
-    select: {
-      publishedAt: true,
-      entryMin: true,
-      entryMax: true,
-      quoteSymbol: true,
-      invalidationRule: true,
-      project: { select: { symbol: true, chainId: true, contractAddress: true } },
-    },
-  });
   const latestCall = latestCalls.find((row) => row.publishedAt && isValidCallSummary(row));
 
   return {
