@@ -15,6 +15,7 @@ import {
   type OpportunityType,
 } from "./project-contracts";
 import {
+  callEventTypeSchema,
   callInvalidationRuleSchema,
   callQuoteSymbolSchema,
   callTargetLevelSchema,
@@ -40,6 +41,14 @@ export type SitemapEntry = {
   url: string;
   lastModified?: Date;
 };
+
+export function isSitemapPartitionGroup(value: string): value is SitemapPartitionGroup {
+  return value === "articles-en" ||
+    value === "articles-fa" ||
+    value === "opportunities-en" ||
+    value === "opportunities-fa" ||
+    value === "calls";
+}
 
 const PUBLIC_CALL_WHERE = {
   status: "PUBLISHED" as const,
