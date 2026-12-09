@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { getMessages } from "@/lib/i18n/messages";
-import { localizePathname, type SupportedLocale } from "@/lib/i18n/locales";
+import { localizePathname, type LanguageSwitchLinks, type SupportedLocale } from "@/lib/i18n/locales";
 import { LanguageSwitcher } from "./language-switcher";
 import { MobileBottomNav } from "./mobile-bottom-nav";
 import { BrandMark, BrandWordmark } from "./brand-mark";
 
-export function SiteHeader({ locale }: { locale: SupportedLocale }) {
+export function SiteHeader({ locale, languageSwitchLinks }: { locale: SupportedLocale; languageSwitchLinks?: LanguageSwitchLinks }) {
   const messages = getMessages(locale);
   const marketHref = localizePathname("/market", locale);
 
@@ -25,7 +25,7 @@ export function SiteHeader({ locale }: { locale: SupportedLocale }) {
             <Link href={localizePathname("/member/login", locale)} className="site-nav__link">
               {messages.navigation.memberLogin}
             </Link>
-            <LanguageSwitcher locale={locale} />
+            <LanguageSwitcher locale={locale} links={languageSwitchLinks} />
           </div>
           <details className="site-mobile-menu">
             <summary className="site-mobile-menu__toggle">
@@ -41,7 +41,7 @@ export function SiteHeader({ locale }: { locale: SupportedLocale }) {
               >
                 {messages.navigation.memberLogin}
               </Link>
-              <LanguageSwitcher locale={locale} className="site-mobile-menu__link" />
+              <LanguageSwitcher locale={locale} className="site-mobile-menu__link" links={languageSwitchLinks} />
             </div>
           </details>
         </nav>
