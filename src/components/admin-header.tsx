@@ -14,7 +14,7 @@ export function AdminHeader({ displayName, role }: { displayName: string; role: 
     { href: "/admin/members", label: "Members / VIP" },
     { href: "/admin/audit", label: "Audit log" },
   ] : [];
-  const navigation: NavigationItem[] = [
+  const navigation = [
     { href: "/admin", label: "Dashboard" },
     { href: "/admin/articles", label: "Research" },
     { href: "/admin/projects", label: "Opportunities" },
