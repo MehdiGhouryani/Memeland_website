@@ -242,7 +242,42 @@ Do not turn supporting artwork into another logo, use random emoji as the brand 
 - Status meaning must not rely on color alone. Use text/icon/semantics as well as color.
 - Provide visible keyboard focus, logical tab order, semantic labels, sufficient touch targets, and screen-reader names.
 - Respect prefers-reduced-motion. Never use motion to imply live market data when content is static.
-- Target WCAG 2.2 AA contrast and keyboard accessibility. Verify actual rendered colors in both themes.
+- Target WCAG 2.2 AA: normal text contrast at least 4.5:1, large text at least 3:1, pointer targets at least 24×24 CSS px or a documented exception, visible focus, and no focused control fully obscured by sticky UI. Verify computed colors and actual behavior in both themes. Do not claim conformance from CSS inspection alone.
+
+### Quiet UX — research-backed design rules
+
+This section is a desk-research synthesis of established usability and accessibility guidance. It is not a substitute for testing MemeLand tasks with actual visitors, members, editors, and owners.
+
+**Minimal UX means removing competition, not removing useful information.** A quieter interface should make the next useful action and the important information easier to find. Do not hide risk, status, evidence, financial context, required form fields, or permission feedback merely to make a screen look sparse.
+
+Apply these rules page by page:
+
+1. **One task, one hierarchy.** State the purpose of the page clearly, give it one dominant action, and make secondary actions visually quieter. Keep the active navigation, page title, relevant context, and action feedback easy to recognize.
+2. **Remove visual noise before information.** Remove repeated eyebrow labels, redundant icons, duplicate metadata, unnecessary card shells, ornamental lines, and decoration that does not aid scanning. Do not remove information needed to decide, compare, verify, or recover.
+3. **Use staged disclosure for infrequent complexity.** Keep the default view focused. Put advanced filters, optional settings, long evidence details, and rarely used actions behind a clearly named disclosure. Show active filter state and make it easy to clear or change. Never hide a required field, access limitation, risk warning, or critical workflow state.
+4. **Preserve system status.** After submit, save, review, publish, resend, grant, or revoke, give prompt visible feedback. Prevent accidental double-submit while pending. A quiet screen must not become a silent screen.
+5. **Make errors recoverable.** Associate field errors with their labels and inputs; explain what happened and how to fix it; preserve values that were already entered. Use a page-level summary when multiple fields fail. Distinguish user-correctable validation errors from service failure and permission denial.
+6. **Design tables for scanning and decision-making.** Keep only columns needed for the current task; use semantic headers; align comparable financial values consistently; keep numbers readable with tabular numerals. Prefer pagination or separated task-specific views over shrinking dense tables. On narrow screens, use labelled stacked records or a deliberately scrollable table only when column comparison is genuinely essential.
+7. **Use progressive density.** Public Market and Research pages should lead with summary, identity, status, and a clear next step. Detailed evidence, full histories, and advanced analysis belong in their relevant detail context—not repeated on every card.
+8. **Respect expert workflows without burdening everyone.** Admin tasks may need precise metadata and keyboard efficiency, but keep advanced details contextual and avoid turning every list into a dense control panel.
+9. **Keep visual semantics consistent.** The same status, action, field, spacing, and feedback pattern should mean the same thing across public, Member, and Admin surfaces. Do not make color the only carrier of status.
+10. **Measure before removing.** For each page, list the user's main task, success condition, essential information, distracting elements, failure path, and responsive behavior. Validate with browser tasks and, when feasible, short usability sessions before and after the change.
+
+**MemeLand-specific application**
+
+- **Market cards:** prioritize Opportunity identity, Call/setup state, audience visibility, entry/target context, risk/invalidation, and issue/update time. Do not turn every field into an equally prominent badge. Preserve any information necessary to understand the setup and its limitations.
+- **Research / Opportunity / Update:** prioritize title, content type, author/source context, publication state/date, and the next relevant destination. Do not repeat the same parent Opportunity information in every nested component.
+- **Member:** make the OTP task a short, focused flow. Keep the email visible while entering the code; provide clear resend/back/pending/error/expiry feedback without exposing whether an uninvited address has an account.
+- **Admin lists:** prioritize record identity, workflow state, owner/reviewer-relevant metadata, and the single next permitted action. Keep filters discoverable and applied state visible. Preserve OWNER-only controls and never imply that hiding an action changes authorization.
+- **Editorial and Call forms:** group fields by the actual writing/review task. Keep source evidence, risk, exact financial terms, quote unit, and invalidation requirements visible at the point where they affect the decision. Use disclosure only for genuinely optional/advanced controls.
+
+**Desk-research sources**
+
+- Nielsen Norman Group, [10 Usability Heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) — reviewed 30 January 2024. The minimalist-design heuristic focuses attention on relevant content; it is not a mandate for flat or empty interfaces.
+- Nielsen Norman Group, [10 Usability Heuristics Applied to Complex Applications](https://www.nngroup.com/articles/usability-heuristics-complex-applications/) — applies staged disclosure and error recovery to dense, expert workflows.
+- GOV.UK Design System, [Error message](https://design-system.service.gov.uk/components/error-message/) — field association, specific recovery instructions, and preserving entered values.
+- GOV.UK Design System, [Table](https://design-system.service.gov.uk/components/table/) — reduce unnecessary columns/data and avoid shrinking text unless the table is genuinely dense.
+- W3C, [WCAG 2.2](https://www.w3.org/TR/wcag/) and the [Contrast Minimum explanation](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) — at least 4.5:1 for normal text and 3:1 for large text under SC 1.4.3 AA; also assess keyboard focus visibility/not obscured and target size (SC 2.5.8).
 
 ### Light and dark themes — approved direction, not yet implemented
 
@@ -254,6 +289,7 @@ Implementation contract:
 
 1. Use semantic CSS variables for page background, surface levels, border, primary/secondary text, accent, accent-on-color, focus, success, warning, danger, info, and overlays.
 2. Support root data-theme="dark" and data-theme="light" selectors. Keep component styles token-driven; do not rely on changing only the body background while form controls, tables, dialogs, badges, and hover states remain dark.
+   Before implementation, account for the dark-only global-error fallback and the existing hard-coded surfaces in Member/Admin login, member management, editors, Source forms, Audit filters, and Admin list states. Migrate them in focused slices; do not mass-rewrite globals.css.
 3. Dark is the default and the fallback for invalid/missing preference.
 4. Persist the explicit choice in a non-sensitive memeland-theme cookie with path /, SameSite=Lax, and a one-year lifetime. Add Secure on HTTPS.
 5. Read the cookie on the server in the root layout and render the correct initial theme on the HTML element to avoid a wrong-theme flash. Do not use localStorage as the sole persistence mechanism.
@@ -359,6 +395,32 @@ For visual changes, use the actual browser at desktop, tablet, and narrow/mobile
 7. **Separate release gates.** Performance methodology approval, real market-data integration, production hosting/mail, screen-reader review, Core Web Vitals, backups, and operational restore drills remain separate work and must not be silently bundled into UI polish.
 
 ## 12. Current repository status and immediate next task
+
+### Second pre-implementation audit — verified 2026-12-09
+
+**Baseline:** branch \`main\`, commit \`8e17578d646b2d92166911cdfb771c70a666df21\`. CI [48296387730](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48296387730) completed successfully on this commit. Its verified stages include dependency installation and audit, Prisma validation/generation, SQLite migrations and schema-drift check, TypeScript, ESLint, all 166 tests, production build, Playwright Chromium installation, and Admin/Auth/Member browser smoke with screenshot artifact. This proves the automated baseline; it does not prove complete manual visual, screen-reader, field-performance, or production-readiness acceptance.
+
+**Repository inventory from the current Git tree:** 223 tracked files, including 145 files under \`src/\`, 31 test files, 11 public brand/font files, and 2 specialist reference documents under \`docs/\`. Tracked file content is approximately 2.15 MB. The current docs directory contains only the brand/product brief and the unapproved Performance methodology draft. Do not recreate parallel plans or handoff files.
+
+**Findings and handling**
+
+1. **No additional safe deletion was established in this pass.** The earlier import/reference and CSS selector audits, the current tree review, and the test suite do not justify deleting more runtime files, assets, migrations, tests, or dependencies. Keep them. A file is removable only after exact caller/reference analysis and a passing test/CI result.
+2. **The application is still dark-only.** \`src/app/globals.css\` is approximately 64 KB / 2,184 lines and contains layered selector/media-query overrides. The current root defines \`color-scheme: dark\`; there is no \`data-theme="light"\` palette or theme preference behavior. A static scan found 23 hexadecimal color occurrences and 73 rgba/rgb-style color functions in this stylesheet. Repeated selectors often represent responsive or later component-specific overrides; they are not automatically dead duplicates.
+3. **Dark-only values exist outside the root tokens.** Hard-coded backgrounds/foregrounds remain in Member OTP, Admin login, Member management, Article/Opportunity/Call editors, Source forms, Audit filters, and some Admin list hover/table treatments. \`src/app/global-error.tsx\` contains a separate inline dark-only fallback stylesheet. A future Light theme must cover these paths and fallback states, not only change \`:root\` or the public page background.
+4. **Do not repeat a broad CSS rewrite.** A prior sweeping CSS cleanup caused regressions and was reverted. First establish semantic color tokens and a tested theme contract, then migrate one shared component/page group at a time. Preserve the Tailwind entrypoint, current selectors, responsive overrides, and exact existing behavior while migrating.
+5. **Maintainability hotspots are known, not immediate deletion targets.** \`scripts/smoke-admin-auth.mjs\` is about 128 KB and currently carries the real browser flows and screenshot capture. \`src/modules/content/project-editor.tsx\` contains both Opportunity and Update editor flows. \`src/modules/content/public-dal.ts\` contains several published-content read paths. Avoid opportunistic rewrites; split only when a focused implementation change demonstrates a clear boundary and can retain the same coverage.
+6. **Font optimization is a measurement task.** The three local font files total about 617 KB before compression/cache: Inter Variable 352 KB, Space Grotesk TTF 137 KB, and Estedad Variable 128 KB. All three are currently configured with \`preload: false\`. Do not remove fonts or alter typography by assumption. During the first visual/performance pass, inspect actual font requests, LCP/CLS, and locale-specific use; then decide whether route-aware preloading, subsetting, or WOFF2 conversion is justified.
+7. **Security and persistence foundations are present but production gates remain open.** The Next config currently includes nosniff, Referrer-Policy, X-Frame-Options, and Permissions-Policy headers. A production CSP has not yet been established in that config; design and test a nonce/hash-compatible policy separately before deployment. Production hosting/persistent disk, off-instance backup scheduling and restore drill, real Member email delivery, and secret configuration remain unverified.
+8. **Do not add a design framework or UI dependency for this work.** The current runtime stack is small and the existing CSS/component foundation is sufficient to implement the approved theme and UX direction. Reuse existing primitives; add a package only if an actual requirement cannot be met safely with the current stack.
+
+### Verified baseline
+
+- Current default branch: main.
+- Last verified commit: \`8e17578d646b2d92166911cdfb771c70a666df21\`.
+- CI run: [48296387730](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48296387730) — completed successfully on that commit.
+- The successful run includes dependency/security checks, Prisma/database validation and drift checks, TypeScript, ESLint, all 166 tests, production build, and Chromium Admin/Auth/Member smoke coverage. This is CI evidence, not production deployment or a full manual accessibility audit.
+
+
 
 ### Verified baseline
 
