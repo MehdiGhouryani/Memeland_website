@@ -167,3 +167,33 @@ test("Member account UI exposes semantic identity and server-derived entitlement
   assert.match(smoke, /name="robots"/);
   assert.match(smoke, /member-account-redirect-en/);
 });
+
+
+test("OWNER member directory supports bounded server-side search, lifecycle filters and stable pagination", async () => {
+  const service = await read("src/modules/identity/member-service.ts");
+  const page = await read("src/app/admin/members/page.tsx");
+  const manager = await read("src/modules/identity/member-manager.tsx");
+  const route = await read("src/app/api/admin/members/route.ts");
+
+  assert.match(service, /pageSize: z\.coerce\.number\(\)\.int\(\)\.min\(1\)\.max\(50\)/);
+  assert.match(service, /z\.string\(\)\.trim\(\)\.min\(2\)\.max\(100\)/);
+  assert.match(service, /email: \{ contains: query\.q \}/);
+  assert.match(service, /displayName: \{ contains: query\.q \}/);
+  assert.match(service, /conditions\.push\(\{ entitlements: \{ some: activeEntitlementWhere \} \}\)/);
+  assert.match(service, /conditions\.push\(\{ NOT: \{ entitlements: \{ some: activeEntitlementWhere \} \} \}\)/);
+  assert.match(service, /skip: \(query\.page - 1\) \* query\.pageSize/);
+  assert.match(service, /take: query\.pageSize \+ 1/);
+  assert.match(service, /prisma\.memberUser\.count\(\{ where \}\)/);
+  assert.match(service, /isActive: true,[\s\S]*banExpires: \{ lte: now \}/);
+  assert.match(service, /banExpires: \{ gt: now \}/);
+
+  assert.match(page, /searchParams: Promise/);
+  assert.match(page, /listMemberAccounts\(\{ page, pageSize: 20, q, status, alphaPlus \}\)/);
+  assert.match(page, /ariaLabel="Member directory filters"/);
+  assert.match(page, /label="Member directory pagination"/);
+  assert.match(page, /directoryFilters=/);
+  assert.match(page, /directoryPagination=/);
+  assert.match(manager, /totalCount\.toLocaleString/);
+  assert.match(route, /url\.searchParams\.get\("alphaPlus"\)/);
+  assert.match(route, /url\.searchParams\.get\("status"\)/);
+});
