@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import type { SupportedLocale } from "@/lib/i18n/locales";
 
 type PageMetadataInput = {
   title: string;
   description: string;
   path: string;
   indexable?: boolean;
+  languages?: Partial<Record<SupportedLocale, string>>;
 };
 
 export function createPageMetadata({
@@ -12,6 +14,7 @@ export function createPageMetadata({
   description,
   path,
   indexable = true,
+  languages,
 }: PageMetadataInput): Metadata {
   const absoluteTitle =
     path === "/" ? title : `${title} | MemeLand`;
@@ -20,7 +23,12 @@ export function createPageMetadata({
   return {
     title: { absolute: absoluteTitle },
     description,
-    alternates: { canonical: path },
+    alternates: {
+      canonical: path,
+      ...(languages && Object.keys(languages).length > 0
+        ? { languages }
+        : {}),
+    },
     openGraph: {
       type: "website",
       url: path,
