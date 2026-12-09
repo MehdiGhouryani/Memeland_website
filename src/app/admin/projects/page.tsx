@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AdminListFilters } from "@/components/admin-list-filters";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { ADMIN_CONTENT_LOCALES, ADMIN_CONTENT_STATUSES, createAdminFilterQuery, parseAdminQueryValue, ADMIN_CONTENT_STATUS_OPTIONS, ADMIN_CONTENT_LOCALE_OPTIONS } from "@/lib/admin-list-query";
 import { listAdminProjects } from "@/modules/content/project-service";
