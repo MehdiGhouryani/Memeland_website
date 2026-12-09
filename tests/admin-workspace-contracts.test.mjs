@@ -326,5 +326,6 @@ test("Admin inbox shows age and scoped recent activity without widening private 
   assert.match(overview, /const callScope = actor\.role === "OWNER"[\s\S]*visibility: "PUBLIC" as const/);
   assert.match(dashboard, /item\.ageDays >= 7/);
   assert.match(dashboard, /Needs attention/);
-  assert.match(dashboard, /Recent workspace activity/);
+  assert.match(overview, /Recent workspace activity/);
+  assert.match(dashboard, /overview\.queues\.map/);
 });
