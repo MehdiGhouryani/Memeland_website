@@ -329,3 +329,77 @@ test("Admin inbox shows age and scoped recent activity without widening private 
   assert.match(overview, /Recent workspace activity/);
   assert.match(dashboard, /overview\.queues\.map/);
 });
+
+
+test("Admin content directories support validated server-side sorting and OWNER-only author filters", async () => {
+  const shared = await source("src/lib/admin-list-query.ts");
+  const contracts = await source("src/modules/content/contracts.ts");
+  const projectContracts = await source("src/modules/content/project-contracts.ts");
+  const callContracts = await source("src/modules/content/call-contracts.ts");
+  const authorOptions = await source("src/modules/content/admin-list-options-service.ts");
+  const articleService = await source("src/modules/content/article-service.ts");
+  const projectService = await source("src/modules/content/project-service.ts");
+  const callService = await source("src/modules/content/call-service.ts");
+
+  assert.match(shared, /ADMIN_CONTENT_SORTS = \[[\s\S]*"updated-desc"[\s\S]*"updated-asc"[\s\S]*"title-asc"[\s\S]*"title-desc"/);
+  for (const schema of [contracts, projectContracts, callContracts]) {
+    assert.match(schema, /authorId: z\.string\(\)\.trim\(\)\.min\(1\)\.max\(128\)\.optional\(\)/);
+    assert.match(schema, /sort: z\.enum\(\["updated-desc", "updated-asc", "title-asc", "title-desc"\]\)\.default\("updated-desc"\)/);
+  }
+  assert.match(authorOptions, /requireAdminPermission\("articles", "readPrivate"\)/);
+  assert.match(authorOptions, /if \(actor\.role !== "OWNER"\) return \[\]/);
+  assert.match(authorOptions, /take: 200/);
+  assert.match(authorOptions, /select: \{ id: true, displayName: true \}/);
+  assert.doesNotMatch(authorOptions, /select: \{[^}]*email/);
+  for (const service of [articleService, projectService, callService]) {
+    assert.match(service, /query\.sort === "updated-asc"/);
+    assert.match(service, /query\.sort === "title-asc"/);
+    assert.match(service, /query\.sort === "title-desc"/);
+    assert.match(service, /query\.authorId \? \{ authorId: query\.authorId \} : \{\}/);
+  }
+  assert.match(callService, /: \{ authorId: actor\.id, visibility: "PUBLIC" \}/);
+});
+
+test("Admin list facets retain query state and expose author filters only to OWNER", async () => {
+  const pages = [
+    ["src/app/admin/articles/page.tsx", "/admin/articles"],
+    ["src/app/admin/projects/page.tsx", "/admin/projects"],
+    ["src/app/admin/project-updates/page.tsx", "/admin/project-updates"],
+    ["src/app/admin/calls/page.tsx", "/admin/calls"],
+  ];
+  for (const [path, basePath] of pages) {
+    const page = await source(path);
+    assert.match(page, /parseAdminQueryValue\(query\.sort, ADMIN_CONTENT_SORTS\)/, path);
+    assert.match(page, /adminUser\.role === "OWNER" \? parseAdminIdentifierQuery\(query\.authorId\) : undefined/, path);
+    assert.match(page, /createAdminFilterQuery\([\s\S]*authorId[\s\S]*sort\)/, path);
+    assert.match(page, /ADMIN_CONTENT_SORT_OPTIONS/, path);
+    assert.match(page, /adminUser\.role === "OWNER" \? \[\{ name: "authorId"/, path);
+    assert.ok(page.includes(basePath), path);
+  }
+  const projects = await source("src/app/admin/projects/page.tsx");
+  assert.match(projects, /listAdminProjects\([\s\S]*authorId, sort\)/);
+  assert.match(projects, /projectPageHref/);
+});
+
+test("Opportunity and Call filters are server-backed and cannot expose private parent translations", async () => {
+  const updatePage = await source("src/app/admin/project-updates/page.tsx");
+  const callPage = await source("src/app/admin/calls/page.tsx");
+  const projectService = await source("src/modules/content/project-service.ts");
+  const callService = await source("src/modules/content/call-service.ts");
+  assert.match(updatePage, /listAdminProjectUpdateOpportunities/);
+  assert.match(updatePage, /name: "projectId", label: "Opportunity"/);
+  assert.match(updatePage, /listAdminProjectUpdates\([\s\S]*authorId, projectId, sort\)/);
+  assert.match(callPage, /listCallOpportunities/);
+  assert.match(callPage, /name: "projectId", label: "Opportunity"/);
+  assert.match(callPage, /listAdminCalls\([\s\S]*authorId, projectId, sort\)/);
+  assert.match(projectService, /const visibleParentTranslation = actor\.role === "OWNER"[\s\S]*status: "PUBLISHED" as const, publishedAt: \{ not: null \}[\s\S]*authorId: actor\.id/);
+  assert.match(projectService, /where: visibleParentTranslation/);
+  assert.match(projectService, /translations\.find\(\(translation\) => translation\.locale === row\.locale\)/);
+  assert.match(callService, /where: \{\s*locale: "en",[\s\S]*status: "PUBLISHED",[\s\S]*publishedAt: \{ not: null \}/);
+});
+
+test("Admin list filter controls use semantic Light and Dark theme tokens", async () => {
+  const filters = await source("src/components/admin-list-filters.tsx");
+  assert.match(filters, /bg-\[var\(--field-background\)\]/);
+  assert.match(filters, /text-\[var\(--accent-foreground\)\]/);
+});
