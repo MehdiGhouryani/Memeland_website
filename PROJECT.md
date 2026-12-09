@@ -333,7 +333,7 @@ A page is not complete until all applicable items are verified:
 
 ## 8. SEO, GEO and AEO contract
 
-Treat discoverability as a product capability with explicit technical, editorial, data-integrity, and operational owners. The goal is to make genuinely useful public MemeLand content discoverable, interpretable, attributable, and fast—not to manufacture rankings or citations. **No ranking, indexing, rich-result, grounding, or citation outcome is guaranteed.**
+Treat discoverability as a product capability with explicit technical, editorial, data-integrity, and operational owners. The goal is to make genuinely useful public MemeLand content discoverable, interpretable, attributable, and fast—not to manufacture rankings or citations. **No ranking or citation guarantees.** No implementation can guarantee indexing, rich-result display, grounding, or citation outcomes.
 
 ### 8.1 Strategy and non-negotiable principles
 
