@@ -11,10 +11,12 @@ export function AdminListFilters({
   action,
   ariaLabel,
   fields,
+  search,
 }: {
   action: string;
   ariaLabel: string;
   fields: readonly AdminListFilterField[];
+  search?: { label: string; value?: string; placeholder?: string };
 }) {
   return (
     <form
@@ -23,6 +25,20 @@ export function AdminListFilters({
       aria-label={ariaLabel}
       className="panel mb-8 grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(170px,1fr))] lg:items-end"
     >
+      {search ? (
+        <label className="grid gap-2 text-xs">
+          <span className="muted">{search.label}</span>
+          <input
+            type="search"
+            name="q"
+            minLength={2}
+            maxLength={100}
+            defaultValue={search.value ?? ""}
+            placeholder={search.placeholder ?? "Search"}
+            className="min-h-11 w-full rounded-xl border border-[var(--line-strong)] bg-[#0b1118] px-3 text-sm text-[var(--text)]"
+          />
+        </label>
+      ) : null}
       {fields.map((field) => (
         <label key={field.name} className="grid gap-2 text-xs">
           <span className="muted">{field.label}</span>

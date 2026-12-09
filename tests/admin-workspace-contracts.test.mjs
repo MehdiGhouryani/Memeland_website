@@ -160,3 +160,29 @@ test("dashboard status counts open filtered workspaces and keep Owner tools rest
   assert.match(overview, /const callScope = actor\.role === "OWNER"[\s\S]*?visibility: "PUBLIC" as const/);
   assert.match(overview, /opportunityCall\.groupBy\([\s\S]*?where: callScope/);
 });
+
+test("Admin content search is bounded, server-side and retained in query pagination", async () => {
+  const helper = await source("src/lib/admin-list-query.ts");
+  const filters = await source("src/components/admin-list-filters.tsx");
+  assert.match(helper, /normalized\.length >= 2 && normalized\.length <= 100/);
+  assert.match(filters, /name="q"/);
+  assert.match(filters, /maxLength=\{100\}/);
+  const pages = [
+    "src/app/admin/articles/page.tsx",
+    "src/app/admin/projects/page.tsx",
+    "src/app/admin/project-updates/page.tsx",
+    "src/app/admin/calls/page.tsx",
+  ];
+  for (const path of pages) {
+    const page = await source(path);
+    assert.match(page, /parseAdminSearchQuery/);
+    assert.match(page, /search=\{\{ label: "Search"/);
+    assert.match(page, /createAdminFilterQuery\([\s\S]*?q\s*\}/);
+  }
+  const articleService = await source("src/modules/content/article-service.ts");
+  const projectService = await source("src/modules/content/project-service.ts");
+  const callService = await source("src/modules/content/call-service.ts");
+  for (const service of [articleService, projectService, callService]) {
+    assert.match(service, /query\.q[\s\S]*?contains: query\.q/);
+  }
+});

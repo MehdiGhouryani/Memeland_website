@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { AdminListFilters } from "@/components/admin-list-filters";
 import { AdminPagination } from "@/components/admin-pagination";
 import { getCurrentAdmin } from "@/lib/admin-session";
-import { ADMIN_CONTENT_STATUSES, createAdminFilterQuery, parseAdminQueryValue, ADMIN_CONTENT_STATUS_OPTIONS, ADMIN_CALL_VISIBILITIES, ADMIN_CALL_VISIBILITY_OPTIONS, ADMIN_PUBLIC_CALL_VISIBILITIES, ADMIN_PUBLIC_CALL_VISIBILITY_OPTIONS } from "@/lib/admin-list-query";
+import { ADMIN_CONTENT_STATUSES, createAdminFilterQuery, parseAdminQueryValue, parseAdminSearchQuery, ADMIN_CONTENT_STATUS_OPTIONS, ADMIN_CALL_VISIBILITIES, ADMIN_CALL_VISIBILITY_OPTIONS, ADMIN_PUBLIC_CALL_VISIBILITIES, ADMIN_PUBLIC_CALL_VISIBILITY_OPTIONS } from "@/lib/admin-list-query";
 import { listAdminCalls } from "@/modules/content/call-service";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +21,7 @@ const statusLabel: Record<string, string> = {
   ARCHIVED: "Archived",
 };
 
-type PageProps = { searchParams: Promise<{ page?: string | string[]; status?: string | string[]; visibility?: string | string[] }> };
+type PageProps = { searchParams: Promise<{ page?: string | string[]; status?: string | string[]; visibility?: string | string[] ; q?: string | string[] }> };
 
 function parsePage(value: string | string[] | undefined): number {
   const raw = Array.isArray(value) ? value[0] : value;
@@ -38,9 +38,10 @@ export default async function AdminCallsPage({ searchParams }: PageProps) {
   const status = parseAdminQueryValue(query.status, ADMIN_CONTENT_STATUSES);
   const allowedVisibility = adminUser.role === "OWNER" ? ADMIN_CALL_VISIBILITIES : ADMIN_PUBLIC_CALL_VISIBILITIES;
   const visibility = parseAdminQueryValue(query.visibility, allowedVisibility);
-  const filterQuery = createAdminFilterQuery({ status, visibility });
-  const filterActive = Boolean(status || visibility);
-  const result = await listAdminCalls({ page, pageSize: 20, status, visibility });
+  const q = parseAdminSearchQuery(query.q);
+  const filterQuery = createAdminFilterQuery({ status, visibility, q });
+  const filterActive = Boolean(status || visibility || q);
+  const result = await listAdminCalls({ page, pageSize: 20, status, visibility, q });
 
   return (
     <main className="min-h-screen">
@@ -56,6 +57,7 @@ export default async function AdminCallsPage({ searchParams }: PageProps) {
         <AdminListFilters
           action="/admin/calls"
           ariaLabel="Call filters"
+          search={{ label: "Search", value: q, placeholder: "Title, slug or thesis" }}
           fields={[
             { name: "status", label: "Status", value: status, options: ADMIN_CONTENT_STATUS_OPTIONS },
             { name: "visibility", label: "Audience", value: visibility, options: adminUser.role === "OWNER" ? ADMIN_CALL_VISIBILITY_OPTIONS : ADMIN_PUBLIC_CALL_VISIBILITY_OPTIONS },

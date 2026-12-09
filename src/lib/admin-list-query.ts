@@ -51,3 +51,14 @@ export function createAdminFilterQuery(
   }
   return params.toString();
 }
+
+export function parseAdminSearchQuery(
+  value: string | string[] | undefined,
+): string | undefined {
+  const candidate = Array.isArray(value) ? value[0] : value;
+  if (!candidate) return undefined;
+  const normalized = candidate.trim();
+  return normalized.length >= 2 && normalized.length <= 100
+    ? normalized
+    : undefined;
+}

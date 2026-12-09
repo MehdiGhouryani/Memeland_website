@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { AdminListFilters } from "@/components/admin-list-filters";
 import { AdminPagination } from "@/components/admin-pagination";
 import { getCurrentAdmin } from "@/lib/admin-session";
-import { ADMIN_CONTENT_LOCALES, ADMIN_CONTENT_STATUSES, createAdminFilterQuery, parseAdminQueryValue, ADMIN_CONTENT_STATUS_OPTIONS, ADMIN_CONTENT_LOCALE_OPTIONS } from "@/lib/admin-list-query";
+import { ADMIN_CONTENT_LOCALES, ADMIN_CONTENT_STATUSES, createAdminFilterQuery, parseAdminQueryValue, parseAdminSearchQuery, ADMIN_CONTENT_STATUS_OPTIONS, ADMIN_CONTENT_LOCALE_OPTIONS } from "@/lib/admin-list-query";
 import { listAdminArticles } from "@/modules/content/article-service";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +21,7 @@ const statusLabel: Record<string, string> = {
   ARCHIVED: "Archived",
 };
 
-type PageProps = { searchParams: Promise<{ page?: string | string[]; status?: string | string[]; locale?: string | string[] }> };
+type PageProps = { searchParams: Promise<{ page?: string | string[]; status?: string | string[]; locale?: string | string[] ; q?: string | string[] }> };
 
 function parsePage(value: string | string[] | undefined): number {
   const raw = Array.isArray(value) ? value[0] : value;
@@ -38,9 +38,10 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
   const page = parsePage(query.page);
   const status = parseAdminQueryValue(query.status, ADMIN_CONTENT_STATUSES);
   const locale = parseAdminQueryValue(query.locale, ADMIN_CONTENT_LOCALES);
-  const filterQuery = createAdminFilterQuery({ status, locale });
-  const filterActive = Boolean(status || locale);
-  const result = await listAdminArticles({ page, pageSize: 20, status, locale });
+  const q = parseAdminSearchQuery(query.q);
+  const filterQuery = createAdminFilterQuery({ status, locale, q });
+  const filterActive = Boolean(status || locale || q);
+  const result = await listAdminArticles({ page, pageSize: 20, status, locale, q });
 
   return (
     <main className="min-h-screen">
@@ -61,6 +62,7 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
         <AdminListFilters
           action="/admin/articles"
           ariaLabel="Article filters"
+          search={{ label: "Search", value: q, placeholder: "Title, slug or summary" }}
           fields={[
             { name: "status", label: "Status", value: status, options: ADMIN_CONTENT_STATUS_OPTIONS },
             { name: "locale", label: "Language", value: locale, options: ADMIN_CONTENT_LOCALE_OPTIONS },
