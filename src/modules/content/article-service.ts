@@ -1,8 +1,10 @@
 import "server-only";
 
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { Buffer } from "node:buffer";
 
 import type { Prisma } from "@/generated/prisma/client";
+import { env } from "@/lib/env";
 import { prepareDatabase } from "@/lib/prisma";
 import { requireAdminPermission } from "@/lib/admin-session";
 import {
@@ -1117,6 +1119,7 @@ export async function listAdminSourceReferences(input: unknown = {}) {
 }
 
 const SOURCE_USAGE_PAGE_SIZE = 25;
+const SOURCE_USAGE_CURSOR_SECRET = env.AUTH_SECRET ?? "memeland-local-development-secret-never-use-in-production";
 
 type SourceUsageGroup =
   | "articles"
@@ -1163,13 +1166,32 @@ function decodeSourceUsageCursor(
   group: SourceUsageGroup,
 ): DecodedSourceUsageCursor | null {
   if (value === undefined || value === "") return null;
-  if (value.length > 1024 || !/^[A-Za-z0-9_-]+$/.test(value)) {
+  if (value.length > 1200 || !/^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$/.test(value)) {
+    invalidSourceUsageCursor();
+  }
+
+  const [payload, suppliedSignature] = value.split(".");
+  if (!payload || !suppliedSignature) invalidSourceUsageCursor();
+
+  const expectedSignature = createHmac("sha256", SOURCE_USAGE_CURSOR_SECRET)
+    .update(payload)
+    .digest();
+  let actualSignature: Buffer;
+  try {
+    actualSignature = Buffer.from(suppliedSignature, "base64url");
+  } catch {
+    invalidSourceUsageCursor();
+  }
+  if (
+    actualSignature.length !== expectedSignature.length ||
+    !timingSafeEqual(actualSignature, expectedSignature)
+  ) {
     invalidSourceUsageCursor();
   }
 
   let parsed: unknown;
   try {
-    parsed = JSON.parse(Buffer.from(value, "base64url").toString("utf8"));
+    parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
   } catch {
     invalidSourceUsageCursor();
   }
@@ -1225,7 +1247,11 @@ function encodeSourceUsageCursor(
     updatedAt: row.updatedAt.toISOString(),
     id: row.id,
   };
-  return Buffer.from(JSON.stringify(envelope)).toString("base64url");
+  const payload = Buffer.from(JSON.stringify(envelope)).toString("base64url");
+  const signature = createHmac("sha256", SOURCE_USAGE_CURSOR_SECRET)
+    .update(payload)
+    .digest("base64url");
+  return payload + "." + signature;
 }
 
 function sourceUsageCursorFilter(cursor: DecodedSourceUsageCursor | null) {
