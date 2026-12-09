@@ -3,7 +3,7 @@ import { PageFrame } from "@/components/page-frame";
 import { ResearchSectionNav } from "@/components/research-section-nav";
 import { formatDate } from "@/lib/i18n/format";
 import { getMessages } from "@/lib/i18n/messages";
-import { localizePathname, type SupportedLocale } from "@/lib/i18n/locales";
+import { localizePathname, type LanguageSwitchLinks, type SupportedLocale } from "@/lib/i18n/locales";
 import { RichTextRenderer } from "@/modules/content/rich-text-renderer";
 import type { RichTextDocument } from "@/modules/content/contracts";
 
@@ -30,12 +30,14 @@ export function ResearchArticleTemplate({
   preview = false,
   backHref,
   backLabel,
+  languageSwitchLinks,
 }: {
   article: ResearchArticleTemplateData;
   locale: SupportedLocale;
   preview?: boolean;
   backHref?: string;
   backLabel?: string;
+  languageSwitchLinks?: LanguageSwitchLinks;
 }) {
   const allMessages = getMessages(locale);
   const copy = allMessages.articleDetail;
@@ -48,6 +50,7 @@ export function ResearchArticleTemplate({
       title={article.title}
       description={article.excerpt}
       compact
+      languageSwitchLinks={languageSwitchLinks}
     >
       <ResearchSectionNav active="articles" locale={locale} />
       <article className="research-article">

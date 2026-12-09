@@ -207,3 +207,20 @@ test("runtime loading and error recovery messages are localized in Persian and E
   ]) assert.ok(messages.includes(phrase), "missing runtime message " + phrase);
   assert.match(messages, /runtime: Record<string, string>/);
 });
+
+
+test("published locale routing uses actual sibling slugs and directory fallbacks", async () => {
+  const locales = await source("src/lib/i18n/locales.ts");
+  const switcher = await source("src/components/language-switcher.tsx");
+  const header = await source("src/components/site-header.tsx");
+  const frame = await source("src/components/page-frame.tsx");
+  const articleTemplate = await source("src/components/research-article-template.tsx");
+
+  assert.match(locales, /getPublishedLocaleAlternates/);
+  assert.match(locales, /getPublishedLocaleSwitchLinks/);
+  assert.match(locales, /translation \? pathForSlug\(translation\.slug\) : fallbackPath/);
+  assert.match(switcher, /links\?\.\[nextLocale\]/);
+  assert.match(header, /languageSwitchLinks/);
+  assert.match(frame, /languageSwitchLinks\?: LanguageSwitchLinks/);
+  assert.match(articleTemplate, /languageSwitchLinks=\{languageSwitchLinks\}/);
+});

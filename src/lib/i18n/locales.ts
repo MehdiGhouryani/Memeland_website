@@ -1,6 +1,8 @@
 export const SUPPORTED_LOCALES = ["en", "fa"] as const;
 
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
+export type PublishedLocaleSlug = Readonly<{ locale: SupportedLocale; slug: string }>;
+export type LanguageSwitchLinks = Readonly<Record<SupportedLocale, string>>;
 type TextDirection = "ltr" | "rtl";
 
 export const DEFAULT_LOCALE: SupportedLocale = "fa";
@@ -59,4 +61,41 @@ export function localizePathname(pathname: string, locale: SupportedLocale): str
   const normalized = unlocalized.startsWith("/") ? unlocalized : "/" + unlocalized;
   if (locale === DEFAULT_LOCALE) return normalized || "/";
   return normalized === "/" ? LOCALE_CONFIG[locale].routePrefix : LOCALE_CONFIG[locale].routePrefix + normalized;
+}
+
+
+/** Build hreflang targets only from real, published sibling translations. */
+export function getPublishedLocaleAlternates(
+  translations: readonly PublishedLocaleSlug[],
+  pathForSlug: (slug: string) => string,
+): Partial<Record<SupportedLocale, string>> {
+  const alternates: Partial<Record<SupportedLocale, string>> = {};
+  for (const translation of translations) {
+    if (alternates[translation.locale]) continue;
+    alternates[translation.locale] = localizePathname(
+      pathForSlug(translation.slug),
+      translation.locale,
+    );
+  }
+  return alternates;
+}
+
+/**
+ * Build a complete language-switch map. Missing translations lead to the
+ * localized content directory rather than reusing a potentially unrelated slug.
+ */
+export function getPublishedLocaleSwitchLinks(
+  translations: readonly PublishedLocaleSlug[],
+  pathForSlug: (slug: string) => string,
+  fallbackPath: string,
+): LanguageSwitchLinks {
+  const links = {} as Record<SupportedLocale, string>;
+  for (const locale of SUPPORTED_LOCALES) {
+    const translation = translations.find((item) => item.locale === locale);
+    links[locale] = localizePathname(
+      translation ? pathForSlug(translation.slug) : fallbackPath,
+      locale,
+    );
+  }
+  return links;
 }

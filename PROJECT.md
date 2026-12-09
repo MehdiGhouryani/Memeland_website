@@ -717,7 +717,7 @@ Domain-independent Admin/CMS and UX implementation may proceed under this roadma
 
 ### Current implementation state — verified implementation progress 2026-12-09
 
-**Verified main baseline:** `main` includes the successful merge of PRs #22–#27 and is at merge commit `a33f1790e81b4f5320b4eaadd9013dfa5e042526`. The six PR-head CI runs all completed successfully, including database/migration/drift checks, TypeScript, ESLint, all tests, production build, Playwright Chromium, Admin/Auth smoke and screenshot upload. Post-merge CI run [48371895775](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48371895775) completed successfully on this exact merge commit. This is a code/test status, not a production deployment.
+**Verified main baseline:** `main` includes PRs #22–#28 and is at merge commit `8bc310498b18313cf0293f6ad91c777c0260a6e4`. Post-merge CI run [48374764397](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48374764397) completed successfully, including database/migration/drift checks, TypeScript, ESLint, all tests, production build, Playwright Chromium, Admin/Auth browser smoke and screenshot upload. This is a code/test status, not a production deployment.
 
 **Merged implementation milestones**
 
@@ -726,23 +726,23 @@ Domain-independent Admin/CMS and UX implementation may proceed under this roadma
 3. **Source Library search and usage discovery (PR #24).** Bounded search covers title, publisher and canonical URL. Source pages show per-content-type usage links for Articles, Opportunities, Updates and Calls, plus permitted Performance records. EDITOR/ANALYST usage remains scoped to authored records; EDITORs do not see Performance usage and ANALYSTs see only their own Performance records.
 4. **OWNER-only audited Source correction (PR #25).** Shared Source title, publisher, canonical URL and publication date corrections are restricted in the service and UI to OWNER. Before/after snapshots and changed fields are recorded in append-only Audit. Source IDs, content links and system-managed retrieval timestamps are preserved.
 5. **Article and Opportunity translation workflows (PR #26).** A published source locale can create one separate target-locale Draft under the same Article/Opportunity parent. Evidence links and revision 1 are copied; author and review lifecycle remain independent. Sibling visibility is scoped to OWNER or published/own drafts. Source-language text is an editable template only; no machine translation is claimed.
-6. **Article category translations (PR #27).** One stable category identity has locale-specific labels and URL slugs. OWNER can add missing English/Persian translations; duplicate locales and duplicate slugs within a locale are rejected and changes are audited.
+6. **Article category translations (PR #27).** One stable category identity has locale-specific labels and URL slugs. OWNER can add missing English/Persian translations; duplicate locales and duplicate slugs within a locale are rejected and changes are audited. OpportunityType labels are already localized through the typed Persian/English message catalog; there is no separate Opportunity/Update category table in the current data model.
+7. **Independent Source usage pagination (PR #28).** Source usage now has independent bounded pages for Articles, Opportunities, Updates, Calls and permitted Performance records. Each section uses stable updated-time plus ID ordering, fetches one extra row to determine whether a next page exists, and preserves the other sections' page selections while navigating. Existing OWNER-wide and EDITOR/ANALYST author-scoped access rules remain in force. PR CI run [48374049614](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48374049614) and post-merge main CI run [48374764397](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48374764397) completed successfully.
 
-**Current follow-on work — not yet merged or verified**
+**Current follow-on work — branch not yet merged**
 
-- **Source usage pagination** is being implemented on branch `feat/source-usage-pagination`. The current main implementation fetches at most 26 rows per usage type, displays 25 and only signals that additional rows exist. The follow-on adds independent bounded pages for Articles, Opportunities, Updates, Calls and permitted Performance records, stable ordering, preserved per-section page state, and browser-smoke/contract coverage. Do not mark this slice complete until its CI passes and the PR is merged.
-- Expand multilingual taxonomy coverage beyond Article category translations where required by published Opportunity/Update content.
-- Add locale-specific public SEO checks for the actual published Article/Opportunity sibling translations: locale-specific canonical URLs and reciprocal hreflang only for equivalent published records. Production SEO rollout remains gated by the owner decisions in Section 8.6 and verification of the canonical production domain.
+- **Published-locale SEO and language switching** is being implemented on `feat/localized-canonical-hreflang`. The branch resolves actual published sibling Article/Opportunity slugs from their shared parent, emits locale alternates only for published equivalents, and sends the language switcher to the published sibling or a localized directory fallback instead of reusing an unrelated slug. It also makes the English Call URL the only indexable canonical, keeps Persian-shell Call pages noindex/canonical-to-English, removes public metadata from Alpha Plus Call pages, and explicitly disallows the exact /api and /admin roots in robots rules. Contract tests cover these rules. Do not mark this slice complete until its CI passes and its PR is merged.
+- Article category translation coverage for the currently modeled taxonomy is in place. Do not create a second taxonomy model without a real product requirement.
 
 **Not yet implemented — do not imply otherwise**
 
 - A true role-aware review inbox with records awaiting the current actor, aging/blocked-work indicators, and scoped recent activity.
 - Sort controls and broader author/parent-Opportunity facets across all directories.
 - A shared block composer for Opportunity Updates; its current editor remains paragraph-only.
-- Source usage totals/counts and cursor-based pagination at very large scale beyond the bounded per-section page work.
+- Cursor-based Source usage pagination/counts and caching strategy for libraries at very large scale; PR #28 provides bounded offset pagination.
 - Scalable Member search/filter/pagination; dedicated Admin-team/session management; safe non-secret Settings UI.
-- Complete Light theme, production SEO/GEO/AEO rollout, and production webmaster/crawler verification.
-- No production deployment is verified. Contact and Track Record remain noindex under their current product/content policies. Public Calls remain English-only content; the locale-indexing mismatch described in the SEO audit is still a required fix.
+- Complete Light theme, remaining production SEO/GEO/AEO rollout, and production webmaster/crawler verification.
+- No production deployment is verified. Contact and Track Record remain noindex under their current product/content policies. Public Calls remain English-only content; the locale-indexing mismatch is being corrected on the current follow-on branch.
 
 **Security and data guarantees preserved**
 
@@ -750,11 +750,11 @@ Domain-independent Admin/CMS and UX implementation may proceed under this roadma
 - Non-Owner Call lists and dashboard totals are Public-only. Alpha Plus records remain restricted by server-side checks; Source usage results do not reveal another author's private Call usage.
 - Article and Opportunity translations keep separate authors, statuses, revisions and review lifecycle while retaining a shared parent identity. An author cannot approve their own translation.
 - Independent review, author/reviewer separation, append-only audit events, immutable historical revisions, and issued Call-term semantics are preserved.
-- PRs #22–#27 introduce no Prisma schema migration or new runtime dependency.
+- PRs #22–#28 introduce no Prisma schema migration or new runtime dependency.
 
 ### Immediate next task
 
-Finish the independent, bounded pagination for each Source usage section on `feat/source-usage-pagination`, preserve role-scoped queries and stable ordering, and verify it through CI including the authenticated Admin/Auth browser smoke. After that, complete multilingual taxonomy coverage and locale-specific canonical/hreflang contract tests for genuinely published translations. Production SEO changes (canonical domain, crawler preferences including Google-Extended, webmaster verification, sitemap/lastmod, schema/OG) remain gated by the owner decisions in Section 8.6 and canonical-domain verification. CMS-6 Admin-team/member lifecycle controls remain a separately audited OWNER-only phase.
+Finish CI verification for the published-locale SEO branch: confirm the new public DAL sibling lookups typecheck, hreflang is emitted only for actual published Article/Opportunity translations, language switching falls back to the localized directory when no sibling exists, and Public Call indexability is English-only while Alpha Plus remains noindex/private. Merge only after all CI stages pass. After that, continue SEO-1 with route-manifest/canonical rules for pagination and query variants. Production canonical domain, crawler policy (including Google-Extended), webmaster verification, sitemap/lastmod, schema and social-preview rollout remain gated by the owner decisions in Section 8.6 and verification of the canonical production domain. CMS-6 Admin-team/member lifecycle controls remain a separately audited OWNER-only phase.
 ---
 
 **Maintenance rule:** update this file in place. Replace stale status with verified current facts, keep the immediate next task singular, and do not append another chronological project diary or create a competing roadmap.

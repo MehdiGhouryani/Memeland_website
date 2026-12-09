@@ -1,5 +1,5 @@
 import { getRequestLocale } from "@/lib/i18n/request";
-import type { SupportedLocale } from "@/lib/i18n/locales";
+import type { LanguageSwitchLinks, SupportedLocale } from "@/lib/i18n/locales";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 
@@ -12,6 +12,7 @@ export async function PageFrame({
   compact = false,
   marketLayout = false,
   locale: requestedLocale,
+  languageSwitchLinks,
 }: {
   eyebrow: string;
   title: string;
@@ -21,12 +22,13 @@ export async function PageFrame({
   compact?: boolean;
   marketLayout?: boolean;
   locale?: SupportedLocale;
+  languageSwitchLinks?: LanguageSwitchLinks;
 }) {
   const locale = requestedLocale ?? await getRequestLocale();
 
   return (
     <main className={"min-h-screen page-frame" + (layout === "article" ? " page-frame--article" : "")}>
-      <SiteHeader locale={locale} />
+      <SiteHeader locale={locale} languageSwitchLinks={languageSwitchLinks} />
       <section className={"container page-intro" + (compact ? " page-intro--compact" : "") + (marketLayout ? " page-intro--market" : "")}>
         <header className="page-intro__heading">
           <p className={compact ? "eyebrow page-intro__eyebrow--compact" : "eyebrow mb-5"}>{eyebrow}</p>

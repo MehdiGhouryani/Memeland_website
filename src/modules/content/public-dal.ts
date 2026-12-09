@@ -1,9 +1,10 @@
 import "server-only";
 
 import { cache } from "react";
-import type { SupportedLocale } from "@/lib/i18n/locales";
+import type { PublishedLocaleSlug, SupportedLocale } from "@/lib/i18n/locales";
 import { prepareDatabase } from "@/lib/prisma";
 import {
+  contentLocaleSchema,
   publicContentListQuerySchema,
   publicContentSlugQuerySchema,
   publicSourceUrlSchema,
@@ -36,6 +37,7 @@ type PublicArticleDetail = PublicArticleSummary & {
   seoTitle: string | null;
   seoDescription: string | null;
   author: { displayName: string };
+  publishedTranslations: PublishedLocaleSlug[];
 };
 
 type PublicProjectSummary = {
@@ -85,6 +87,7 @@ type PublicProjectDetail = PublicProjectSummary & {
   seoDescription: string | null;
   author: { displayName: string };
   updates: PublicProjectUpdate[];
+  publishedTranslations: PublishedLocaleSlug[];
 };
 
 type SourceRecord = {
@@ -337,7 +340,22 @@ const loadPublishedArticleDetail = cache(
         seoDescription: true,
         publishedAt: true,
         article: {
-          select: { featured: true },
+          select: {
+            featured: true,
+            translations: {
+              where: { status: "PUBLISHED", publishedAt: { not: null } },
+              select: {
+                locale: true,
+                slug: true,
+                body: true,
+                category: {
+                  select: {
+                    translations: { select: { locale: true } },
+                  },
+                },
+              },
+            },
+          },
         },
         author: {
           select: { displayName: true },
@@ -387,6 +405,15 @@ const loadPublishedArticleDetail = cache(
       seoTitle: row.seoTitle,
       seoDescription: row.seoDescription,
       author: { displayName: row.author.displayName },
+      publishedTranslations: row.article.translations.flatMap((translation) => {
+        const locale = contentLocaleSchema.safeParse(translation.locale);
+        if (!locale.success) return [];
+        const categoryIsLocalized = translation.category.translations.some(
+          (categoryTranslation) => categoryTranslation.locale === locale.data,
+        );
+        if (!categoryIsLocalized || !richTextDocumentSchema.safeParse(translation.body).success) return [];
+        return [{ locale: locale.data, slug: translation.slug }];
+      }),
     };
   },
 );
@@ -449,6 +476,10 @@ const loadPublishedProjectDetail = cache(
             websiteUrl: true,
             twitterUrl: true,
             telegramUrl: true,
+            translations: {
+              where: { status: "PUBLISHED", publishedAt: { not: null } },
+              select: { locale: true, slug: true },
+            },
             updates: {
               where: {
                 translations: {
@@ -536,6 +567,10 @@ const loadPublishedProjectDetail = cache(
       seoDescription: row.seoDescription,
       author: row.author,
       updates,
+      publishedTranslations: row.project.translations.flatMap((translation) => {
+        const locale = contentLocaleSchema.safeParse(translation.locale);
+        return locale.success ? [{ locale: locale.data, slug: translation.slug }] : [];
+      }),
     };
   },
 );

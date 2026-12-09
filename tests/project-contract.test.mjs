@@ -134,7 +134,7 @@ test("public SEO metadata has a canonical origin and safe organization identity"
   assert.ok(layout.includes('"@type": "WebSite"'));
   assert.ok(layout.includes("publisher:"));
   assert.ok(home.includes('path: localizePathname("/", locale)'));
-  assert.ok(metadata.includes("alternates: { canonical: path }"));
+  assert.match(metadata, /alternates:\s*\{[\s\S]*canonical: path/);
   assert.ok(metadata.includes("openGraph:"));
   assert.ok(metadata.includes("twitter:"));
   assert.ok(!layout.includes("alternates:"));

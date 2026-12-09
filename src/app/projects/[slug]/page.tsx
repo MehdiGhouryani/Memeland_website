@@ -7,7 +7,7 @@ import { ResearchSectionNav } from "@/components/research-section-nav";
 import { env } from "@/lib/env";
 import { getMessages } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
-import { localizePathname } from "@/lib/i18n/locales";
+import { getPublishedLocaleAlternates, getPublishedLocaleSwitchLinks, localizePathname } from "@/lib/i18n/locales";
 import { createPageMetadata } from "@/lib/metadata";
 import { getPublishedProjectDetail } from "@/modules/content/public-dal";
 import { getPublishedCallsForOpportunity } from "@/modules/content/public-call-dal";
@@ -28,11 +28,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: copy.notFound + " | MemeLand", robots: { index: false, follow: false } };
   }
 
+  const isMatchingLocale = project.locale === locale;
   return createPageMetadata({
     title: project.seoTitle ?? project.name,
     description: project.seoDescription ?? project.summary,
     path: localizePathname("/projects/" + project.slug, project.locale),
-    indexable: project.locale === locale,
+    indexable: isMatchingLocale,
+    languages: isMatchingLocale
+      ? getPublishedLocaleAlternates(project.publishedTranslations, (translationSlug) => "/projects/" + translationSlug)
+      : undefined,
   });
 }
 
@@ -47,6 +51,11 @@ export default async function ProjectDetailPage({ params }: PageProps) {
   const copy = getMessages(locale).projectDetail;
   const canonicalPath = localizePathname("/projects/" + project.slug, project.locale);
   const canonicalUrl = new URL(canonicalPath, env.APP_URL).toString();
+  const languageSwitchLinks = getPublishedLocaleSwitchLinks(
+    project.publishedTranslations,
+    (translationSlug) => "/projects/" + translationSlug,
+    "/projects",
+  );
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Report",
@@ -69,7 +78,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
   return (
     <>
       <JsonLd data={structuredData} />
-      <PageFrame locale={locale} eyebrow={copy.eyebrow} title={project.name} description={project.summary} compact>
+      <PageFrame locale={locale} eyebrow={copy.eyebrow} title={project.name} description={project.summary} compact languageSwitchLinks={languageSwitchLinks}>
         <ResearchSectionNav active="opportunities" locale={locale} />
         <OpportunityDetailContent project={project} calls={calls} locale={locale} />
       </PageFrame>
