@@ -285,3 +285,29 @@ test("Opportunity Update revision comparison is private and restore appends a ne
   assert.match(restoreButton, /\/restore/);
   assert.match(detail, /\/revisions\//);
 });
+
+
+test("OWNER operations inbox separates independent review from approved publication", async () => {
+  const overview = await source("src/modules/identity/admin-overview-service.ts");
+  const dashboard = await source("src/app/admin/page.tsx");
+
+  assert.match(overview, /if \(actor\.role === "OWNER"\)/);
+  assert.match(overview, /status: "IN_REVIEW" as const, authorId: \{ not: actor\.id \}/);
+  assert.match(overview, /status: "APPROVED" as const,[\s\S]*reviewerId: \{ not: null \}/);
+  assert.match(overview, /approvedAt: \{ not: null \}/);
+  assert.match(overview, /Oldest submissions first/);
+  assert.match(overview, /INBOX_ITEM_LIMIT = 8/);
+  assert.match(dashboard, /overview\.queues\.map/);
+  assert.match(dashboard, /aria-labelledby="admin-work-queue-title"/);
+  assert.match(dashboard, /ADMIN_INBOX_STATUS_LABELS/);
+});
+
+test("non-OWNER operations queues stay author-scoped and hide Alpha Plus Calls", async () => {
+  const overview = await source("src/modules/identity/admin-overview-service.ts");
+  assert.match(overview, /const draftWhere = \{ status: "DRAFT" as const, authorId: actor\.id \}/);
+  assert.match(overview, /const waitingStatuses: Array<"IN_REVIEW" \| "APPROVED"> = \["IN_REVIEW", "APPROVED"\]/);
+  assert.match(overview, /const waitingWhere = \{ status: \{ in: waitingStatuses \}, authorId: actor\.id \}/);
+  assert.match(overview, /visibility: "PUBLIC" as const/);
+  assert.match(overview, /publicDraftWhere/);
+  assert.match(overview, /publicWaitingWhere/);
+});

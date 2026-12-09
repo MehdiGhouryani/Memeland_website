@@ -30,6 +30,73 @@ function total(counts: StatusCounts): number {
   return CONTENT_STATUSES.reduce((sum, status) => sum + counts[status], 0);
 }
 
+
+const INBOX_ITEM_LIMIT = 8;
+
+type AdminInboxItem = {
+  key: string;
+  kind: string;
+  title: string;
+  locale: string | null;
+  authorName: string;
+  status: string;
+  href: string;
+  activityAt: string;
+};
+
+type AdminInboxQueue = {
+  key: string;
+  label: string;
+  description: string;
+  totalCount: number;
+  orderingNote: string;
+  items: AdminInboxItem[];
+};
+
+function toInboxItem(input: {
+  id: string;
+  kind: string;
+  title: string;
+  locale?: string | null;
+  authorName: string;
+  status: string;
+  href: string;
+  activityAt: Date | null;
+  updatedAt: Date;
+}): AdminInboxItem {
+  return {
+    key: `${input.kind}:${input.id}`,
+    kind: input.kind,
+    title: input.title,
+    locale: input.locale ?? null,
+    authorName: input.authorName,
+    status: input.status,
+    href: input.href,
+    activityAt: (input.activityAt ?? input.updatedAt).toISOString(),
+  };
+}
+
+function toInboxQueue(
+  input: Omit<AdminInboxQueue, "items"> & { items: AdminInboxItem[]; oldestFirst: boolean },
+): AdminInboxQueue {
+  const items = input.items
+    .slice()
+    .sort((left, right) => {
+      const difference = Date.parse(left.activityAt) - Date.parse(right.activityAt);
+      return (input.oldestFirst ? difference : -difference) || left.key.localeCompare(right.key);
+    })
+    .slice(0, INBOX_ITEM_LIMIT);
+
+  return {
+    key: input.key,
+    label: input.label,
+    description: input.description,
+    totalCount: input.totalCount,
+    orderingNote: input.orderingNote,
+    items,
+  };
+}
+
 export async function getAdminWorkspaceOverview() {
   const [actor] = await Promise.all([
     requireAdminPermission("articles", "readPrivate"),
@@ -68,9 +135,300 @@ export async function getAdminWorkspaceOverview() {
     ARCHIVED: 0,
   } satisfies StatusCounts);
 
+
+  const queues: AdminInboxQueue[] = [];
+
+  if (actor.role === "OWNER") {
+    const reviewWhere = { status: "IN_REVIEW" as const, authorId: { not: actor.id } };
+    const publishWhere = {
+      status: "APPROVED" as const,
+      reviewerId: { not: null },
+      approvedAt: { not: null },
+    };
+
+    const [
+      articleReviewRows, articleReviewCount,
+      projectReviewRows, projectReviewCount,
+      updateReviewRows, updateReviewCount,
+      callReviewRows, callReviewCount,
+    ] = await Promise.all([
+      prisma.articleTranslation.findMany({
+        where: reviewWhere,
+        select: { id: true, locale: true, title: true, status: true, submittedAt: true, updatedAt: true, author: { select: { displayName: true } } },
+        orderBy: [{ submittedAt: "asc" }, { id: "asc" }],
+        take: INBOX_ITEM_LIMIT,
+      }),
+      prisma.articleTranslation.count({ where: reviewWhere }),
+      prisma.projectTranslation.findMany({
+        where: reviewWhere,
+        select: { id: true, locale: true, name: true, status: true, submittedAt: true, updatedAt: true, author: { select: { displayName: true } } },
+        orderBy: [{ submittedAt: "asc" }, { id: "asc" }],
+        take: INBOX_ITEM_LIMIT,
+      }),
+      prisma.projectTranslation.count({ where: reviewWhere }),
+      prisma.projectUpdateTranslation.findMany({
+        where: reviewWhere,
+        select: { id: true, locale: true, title: true, status: true, submittedAt: true, updatedAt: true, author: { select: { displayName: true } } },
+        orderBy: [{ submittedAt: "asc" }, { id: "asc" }],
+        take: INBOX_ITEM_LIMIT,
+      }),
+      prisma.projectUpdateTranslation.count({ where: reviewWhere }),
+      prisma.opportunityCall.findMany({
+        where: reviewWhere,
+        select: { id: true, title: true, status: true, submittedAt: true, updatedAt: true, author: { select: { displayName: true } } },
+        orderBy: [{ submittedAt: "asc" }, { id: "asc" }],
+        take: INBOX_ITEM_LIMIT,
+      }),
+      prisma.opportunityCall.count({ where: reviewWhere }),
+    ]);
+
+    const reviewItems = [
+      ...articleReviewRows.map((row) => toInboxItem({
+        id: row.id, kind: "Research article", title: row.title, locale: row.locale,
+        authorName: row.author.displayName, status: row.status, href: `/admin/articles/${row.id}`,
+        activityAt: row.submittedAt, updatedAt: row.updatedAt,
+      })),
+      ...projectReviewRows.map((row) => toInboxItem({
+        id: row.id, kind: "Opportunity", title: row.name, locale: row.locale,
+        authorName: row.author.displayName, status: row.status, href: `/admin/projects/${row.id}`,
+        activityAt: row.submittedAt, updatedAt: row.updatedAt,
+      })),
+      ...updateReviewRows.map((row) => toInboxItem({
+        id: row.id, kind: "Opportunity update", title: row.title, locale: row.locale,
+        authorName: row.author.displayName, status: row.status, href: `/admin/project-updates/${row.id}`,
+        activityAt: row.submittedAt, updatedAt: row.updatedAt,
+      })),
+      ...callReviewRows.map((row) => toInboxItem({
+        id: row.id, kind: "Call / setup", title: row.title, authorName: row.author.displayName,
+        status: row.status, href: `/admin/calls/${row.id}`, activityAt: row.submittedAt, updatedAt: row.updatedAt,
+      })),
+    ];
+
+    queues.push(toInboxQueue({
+      key: "independent-review",
+      label: "Awaiting independent review",
+      description: "Submissions from other administrators. Authors are excluded so nobody is prompted to approve their own work.",
+      totalCount: articleReviewCount + projectReviewCount + updateReviewCount + callReviewCount,
+      orderingNote: "Oldest submissions first · showing up to eight",
+      items: reviewItems,
+      oldestFirst: true,
+    }));
+
+    const [
+      articlePublishRows, articlePublishCount,
+      projectPublishRows, projectPublishCount,
+      updatePublishRows, updatePublishCount,
+      callPublishRows, callPublishCount,
+    ] = await Promise.all([
+      prisma.articleTranslation.findMany({
+        where: publishWhere,
+        select: { id: true, locale: true, title: true, status: true, approvedAt: true, updatedAt: true, author: { select: { displayName: true } } },
+        orderBy: [{ approvedAt: "asc" }, { id: "asc" }],
+        take: INBOX_ITEM_LIMIT,
+      }),
+      prisma.articleTranslation.count({ where: publishWhere }),
+      prisma.projectTranslation.findMany({
+        where: publishWhere,
+        select: { id: true, locale: true, name: true, status: true, approvedAt: true, updatedAt: true, author: { select: { displayName: true } } },
+        orderBy: [{ approvedAt: "asc" }, { id: "asc" }],
+        take: INBOX_ITEM_LIMIT,
+      }),
+      prisma.projectTranslation.count({ where: publishWhere }),
+      prisma.projectUpdateTranslation.findMany({
+        where: publishWhere,
+        select: { id: true, locale: true, title: true, status: true, approvedAt: true, updatedAt: true, author: { select: { displayName: true } } },
+        orderBy: [{ approvedAt: "asc" }, { id: "asc" }],
+        take: INBOX_ITEM_LIMIT,
+      }),
+      prisma.projectUpdateTranslation.count({ where: publishWhere }),
+      prisma.opportunityCall.findMany({
+        where: publishWhere,
+        select: { id: true, title: true, status: true, approvedAt: true, updatedAt: true, author: { select: { displayName: true } } },
+        orderBy: [{ approvedAt: "asc" }, { id: "asc" }],
+        take: INBOX_ITEM_LIMIT,
+      }),
+      prisma.opportunityCall.count({ where: publishWhere }),
+    ]);
+
+    const publishItems = [
+      ...articlePublishRows.map((row) => toInboxItem({
+        id: row.id, kind: "Research article", title: row.title, locale: row.locale,
+        authorName: row.author.displayName, status: row.status, href: `/admin/articles/${row.id}`,
+        activityAt: row.approvedAt, updatedAt: row.updatedAt,
+      })),
+      ...projectPublishRows.map((row) => toInboxItem({
+        id: row.id, kind: "Opportunity", title: row.name, locale: row.locale,
+        authorName: row.author.displayName, status: row.status, href: `/admin/projects/${row.id}`,
+        activityAt: row.approvedAt, updatedAt: row.updatedAt,
+      })),
+      ...updatePublishRows.map((row) => toInboxItem({
+        id: row.id, kind: "Opportunity update", title: row.title, locale: row.locale,
+        authorName: row.author.displayName, status: row.status, href: `/admin/project-updates/${row.id}`,
+        activityAt: row.approvedAt, updatedAt: row.updatedAt,
+      })),
+      ...callPublishRows.map((row) => toInboxItem({
+        id: row.id, kind: "Call / setup", title: row.title, authorName: row.author.displayName,
+        status: row.status, href: `/admin/calls/${row.id}`, activityAt: row.approvedAt, updatedAt: row.updatedAt,
+      })),
+    ];
+
+    queues.push(toInboxQueue({
+      key: "ready-to-publish",
+      label: "Approved · ready to publish",
+      description: "Content with a recorded independent reviewer and approval, ready for an OWNER publication decision.",
+      totalCount: articlePublishCount + projectPublishCount + updatePublishCount + callPublishCount,
+      orderingNote: "Longest-waiting approvals first · showing up to eight",
+      items: publishItems,
+      oldestFirst: true,
+    }));
+  } else {
+    const draftWhere = { status: "DRAFT" as const, authorId: actor.id };
+    const waitingStatuses: Array<"IN_REVIEW" | "APPROVED"> = ["IN_REVIEW", "APPROVED"];
+    const waitingWhere = { status: { in: waitingStatuses }, authorId: actor.id };
+    const publicDraftWhere = { ...draftWhere, visibility: "PUBLIC" as const };
+    const publicWaitingWhere = { ...waitingWhere, visibility: "PUBLIC" as const };
+
+    const [
+      articleDraftRows, articleDraftCount,
+      projectDraftRows, projectDraftCount,
+      updateDraftRows, updateDraftCount,
+      callDraftRows, callDraftCount,
+    ] = await Promise.all([
+      prisma.articleTranslation.findMany({
+        where: draftWhere,
+        select: { id: true, locale: true, title: true, status: true, updatedAt: true, author: { select: { displayName: true } } },
+        orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+        take: INBOX_ITEM_LIMIT,
+      }),
+      prisma.articleTranslation.count({ where: draftWhere }),
+      prisma.projectTranslation.findMany({
+        where: draftWhere,
+        select: { id: true, locale: true, name: true, status: true, updatedAt: true, author: { select: { displayName: true } } },
+        orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+        take: INBOX_ITEM_LIMIT,
+      }),
+      prisma.projectTranslation.count({ where: draftWhere }),
+      prisma.projectUpdateTranslation.findMany({
+        where: draftWhere,
+        select: { id: true, locale: true, title: true, status: true, updatedAt: true, author: { select: { displayName: true } } },
+        orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+        take: INBOX_ITEM_LIMIT,
+      }),
+      prisma.projectUpdateTranslation.count({ where: draftWhere }),
+      prisma.opportunityCall.findMany({
+        where: publicDraftWhere,
+        select: { id: true, title: true, status: true, updatedAt: true, author: { select: { displayName: true } } },
+        orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+        take: INBOX_ITEM_LIMIT,
+      }),
+      prisma.opportunityCall.count({ where: publicDraftWhere }),
+    ]);
+
+    const draftItems = [
+      ...articleDraftRows.map((row) => toInboxItem({
+        id: row.id, kind: "Research article", title: row.title, locale: row.locale,
+        authorName: row.author.displayName, status: row.status, href: `/admin/articles/${row.id}`,
+        activityAt: row.updatedAt, updatedAt: row.updatedAt,
+      })),
+      ...projectDraftRows.map((row) => toInboxItem({
+        id: row.id, kind: "Opportunity", title: row.name, locale: row.locale,
+        authorName: row.author.displayName, status: row.status, href: `/admin/projects/${row.id}`,
+        activityAt: row.updatedAt, updatedAt: row.updatedAt,
+      })),
+      ...updateDraftRows.map((row) => toInboxItem({
+        id: row.id, kind: "Opportunity update", title: row.title, locale: row.locale,
+        authorName: row.author.displayName, status: row.status, href: `/admin/project-updates/${row.id}`,
+        activityAt: row.updatedAt, updatedAt: row.updatedAt,
+      })),
+      ...callDraftRows.map((row) => toInboxItem({
+        id: row.id, kind: "Call / setup", title: row.title, authorName: row.author.displayName,
+        status: row.status, href: `/admin/calls/${row.id}`, activityAt: row.updatedAt, updatedAt: row.updatedAt,
+      })),
+    ];
+
+    queues.push(toInboxQueue({
+      key: "your-drafts",
+      label: "Your drafts",
+      description: "Drafts you own and can continue editing or submit for review.",
+      totalCount: articleDraftCount + projectDraftCount + updateDraftCount + callDraftCount,
+      orderingNote: "Recently updated first · showing up to eight",
+      items: draftItems,
+      oldestFirst: false,
+    }));
+
+    const [
+      articleWaitingRows, articleWaitingCount,
+      projectWaitingRows, projectWaitingCount,
+      updateWaitingRows, updateWaitingCount,
+      callWaitingRows, callWaitingCount,
+    ] = await Promise.all([
+      prisma.articleTranslation.findMany({
+        where: waitingWhere,
+        select: { id: true, locale: true, title: true, status: true, submittedAt: true, approvedAt: true, updatedAt: true, author: { select: { displayName: true } } },
+        orderBy: [{ submittedAt: "asc" }, { id: "asc" }],
+        take: INBOX_ITEM_LIMIT,
+      }),
+      prisma.articleTranslation.count({ where: waitingWhere }),
+      prisma.projectTranslation.findMany({
+        where: waitingWhere,
+        select: { id: true, locale: true, name: true, status: true, submittedAt: true, approvedAt: true, updatedAt: true, author: { select: { displayName: true } } },
+        orderBy: [{ submittedAt: "asc" }, { id: "asc" }],
+        take: INBOX_ITEM_LIMIT,
+      }),
+      prisma.projectTranslation.count({ where: waitingWhere }),
+      prisma.projectUpdateTranslation.findMany({
+        where: waitingWhere,
+        select: { id: true, locale: true, title: true, status: true, submittedAt: true, approvedAt: true, updatedAt: true, author: { select: { displayName: true } } },
+        orderBy: [{ submittedAt: "asc" }, { id: "asc" }],
+        take: INBOX_ITEM_LIMIT,
+      }),
+      prisma.projectUpdateTranslation.count({ where: waitingWhere }),
+      prisma.opportunityCall.findMany({
+        where: publicWaitingWhere,
+        select: { id: true, title: true, status: true, submittedAt: true, approvedAt: true, updatedAt: true, author: { select: { displayName: true } } },
+        orderBy: [{ submittedAt: "asc" }, { id: "asc" }],
+        take: INBOX_ITEM_LIMIT,
+      }),
+      prisma.opportunityCall.count({ where: publicWaitingWhere }),
+    ]);
+
+    const waitingItems = [
+      ...articleWaitingRows.map((row) => toInboxItem({
+        id: row.id, kind: "Research article", title: row.title, locale: row.locale,
+        authorName: row.author.displayName, status: row.status, href: `/admin/articles/${row.id}`,
+        activityAt: row.status === "APPROVED" ? row.approvedAt : row.submittedAt, updatedAt: row.updatedAt,
+      })),
+      ...projectWaitingRows.map((row) => toInboxItem({
+        id: row.id, kind: "Opportunity", title: row.name, locale: row.locale,
+        authorName: row.author.displayName, status: row.status, href: `/admin/projects/${row.id}`,
+        activityAt: row.status === "APPROVED" ? row.approvedAt : row.submittedAt, updatedAt: row.updatedAt,
+      })),
+      ...updateWaitingRows.map((row) => toInboxItem({
+        id: row.id, kind: "Opportunity update", title: row.title, locale: row.locale,
+        authorName: row.author.displayName, status: row.status, href: `/admin/project-updates/${row.id}`,
+        activityAt: row.status === "APPROVED" ? row.approvedAt : row.submittedAt, updatedAt: row.updatedAt,
+      })),
+      ...callWaitingRows.map((row) => toInboxItem({
+        id: row.id, kind: "Call / setup", title: row.title, authorName: row.author.displayName,
+        status: row.status, href: `/admin/calls/${row.id}`,
+        activityAt: row.status === "APPROVED" ? row.approvedAt : row.submittedAt, updatedAt: row.updatedAt,
+      })),
+    ];
+
+    queues.push(toInboxQueue({
+      key: "submitted-work",
+      label: "Submitted · awaiting review or publication",
+      description: "Your own submissions. IN REVIEW is awaiting an independent OWNER; APPROVED is awaiting publication.",
+      totalCount: articleWaitingCount + projectWaitingCount + updateWaitingCount + callWaitingCount,
+      orderingNote: "Longest-waiting submissions first · showing up to eight",
+      items: waitingItems,
+      oldestFirst: true,
+    }));
+  }
   return {
     scope: actor.role === "OWNER" ? "workspace" as const : "personal" as const,
     sections,
+    queues,
     totals,
   };
 }
