@@ -12,13 +12,13 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "OAI-SearchBot",
         allow: "/",
-        disallow: ["/api/", "/admin/"],
+        disallow: ["/api", "/api/", "/admin", "/admin/"],
       },
       {
         userAgent: "GPTBot",
         disallow: "/",
       },
     ],
-    sitemap: new URL("/sitemap.xml", env.APP_URL).toString(),
+    sitemap: new URL("/sitemap-index.xml", env.APP_URL).toString(),
   };
 }
