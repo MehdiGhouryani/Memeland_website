@@ -71,7 +71,7 @@ test("Source Library search is bounded and usage discovery is author-scoped", as
   const detail = await readFile(join(root, "src/app/admin/sources/[sourceReferenceId]/page.tsx"), "utf8");
   const route = await readFile(join(root, "src/app/api/admin/sources/route.ts"), "utf8");
 
-  assert.match(contracts, /sourceReferenceListQuerySchema[\\s\\S]*q: adminContentSearchSchema/);
+  assert.match(contracts, /sourceReferenceListQuerySchema[\s\S]*q: adminContentSearchSchema/);
   assert.ok(service.includes("export async function getAdminSourceReference"));
   assert.ok(service.includes('requireAdminPermission("articles", "readPrivate")'));
   assert.ok(service.includes('translation: { authorId: actor.id }'));
