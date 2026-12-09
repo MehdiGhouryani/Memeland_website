@@ -27,7 +27,7 @@ export function OpportunityDetailContent({
   return (
 <article className="mx-auto max-w-4xl">
           <div className="project-detail__meta mb-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-[var(--line)] py-5 text-xs text-[var(--muted)]" lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}>
-            <time dateTime={project.publishedAt}>{copy.published} {formatDate(locale, project.publishedAt, { dateStyle: "long" })}</time>
+            {project.publishedAt ? <time dateTime={project.publishedAt}>{copy.published} {formatDate(locale, project.publishedAt, { dateStyle: "long" })}</time> : null}
             <span>{copy.researchBy} {project.author.displayName}</span>
             <span>{project.sources.length} {copy.citedSources}</span>
           </div>

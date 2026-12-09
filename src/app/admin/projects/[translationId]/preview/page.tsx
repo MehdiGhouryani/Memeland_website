@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { PageFrame } from "@/components/page-frame";
 import { OpportunityDetailContent } from "@/components/opportunity-detail-content";
 import { getCurrentAdmin } from "@/lib/admin-session";
+import { contentLocaleSchema } from "@/modules/content/contracts";
 import { getAdminProject } from "@/modules/content/project-service";
 
 export const dynamic = "force-dynamic";
@@ -25,11 +26,12 @@ export default async function AdminProjectPreviewPage({ params }: PageProps) {
   }
 
   if (draft.status !== "DRAFT") notFound();
+  const locale = contentLocaleSchema.parse(draft.locale);
 
   const previewProject = {
     projectId: draft.projectId,
     slug: draft.slug,
-    locale: draft.locale,
+    locale,
     name: draft.name,
     summary: draft.summary,
     publishedAt: draft.publishedAt,
@@ -45,14 +47,14 @@ export default async function AdminProjectPreviewPage({ params }: PageProps) {
   };
 
   return (
-    <PageFrame locale={draft.locale as "en" | "fa"} eyebrow="PRIVATE PREVIEW" title={draft.name}
+    <PageFrame locale={locale} eyebrow="PRIVATE PREVIEW" title={draft.name}
       description="This is an unpublished editorial preview. It is visible only to an authenticated administrator and is not publicly indexed."
       compact>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--accent)]/40 bg-[var(--panel)] p-4 text-xs">
         <span className="font-semibold tracking-wide text-[var(--accent)]">PRIVATE PREVIEW · {draft.status}</span>
         <a href={`/admin/projects/${draft.id}`} className="text-[var(--accent)] hover:underline">Back to CMS ↗</a>
       </div>
-      <OpportunityDetailContent project={previewProject} calls={[]} locale={draft.locale as "en" | "fa"} />
+      <OpportunityDetailContent project={previewProject} calls={[]} locale={locale} />
     </PageFrame>
   );
 }
