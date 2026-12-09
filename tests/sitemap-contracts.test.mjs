@@ -50,7 +50,7 @@ test("Article and Opportunity lastmod reflects public content only", async () =>
   assert.match(service, /count >= 6/);
   assert.match(service, /lastModified = maxDate\(lastModified, latestUpdateByProject\.get\(row\.projectId\)\)/);
   assert.match(service, /lastModified = maxDate\(lastModified, latestCallsByProject\.get\(row\.projectId\)\)/);
-  assert.match(service, /richTextDocumentSchema\.safeParse\(update\.body\)/);
+  assert.match(service, /richTextDocumentSchema\.safeParse\(selected\.body\)/);
 });
 
 test("Public Call sitemap lastmod follows the latest valid public event, not internal timestamps", async () => {
