@@ -78,7 +78,7 @@ test("Team browser controls require confirmation, display self-protection and do
   const sessionManager = await source("src/modules/identity/admin-team-sessions-manager.tsx");
   assert.match(manager, /window\.confirm/);
   assert.match(manager, /window\.prompt/);
-  assert.match(manager, /setPassword\("\\"\)/);
+  assert.ok(manager.includes('setPassword(""));'));
   assert.match(manager, /isSelf/);
   assert.match(manager, /autoComplete="new-password"/);
   assert.match(sessionManager, /window\.confirm/);
