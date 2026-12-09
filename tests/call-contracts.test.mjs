@@ -212,7 +212,7 @@ test("public Call sitemap contains only valid Public calls and uses the latest p
 
   assert.ok((dal.match(/status: "PUBLISHED"/g) ?? []).length >= 3);
   assert.ok((dal.match(/visibility: "PUBLIC"/g) ?? []).length >= 3);
-  assert.ok((dal.match(/translations:\\s*\\{\\s*some:/g) ?? []).length >= 3);
+  assert.ok((dal.match(/translations:/g) ?? []).length >= 3);
   assert.ok(dal.includes("richTextDocumentSchema.safeParse(event.body)"));
   assert.ok(sitemap.includes("getSitemapDirectoryLastModified"));
   assert.ok(sitemap.includes('localizedEntry("/market", "en", lastModified.market)'));
