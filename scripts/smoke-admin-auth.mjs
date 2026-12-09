@@ -1701,6 +1701,44 @@ try {
   assert.equal(createdDraft.revisions.length, 1);
   assert.equal(createdDraft.sources.length, 1);
 
+  const sourceSearchUrl = localOrigin + "/admin/sources?q=" + encodeURIComponent("Independent primary source");
+  const sourceSearchResponse = await fetch(sourceSearchUrl, {
+    headers: requestHeaders({ Cookie: cookieHeader }),
+    redirect: "manual",
+  });
+  assert.equal(sourceSearchResponse.status, 200, "authorized Owner should search the Source Library");
+  const sourceSearchHtml = await sourceSearchResponse.text();
+  assert.match(sourceSearchHtml, /Independent primary source/);
+  assert.match(sourceSearchHtml.replace(/<!--.*?-->/g, ""), /1 Articles/);
+  assert.match(sourceSearchHtml, new RegExp("/admin/sources/" + articleSourceId));
+
+  const sourceApiSearchResponse = await fetch(
+    localOrigin + "/api/admin/sources?q=" + encodeURIComponent("Independent primary source") + "&pageSize=30",
+    { headers: requestHeaders({ Cookie: cookieHeader }) },
+  );
+  assert.equal(sourceApiSearchResponse.status, 200, "Source Library search API should accept bounded search");
+  const sourceApiSearch = await sourceApiSearchResponse.json();
+  const searchedArticleSource = sourceApiSearch.items.find((source) => source.id === articleSourceId);
+  assert.ok(searchedArticleSource, "Source search API should return the matching reference");
+  assert.equal(searchedArticleSource.usage.articles, 1, "Source usage aggregation should count the attached Article");
+  assert.equal(searchedArticleSource.usage.total, 1, "Source usage total should equal the visible content links");
+
+  const sourceUsageResponse = await fetch(localOrigin + "/admin/sources/" + articleSourceId, {
+    headers: requestHeaders({ Cookie: cookieHeader }),
+    redirect: "manual",
+  });
+  assert.equal(sourceUsageResponse.status, 200, "authorized Owner should inspect source usage");
+  const sourceUsageHtml = await sourceUsageResponse.text();
+  assert.match(sourceUsageHtml, new RegExp(createdDraft.id));
+  assert.match(sourceUsageHtml, /A carefully sourced digital asset research note/);
+  assert.match(sourceUsageHtml, new RegExp("/admin/articles/" + createdDraft.id));
+
+  const anonymousSourceUsage = await fetch(localOrigin + "/admin/sources/" + articleSourceId, {
+    headers: requestHeaders(),
+    redirect: "manual",
+  });
+  assert.equal(anonymousSourceUsage.status, 307, "private source usage must redirect anonymous visitors");
+
   const privatePreviewPath = "/admin/articles/" + createdDraft.id + "/preview";
   const previewPlaywrightModule = process.env.PLAYWRIGHT_MODULE_PATH ?? "playwright";
   const { chromium: previewChromium } = await import(previewPlaywrightModule);

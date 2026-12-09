@@ -717,41 +717,42 @@ Domain-independent Admin/CMS and UX implementation may proceed under this roadma
 
 ### Current implementation state — verified implementation progress 2026-12-09
 
-**Verified repository baseline:** `main` remains at `fe9c89eb893daa17c4c6e3384c7012f1014f7e10`. The current CI-verified CMS preview work is proposed in [PR #22](https://github.com/MehdiGhouryani/Memeland_website/pull/22), head `b5b4bfd30c14400c5daa6a700a729223d8157bb6`. Its GitHub Actions run [48345457342](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48345457342) completed successfully, including dependency/security audit, Prisma validation/generation, SQLite migration/drift, TypeScript, ESLint, all 178 tests, production build, Playwright Chromium, Admin/Auth browser smoke and screenshot upload. PR #22 remains open and unmerged. A green PR is not a production deployment.
+**Verified main baseline:** `main` is at `fe9c89eb893daa17c4c6e3384c7012f1014f7e10`. No PR in the list below has been merged, and no production deployment is verified.
 
-**Implemented milestones on main (existing verified work)**
+**Implemented milestones on main**
 
 1. **Admin shell and navigation (CMS-1 foundation).** Authenticated Admin pages share `src/app/admin/layout.tsx`. The shared header is rendered once, displays the active route with `aria-current`, groups navigation by task, keeps Owner-only links role-aware, and uses a viewport-bounded mobile menu. Existing route and service authorization remain authoritative.
 2. **Dashboard operations entry points (CMS-2 foundation).** Dashboard status counts link to the corresponding filtered workspace. Owner-only shortcuts lead to Members/Alpha Plus, Categories, and Audit. Non-Owner Call counts are scoped to the author's Public Calls, avoiding private Alpha Plus disclosure through aggregate counts. This is not yet a full review inbox or recent-activity queue.
 3. **Content triage and search (CMS-3 foundation).** Articles, Opportunities, Opportunity Updates, and Calls expose bounded status filters and locale filters where applicable; Calls also expose audience visibility, with Alpha Plus filter options limited to OWNER. Search is applied server-side to relevant text fields and accepts 2–100 characters. Filters/search are retained in URL query state and pagination. Lists remain bounded and paginated.
 4. **Article block authoring (CMS-4 first slice).** ArticleEditor supports the existing V1 paragraph, H2/H3, bullet/ordered list, quote, code, and divider blocks; inline text segments, marks, and validated links; block/list-item ordering and editing; live preview through the safe RichTextRenderer; search-snippet preview; and an unsaved-changes warning. Existing Rich Text V1 schema and server-side validation are unchanged. Opportunity Update authoring remains paragraph-only.
-5. **Verification for existing work.** Automated tests cover the shared shell, query-preserving filters/search, Call visibility scope, dashboard links/count scope, and Article block-editor contracts. Browser smoke opens the real authenticated Article editor, adds a heading block, verifies the live preview, and captures an editor screenshot when enabled.
+5. **Verification for existing main work.** Automated tests cover the shared shell, query-preserving filters/search, Call visibility scope, dashboard links/count scope, and Article block-editor contracts. Browser smoke opens the real authenticated Article editor, adds a heading block, verifies the live preview, and captures an editor screenshot when enabled.
 
-**New CMS-4 implementation proposed in open PRs — not merged**
+**CMS work implemented in open PRs — not merged**
 
-- **PR #22 — private public-template previews.** Head `b5b4bfd30c14400c5daa6a700a729223d8157bb6` passed the full CI pipeline. Draft Opportunity and Opportunity Update previews reuse their public renderers, require Admin authentication and author/parent access, and set noindex/noarchive. Browser smoke verifies authorized and anonymous access.
-- **PR #23 — Opportunity revision comparison and restore.** Branch `feat/opportunity-revision-restore` adds strict version-2 snapshot validation, a private comparison view for all Opportunity fields, and restore-as-a-new-revision with immutable history and an audit event. It also enforces source-reference integrity, author/parent access, Draft-only restore, and the post-publication Opportunity identity lock. The latest browser smoke assertions cover anonymous access, restore rejection after publication, appended revision metadata, and unchanged historical snapshots. CI is in progress; do not mark this slice verified until the latest head passes.
+- **PR #22 — private public-template previews.** Head `b5b4bfd30c14400c5daa6a700a729223d8157bb6`. GitHub Actions run [48345457342](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48345457342) completed successfully, including database/migration/drift checks, TypeScript, ESLint, all 178 tests, production build, Playwright Chromium, Admin/Auth smoke and screenshot upload. Draft Opportunity and Opportunity Update previews reuse their public renderers, require Admin authentication and author/parent access, and set noindex/noarchive. PR remains open.
+- **PR #23 — Opportunity revision comparison and restore.** Latest head `9ec9290f0e0b125a0bdc712c85c129050a726842`. GitHub Actions run [48349086411](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48349086411) completed successfully, including all core checks, production build, Playwright Chromium, Admin/Auth smoke and screenshot upload. Private comparison covers Opportunity metadata, evidence and token details. Restore appends a new immutable revision and audit event; prior revisions remain unchanged. Restore is Draft-only, checks source integrity and ownership, and respects the post-publication token-identity lock. PR remains open.
+- **PR #24 — Source Library search and usage discovery.** Branch `feat/source-library-search-usage` (head `2da1633af930485cce66d7a1c8f037a428e46249`) is stacked on the Opportunity revision work in PR #23. GitHub Actions run [48353211508](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48353211508) completed successfully, including database/migration/drift checks, TypeScript, ESLint, all 180 tests, production build, Playwright Chromium, Admin/Auth browser smoke and screenshot upload. Adds bounded search over title, publisher and canonical URL, per-content-type usage counts, and a private page linking sources to the Articles, Opportunities, Updates and Calls that cite them. Browser smoke verifies the search UI, JSON API usage totals, Article usage links and anonymous access rejection. EDITOR/ANALYST usage results are restricted to authored content; EDITORs do not see Performance usage and ANALYSTs see only their own Performance records. PR remains open; merge PR #23 first. If #23 is merged via squash or rebase, rebase this branch on the updated `main` before merging #24.
 
 **Not yet implemented — do not imply otherwise**
 
 - A true role-aware review inbox with records awaiting the current actor, aging/blocked-work indicators, and scoped recent activity.
 - Sort controls and broader author/parent-Opportunity facets across all directories.
-- Rich-text/SEO review checklist automation and a shared block composer for Opportunity Updates.
-- Source search, usage/link discovery, audited metadata correction, multilingual taxonomy, and Article/Opportunity translation management.
+- A shared block composer for Opportunity Updates; its current editor remains paragraph-only.
+- Audited Source metadata correction, source usage pagination for very large libraries, multilingual taxonomy, and Article/Opportunity translation management.
 - Scalable Member search/filter/pagination; dedicated Admin-team/session management; safe non-secret Settings UI.
 - Complete Light theme, production SEO/GEO/AEO rollout, and production webmaster/crawler verification.
 - No production deployment is verified. Contact and Track Record remain noindex under their current product/content policies. Public Calls remain English-only content; the locale-indexing mismatch described in the SEO audit is still a required fix.
 
 **Security and data guarantees preserved**
 
-- OWNER retains workspace scope. EDITOR/ANALYST visibility remains author-scoped; search, revision comparison, restore and dashboard links do not widen it.
-- Non-Owner Call lists and dashboard totals are Public-only. Alpha Plus records remain restricted by server-side checks.
+- OWNER retains workspace scope. EDITOR/ANALYST visibility remains author-scoped; the Source usage feature applies that scope independently to Articles, Opportunities, Updates, Calls and Performance data.
+- Non-Owner Call lists and dashboard totals are Public-only. Alpha Plus records remain restricted by server-side checks; Source usage results do not reveal another author's private Call usage.
 - Independent review, author/reviewer separation, append-only audit events, immutable historical revisions, and issued Call-term semantics are preserved.
-- The preview and revision proposals add no schema migration, runtime dependency, or production setting.
+- PR #22, PR #23 and PR #24 introduce no Prisma schema migration or new runtime dependency.
 
 ### Immediate next task
 
-Finish and verify PR #23 on its latest head, then continue CMS-5 with Source Library search and linked-content usage discovery. Follow with audited source metadata correction, taxonomy/locale coverage, and Article/Opportunity translation workflows with independent locale review. Opportunity Update block authoring remains a separate CMS-4 slice. CMS-6 Admin-team/member lifecycle controls remain a separately audited OWNER-only phase. Production SEO work (canonical domain, crawler preferences including Google-Extended, webmaster verification, hreflang, Call locale canonical, sitemap/lastmod, schema/OG) may proceed once the Section 8.6 owner decisions are approved; these decisions do not block domain-independent CMS work.
+Finish PR #24 verification on its latest head. Then implement OWNER-only, audited Source metadata correction with before/after audit snapshots, followed by CMS-5 taxonomy and multilingual Article/Opportunity translation workflows with independent locale review. CMS-6 Admin-team/member lifecycle controls remain a separately audited OWNER-only phase. Production SEO work (canonical domain, crawler preferences including Google-Extended, webmaster verification, hreflang, Call locale canonical, sitemap/lastmod, schema/OG) may proceed once the Section 8.6 owner decisions are approved; these decisions do not block domain-independent CMS work.
 
 ---
 

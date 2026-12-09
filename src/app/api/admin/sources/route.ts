@@ -11,6 +11,7 @@ export async function GET(request: Request) {
   return runAdminApi(async () => {
     const params = new URL(request.url).searchParams;
     return listAdminSourceReferences({
+      q: params.get("q") ?? undefined,
       page: params.get("page") ?? "1",
       pageSize: params.get("pageSize") ?? "30",
     });
