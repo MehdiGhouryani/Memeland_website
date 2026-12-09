@@ -314,7 +314,9 @@ test("public Updates archive exposes only published updates for published parent
   assert.ok(updateEntry.includes("copy.noSources"));
   const messages = await readFile(join(root, "src/lib/i18n/messages.ts"), "utf8");
   assert.ok(messages.includes("No update-specific source references are linked."));
-  assert.ok(page.includes('indexable: !hasSearch && query.page === 1 && updates.items.length > 0'));
+  assert.ok(page.includes("path: pageHref(query, query.page, canonicalLocale)"));
+  assert.ok(page.includes("parsedQuery.success && !hasSearch && query.page === 1"));
+  assert.ok(page.includes('if (pageNumber > 1) params.set("page", String(pageNumber))'));
   assert.ok(updateEntry.includes('localizePathname("/projects/" + update.project.slug, locale)'));
   assert.ok(projectDetail.includes('id={"project-updates-" + update.id}'));
   assert.ok(projectDetail.includes("update.sources.length > 0"));
@@ -543,4 +545,24 @@ test("Public Call details have one English indexable canonical and Persian noind
   assert.match(page, /if \(isAlphaPlus\)[\s\S]*robots: \{ index: false, follow: false \}/);
   assert.match(page, /const canonicalPath = localizePathname\("\/calls\/".*?, "en"\)/);
   assert.match(robots, /disallow: \["\/api", "\/api\/", "\/admin", "\/admin\/"\]/);
+});
+
+
+test("public list pagination retains distinct canonicals while search and filters stay noindex", async () => {
+  const research = await readFile(join(root, "src/app/research/page.tsx"), "utf8");
+  const projects = await readFile(join(root, "src/app/projects/page.tsx"), "utf8");
+  const updates = await readFile(join(root, "src/app/updates/page.tsx"), "utf8");
+  const market = await readFile(join(root, "src/app/market/page.tsx"), "utf8");
+
+  assert.ok(research.includes('(pageNumber > 1 ? "?page=" + pageNumber : "")'));
+  assert.ok(research.includes("indexable: pageNumber === 1"));
+  assert.ok(projects.includes("path: pageHref(query, query.page, canonicalLocale)"));
+  assert.ok(projects.includes("!hasFilters && query.page === 1"));
+  assert.ok(updates.includes("path: pageHref(query, query.page, canonicalLocale)"));
+  assert.ok(updates.includes("!hasSearch && query.page === 1"));
+  assert.ok(market.includes('const base = localizePathname("/market", "en")'));
+  assert.ok(market.includes("path: marketCanonicalPath(query)"));
+  assert.ok(market.includes("locale === \"en\" && !hasCallFilters(query) && query.page === 1"));
+  assert.ok(market.includes("if (channel === \"ALPHA_PLUS\")"));
+  assert.ok(!market.includes('alternates: { canonical: localizePathname("/market", locale) }'));
 });
