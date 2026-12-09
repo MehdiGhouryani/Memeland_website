@@ -4,6 +4,7 @@ import { localizePathname, type LanguageSwitchLinks, type SupportedLocale } from
 import { LanguageSwitcher } from "./language-switcher";
 import { MobileBottomNav } from "./mobile-bottom-nav";
 import { BrandMark, BrandWordmark } from "./brand-mark";
+import { ThemeToggle } from "./theme-toggle";
 
 export function SiteHeader({ locale, languageSwitchLinks }: { locale: SupportedLocale; languageSwitchLinks?: LanguageSwitchLinks }) {
   const messages = getMessages(locale);
@@ -26,6 +27,7 @@ export function SiteHeader({ locale, languageSwitchLinks }: { locale: SupportedL
               {messages.navigation.memberLogin}
             </Link>
             <LanguageSwitcher locale={locale} links={languageSwitchLinks} />
+            <ThemeToggle locale={locale} />
           </div>
           <details className="site-mobile-menu">
             <summary className="site-mobile-menu__toggle">
@@ -42,6 +44,7 @@ export function SiteHeader({ locale, languageSwitchLinks }: { locale: SupportedL
                 {messages.navigation.memberLogin}
               </Link>
               <LanguageSwitcher locale={locale} className="site-mobile-menu__link" links={languageSwitchLinks} />
+              <ThemeToggle locale={locale} />
             </div>
           </details>
         </nav>
