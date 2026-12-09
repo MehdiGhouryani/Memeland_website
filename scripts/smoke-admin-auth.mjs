@@ -1121,11 +1121,11 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
     assert.equal(await adminPage.locator("#project-update-body").count(), 0, "the legacy paragraph-only textarea must be removed");
     await adminPage.getByLabel("Block 1 · text 1").fill(browserUpdateBody);
     await adminPage.locator("details > summary").filter({ hasText: "Preview opportunity update" }).click();
-    assert.equal(
-      await adminPage.getByText(browserUpdateBody, { exact: true }).count(),
-      1,
-      "the Opportunity Update live preview must render the shared block content",
-    );
+    const updatePreviewParagraph = adminPage.locator("details[open] .article-copy p");
+    assert.equal(await updatePreviewParagraph.count(), 1,
+      "the Opportunity Update live preview must render exactly one content paragraph");
+    assert.equal(await updatePreviewParagraph.first().innerText(), browserUpdateBody,
+      "the Opportunity Update live preview must preserve the authored paragraph text");
     await adminPage.locator("details > summary").filter({ hasText: "Preview opportunity update" }).click();
     const sourceOption = adminPage.locator("label").filter({ hasText: "CI Update Source Reference" }).locator('input[type="checkbox"]');
     assert.equal(await sourceOption.count(), 1, "the seeded evidence source must be selectable in the Update form");
