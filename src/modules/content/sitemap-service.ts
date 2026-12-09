@@ -302,13 +302,13 @@ export async function getSitemapEntries(
 
     const latestUpdateByProject = new Map<string, Date>();
     for (const translations of updateTranslations.values()) {
-      const selected = translations.find((translation) => translation.locale === parsedLocale.data)
+      const update = translations.find((translation) => translation.locale === parsedLocale.data)
         ?? (parsedLocale.data === "fa" ? translations.find((translation) => translation.locale === "en") : undefined);
-      if (!selected?.publishedAt || !richTextDocumentSchema.safeParse(selected.body).success) continue;
-      const projectId = selected.projectUpdate.projectId;
+      if (!update?.publishedAt || !richTextDocumentSchema.safeParse(update.body).success) continue;
+      const projectId = update.projectUpdate.projectId;
       latestUpdateByProject.set(projectId, maxDate(
         latestUpdateByProject.get(projectId) ?? new Date(0),
-        selected.publishedAt,
+        update.publishedAt,
       ));
     }
 
