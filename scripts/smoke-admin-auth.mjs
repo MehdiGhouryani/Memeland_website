@@ -2184,7 +2184,21 @@ try {
   assert.equal(sourceUsagePageTwoResponse.status, 200, "authorized Owner should navigate to the next cursor window");
   const sourceUsagePageTwoHtml = await sourceUsagePageTwoResponse.text();
   const sourceUsagePageTwoSummary = sourceUsagePageTwoHtml.match(/(\d+)(?:\s|<!--.*?-->)*shown/);
-  assert.equal(sourceUsagePageTwoSummary?.[1], "2", "the final cursor window should contain the two remaining rows; observed " + (sourceUsagePageTwoHtml.match(/.{0,120}visible links.{0,180}/s)?.[0] ?? "no usage summary"));
+  const cursorDebugPayload = JSON.parse(Buffer.from(sourceUsageNextCursor.split(".")[0], "base64url").toString("utf8"));
+  const cursorDebugDb = openDatabase();
+  let cursorDebug;
+  try {
+    const fixtureRows = cursorDebugDb.prepare(
+      'SELECT "id", "updatedAt", typeof("updatedAt") AS "storageType" FROM "ArticleTranslation" WHERE "id" LIKE ? ORDER BY "updatedAt" DESC, "id" ASC',
+    ).all("cursor_fixture_translation_%");
+    const sqlBoundaryRows = cursorDebugDb.prepare(
+      'SELECT "id", "updatedAt", typeof("updatedAt") AS "storageType" FROM "ArticleTranslation" WHERE "id" LIKE ? AND ("updatedAt" < ? OR ("updatedAt" = ? AND "id" > ?)) ORDER BY "updatedAt" DESC, "id" ASC',
+    ).all("cursor_fixture_translation_%", cursorDebugPayload.updatedAt, cursorDebugPayload.updatedAt, cursorDebugPayload.id);
+    cursorDebug = { payload: cursorDebugPayload, fixtureRows, sqlBoundaryRows };
+  } finally {
+    cursorDebugDb.close();
+  }
+  assert.equal(sourceUsagePageTwoSummary?.[1], "2", "the final cursor window should contain the two remaining rows; raw cursor boundary=" + JSON.stringify(cursorDebug));
   assert.match(sourceUsagePageTwoHtml, /27(?:\s|<!--.*?-->)*visible links/, "the total count should stay constant across cursor windows");
   assert.match(sourceUsagePageTwoHtml, /rel="prev"/, "later cursor windows should provide a previous-cursor link");
   assert.doesNotMatch(sourceUsagePageTwoHtml, /rel="next"/, "the final cursor window should not expose a next cursor");
