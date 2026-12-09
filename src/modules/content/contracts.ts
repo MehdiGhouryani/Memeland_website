@@ -3,6 +3,8 @@ import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@/lib/i18n/locales";
 
 export const contentLocaleSchema = z.enum(SUPPORTED_LOCALES);
 
+export const adminContentSearchSchema = z.string().trim().min(2).max(100).optional();
+
 const unicodeSlugPattern =
   /^[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:-[\p{L}\p{M}\p{N}]+)*$/u;
 
@@ -261,6 +263,7 @@ export const adminArticleListQuerySchema = z
   .object({
     locale: contentLocaleSchema.optional(),
     status: z.enum(["DRAFT", "IN_REVIEW", "APPROVED", "PUBLISHED", "ARCHIVED"]).optional(),
+    q: adminContentSearchSchema,
     page: z.coerce.number().int().min(1).max(10_000).default(1),
     pageSize: z.coerce.number().int().min(1).max(50).default(20),
   })

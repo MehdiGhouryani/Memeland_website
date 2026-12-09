@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { contentSlugSchema, richTextDocumentSchema } from "./contracts";
+import { adminContentSearchSchema, contentSlugSchema, richTextDocumentSchema } from "./contracts";
 import {
   positivePerformanceDecimalSchema,
 } from "./performance-contracts";
@@ -131,6 +131,7 @@ export const adminCallListQuerySchema = z.object({
   projectId: z.string().trim().min(1).max(128).optional(),
   status: z.enum(["DRAFT", "IN_REVIEW", "APPROVED", "PUBLISHED", "ARCHIVED"]).optional(),
   visibility: callVisibilitySchema.optional(),
+  q: adminContentSearchSchema,
   page: z.coerce.number().int().min(1).max(10_000).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
 }).strict();

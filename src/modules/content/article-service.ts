@@ -254,6 +254,13 @@ export async function listAdminArticles(input: unknown = {}) {
   const where: Prisma.ArticleTranslationWhereInput = {
     ...(query.locale ? { locale: query.locale } : {}),
     ...(query.status ? { status: query.status } : {}),
+    ...(query.q ? {
+      OR: [
+        { title: { contains: query.q } },
+        { slug: { contains: query.q } },
+        { excerpt: { contains: query.q } },
+      ],
+    } : {}),
     ...(actor.role === "OWNER" ? {} : { authorId: actor.id }),
   };
 

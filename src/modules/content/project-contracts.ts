@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { contentLocaleSchema, contentSlugSchema, publicContentListQuerySchema, publicSourceUrlSchema, richTextDocumentSchema } from "./contracts";
+import { adminContentSearchSchema, contentLocaleSchema, contentSlugSchema, publicContentListQuerySchema, publicSourceUrlSchema, richTextDocumentSchema } from "./contracts";
 
 const projectBulletSchema = z.string().trim().min(8).max(500);
 
@@ -127,6 +127,7 @@ export const projectReviewReasonSchema = z.object({
 export const adminProjectListQuerySchema = z.object({
   locale: contentLocaleSchema.optional(),
   status: z.enum(["DRAFT", "IN_REVIEW", "APPROVED", "PUBLISHED", "ARCHIVED"]).optional(),
+  q: adminContentSearchSchema,
   page: z.coerce.number().int().min(1).max(10_000).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
 }).strict();
@@ -151,6 +152,7 @@ export const adminProjectUpdateListQuerySchema = z.object({
   projectId: z.string().trim().min(1).max(128).optional(),
   locale: contentLocaleSchema.optional(),
   status: z.enum(["DRAFT", "IN_REVIEW", "APPROVED", "PUBLISHED", "ARCHIVED"]).optional(),
+  q: adminContentSearchSchema,
   page: z.coerce.number().int().min(1).max(10_000).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
 }).strict();

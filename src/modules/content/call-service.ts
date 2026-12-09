@@ -317,6 +317,13 @@ export async function listAdminCalls(input: unknown = {}) {
   const where: Prisma.OpportunityCallWhereInput = {
     ...(query.projectId ? { projectId: query.projectId } : {}),
     ...(query.status ? { status: query.status } : {}),
+    ...(query.q ? {
+      OR: [
+        { title: { contains: query.q } },
+        { slug: { contains: query.q } },
+        { thesis: { contains: query.q } },
+      ],
+    } : {}),
     ...(actor.role === "OWNER"
       ? (query.visibility ? { visibility: query.visibility } : {})
       : { authorId: actor.id, visibility: "PUBLIC" }),

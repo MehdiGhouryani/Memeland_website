@@ -395,6 +395,13 @@ export async function listAdminProjects(input: unknown = {}) {
   const where: Prisma.ProjectTranslationWhereInput = {
     ...(query.locale ? { locale: query.locale } : {}),
     ...(query.status ? { status: query.status } : {}),
+    ...(query.q ? {
+      OR: [
+        { name: { contains: query.q } },
+        { slug: { contains: query.q } },
+        { summary: { contains: query.q } },
+      ],
+    } : {}),
     ...(actor.role === "OWNER" ? {} : { authorId: actor.id }),
   };
   const rows = await prisma.projectTranslation.findMany({
@@ -763,6 +770,7 @@ export async function listAdminProjectUpdates(input: unknown = {}) {
     where: {
       ...(query.locale ? { locale: query.locale } : {}),
       ...(query.status ? { status: query.status } : {}),
+      ...(query.q ? { title: { contains: query.q } } : {}),
       ...(query.projectId ? { projectUpdate: { projectId: query.projectId } } : {}),
       ...(actor.role === "OWNER" ? {} : { authorId: actor.id }),
     },
