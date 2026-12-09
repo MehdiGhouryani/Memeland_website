@@ -4,7 +4,7 @@ import {
 } from "@/modules/content/sitemap-service";
 import { renderSitemapUrlset, sitemapXmlHeaders } from "@/lib/sitemap-xml";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 900;
 
 type RouteContext = {
   params: Promise<{ group: string; id: string }>;
