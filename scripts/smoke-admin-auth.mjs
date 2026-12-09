@@ -1818,15 +1818,19 @@ try {
       "ARTICLE_SUBMITTED_FOR_REVIEW",
       "ARTICLE_CHANGES_REQUESTED",
       "ARTICLE_DRAFT_UPDATED",
+      "ARTICLE_DRAFT_RESTORED",
       "ARTICLE_APPROVED",
       "ARTICLE_PUBLISHED",
     ]) {
       assert.ok(events.includes(action), `missing audit event ${action}: ${JSON.stringify(events)}`);
     }
-    assert.equal(
-      articleAudit.prepare('SELECT COUNT(*) AS count FROM "ArticleTranslationRevision" WHERE "translationId"=?')
-        .get(createdDraft.id).count,
-      2,
+    const articleRevisionRows = articleAudit.prepare(
+      'SELECT "revisionNumber" FROM "ArticleTranslationRevision" WHERE "translationId"=? ORDER BY "revisionNumber" ASC',
+    ).all(createdDraft.id);
+    assert.deepEqual(
+      articleRevisionRows.map((revision) => revision.revisionNumber),
+      [1, 2, 3, 4],
+      "the restore and subsequent post-review draft edit must append revisions without changing history",
     );
   } finally {
     articleAudit.close();
