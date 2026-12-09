@@ -305,7 +305,8 @@ test("OWNER operations inbox separates independent review from approved publicat
 test("non-OWNER operations queues stay author-scoped and hide Alpha Plus Calls", async () => {
   const overview = await source("src/modules/identity/admin-overview-service.ts");
   assert.match(overview, /const draftWhere = \{ status: "DRAFT" as const, authorId: actor\.id \}/);
-  assert.match(overview, /const waitingWhere = \{ status: \{ in: \["IN_REVIEW", "APPROVED"\] as const \}, authorId: actor\.id \}/);
+  assert.match(overview, /const waitingStatuses: Array<"IN_REVIEW" \| "APPROVED"> = \["IN_REVIEW", "APPROVED"\]/);
+  assert.match(overview, /const waitingWhere = \{ status: \{ in: waitingStatuses \}, authorId: actor\.id \}/);
   assert.match(overview, /visibility: "PUBLIC" as const/);
   assert.match(overview, /publicDraftWhere/);
   assert.match(overview, /publicWaitingWhere/);
