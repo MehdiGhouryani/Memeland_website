@@ -165,22 +165,24 @@ test("Source usage sections use independent stable cursors and exact role-scoped
   assert.match(service, /call: \{ updatedAt: "desc" \}.*call: \{ id: "asc" \}/s);
   assert.match(service, /performanceRecord: \{ updatedAt: "desc" \}.*performanceRecord: \{ id: "asc" \}/s);
 
-  for (const relation of [
-    "articleTranslationSource",
-    "projectTranslationSource",
-    "projectUpdateTranslationSource",
-    "opportunityCallSource",
-    "performanceRecordSource",
+  for (const model of [
+    "articleTranslation",
+    "projectTranslation",
+    "projectUpdateTranslation",
+    "opportunityCall",
+    "performanceRecord",
   ]) {
-    assert.match(service, new RegExp(relation + "\\.(?:findMany|count)\\("));
+    assert.match(service, new RegExp("prisma\\." + model + "\\.(?:findMany|count)\\("));
   }
+  assert.equal((service.match(/sources: \{ some: \{ sourceReferenceId \} \}/g) ?? []).length, 5,
+    "each content model must be scoped through its own Source relation before cursor filtering");
   for (const total of ["articleTotal", "projectTotal", "updateTotal", "callTotal", "performanceTotal"]) {
     assert.ok(service.includes(total), "missing exact visible usage count " + total);
   }
   assert.match(service, /const ownTranslation = actor\.role === "OWNER" \? \{\} : \{ authorId: actor\.id \}/);
   assert.match(service, /authorId: actor\.id, visibility: "PUBLIC"/);
   assert.match(service, /performanceVisible = actor\.role !== "EDITOR"/);
-  assert.match(service, /performanceRecord: ownPerformance/);
+  assert.match(service, /const performanceVisibilityWhere: Prisma\.PerformanceRecordWhereInput/);
 
   assert.match(detail, /sourceUsageCursorHref/);
   assert.match(detail, /const nextCursors = \{ \.\.\.cursors, \[group\.cursorParam\]: cursor \?\? undefined \}/);
