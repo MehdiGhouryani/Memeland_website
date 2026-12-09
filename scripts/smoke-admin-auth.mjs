@@ -1159,7 +1159,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
     await adminPage.setViewportSize({ width: 1440, height: 1000 });
     await adminPage.getByRole("button", { name: "CREATE UPDATE", exact: true }).click();
     await adminPage.waitForURL((url) => /^\/admin\/project-updates\/[^/]+$/.test(url.pathname), { timeout: 30000 });
-    const browserUpdateId = new URL(adminPage.url()).pathname.split("/").at(-1);
+    browserUpdateId = new URL(adminPage.url()).pathname.split("/").at(-1);
     assert.ok(browserUpdateId, "the Update form must navigate to its saved record");
     await adminPage.getByRole("heading", { name: "Evidence attached to this update" }).waitFor({ state: "visible" });
     const detailEvidenceLink = adminPage.locator("a").filter({ hasText: "CI Update Source Reference" }).first();
@@ -1410,6 +1410,8 @@ const child = spawn(
 let serverOutput = "";
 child.stdout.on("data", (chunk) => { serverOutput += chunk.toString(); });
 child.stderr.on("data", (chunk) => { serverOutput += chunk.toString(); });
+
+let browserUpdateId: string | undefined;
 
 try {
   await waitForServer(child, () => serverOutput.slice(-6000));
