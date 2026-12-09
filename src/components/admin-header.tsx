@@ -9,38 +9,30 @@ type NavigationItem = { href: string; label: string };
 
 export function AdminHeader({ displayName, role }: { displayName: string; role: string }) {
   const pathname = usePathname();
-  const navigationGroups: { label: string; items: NavigationItem[] }[] = [
-    {
-      label: "Main workspace navigation",
-      items: [
-        { href: "/admin", label: "Dashboard" },
-        { href: "/admin/articles", label: "Research" },
-        { href: "/admin/projects", label: "Opportunities" },
-        { href: "/admin/project-updates", label: "Project updates" },
-        { href: "/admin/calls", label: "Calls" },
-      ],
-    },
-    {
-      label: "Library and administration navigation",
-      items: [
-        { href: "/admin/sources", label: "Sources" },
-        ...(role === "OWNER"
-          ? [
-              { href: "/admin/articles/categories", label: "Categories" },
-              { href: "/admin/members", label: "Members / VIP" },
-              { href: "/admin/audit", label: "Audit log" },
-            ]
-          : []),
-      ],
-    },
+  const ownerNavigation = role === "OWNER" ? [
+    { href: "/admin/articles/categories", label: "Categories" },
+    { href: "/admin/members", label: "Members / VIP" },
+    { href: "/admin/audit", label: "Audit log" },
+  ] : [];
+  const navigation: NavigationItem[] = [
+    { href: "/admin", label: "Dashboard" },
+    { href: "/admin/articles", label: "Research" },
+    { href: "/admin/projects", label: "Opportunities" },
+    { href: "/admin/project-updates", label: "Project updates" },
+    { href: "/admin/calls", label: "Calls" },
+    { href: "/admin/sources", label: "Sources" },
+    ...ownerNavigation,
+    { href: "/", label: "Public site ↗" },
   ];
-
-  const activeHref = navigationGroups
-    .flatMap((group) => group.items)
+  const navigationGroups: { label: string; items: NavigationItem[] }[] = [
+    { label: "Main workspace navigation", items: navigation.slice(0, 5) },
+    { label: "Library and administration navigation", items: navigation.slice(5, -1) },
+  ];
+  const activeHref = navigation
     .filter((item) =>
       item.href === "/admin"
         ? pathname === item.href
-        : pathname === item.href || pathname.startsWith(`${item.href}/`),
+        : item.href !== "/" && (pathname === item.href || pathname.startsWith(`${item.href}/`)),
     )
     .sort((left, right) => right.href.length - left.href.length)[0]?.href;
 
@@ -75,7 +67,7 @@ export function AdminHeader({ displayName, role }: { displayName: string; role: 
                 </div>
               ))}
               <div className="admin-nav-group" role="group" aria-label="External navigation">
-                <Link href="/" className="admin-nav-link">Public site ↗</Link>
+                {renderNavigationItem(navigation[navigation.length - 1])}
               </div>
             </div>
           </details>
@@ -88,7 +80,7 @@ export function AdminHeader({ displayName, role }: { displayName: string; role: 
             </div>
           ))}
           <div className="admin-nav-group" role="group" aria-label="External navigation">
-            <Link href="/" className="admin-nav-link">Public site ↗</Link>
+            {renderNavigationItem(navigation[navigation.length - 1])}
           </div>
         </div>
 
