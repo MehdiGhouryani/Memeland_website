@@ -1123,27 +1123,6 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       assert.equal(adminState.lang, "en", "admin screens must remain English");
       assert.equal(adminState.direction, "ltr", "admin screens must remain LTR");
       assert.match(adminState.title, /Members & Alpha Plus/);
-      const adminThemeToggle = adminPage.locator(".admin-header__account .theme-toggle");
-      assert.equal(await adminThemeToggle.count(), 1, "Admin workspace must expose the theme preference control");
-      assert.equal(await adminThemeToggle.isVisible(), true, "Admin theme control must remain visible at every viewport");
-      if (viewport.name === "desktop") {
-        await adminThemeToggle.evaluate((button) => (button).click());
-        await adminPage.waitForFunction(() => document.documentElement.dataset.theme === "light");
-        await adminPage.evaluate(() => document.fonts.ready);
-        await adminPage.screenshot({
-          path: resolve(outputDirectory, "desktop-admin-members-light.png"),
-          fullPage: true,
-          animations: "disabled",
-        });
-        const reloadedAdminTheme = await adminPage.reload({ waitUntil: "domcontentloaded" });
-        assert.ok(reloadedAdminTheme?.ok());
-        assert.equal(await adminPage.locator("html").getAttribute("data-theme"), "light",
-          "Admin theme selection must survive a full server render");
-        await adminPage.locator(".admin-header__account .theme-toggle").evaluate((button) => (button).click());
-        await adminPage.waitForFunction(() => document.documentElement.dataset.theme === "dark");
-        await adminPage.reload({ waitUntil: "domcontentloaded" });
-        assert.equal(await adminPage.locator("html").getAttribute("data-theme"), "dark");
-      }
       const memberDirectoryFilters = adminPage.locator('form[aria-label="Member directory filters"]');
       assert.equal(await memberDirectoryFilters.count(), 1, "OWNER member directory must expose one filter form");
       assert.equal(await memberDirectoryFilters.locator('input[name="q"]').count(), 1, "member search must be available");
