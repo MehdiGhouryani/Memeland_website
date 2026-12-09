@@ -320,7 +320,7 @@ test("Admin inbox shows age and scoped recent activity without widening private 
   assert.match(overview, /ageDays: number/);
   assert.match(overview, /Math\.floor\(\(Date\.now\(\) - activityAt\.getTime\(\)\) \/ 86_400_000\)/);
   assert.match(overview, /key: "recent-activity"/);
-  assert.match(overview, /recent workspace activity/);
+  assert.match(overview, /Recent workspace activity/);
   assert.match(overview, /Only content authored by your account is included/);
   assert.match(overview, /where: callScope/);
   assert.match(overview, /const callScope = actor\.role === "OWNER"[\s\S]*visibility: "PUBLIC" as const/);
