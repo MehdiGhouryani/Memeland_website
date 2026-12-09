@@ -2587,8 +2587,9 @@ try {
 
   console.log("Admin/Auth + Member OTP E2E smoke tests passed: OWNER provisioning, non-enumerating unknown-email behavior, mocked Resend delivery, hashed OTP storage, invalid-code rejection, valid OTP sign-in, isolated secure member sessions, expiry-aware VIP grant, immediate revocation, audit trail and public/private role boundaries.");
 } catch (error) {
+  const failureDetails = error instanceof Error ? error.stack ?? error.message : String(error);
   throw new Error(
-    `Admin auth smoke test failed: ${error instanceof Error ? error.message : String(error)}. Next.js output: ${serverOutput.slice(-6000)}`,
+    `Admin auth smoke test failed: ${failureDetails}. Next.js output: ${serverOutput.slice(-6000)}`,
   );
 } finally {
   await stopServer(child);
