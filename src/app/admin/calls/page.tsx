@@ -22,7 +22,7 @@ const statusLabel: Record<string, string> = {
   ARCHIVED: "Archived",
 };
 
-type PageProps = { searchParams: Promise<{ page?: string | string[]; status?: string | string[]; visibility?: string | string[] ; q?: string | string[] }> };
+type PageProps = { searchParams: Promise<{ page?: string | string[]; status?: string | string[]; visibility?: string | string[]; q?: string | string[]; authorId?: string | string[]; projectId?: string | string[]; sort?: string | string[] }> };
 
 function parsePage(value: string | string[] | undefined): number {
   const raw = Array.isArray(value) ? value[0] : value;
@@ -40,9 +40,20 @@ export default async function AdminCallsPage({ searchParams }: PageProps) {
   const allowedVisibility = adminUser.role === "OWNER" ? ADMIN_CALL_VISIBILITIES : ADMIN_PUBLIC_CALL_VISIBILITIES;
   const visibility = parseAdminQueryValue(query.visibility, allowedVisibility);
   const q = parseAdminSearchQuery(query.q);
-  const filterQuery = createAdminFilterQuery({ status, visibility, q });
-  const filterActive = Boolean(status || visibility || q);
-  const result = await listAdminCalls({ page, pageSize: 20, status, visibility, q });
+  const sort = parseAdminQueryValue(query.sort, ADMIN_CONTENT_SORTS) ?? "updated-desc";
+  const authorId = adminUser.role === "OWNER" ? parseAdminIdentifierQuery(query.authorId) : undefined;
+  const projectId = parseAdminIdentifierQuery(query.projectId);
+  const [authorOptions, callOpportunities] = await Promise.all([
+    adminUser.role === "OWNER" ? listAdminContentAuthorOptions() : Promise.resolve([]),
+    listCallOpportunities(),
+  ]);
+  const projectOptions = callOpportunities.map((opportunity) => ({
+    value: opportunity.projectId,
+    label: opportunity.symbol ? opportunity.name + " (" + opportunity.symbol + ")" : opportunity.name,
+  }));
+  const filterQuery = createAdminFilterQuery({ status, visibility, q, authorId, projectId, sort });
+  const filterActive = Boolean(status || visibility || q || authorId || projectId);
+  const result = await listAdminCalls({ page, pageSize: 20, status, visibility, q, authorId, projectId, sort });
 
   return (
     <main className="min-h-screen">
@@ -62,6 +73,9 @@ export default async function AdminCallsPage({ searchParams }: PageProps) {
           fields={[
             { name: "status", label: "Status", value: status, options: ADMIN_CONTENT_STATUS_OPTIONS },
             { name: "visibility", label: "Audience", value: visibility, options: adminUser.role === "OWNER" ? ADMIN_CALL_VISIBILITY_OPTIONS : ADMIN_PUBLIC_CALL_VISIBILITY_OPTIONS },
+            { name: "projectId", label: "Opportunity", value: projectId, options: projectOptions },
+            { name: "sort", label: "Sort", value: sort, options: ADMIN_CONTENT_SORT_OPTIONS },
+            ...(adminUser.role === "OWNER" ? [{ name: "authorId", label: "Author", value: authorId, options: authorOptions }] : []),
           ]}
         />
 
