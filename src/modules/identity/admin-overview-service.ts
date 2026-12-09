@@ -283,7 +283,8 @@ export async function getAdminWorkspaceOverview() {
     }));
   } else {
     const draftWhere = { status: "DRAFT" as const, authorId: actor.id };
-    const waitingWhere = { status: { in: ["IN_REVIEW", "APPROVED"] as const }, authorId: actor.id };
+    const waitingStatuses: Array<"IN_REVIEW" | "APPROVED"> = ["IN_REVIEW", "APPROVED"];
+    const waitingWhere = { status: { in: waitingStatuses }, authorId: actor.id };
     const publicDraftWhere = { ...draftWhere, visibility: "PUBLIC" as const };
     const publicWaitingWhere = { ...waitingWhere, visibility: "PUBLIC" as const };
 
