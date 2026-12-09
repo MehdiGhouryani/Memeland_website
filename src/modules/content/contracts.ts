@@ -215,6 +215,10 @@ export type RichTextBlock = z.infer<typeof richTextBlockSchema>;
 export type RichTextInlineNode = z.infer<typeof richTextInlineNodeSchema>;
 
 
+export const contentTranslationCreateSchema = z.object({
+  locale: contentLocaleSchema,
+}).strict();
+
 export const articleDraftCreateSchema = z
   .object({
     locale: contentLocaleSchema,
