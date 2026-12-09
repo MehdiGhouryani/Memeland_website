@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { richTextDocumentSchema, type RichTextBlock } from "./contracts";
+import { RichTextBlockEditor, getRichTextBlocks } from "./rich-text-block-editor";
 
 type SourceReference = {
   id: string;
@@ -417,14 +419,23 @@ export function ProjectUpdateEditor({
   const router = useRouter();
   const [title, setTitle] = useState(initial?.title ?? "");
   const [sourceReferenceIds, setSourceReferenceIds] = useState<string[]>(initial?.sourceReferenceIds ?? []);
-  const [bodyText, setBodyText] = useState(() => {
-    if (!initial?.body || typeof initial.body !== "object" || !("blocks" in initial.body)) return "";
-    const blocks = (initial.body as { blocks?: Array<{ content?: Array<{ text?: string; type?: string }> }> }).blocks ?? [];
-    return blocks.map((block) => (block.content ?? []).map((node) => node.text ?? "").join("")).join("\n\n");
-  });
+  const [blocks, setBlocks] = useState<RichTextBlock[]>(() =>
+    getRichTextBlocks(initial?.body, "Write the opportunity update here."),
+  );
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [dirty, setDirty] = useState(false);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const warnBeforeLeave = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warnBeforeLeave);
+    return () => window.removeEventListener("beforeunload", warnBeforeLeave);
+  }, [dirty]);
 
   function clearUpdateFieldError(field: string) {
     setError(null);
@@ -440,16 +451,16 @@ export function ProjectUpdateEditor({
     event.preventDefault();
     setError(null);
     setFieldErrors({});
-    const paragraphs = bodyText.trim().split(/\n\s*\n/).map((text) => text.trim()).filter(Boolean);
-    if (paragraphs.length === 0) {
-      setError("Write at least one paragraph before saving.");
-      setFieldErrors({ body: ["Write at least one paragraph before saving."] });
+    const parsedBody = richTextDocumentSchema.safeParse({
+      schemaVersion: 1,
+      blocks,
+    });
+    if (!parsedBody.success) {
+      const message = parsedBody.error.issues[0]?.message ?? "Review the update content blocks before saving.";
+      setError(message);
+      setFieldErrors({ body: [message] });
       return;
     }
-    const body = {
-      schemaVersion: 1,
-      blocks: paragraphs.map((text) => ({ type: "paragraph", content: [{ type: "text", text }] })),
-    };
     setPending(true);
     try {
       const response = await fetch(
@@ -460,7 +471,7 @@ export function ProjectUpdateEditor({
           body: JSON.stringify({
             ...(!initial ? { projectTranslationId } : {}),
             title,
-            body,
+            body: parsedBody.data,
             sourceReferenceIds,
           }),
         },
@@ -471,6 +482,7 @@ export function ProjectUpdateEditor({
         setFieldErrors(mapApiValidationIssues(result));
         return;
       }
+      setDirty(false);
       router.replace(`/admin/project-updates/${result.id}`);
       router.refresh();
     } catch {
@@ -484,31 +496,41 @@ export function ProjectUpdateEditor({
     <form onSubmit={submit} className="panel space-y-6 p-6 md:p-8">
       <div>
         <label htmlFor="project-update-title" className="eyebrow block">UPDATE TITLE</label>
-        <input id="project-update-title" required minLength={8} maxLength={180} value={title} onChange={(event) => { setTitle(event.target.value); clearUpdateFieldError("title"); }} {...validationProps("title", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
+        <input id="project-update-title" required minLength={8} maxLength={180} value={title} onChange={(event) => { setTitle(event.target.value); clearUpdateFieldError("title"); setDirty(true); }} {...validationProps("title", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
         <FieldError field="title" errors={fieldErrors} />
       </div>
       <div>
-        <label htmlFor="project-update-body" className="eyebrow block">UPDATE CONTENT</label>
-        <textarea id="project-update-body" required rows={14} value={bodyText} onChange={(event) => { setBodyText(event.target.value); clearUpdateFieldError("body"); }} {...validationProps("body", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm leading-7" placeholder="Write the update in paragraphs. Separate paragraphs with a blank line." />
+        <RichTextBlockEditor
+          blocks={blocks}
+          onChange={(next) => {
+            setBlocks(next);
+            clearUpdateFieldError("body");
+            setDirty(true);
+          }}
+          contentLabel="Opportunity update"
+          heading="Build the update"
+          description="Use the same safe content blocks as Articles. Attach source evidence that directly supports this dated update."
+          previewTitle={title}
+        />
         <FieldError field="body" errors={fieldErrors} />
-        <p className="muted mt-2 text-xs">The text is stored in the validated rich-text V1 format. HTML and embedded scripts are not accepted.</p>
       </div>
       <SourceReferencePicker
         sources={sources}
         hasMore={sourcesHasMore}
         selectedIds={sourceReferenceIds}
-        onChange={(ids) => { setSourceReferenceIds(ids); clearUpdateFieldError("sourceReferenceIds"); }}
+        onChange={(ids) => { setSourceReferenceIds(ids); clearUpdateFieldError("sourceReferenceIds"); setDirty(true); }}
         heading="Attach sources for this update"
         description="Select references that directly support the facts and figures in this update. At least one source is required before review."
       />
       <FieldError field="sourceReferenceIds" errors={fieldErrors} />
+      {dirty ? <p role="status" className="muted text-xs">Unsaved changes. Your edits are not saved until you choose Save draft.</p> : null}
       {error ? <p role="alert" className="text-sm text-red-300">{error}</p> : null}
       <FieldError field="_form" errors={fieldErrors} />
       <div className="flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-6">
-        <button type="submit" disabled={pending || !title.trim() || !bodyText.trim()} className="rounded-full bg-[var(--accent)] px-7 py-3 text-xs font-bold tracking-wider text-[#0b1713] disabled:opacity-50">
+        <button type="submit" disabled={pending || !title.trim()} className="rounded-full bg-[var(--accent)] px-7 py-3 text-xs font-bold tracking-wider text-[#0b1713] disabled:opacity-50">
           {pending ? "SAVING…" : initial ? "SAVE DRAFT" : "CREATE UPDATE"}
         </button>
-        <span className="muted text-xs">Saving creates an immutable revision.</span>
+        <span className="muted text-xs">Saving creates an immutable revision. Unsaved changes are protected when leaving this page.</span>
       </div>
     </form>
   );

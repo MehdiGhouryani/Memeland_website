@@ -202,3 +202,19 @@ test("ArticleEditor builds safe rich-text blocks with preview and unsaved-change
   assert.doesNotMatch(renderer, /dangerouslySetInnerHTML/);
   assert.doesNotMatch(editor, /JSON\.parse\(bodyText\)|RICH TEXT DOCUMENT · V1 JSON/);
 });
+
+test("Article and Opportunity Update use the same validated rich-text block composer", async () => {
+  const articleEditor = await source("src/modules/content/article-editor.tsx");
+  const projectEditor = await source("src/modules/content/project-editor.tsx");
+  const blockEditor = await source("src/modules/content/rich-text-block-editor.tsx");
+  assert.match(articleEditor, /<RichTextBlockEditor/);
+  assert.match(projectEditor, /<RichTextBlockEditor/);
+  assert.match(projectEditor, /richTextDocumentSchema\.safeParse/);
+  assert.doesNotMatch(projectEditor, /bodyText|id="project-update-body"/);
+  assert.match(projectEditor, /beforeunload/);
+  for (const blockType of ["paragraph", "heading", "bulletList", "orderedList", "blockquote", "codeBlock", "divider"]) {
+    assert.ok(blockEditor.includes('value: "' + blockType + '"'), blockType);
+  }
+  assert.match(blockEditor, /RichTextRenderer/);
+  assert.match(blockEditor, /Preview/);
+});
