@@ -5,14 +5,12 @@ import { env } from "@/lib/env";
 import { localizePathname, SUPPORTED_LOCALES, type SupportedLocale } from "@/lib/i18n/locales";
 import {
   contentLocaleSchema,
-  publicSourceUrlSchema,
   richTextDocumentSchema,
 } from "./contracts";
 import {
   projectCatalystsSchema,
   projectOpportunitySchema,
   projectRisksSchema,
-  type OpportunityType,
 } from "./project-contracts";
 import {
   callEventTypeSchema,
