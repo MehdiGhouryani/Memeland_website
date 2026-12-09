@@ -146,7 +146,7 @@ test("robots policy allows search discovery while keeping AI training policy sep
   assert.ok(robots.includes('userAgent: "*"'));
   assert.ok(robots.includes('userAgent: "OAI-SearchBot"'));
   assert.ok(robots.includes('userAgent: "GPTBot",\n        disallow: "/",'));
-  assert.ok(robots.includes('sitemap: new URL("/sitemap.xml", env.APP_URL)'));
+  assert.ok(robots.includes('sitemap: new URL("/sitemap-index.xml", env.APP_URL)'));
 });
 
 test("sitemap contains only intentionally indexable public pages", async () => {
