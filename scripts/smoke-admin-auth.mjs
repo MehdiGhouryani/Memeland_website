@@ -1953,7 +1953,7 @@ try {
   });
   assert.equal(privateProjectPreview.status, 200, "an authorized admin must be able to preview an unpublished Opportunity");
   const privateProjectPreviewHtml = await privateProjectPreview.text();
-  assert.ok(privateProjectPreviewHtml.includes("PRIVATE DRAFT"), "private Opportunity preview must be visibly marked as unpublished");
+  assert.ok(privateProjectPreviewHtml.includes("PRIVATE PREVIEW"), "private Opportunity preview must be visibly marked as unpublished");
   assert.ok(privateProjectPreviewHtml.includes(createdProject.name), "private Opportunity preview must render the draft title");
   assert.match(privateProjectPreviewHtml, /noindex|robots/i, "private Opportunity preview must carry non-indexing metadata");
 

@@ -65,7 +65,7 @@ export default async function AdminProjectUpdatePreviewPage({ params }: PageProp
     <PageFrame locale={locale} eyebrow="PRIVATE PREVIEW" title="Opportunity update preview"
       description={copy.description} compact>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--accent)]/40 bg-[var(--panel)] p-4 text-xs">
-        <span className="font-semibold tracking-wide text-[var(--accent)]">PRIVATE DRAFT · {update.status}</span>
+        <span className="font-semibold tracking-wide text-[var(--accent)]">PRIVATE PREVIEW · {update.status}</span>
         <a href={`/admin/project-updates/${update.id}`} className="text-[var(--accent)] hover:underline">Back to CMS ↗</a>
       </div>
       <OpportunityUpdateEntry update={updateView} locale={locale} />

@@ -29,7 +29,7 @@ export function OpportunityUpdateEntry({
         <span>{copy.by} {update.author.displayName}</span>
         {update.publishedAt
           ? <time dateTime={update.publishedAt}>{formatDate(locale, update.publishedAt)}</time>
-          : <span>PRIVATE DRAFT PREVIEW</span>}
+          : null}
       </div>
       {update.locale !== locale ? (
         <p className="muted mb-2 text-[10px]" lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}>

@@ -24,6 +24,8 @@ export default async function AdminProjectPreviewPage({ params }: PageProps) {
     notFound();
   }
 
+  if (draft.status !== "DRAFT") notFound();
+
   const previewProject = {
     projectId: draft.projectId,
     slug: draft.slug,
@@ -47,7 +49,7 @@ export default async function AdminProjectPreviewPage({ params }: PageProps) {
       description="This is an unpublished editorial preview. It is visible only to an authenticated administrator and is not publicly indexed."
       compact>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--accent)]/40 bg-[var(--panel)] p-4 text-xs">
-        <span className="font-semibold tracking-wide text-[var(--accent)]">PRIVATE DRAFT · {draft.status}</span>
+        <span className="font-semibold tracking-wide text-[var(--accent)]">PRIVATE PREVIEW · {draft.status}</span>
         <a href={`/admin/projects/${draft.id}`} className="text-[var(--accent)] hover:underline">Back to CMS ↗</a>
       </div>
       <OpportunityDetailContent project={previewProject} calls={[]} locale={draft.locale as "en" | "fa"} />
