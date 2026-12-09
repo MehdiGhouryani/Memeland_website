@@ -599,7 +599,7 @@ SEO/GEO/AEO is not accepted until all applicable items pass:
 
 ### 8.6 External owner decisions and release dependencies
 
-- **Canonical production domain:** confirm the exact host and DNS ownership; this is required before valid production canonical URLs, sitemap submission, or webmaster verification.
+- **Canonical production domain:** the owner reports that `MemeLandPro.com` has been purchased, but the domain is not yet connected to hosting and the website has not launched. Record `memelandpro.com` as the reserved project domain only; it is **not** an active production origin. Before launch, choose the canonical host (apex or `www`), connect DNS to the selected host, provision HTTPS, verify permanent redirects and domain ownership, then set production `APP_URL` to the verified HTTPS origin. Do not hardcode a production URL, publish production canonicals/sitemaps, or submit webmaster ownership before those checks pass.
 - **Google-Extended policy:** current wildcard robots behavior implicitly allows it. Decide whether to allow or disallow Google-Extended, understanding that it affects Gemini AI training and non-Search grounding, not Google Search inclusion or AI Overviews/AI Mode. Recheck Google's announced shared __usage_ai-training token support before launch in 2027.
 - **Verified organization identity:** approve the logo file, official organization details, and any public social URLs before adding them to Organization schema or sameAs.
 - **Real author profiles and reviewer policy:** approve the information that can be shown publicly; no fabricated bios/credentials.
@@ -737,6 +737,7 @@ Domain-independent Admin/CMS and UX implementation may proceed under this roadma
 
 **Next production-verification gate**
 
+- `MemeLandPro.com` has been purchased but is not yet live or connected to hosting; no active production origin exists at this point. DNS, hosting, TLS, and the apex-versus-www redirect policy remain launch tasks.
 - The code-level canonical, locale, pagination and Sitemap work is merged and CI-verified. Runtime parity against the deployed website is not yet verified: `APP_URL` must resolve to the owner-approved production origin, sitemap XML must be fetched and compared with live canonical pages/robots directives, and actual sitemap-index and partition responses must be checked from the deployed host.
 - Production canonical-domain and crawler-policy decisions, Search Console/Bing ownership verification, IndexNow, social preview and remaining structured-data expansion remain gated by the owner decisions in Section 8.6. Do not change the production host, submit crawler ownership, or claim indexing success without the approved origin and access.
 
