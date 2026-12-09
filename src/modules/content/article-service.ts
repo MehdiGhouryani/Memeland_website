@@ -1343,29 +1343,45 @@ export async function getAdminSourceReference(
     ? {}
     : { createdById: actor.id };
 
-  const articleVisibilityWhere = { sourceReferenceId, translation: ownTranslation };
-  const opportunityVisibilityWhere = { sourceReferenceId, translation: ownTranslation };
-  const updateVisibilityWhere = { sourceReferenceId, translation: ownTranslation };
-  const callVisibilityWhere = { sourceReferenceId, call: ownCall };
-  const articleWhere = {
-    sourceReferenceId,
-    translation: { ...ownTranslation, ...sourceUsageCursorFilter(cursors.articles) },
+  const articleVisibilityWhere: Prisma.ArticleTranslationWhereInput = {
+    ...ownTranslation,
+    sources: { some: { sourceReferenceId } },
   };
-  const opportunityWhere = {
-    sourceReferenceId,
-    translation: { ...ownTranslation, ...sourceUsageCursorFilter(cursors.opportunities) },
+  const opportunityVisibilityWhere: Prisma.ProjectTranslationWhereInput = {
+    ...ownTranslation,
+    sources: { some: { sourceReferenceId } },
   };
-  const updateWhere = {
-    sourceReferenceId,
-    translation: { ...ownTranslation, ...sourceUsageCursorFilter(cursors.updates) },
+  const updateVisibilityWhere: Prisma.ProjectUpdateTranslationWhereInput = {
+    ...ownTranslation,
+    sources: { some: { sourceReferenceId } },
   };
-  const callWhere = {
-    sourceReferenceId,
-    call: { ...ownCall, ...sourceUsageCursorFilter(cursors.calls) },
+  const callVisibilityWhere: Prisma.OpportunityCallWhereInput = {
+    ...ownCall,
+    sources: { some: { sourceReferenceId } },
   };
-  const performanceWhere = {
-    sourceReferenceId,
-    performanceRecord: { ...ownPerformance, ...sourceUsageCursorFilter(cursors.performance) },
+  const performanceVisibilityWhere: Prisma.PerformanceRecordWhereInput = {
+    ...ownPerformance,
+    sources: { some: { sourceReferenceId } },
+  };
+  const articleWhere: Prisma.ArticleTranslationWhereInput = {
+    ...articleVisibilityWhere,
+    ...sourceUsageCursorFilter(cursors.articles),
+  };
+  const opportunityWhere: Prisma.ProjectTranslationWhereInput = {
+    ...opportunityVisibilityWhere,
+    ...sourceUsageCursorFilter(cursors.opportunities),
+  };
+  const updateWhere: Prisma.ProjectUpdateTranslationWhereInput = {
+    ...updateVisibilityWhere,
+    ...sourceUsageCursorFilter(cursors.updates),
+  };
+  const callWhere: Prisma.OpportunityCallWhereInput = {
+    ...callVisibilityWhere,
+    ...sourceUsageCursorFilter(cursors.calls),
+  };
+  const performanceWhere: Prisma.PerformanceRecordWhereInput = {
+    ...performanceVisibilityWhere,
+    ...sourceUsageCursorFilter(cursors.performance),
   };
 
   const performanceVisible = actor.role !== "EDITOR";
@@ -1376,109 +1392,87 @@ export async function getAdminSourceReference(
     callRows, callTotal,
     performanceRows, performanceTotal,
   ] = await Promise.all([
-    prisma.articleTranslationSource.findMany({
+    prisma.articleTranslation.findMany({
       where: articleWhere,
-      select: {
-        translation: {
-          select: { id: true, title: true, slug: true, locale: true, status: true, updatedAt: true },
-        },
-      },
+      select: { id: true, title: true, slug: true, locale: true, status: true, updatedAt: true },
       orderBy: cursors.articles?.direction === "before"
-        ? [{ translation: { updatedAt: "asc" } }, { translation: { id: "desc" } }]
-        : [{ translation: { updatedAt: "desc" } }, { translation: { id: "asc" } }],
+        ? [{ updatedAt: "asc" }, { id: "desc" }]
+        : [{ updatedAt: "desc" }, { id: "asc" }],
       take: SOURCE_USAGE_PAGE_SIZE + 1,
     }),
-    prisma.articleTranslationSource.count({ where: articleVisibilityWhere }),
-    prisma.projectTranslationSource.findMany({
+    prisma.articleTranslation.count({ where: articleVisibilityWhere }),
+    prisma.projectTranslation.findMany({
       where: opportunityWhere,
-      select: {
-        translation: {
-          select: { id: true, name: true, slug: true, locale: true, status: true, updatedAt: true },
-        },
-      },
+      select: { id: true, name: true, slug: true, locale: true, status: true, updatedAt: true },
       orderBy: cursors.opportunities?.direction === "before"
-        ? [{ translation: { updatedAt: "asc" } }, { translation: { id: "desc" } }]
-        : [{ translation: { updatedAt: "desc" } }, { translation: { id: "asc" } }],
+        ? [{ updatedAt: "asc" }, { id: "desc" }]
+        : [{ updatedAt: "desc" }, { id: "asc" }],
       take: SOURCE_USAGE_PAGE_SIZE + 1,
     }),
-    prisma.projectTranslationSource.count({ where: opportunityVisibilityWhere }),
-    prisma.projectUpdateTranslationSource.findMany({
+    prisma.projectTranslation.count({ where: opportunityVisibilityWhere }),
+    prisma.projectUpdateTranslation.findMany({
       where: updateWhere,
-      select: {
-        translation: {
-          select: { id: true, title: true, locale: true, status: true, updatedAt: true },
-        },
-      },
+      select: { id: true, title: true, locale: true, status: true, updatedAt: true },
       orderBy: cursors.updates?.direction === "before"
-        ? [{ translation: { updatedAt: "asc" } }, { translation: { id: "desc" } }]
-        : [{ translation: { updatedAt: "desc" } }, { translation: { id: "asc" } }],
+        ? [{ updatedAt: "asc" }, { id: "desc" }]
+        : [{ updatedAt: "desc" }, { id: "asc" }],
       take: SOURCE_USAGE_PAGE_SIZE + 1,
     }),
-    prisma.projectUpdateTranslationSource.count({ where: updateVisibilityWhere }),
-    prisma.opportunityCallSource.findMany({
+    prisma.projectUpdateTranslation.count({ where: updateVisibilityWhere }),
+    prisma.opportunityCall.findMany({
       where: callWhere,
-      select: {
-        call: {
-          select: { id: true, title: true, slug: true, status: true, visibility: true, updatedAt: true },
-        },
-      },
+      select: { id: true, title: true, slug: true, status: true, visibility: true, updatedAt: true },
       orderBy: cursors.calls?.direction === "before"
-        ? [{ call: { updatedAt: "asc" } }, { call: { id: "desc" } }]
-        : [{ call: { updatedAt: "desc" } }, { call: { id: "asc" } }],
+        ? [{ updatedAt: "asc" }, { id: "desc" }]
+        : [{ updatedAt: "desc" }, { id: "asc" }],
       take: SOURCE_USAGE_PAGE_SIZE + 1,
     }),
-    prisma.opportunityCallSource.count({ where: callVisibilityWhere }),
+    prisma.opportunityCall.count({ where: callVisibilityWhere }),
     performanceVisible
-      ? prisma.performanceRecordSource.findMany({
+      ? prisma.performanceRecord.findMany({
           where: performanceWhere,
-          select: {
-            performanceRecord: {
-              select: { id: true, instrument: true, timeframe: true, direction: true, status: true, openedAt: true, updatedAt: true },
-            },
-          },
+          select: { id: true, instrument: true, timeframe: true, direction: true, status: true, openedAt: true, updatedAt: true },
           orderBy: cursors.performance?.direction === "before"
-            ? [{ performanceRecord: { updatedAt: "asc" } }, { performanceRecord: { id: "desc" } }]
-            : [{ performanceRecord: { updatedAt: "desc" } }, { performanceRecord: { id: "asc" } }],
+            ? [{ updatedAt: "asc" }, { id: "desc" }]
+            : [{ updatedAt: "desc" }, { id: "asc" }],
           take: SOURCE_USAGE_PAGE_SIZE + 1,
         })
       : Promise.resolve([]),
     performanceVisible
-      ? prisma.performanceRecordSource.count({
-          where: { sourceReferenceId, performanceRecord: ownPerformance },
-        })
+      ? prisma.performanceRecord.count({ where: performanceVisibilityWhere })
       : Promise.resolve(0),
   ]);
 
   const articleUsage = visibleSourceUsageItems(
-    articleRows.map((row) => row.translation),
+    articleRows,
     cursors.articles,
     sourceReferenceId,
     "articles",
     articleTotal,
   );
   const opportunityUsage = visibleSourceUsageItems(
-    projectRows.map((row) => row.translation),
+    projectRows,
     cursors.opportunities,
     sourceReferenceId,
     "opportunities",
     projectTotal,
   );
   const updateUsage = visibleSourceUsageItems(
-    updateRows.map((row) => row.translation),
+    updateRows,
     cursors.updates,
     sourceReferenceId,
     "updates",
     updateTotal,
   );
   const callUsage = visibleSourceUsageItems(
-    callRows.map((row) => row.call),
+    callRows,
     cursors.calls,
     sourceReferenceId,
     "calls",
     callTotal,
   );
   const performanceUsage = visibleSourceUsageItems(
-    performanceRows.map((row) => row.performanceRecord),
+    performanceRows,
     cursors.performance,
     sourceReferenceId,
     "performance",
