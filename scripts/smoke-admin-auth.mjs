@@ -1558,12 +1558,10 @@ try {
       timeout: 60000,
     });
     assert.ok(articleEditorResponse?.ok(), "OWNER must be able to open the Article block editor");
-    assert.equal(await articleEditorPage.locator("#article-add-block-type").count(), 1);
     assert.equal(await articleEditorPage.locator('[aria-label="Content block 1"]').count(), 1);
-    await articleEditorPage.locator("#article-add-block-type").selectOption("heading");
-    await articleEditorPage.getByRole("button", { name: "Add block", exact: true }).click();
+    await articleEditorPage.getByRole("button", { name: "+ Heading", exact: true }).click();
     assert.equal(await articleEditorPage.locator('[aria-label="Content block 2"]').count(), 1);
-    await articleEditorPage.locator('[aria-label="Block type 2"]').selectOption("heading");
+    assert.equal(await articleEditorPage.locator('[aria-label="Block type 2"]').inputValue(), "heading");
     await articleEditorPage.locator('[aria-label="Heading level 2"]').selectOption("3");
     await articleEditorPage.getByLabel("Block 2 · text 1").fill("Block composer preview heading");
     await articleEditorPage.locator("details > summary").filter({ hasText: "Preview article content" }).click();
