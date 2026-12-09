@@ -483,11 +483,11 @@ Maintain this matrix in the implementation tests whenever routes or publication 
 | Route/content | Index policy | Canonical/sitemap policy |
 |---|---|---|
 | Home and About | Index only where the actual locale content is present | Self-canonical Persian root and English /en; include both in sitemap |
-| Research and Opportunity directories | Index only a non-empty, unfiltered first-page view for its actual locale | Self-canonical canonical locale URL; sitemap only when actual published content exists |
-| Article and Opportunity detail | Index only the matching published translation | Canonical to that translation's own locale-specific slug; emit hreflang only when equivalent published translations exist |
+| Research and Opportunity directories | Index only a non-empty, unfiltered first-page view for its actual locale; later pagination and filtered views are noindex | Page 1 self-canonical; page 2+ self-canonical with its own `?page=N` and noindex; filtered Opportunities retain their normalized query in a noindex self-canonical. Sitemap includes only the base directory when actual published content exists |
+| Article and Opportunity detail | Index only the matching published translation | Canonical to that translation's own locale-specific slug; emit reciprocal hreflang only when equivalent published translations exist |
 | Source-language fallback page | Noindex while showing a different source language | Canonical to the actual published source-language page; never claim it is a translation |
-| Updates directory | Index only when published updates exist and for the base first-page view | One canonical localized listing URL; do not invent per-update URLs because updates are currently anchored in their Opportunity detail |
-| Market | English-only indexable base Public listing when non-empty, unfiltered, page 1 | Canonical /en/market; noindex query filters, pagination, Alpha Plus, and Persian UI variants while Call content itself remains English |
+| Updates directory | Index only when published updates exist and for the unfiltered first-page view | Page 1 self-canonical; page 2+ self-canonical with its own `?page=N` and noindex; search variants retain their normalized query in a noindex self-canonical. Sitemap includes only the base localized listing |
+| Market | English-only indexable base Public listing when non-empty, unfiltered, page 1 | Canonical base `/en/market`; later pages and filters are noindex with their own normalized English canonical URL; Persian-shell Public Market is noindex/canonical-to-English; Alpha Plus has no public canonical and remains noindex/nofollow |
 | Public Call detail | English-only indexable | Canonical /en/calls/[slug]; Persian UI variant noindex/canonical to the English content URL |
 | Alpha Plus Calls | Noindex and private | Never in sitemap, public JSON-LD, public HTML, or public feeds; preserve server-side entitlement checks |
 | /calls | Redirect, not indexable content | Permanent redirect to the appropriate Market route; never in sitemap |
@@ -498,10 +498,13 @@ Maintain this matrix in the implementation tests whenever routes or publication 
 **Query and pagination rules**
 
 - Filters, search terms, sorting, Member state, and audience/channel parameters must never generate accidental indexable URL variants.
-- Decide separately whether each pagination page is self-canonical/indexable or noindex. Do not point unique page-2/page-3 content to page 1 as canonical merely because they share a template.
+- Research, Opportunity and Updates directories index only their non-empty, unfiltered first page. Every later page is noindex but self-canonical with its own page number; never canonicalize page 2/page 3 to page 1 because the records differ.
+- Filtered Opportunity views and searched Updates views are noindex and self-canonical with normalized query parameters. If a filtered/search result is also paginated, preserve both the query and page number in its canonical URL.
+- Market has a narrower policy: only the non-empty, unfiltered, first-page English Public listing is indexable. Public pagination, filters, Persian-shell variants and Alpha Plus are noindex. Public pagination/filter URLs retain an English self-canonical that includes the normalized page/filter parameters. The default `channel=PUBLIC` alias is omitted from the canonical URL; Alpha Plus has no public canonical.
 - All important Article, Opportunity, and Public Call detail URLs must remain discoverable through HTML links and the sitemap even when a listing variant is noindex.
 - Do not include redirects, error URLs, parameter variants, empty lists, drafts, archived records, source fallbacks, private Call routes, or non-canonical locale aliases in the sitemap.
 - Use absolute URLs from the verified production origin. Include only real canonical public URLs. Keep sitemap output consistent with each page's canonical and robots state.
+
 
 ### 8.4 Detailed implementation backlog
 
@@ -717,7 +720,7 @@ Domain-independent Admin/CMS and UX implementation may proceed under this roadma
 
 ### Current implementation state — verified implementation progress 2026-12-09
 
-**Verified main baseline:** `main` includes PRs #22–#28 and is at merge commit `8bc310498b18313cf0293f6ad91c777c0260a6e4`. Post-merge CI run [48374764397](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48374764397) completed successfully, including database/migration/drift checks, TypeScript, ESLint, all tests, production build, Playwright Chromium, Admin/Auth browser smoke and screenshot upload. This is a code/test status, not a production deployment.
+**Verified main baseline:** `main` includes PRs #22–#29 and is at merge commit `818e511718009660188d5250c3d057963f1f59c3`. PR #29 CI run [48377689610](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48377689610) and post-merge main CI run [48378445538](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48378445538) completed successfully, including database/migration/drift checks, TypeScript, ESLint, all tests, production build, Playwright Chromium, Admin/Auth browser smoke and screenshot upload. This is a code/test status, not a production deployment.
 
 **Merged implementation milestones**
 
@@ -726,13 +729,14 @@ Domain-independent Admin/CMS and UX implementation may proceed under this roadma
 3. **Source Library search and usage discovery (PR #24).** Bounded search covers title, publisher and canonical URL. Source pages show per-content-type usage links for Articles, Opportunities, Updates and Calls, plus permitted Performance records. EDITOR/ANALYST usage remains scoped to authored records; EDITORs do not see Performance usage and ANALYSTs see only their own Performance records.
 4. **OWNER-only audited Source correction (PR #25).** Shared Source title, publisher, canonical URL and publication date corrections are restricted in the service and UI to OWNER. Before/after snapshots and changed fields are recorded in append-only Audit. Source IDs, content links and system-managed retrieval timestamps are preserved.
 5. **Article and Opportunity translation workflows (PR #26).** A published source locale can create one separate target-locale Draft under the same Article/Opportunity parent. Evidence links and revision 1 are copied; author and review lifecycle remain independent. Sibling visibility is scoped to OWNER or published/own drafts. Source-language text is an editable template only; no machine translation is claimed.
-6. **Article category translations (PR #27).** One stable category identity has locale-specific labels and URL slugs. OWNER can add missing English/Persian translations; duplicate locales and duplicate slugs within a locale are rejected and changes are audited. OpportunityType labels are already localized through the typed Persian/English message catalog; there is no separate Opportunity/Update category table in the current data model.
+6. **Article category translations (PR #27).** One stable category identity has locale-specific labels and URL slugs. OWNER can add missing English/Persian translations; duplicate locales and duplicate slugs within a locale are rejected and changes are audited. OpportunityType labels are localized through the typed Persian/English message catalog; there is no separate Opportunity/Update category table in the current data model.
 7. **Independent Source usage pagination (PR #28).** Source usage now has independent bounded pages for Articles, Opportunities, Updates, Calls and permitted Performance records. Each section uses stable updated-time plus ID ordering, fetches one extra row to determine whether a next page exists, and preserves the other sections' page selections while navigating. Existing OWNER-wide and EDITOR/ANALYST author-scoped access rules remain in force. PR CI run [48374049614](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48374049614) and post-merge main CI run [48374764397](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48374764397) completed successfully.
+8. **Published-locale SEO and language switching (PR #29).** Public Article/Opportunity DAL exposes only genuinely published sibling translations, and metadata emits reciprocal hreflang only for valid localized equivalents. Language switching follows the real locale-specific slug or falls back to the localized directory. Public Calls have an English-only indexable canonical; Persian-shell variants are noindex and canonical-to-English; Alpha Plus metadata is noindex with no public canonical. robots rules cover both exact /api and /admin roots and descendants. PR CI run [48377689610](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48377689610) and post-merge main CI run [48378445538](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48378445538) completed successfully.
 
 **Current follow-on work — branch not yet merged**
 
-- **Published-locale SEO and language switching** is being implemented on `feat/localized-canonical-hreflang`. The branch resolves actual published sibling Article/Opportunity slugs from their shared parent, emits locale alternates only for published equivalents, and sends the language switcher to the published sibling or a localized directory fallback instead of reusing an unrelated slug. It also makes the English Call URL the only indexable canonical, keeps Persian-shell Call pages noindex/canonical-to-English, removes public metadata from Alpha Plus Call pages, and explicitly disallows the exact /api and /admin roots in robots rules. Contract tests cover these rules. Do not mark this slice complete until its CI passes and its PR is merged.
-- Article category translation coverage for the currently modeled taxonomy is in place. Do not create a second taxonomy model without a real product requirement.
+- **Public listing pagination/query canonical policy** is being implemented on `feat/public-listing-canonical-policy`. Research, Opportunities and Updates page 2+ receive their own `?page=N` canonical and remain noindex under the existing first-page-only index policy. Filtered Opportunity and searched Updates routes retain normalized query parameters in noindex self-canonicals. Market retains the narrow English Public first-page index policy; page/filter variants receive an English self-canonical containing their normalized page/filter values, Persian UI variants canonicalize to English, and Alpha Plus has no public canonical. Tests cover these rules. Do not mark the slice complete until CI passes and its PR is merged.
+- Production canonical-domain and crawler policy decisions, webmaster verification, sitemap lastmod/scalable generation, social previews and structured-data expansion remain gated by the owner decisions in Section 8.6 and verification of the canonical production domain.
 
 **Not yet implemented — do not imply otherwise**
 
@@ -742,7 +746,7 @@ Domain-independent Admin/CMS and UX implementation may proceed under this roadma
 - Cursor-based Source usage pagination/counts and caching strategy for libraries at very large scale; PR #28 provides bounded offset pagination.
 - Scalable Member search/filter/pagination; dedicated Admin-team/session management; safe non-secret Settings UI.
 - Complete Light theme, remaining production SEO/GEO/AEO rollout, and production webmaster/crawler verification.
-- No production deployment is verified. Contact and Track Record remain noindex under their current product/content policies. Public Calls remain English-only content; the locale-indexing mismatch is being corrected on the current follow-on branch.
+- No production deployment is verified. Contact and Track Record remain noindex under their current product/content policies. Public Calls remain English-only content.
 
 **Security and data guarantees preserved**
 
@@ -750,11 +754,11 @@ Domain-independent Admin/CMS and UX implementation may proceed under this roadma
 - Non-Owner Call lists and dashboard totals are Public-only. Alpha Plus records remain restricted by server-side checks; Source usage results do not reveal another author's private Call usage.
 - Article and Opportunity translations keep separate authors, statuses, revisions and review lifecycle while retaining a shared parent identity. An author cannot approve their own translation.
 - Independent review, author/reviewer separation, append-only audit events, immutable historical revisions, and issued Call-term semantics are preserved.
-- PRs #22–#28 introduce no Prisma schema migration or new runtime dependency.
+- PRs #22–#29 introduce no Prisma schema migration or new runtime dependency.
 
 ### Immediate next task
 
-Finish CI verification for the published-locale SEO branch: confirm the new public DAL sibling lookups typecheck, hreflang is emitted only for actual published Article/Opportunity translations, language switching falls back to the localized directory when no sibling exists, and Public Call indexability is English-only while Alpha Plus remains noindex/private. Merge only after all CI stages pass. After that, continue SEO-1 with route-manifest/canonical rules for pagination and query variants. Production canonical domain, crawler policy (including Google-Extended), webmaster verification, sitemap/lastmod, schema and social-preview rollout remain gated by the owner decisions in Section 8.6 and verification of the canonical production domain. CMS-6 Admin-team/member lifecycle controls remain a separately audited OWNER-only phase.
+Finish CI verification for `feat/public-listing-canonical-policy`: confirm Research/Opportunity/Updates page-2+ URLs retain distinct self-canonicals while remaining noindex; filtered/search variants remain noindex and retain their normalized parameters; Market page/filter variants remain noindex with English self-canonicals; and the English Public first-page/empty/Alpha Plus/Persian policies remain correct. Merge only after all CI stages pass. After that, continue SEO-2 with trustworthy public content lastmod and scalable sitemap generation, while canonical production domain and crawler policy remain gated by owner decisions in Section 8.6. CMS-6 Admin-team/member lifecycle controls remain a separately audited OWNER-only phase.
 ---
 
 **Maintenance rule:** update this file in place. Replace stale status with verified current facts, keep the immediate next task singular, and do not append another chronological project diary or create a competing roadmap.
