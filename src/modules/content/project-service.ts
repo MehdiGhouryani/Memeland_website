@@ -10,6 +10,8 @@ import {
   projectDraftUpdateSchema,
   projectOpportunitySchema,
   projectReviewReasonSchema,
+  projectRevisionRestoreSchema,
+  projectRevisionSnapshotSchema,
   projectUpdateDraftCreateSchema,
   projectUpdateDraftUpdateSchema,
   projectUpdateRevisionRestoreSchema,
@@ -477,6 +479,169 @@ export async function getAdminProject(translationId: string) {
     "PROJECT_CHANGES_REQUESTED",
   );
   return { ...toProjectDto(row), latestReviewFeedback };
+}
+
+export async function getAdminProjectRevision(translationId: string, revisionNumber: number) {
+  const actor = await requireAdminPermission("projects", "readPrivate");
+  if (!Number.isSafeInteger(revisionNumber) || revisionNumber < 1) notFound();
+
+  const prisma = await prepareDatabase();
+  return prisma.$transaction(async (tx) => {
+    const current = await tx.projectTranslation.findUnique({
+      where: { id: translationId },
+      select: { locale: true },
+    });
+    if (!current) notFound();
+    await assertProjectParentAccess(tx, translationId, actor);
+
+    const revision = await tx.projectTranslationRevision.findUnique({
+      where: { translationId_revisionNumber: { translationId, revisionNumber } },
+      select: {
+        revisionNumber: true,
+        editorId: true,
+        createdAt: true,
+        schemaVersion: true,
+        snapshot: true,
+      },
+    });
+    if (!revision) notFound();
+    if (revision.schemaVersion !== 2) {
+      conflict("This Opportunity revision uses an unsupported snapshot format.");
+    }
+    const snapshot = projectRevisionSnapshotSchema.safeParse(revision.snapshot);
+    if (!snapshot.success) {
+      conflict("This Opportunity revision is invalid and cannot be compared or restored.");
+    }
+    if (snapshot.data.locale !== current.locale) {
+      conflict("An Opportunity revision cannot change its translation locale.");
+    }
+
+    return {
+      revisionNumber: revision.revisionNumber,
+      editorId: revision.editorId,
+      createdAt: revision.createdAt.toISOString(),
+      snapshot: snapshot.data,
+    };
+  });
+}
+
+export async function restoreProjectRevision(translationId: string, input: unknown) {
+  const actor = await requireAdminPermission("projects", "update");
+  const parsed = projectRevisionRestoreSchema.parse(input);
+  const prisma = await prepareDatabase();
+
+  await prisma.$transaction(async (tx) => {
+    const current = await tx.projectTranslation.findUnique({
+      where: { id: translationId },
+      include: {
+        sources: { select: { sourceReferenceId: true } },
+        project: {
+          select: {
+            opportunityType: true,
+            symbol: true,
+            chainId: true,
+            contractAddress: true,
+            dexUrl: true,
+            websiteUrl: true,
+            twitterUrl: true,
+            telegramUrl: true,
+          },
+        },
+      },
+    });
+    if (!current) notFound();
+    assertAuthorAccess(actor, current.authorId);
+    if (current.status !== "DRAFT") {
+      conflict("Only draft Opportunities can restore an earlier revision. Published or in-review content must use the editorial workflow.");
+    }
+    await assertProjectParentAccess(tx, translationId, actor);
+
+    const revision = await tx.projectTranslationRevision.findUnique({
+      where: {
+        translationId_revisionNumber: {
+          translationId,
+          revisionNumber: parsed.revisionNumber,
+        },
+      },
+      select: { schemaVersion: true, snapshot: true },
+    });
+    if (!revision) notFound();
+    if (revision.schemaVersion !== 2) {
+      conflict("This Opportunity revision uses an unsupported snapshot format.");
+    }
+
+    const snapshot = projectRevisionSnapshotSchema.safeParse(revision.snapshot);
+    if (!snapshot.success) {
+      conflict("This Opportunity revision is invalid and cannot be restored.");
+    }
+    if (snapshot.data.locale !== current.locale) {
+      conflict("An Opportunity revision cannot change its translation locale.");
+    }
+
+    await assertSources(tx, snapshot.data.sourceReferenceIds);
+
+    const opportunityChanged = Object.keys(snapshot.data.opportunity).some(
+      (key) => snapshot.data.opportunity[key as keyof typeof snapshot.data.opportunity] !== current.project[key as keyof typeof current.project],
+    );
+    if (opportunityChanged) {
+      const publishedTranslations = await tx.projectTranslation.count({
+        where: { projectId: current.projectId, status: "PUBLISHED" },
+      });
+      if (publishedTranslations > 0) {
+        conflict("Opportunity identity is locked after publication. Use a reviewed correction workflow before changing public token details.");
+      }
+      await tx.project.update({
+        where: { id: current.projectId },
+        data: snapshot.data.opportunity,
+      });
+    }
+
+    await tx.projectTranslation.update({
+      where: { id: translationId },
+      data: {
+        slug: snapshot.data.slug,
+        name: snapshot.data.name,
+        summary: snapshot.data.summary,
+        thesis: snapshot.data.thesis,
+        risks: snapshot.data.risks as Prisma.InputJsonValue,
+        catalysts: snapshot.data.catalysts === null
+          ? Prisma.JsonNull
+          : snapshot.data.catalysts as Prisma.InputJsonValue,
+        seoTitle: snapshot.data.seoTitle,
+        seoDescription: snapshot.data.seoDescription,
+      },
+    });
+
+    await tx.projectTranslationSource.deleteMany({ where: { translationId } });
+    if (snapshot.data.sourceReferenceIds.length > 0) {
+      await tx.projectTranslationSource.createMany({
+        data: snapshot.data.sourceReferenceIds.map((sourceReferenceId) => ({
+          translationId,
+          sourceReferenceId,
+        })),
+      });
+    }
+
+    const newRevisionNumber = await writeProjectRevision(
+      tx,
+      translationId,
+      actor.id,
+      projectSnapshot(snapshot.data),
+    );
+    await auditProjectAction(
+      tx,
+      actor.id,
+      "PROJECT_DRAFT_RESTORED",
+      "ProjectTranslation",
+      translationId,
+      {
+        revisionNumber: newRevisionNumber,
+        restoredFromRevision: parsed.revisionNumber,
+      },
+    );
+  });
+
+  return getAdminProject(translationId);
 }
 
 export async function createProjectDraft(input: unknown) {

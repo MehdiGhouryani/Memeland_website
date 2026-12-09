@@ -2088,7 +2088,39 @@ try {
     }),
   });
   assert.equal(reviseProject.status, 200);
-  assert.equal((await reviseProject.json()).revisions.length, 2);
+  const revisedProject = await reviseProject.json();
+  assert.equal(revisedProject.revisions.length, 2);
+
+  const compareProjectRevision = await fetch(
+    localOrigin + "/admin/projects/" + createdProject.id + "/revisions/1",
+    {
+      headers: requestHeaders({ Cookie: cookieHeader }),
+      redirect: "manual",
+    },
+  );
+  assert.equal(compareProjectRevision.status, 200, "authorized Admin should compare a private Opportunity revision");
+  const compareProjectRevisionHtml = await compareProjectRevision.text();
+  assert.match(compareProjectRevisionHtml, /Opportunity revision comparison/);
+  assert.match(compareProjectRevisionHtml, /This research thesis documents the project's stated purpose/);
+  assert.match(compareProjectRevisionHtml, /The revised research thesis documents the project's purpose/);
+  assert.match(compareProjectRevisionHtml, /RESTORE REVISION 1/);
+  assert.match(compareProjectRevisionHtml, /noindex/);
+
+  const restoreProjectRevision = await fetch(localOrigin + "/api/admin/projects/" + createdProject.id + "/restore", {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({ revisionNumber: 1 }),
+  });
+  const restoredProjectRevisionText = await restoreProjectRevision.text();
+  assert.equal(
+    restoreProjectRevision.status,
+    200,
+    "OWNER should restore an Opportunity revision as a new immutable revision: " + restoredProjectRevisionText.slice(0, 1000),
+  );
+  const restoredProject = JSON.parse(restoredProjectRevisionText);
+  assert.equal(restoredProject.thesis, projectPayload.thesis);
+  assert.deepEqual(restoredProject.risks, projectPayload.risks);
+  assert.equal(restoredProject.revisions.length, 3);
 
   const resubmitProject = await fetch(localOrigin + "/api/admin/projects/" + createdProject.id + "/submit", {
     method: "POST",

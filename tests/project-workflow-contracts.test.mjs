@@ -154,6 +154,44 @@ test("Opportunity identity validates token ticker, chain, address and trusted re
   }
 });
 
+test("project revision snapshots are strict, versioned and restorable by a bounded revision number", async () => {
+  const { contracts, cleanup } = await loadProjectContracts();
+  try {
+    const project = validProject();
+    const snapshot = {
+      schemaVersion: 2,
+      ...project,
+      catalysts: project.catalysts,
+      opportunity: {
+        opportunityType: "UNCLASSIFIED",
+        symbol: null,
+        chainId: null,
+        contractAddress: null,
+        dexUrl: null,
+        websiteUrl: null,
+        twitterUrl: null,
+        telegramUrl: null,
+      },
+    };
+    assert.equal(contracts.projectRevisionSnapshotSchema.safeParse(snapshot).success, true);
+    assert.equal(contracts.projectRevisionSnapshotSchema.safeParse({ ...snapshot, schemaVersion: 1 }).success, false);
+    assert.equal(contracts.projectRevisionSnapshotSchema.safeParse({ ...snapshot, ownerId: "attacker" }).success, false);
+    assert.equal(contracts.projectRevisionSnapshotSchema.safeParse({ ...snapshot, locale: "nl" }).success, false);
+    assert.equal(contracts.projectRevisionRestoreSchema.safeParse({ revisionNumber: 1 }).success, true);
+    for (const invalid of [
+      {},
+      { revisionNumber: 0 },
+      { revisionNumber: 1.5 },
+      { revisionNumber: 1_000_001 },
+      { revisionNumber: 1, status: "PUBLISHED" },
+    ]) {
+      assert.equal(contracts.projectRevisionRestoreSchema.safeParse(invalid).success, false);
+    }
+  } finally {
+    await cleanup();
+  }
+});
+
 test("project draft updates are allow-listed and must change at least one field", async () => {
   const { contracts, cleanup } = await loadProjectContracts();
   try {
@@ -192,7 +230,7 @@ test("project update contracts validate V1 rich text and prevent changing its pa
 test("project workflow service enforces permission, transaction, independent review, revisions and audit", async () => {
   const service = await readFile(join(root, "src/modules/content/project-service.ts"), "utf8");
   for (const name of [
-    "createProjectDraft", "updateProjectDraft", "submitProjectForReview",
+    "createProjectDraft", "updateProjectDraft", "getAdminProjectRevision", "restoreProjectRevision", "submitProjectForReview",
     "requestProjectChanges", "approveProject", "publishProject", "archiveProject",
     "createProjectUpdateDraft", "updateProjectUpdateDraft", "submitProjectUpdateForReview",
     "requestProjectUpdateChanges", "approveProjectUpdate", "publishProjectUpdate", "archiveProjectUpdate",
@@ -202,6 +240,9 @@ test("project workflow service enforces permission, transaction, independent rev
   assert.ok(service.includes('requireAdminPermission("projects", "approve")'));
   assert.ok(service.includes("current.reviewerId === current.authorId"));
   assert.ok(service.includes("writeProjectRevision"));
+  assert.ok(service.includes("projectRevisionSnapshotSchema.safeParse"));
+  assert.ok(service.includes('"PROJECT_DRAFT_RESTORED"'));
+  assert.ok(service.includes("restoredFromRevision"));
   assert.ok(service.includes("projectOpportunitySchema.parse"));
   assert.ok(service.includes("Opportunity identity is locked after publication"));
   assert.ok(service.includes("opportunity: parsed.opportunity"));
@@ -219,6 +260,7 @@ test("project admin endpoints use the common authenticated API error boundary", 
   const routes = [
     "src/app/api/admin/projects/route.ts",
     "src/app/api/admin/projects/[translationId]/route.ts",
+    "src/app/api/admin/projects/[translationId]/restore/route.ts",
     "src/app/api/admin/projects/[translationId]/submit/route.ts",
     "src/app/api/admin/projects/[translationId]/approve/route.ts",
     "src/app/api/admin/projects/[translationId]/request-changes/route.ts",
