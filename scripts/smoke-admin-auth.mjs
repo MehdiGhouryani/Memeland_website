@@ -1714,6 +1714,8 @@ try {
   assert.match(sourceUsageHtml, new RegExp(createdDraft.id));
   assert.match(sourceUsageHtml, /A carefully sourced digital asset research note/);
   assert.match(sourceUsageHtml, new RegExp("/admin/articles/" + createdDraft.id));
+  assert.match(sourceUsageHtml, /Correct shared Source metadata/);
+  assert.match(sourceUsageHtml, /OWNER-ONLY/);
 
   const anonymousSourceUsage = await fetch(localOrigin + "/admin/sources/" + articleSourceId, {
     headers: requestHeaders(),
@@ -2432,6 +2434,17 @@ try {
 
   const projectAudit = openDatabase();
   try {
+    const sourceCorrectionEvent = projectAudit.prepare(
+      'SELECT "metadata" FROM "AuditEvent" WHERE "targetType"=? AND "targetId"=? AND "action"=? ORDER BY "occurredAt" DESC LIMIT 1',
+    ).get("SourceReference", articleSourceId, "SOURCE_REFERENCE_UPDATED");
+    assert.ok(sourceCorrectionEvent, "Source metadata correction must append an audit event");
+    const sourceCorrectionAudit = JSON.parse(sourceCorrectionEvent.metadata);
+    assert.deepEqual(sourceCorrectionAudit.changedFields, ["title", "publisher", "publishedAt"]);
+    assert.equal(sourceCorrectionAudit.before.title, "Independent primary source");
+    assert.equal(sourceCorrectionAudit.after.title, "Corrected primary research source");
+    assert.equal(sourceCorrectionAudit.before.publisher, "Research Institute");
+    assert.equal(sourceCorrectionAudit.after.publisher, "Corrected Research Institute");
+
     const projectEvents = projectAudit.prepare(
       'SELECT "action" FROM "AuditEvent" WHERE "targetType"=? AND "targetId"=?',
     ).all("ProjectTranslation", createdProject.id).map((event) => event.action);
