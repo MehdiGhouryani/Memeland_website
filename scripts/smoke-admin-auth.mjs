@@ -1694,6 +1694,17 @@ try {
   assert.match(sourceSearchHtml, /1 Articles/);
   assert.match(sourceSearchHtml, new RegExp("/admin/sources/" + articleSourceId));
 
+  const sourceApiSearchResponse = await fetch(
+    localOrigin + "/api/admin/sources?q=" + encodeURIComponent("Independent primary source") + "&pageSize=30",
+    { headers: requestHeaders({ Cookie: cookieHeader }) },
+  );
+  assert.equal(sourceApiSearchResponse.status, 200, "Source Library search API should accept bounded search");
+  const sourceApiSearch = await sourceApiSearchResponse.json();
+  const searchedArticleSource = sourceApiSearch.items.find((source) => source.id === articleSourceId);
+  assert.ok(searchedArticleSource, "Source search API should return the matching reference");
+  assert.equal(searchedArticleSource.usage.articles, 1, "Source usage aggregation should count the attached Article");
+  assert.equal(searchedArticleSource.usage.total, 1, "Source usage total should equal the visible content links");
+
   const sourceUsageResponse = await fetch(localOrigin + "/admin/sources/" + articleSourceId, {
     headers: requestHeaders({ Cookie: cookieHeader }),
     redirect: "manual",
