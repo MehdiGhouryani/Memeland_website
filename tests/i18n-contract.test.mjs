@@ -168,7 +168,6 @@ test("CMS fallback language is visibly disclosed instead of presenting English a
   for (const route of [
     "src/app/page.tsx",
     "src/app/research/page.tsx",
-    "src/app/research/[slug]/page.tsx",
     "src/app/projects/page.tsx",
     "src/app/projects/[slug]/page.tsx",
     "src/app/updates/page.tsx",
@@ -176,6 +175,10 @@ test("CMS fallback language is visibly disclosed instead of presenting English a
     const page = await source(route);
     assert.ok(page.includes("contentEnglish"), "missing content-language disclosure in " + route);
   }
+  const articleTemplate = await source("src/components/research-article-template.tsx");
+  assert.ok(articleTemplate.includes("article.locale !== locale"));
+  assert.ok(articleTemplate.includes("contentEnglish"), "Article fallback language must be disclosed by the shared public template");
+  assert.ok(articleTemplate.includes("contentPersian"), "Persian-origin fallback must also be disclosed");
   const sitemap = await source("src/app/sitemap.ts");
   assert.match(sitemap, /result\.items\.filter\(\(article\) => article\.locale === locale\)/);
   assert.match(sitemap, /result\.items\.filter\(\(project\) => project\.locale === locale\)/);

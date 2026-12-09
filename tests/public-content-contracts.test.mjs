@@ -40,14 +40,17 @@ test("public article list and detail DAL are strictly publication-gated", async 
   assert.ok(dal.includes("publicContentSlugQuerySchema.parse(input)"));
 });
 
-test("public detail routes return not-found for missing, archived or invalid-body articles", async () => {
+test("public article route delegates rendering to the shared template after publication-gated DAL lookup", async () => {
   const page = await readFile(join(root, "src/app/research/[slug]/page.tsx"), "utf8");
+  const template = await readFile(join(root, "src/components/research-article-template.tsx"), "utf8");
   assert.ok(page.includes("getPublishedArticleDetail"));
   assert.ok(page.includes("if (!article) notFound()"));
-  assert.ok(page.includes("RichTextRenderer"));
-  assert.ok(page.includes("type: \"article\"") || page.includes('type: "article"'));
+  assert.ok(page.includes('type: "article"'));
   assert.ok(page.includes('"@type": "Article"'));
+  assert.ok(page.includes("citation: article.sources.map"));
   assert.ok(page.includes("<JsonLd data={structuredData} />"));
+  assert.ok(page.includes("<ResearchArticleTemplate article={article} locale={locale}"));
+  assert.ok(template.includes("<RichTextRenderer document={article.body}"));
 });
 
 test("public sitemap uses published article slugs rather than all database records", async () => {
@@ -239,18 +242,20 @@ test("public Updates archive exposes only published updates for published parent
 });
 
 
-test("Research article detail uses a readable layout and preserves source provenance", async () => {
+test("Research article template uses a readable layout and preserves source provenance", async () => {
   const detail = await readFile(join(root, "src/app/research/[slug]/page.tsx"), "utf8");
+  const template = await readFile(join(root, "src/components/research-article-template.tsx"), "utf8");
   const frame = await readFile(join(root, "src/components/page-frame.tsx"), "utf8");
   const css = await readFile(join(root, "src/app/globals.css"), "utf8");
 
-  assert.ok(detail.includes('<ResearchSectionNav active="articles" locale={locale} />'));
-  assert.ok(detail.includes('layout="article"'));
-  assert.ok(detail.includes('className="research-article__body article-copy"'));
-  assert.ok(detail.includes("article.author.displayName"));
-  assert.ok(detail.includes("source.publisher"));
-  assert.ok(detail.includes("source.publishedAt"));
-  assert.ok(detail.includes('rel="noopener noreferrer"'));
+  assert.ok(detail.includes("<ResearchArticleTemplate article={article} locale={locale}"));
+  assert.ok(template.includes('<ResearchSectionNav active="articles" locale={locale} />'));
+  assert.ok(template.includes('layout="article"'));
+  assert.ok(template.includes('className="research-article__body article-copy"'));
+  assert.ok(template.includes("article.author.displayName"));
+  assert.ok(template.includes("source.publisher"));
+  assert.ok(template.includes("source.publishedAt"));
+  assert.ok(template.includes('rel="noopener noreferrer"'));
   assert.ok(frame.includes('layout?: "default" | "article"'));
   assert.ok(css.includes(".research-article__body"));
   assert.ok(css.includes("max-width: 720px") || css.includes("width: min(100%, 720px)"));

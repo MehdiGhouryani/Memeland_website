@@ -5,26 +5,28 @@ import { join } from "node:path";
 
 const root = process.cwd();
 
-test("Research article detail uses a compact responsive reading header", async () => {
-  const page = await readFile(join(root, "src/app/research/[slug]/page.tsx"), "utf8");
+test("Research article template uses a compact responsive reading header", async () => {
+  const template = await readFile(join(root, "src/components/research-article-template.tsx"), "utf8");
   const css = await readFile(join(root, "src/app/globals.css"), "utf8");
-  assert.match(page, /description=\{article\.excerpt\}\s+compact/);
-  assert.match(page, /className="research-article__meta"/);
+  assert.match(template, /description=\{article\.excerpt\}\s+compact/);
+  assert.match(template, /className="research-article__meta"/);
   assert.match(css, /\.research-article__meta\s*\{[^}]*font-size:\s*12px;/);
   assert.match(css, /\.research-article__meta-label\s*\{[^}]*font-size:\s*11px;/);
   assert.match(css, /\.research-article__meta-item time,[\s\S]*?\.research-article__meta-item > span:last-child\s*\{[^}]*font-size:\s*12px;/);
 });
 
-test("Research article preserves canonical metadata, structured data and source provenance", async () => {
+test("Research article route keeps canonical metadata and structured data while template renders content and provenance", async () => {
   const page = await readFile(join(root, "src/app/research/[slug]/page.tsx"), "utf8");
+  const template = await readFile(join(root, "src/components/research-article-template.tsx"), "utf8");
   assert.match(page, /getPublishedArticleDetail/);
   assert.match(page, /canonicalPath/);
   assert.match(page, /indexable: article\.locale === locale/);
   assert.match(page, /\"@type\": \"Article\"/);
   assert.match(page, /citation: article\.sources\.map/);
-  assert.match(page, /article\.sources\.map/);
-  assert.match(page, /RichTextRenderer/);
-  assert.match(page, /copy\.disclaimer/);
+  assert.match(page, /<ResearchArticleTemplate article=\{article\} locale=\{locale\}/);
+  assert.match(template, /article\.sources\.map/);
+  assert.match(template, /RichTextRenderer/);
+  assert.match(template, /copy\.disclaimer/);
   assert.match(page, /notFound\(\)/);
 });
 
