@@ -25,8 +25,8 @@ export default async function ArticleRevisionComparisonPage({ params }: PageProp
   const revisionNumber = Number(rawRevisionNumber);
   if (!Number.isSafeInteger(revisionNumber) || revisionNumber < 1) notFound();
 
-  let article;
-  let revision;
+  let article: Awaited<ReturnType<typeof getAdminArticle>>;
+  let revision: Awaited<ReturnType<typeof getAdminArticleRevision>>;
   try {
     [article, revision] = await Promise.all([
       getAdminArticle(translationId),

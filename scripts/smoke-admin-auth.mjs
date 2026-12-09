@@ -1662,6 +1662,14 @@ try {
     assert.ok((await previewPage.locator("body").innerText()).includes("/research/ci-evidence-led-research-note"),
       "private preview must disclose the expected public canonical path");
     await previewPage.locator(".research-article__body").getByText("Research context", { exact: true }).waitFor({ state: "visible" });
+    if (process.env.CAPTURE_UI_SCREENSHOTS === "1") {
+      await previewPage.evaluate(() => document.fonts.ready);
+      await previewPage.screenshot({
+        path: resolve("artifacts/screenshots/desktop-admin-article-private-preview.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+    }
 
     const revisedArticleTitle = "An updated, evidence-led digital asset research note";
     const updateArticleResponse = await fetch(`${localOrigin}/api/admin/articles/${createdDraft.id}`, {
@@ -1679,8 +1687,16 @@ try {
     );
     assert.ok(comparisonResponse?.ok(), "OWNER must be able to compare an earlier Article revision");
     assert.equal(await previewPage.getByRole("heading", { name: "Revision comparison", exact: true }).count(), 1);
-    assert.equal(await previewPage.getByText(draftPayload.title, { exact: true }).count(), 1);
-    assert.equal(await previewPage.getByText(revisedArticleTitle, { exact: true }).count(), 1);
+    assert.equal(await previewPage.getByRole("heading", { name: draftPayload.title, exact: true }).count(), 1);
+    assert.equal(await previewPage.getByRole("heading", { name: revisedArticleTitle, exact: true }).count(), 1);
+    if (process.env.CAPTURE_UI_SCREENSHOTS === "1") {
+      await previewPage.evaluate(() => document.fonts.ready);
+      await previewPage.screenshot({
+        path: resolve("artifacts/screenshots/desktop-admin-article-revision-comparison.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+    }
     await previewPage.getByRole("button", { name: "RESTORE REVISION 1", exact: true }).click();
     await previewPage.waitForURL((url) => url.pathname === `/admin/articles/${createdDraft.id}`, { timeout: 30000 });
 
@@ -1695,22 +1711,6 @@ try {
     assert.equal(restoredArticle.revisions[1].revisionNumber, 2, "the intervening revision must remain immutable");
     assert.equal(restoredArticle.revisions[2].revisionNumber, 1, "the restored source revision must remain immutable");
 
-    if (process.env.CAPTURE_UI_SCREENSHOTS === "1") {
-      await previewPage.evaluate(() => document.fonts.ready);
-      await previewPage.screenshot({
-        path: resolve("artifacts/screenshots/desktop-admin-article-revision-comparison.png"),
-        fullPage: true,
-        animations: "disabled",
-      });
-    }
-    if (process.env.CAPTURE_UI_SCREENSHOTS === "1") {
-      await previewPage.evaluate(() => document.fonts.ready);
-      await previewPage.screenshot({
-        path: resolve("artifacts/screenshots/desktop-admin-article-private-preview.png"),
-        fullPage: true,
-        animations: "disabled",
-      });
-    }
     await previewContext.close();
   } finally {
     await previewBrowser.close();
