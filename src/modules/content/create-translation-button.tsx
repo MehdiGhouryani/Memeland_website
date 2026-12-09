@@ -26,7 +26,7 @@ export function CreateContentTranslationButton({
     () => locales.filter((locale) => locale.value !== sourceLocale && !existingLocales.includes(locale.value)),
     [sourceLocale, existingLocales],
   );
-  const [targetLocale, setTargetLocale] = useState(options[0]?.value ?? "");
+  const [targetLocale, setTargetLocale] = useState<string>(options[0]?.value ?? "");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
