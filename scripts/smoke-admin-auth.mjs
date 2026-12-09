@@ -1073,6 +1073,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           { href: "/admin/audit", label: "Audit log" },
           { href: "/admin/articles/categories", label: "Categories" },
           { href: "/admin/members", label: "Members / VIP" },
+          { href: "/admin/team", label: "Admin team" },
           { href: "/", label: "Public site ↗" },
         ];
         for (const requiredLink of requiredAdminLinks) {
@@ -1108,6 +1109,68 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         animations: "disabled",
       });
     }
+
+    for (const viewport of [
+      { name: "desktop", width: 1440, height: 1000 },
+      { name: "tablet", width: 820, height: 1180 },
+      { name: "mobile", width: 390, height: 844 },
+    ]) {
+      await adminPage.setViewportSize({ width: viewport.width, height: viewport.height });
+      const teamPageResponse = await adminPage.goto(localOrigin + "/admin/team", {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      assert.ok(teamPageResponse?.ok(), "OWNER must be able to open Admin team management");
+      assert.match(await adminPage.locator("h1").innerText(), /Admin team/);
+      assert.equal(await adminPage.locator('form[aria-label="Admin team filters"]').count(), 1);
+      assert.equal(await adminPage.locator('input[autocomplete="new-password"]').count(), 1,
+        "Admin creation form must expose a temporary password field");
+      assert.equal(await adminPage.locator('select').count() >= 3, true,
+        "Admin team filters and role selector must be available");
+      const teamLayout = await adminPage.evaluate(() => ({
+        viewportWidth: document.documentElement.clientWidth,
+        documentWidth: document.documentElement.scrollWidth,
+      }));
+      assert.ok(teamLayout.documentWidth <= teamLayout.viewportWidth + 2,
+        `Admin team directory overflows at ${viewport.name}: ${teamLayout.documentWidth}px in ${teamLayout.viewportWidth}px`);
+      await adminPage.evaluate(() => document.fonts.ready);
+      await adminPage.screenshot({
+        path: resolve(outputDirectory, `${viewport.name}-admin-team.png`),
+        fullPage: viewport.name === "desktop",
+        animations: "disabled",
+      });
+    }
+
+    await adminPage.setViewportSize({ width: 1440, height: 1000 });
+    const teamSessionsResponse = await adminPage.goto(
+      localOrigin + "/admin/team/" + teamAdminId + "/sessions",
+      { waitUntil: "domcontentloaded", timeout: 60000 },
+    );
+    assert.ok(teamSessionsResponse?.ok(), "OWNER must be able to inspect an administrator's active sessions");
+    assert.match(await adminPage.locator("h1").innerText(), /CI Managed Administrator/);
+    await adminPage.getByText("Session tokens are never displayed in this workspace.", { exact: true }).waitFor({ state: "visible" });
+    assert.equal(await adminPage.getByRole("button", { name: "REVOKE SESSION", exact: true }).count(), 1,
+      "the active target session must have a revoke control");
+    await adminPage.evaluate(() => document.fonts.ready);
+    await adminPage.screenshot({
+      path: resolve(outputDirectory, "desktop-admin-team-sessions.png"),
+      fullPage: true,
+      animations: "disabled",
+    });
+    await adminPage.setViewportSize({ width: 390, height: 844 });
+    const sessionLayout = await adminPage.evaluate(() => ({
+      viewportWidth: document.documentElement.clientWidth,
+      documentWidth: document.documentElement.scrollWidth,
+    }));
+    assert.ok(sessionLayout.documentWidth <= sessionLayout.viewportWidth + 2,
+      "Admin session management must not overflow on mobile");
+    await adminPage.evaluate(() => document.fonts.ready);
+    await adminPage.screenshot({
+      path: resolve(outputDirectory, "mobile-admin-team-sessions.png"),
+      fullPage: true,
+      animations: "disabled",
+    });
+
     // Exercise the complete Update evidence workflow through the real OWNER and independent OWNER browser sessions.
     let browserUpdateTitle = "Browser UI evidence workflow " + randomBytes(5).toString("hex");
     const browserUpdateBody = "This browser-created update verifies the complete evidence-first editorial workflow from the admin interface.\n\nThe update is published only after a separate OWNER review and retains its selected source reference.";
