@@ -267,7 +267,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           assert.ok(articleText.includes("Updated research context"), "updated rich-text article body must be visible");
           assert.ok(articleText.includes("The updated draft responds to reviewer feedback"),
             "published article body must retain its approved revision");
-          assert.ok(articleText.includes("Independent primary source"),
+          assert.ok(articleText.includes("Corrected primary research source"),
             "the published article must display its source provenance");
           assert.ok(articleText.includes("CI Test Owner"), "the published article author must be visible");
           assert.equal(await articleDetail.locator(".research-article__meta-item").count(), 3,
