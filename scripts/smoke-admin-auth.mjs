@@ -2170,7 +2170,7 @@ try {
   assert.match(sourceUsageHtml, /27(?:\s|<!--.*?-->)*visible links/, "the exact visible usage count should accompany the cursor window");
   const sourceUsageFixtureIdsOnFirstPage = sourceUsageFixtureIds.filter((id) => sourceUsageHtml.includes(id));
   assert.equal(sourceUsageFixtureIdsOnFirstPage.length, 24, "the first window should contain 24 same-timestamp fixtures plus the newer API-created draft");
-  const sourceUsageNextMatch = sourceUsageHtml.match(/<a[^>]*href="[^"]*articlesCursor=([A-Za-z0-9_-]+)[^"]*"[^>]*rel="next"/);
+  const sourceUsageNextMatch = sourceUsageHtml.match(/<a[^>]*href="[^"]*articlesCursor=([A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+)[^"]*"[^>]*rel="next"/);
   assert.ok(sourceUsageNextMatch, "the first usage window should expose an opaque next cursor");
 
   const sourceUsagePageTwoUrl = new URL("/admin/sources/" + articleSourceId, localOrigin);
@@ -2197,7 +2197,7 @@ try {
     "the cursor boundary must neither duplicate nor skip rows with equal updatedAt values",
   );
 
-  const sourceUsagePreviousMatch = sourceUsagePageTwoHtml.match(/<a[^>]*href="[^"]*articlesCursor=([A-Za-z0-9_-]+)[^"]*"[^>]*rel="prev"/);
+  const sourceUsagePreviousMatch = sourceUsagePageTwoHtml.match(/<a[^>]*href="[^"]*articlesCursor=([A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+)[^"]*"[^>]*rel="prev"/);
   assert.ok(sourceUsagePreviousMatch, "the later usage window should encode its previous boundary");
   const sourceUsagePreviousUrl = new URL("/admin/sources/" + articleSourceId, localOrigin);
   sourceUsagePreviousUrl.searchParams.set("articlesCursor", sourceUsagePreviousMatch[1]);
