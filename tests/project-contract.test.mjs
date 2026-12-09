@@ -231,7 +231,7 @@ test("public positioning reflects MEMELAND's DEX opportunity model without inven
   const mobileNav = await readFile(join(root, "src", "components", "mobile-bottom-nav.tsx"), "utf8");
   const updatesPage = await readFile(join(root, "src", "app", "updates", "page.tsx"), "utf8");
   const researchNav = await readFile(join(root, "src", "components", "research-section-nav.tsx"), "utf8");
-  assert.match(calls, /indexable: validChannel && locale === "en"/);
+  assert.match(calls, /indexable: validChannel && parsedQuery\.success && locale === "en"/);
   assert.match(calls, /CallDirectoryView/);
   assert.match(calls, /channel === "ALPHA_PLUS" && member\?\.hasAlphaPlus/);
   assert.match(calls, /marketHref\(query, 1, "PUBLIC", locale\)/);
