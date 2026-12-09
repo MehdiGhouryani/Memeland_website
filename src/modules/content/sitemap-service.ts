@@ -269,6 +269,8 @@ export async function getSitemapEntries(
           },
         },
         select: {
+          projectUpdateId: true,
+          locale: true,
           body: true,
           publishedAt: true,
           projectUpdate: { select: { projectId: true } },
@@ -293,13 +295,22 @@ export async function getSitemapEntries(
       }),
     ]);
 
-    const latestUpdateByProject = new Map<string, Date>();
+    const updateTranslations = new Map<string, typeof updates>();
     for (const update of updates) {
-      if (!update.publishedAt || !richTextDocumentSchema.safeParse(update.body).success) continue;
-      const projectId = update.projectUpdate.projectId;
+      const current = updateTranslations.get(update.projectUpdateId) ?? [];
+      current.push(update);
+      updateTranslations.set(update.projectUpdateId, current);
+    }
+
+    const latestUpdateByProject = new Map<string, Date>();
+    for (const translations of updateTranslations.values()) {
+      const selected = translations.find((translation) => translation.locale === parsedLocale.data)
+        ?? (parsedLocale.data === "fa" ? translations.find((translation) => translation.locale === "en") : undefined);
+      if (!selected?.publishedAt || !richTextDocumentSchema.safeParse(selected.body).success) continue;
+      const projectId = selected.projectUpdate.projectId;
       latestUpdateByProject.set(projectId, maxDate(
         latestUpdateByProject.get(projectId) ?? new Date(0),
-        update.publishedAt,
+        selected.publishedAt,
       ));
     }
 
