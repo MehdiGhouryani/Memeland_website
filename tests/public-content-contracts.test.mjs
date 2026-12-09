@@ -508,3 +508,37 @@ test("removed legacy Home and Call selectors stay out of markup and CSS", async 
     assert.doesNotMatch(css + home + emptyState + calls, new RegExp(selector));
   }
 });
+
+
+test("Article and Opportunity metadata emit hreflang only for published sibling translations", async () => {
+  const dal = await readFile(join(root, "src/modules/content/public-dal.ts"), "utf8");
+  const metadata = await readFile(join(root, "src/lib/metadata.ts"), "utf8");
+  const article = await readFile(join(root, "src/app/research/[slug]/page.tsx"), "utf8");
+  const opportunity = await readFile(join(root, "src/app/projects/[slug]/page.tsx"), "utf8");
+
+  assert.match(dal, /translations:\s*\{\s*where: \{ status: "PUBLISHED", publishedAt: \{ not: null \} \}/);
+  assert.match(dal, /categoryIsLocalized/);
+  assert.match(dal, /publishedTranslations: row\.article\.translations/);
+  assert.match(dal, /publishedTranslations: row\.project\.translations/);
+  assert.match(metadata, /languages\?: Partial<Record<SupportedLocale, string>>/);
+  assert.match(metadata, /\.\.\.\(languages && Object\.keys\(languages\)\.length > 0[\s\S]*\{ languages \}/);
+  for (const page of [article, opportunity]) {
+    assert.match(page, /getPublishedLocaleAlternates/);
+    assert.match(page, /getPublishedLocaleSwitchLinks/);
+    assert.match(page, /isMatchingLocale/);
+    assert.match(page, /languages: isMatchingLocale/);
+  }
+  assert.match(article, /languageSwitchLinks=\{languageSwitchLinks\}/);
+  assert.match(opportunity, /languageSwitchLinks=\{languageSwitchLinks\}/);
+});
+
+test("Public Call details have one English indexable canonical and Persian noindex variants", async () => {
+  const page = await readFile(join(root, "src/app/calls/[slug]/page.tsx"), "utf8");
+  const robots = await readFile(join(root, "src/app/robots.ts"), "utf8");
+
+  assert.match(page, /path: localizePathname\("\/calls\/".*?, "en"\)/);
+  assert.match(page, /indexable: locale === "en"/);
+  assert.match(page, /if \(isAlphaPlus\)[\s\S]*robots: \{ index: false, follow: false \}/);
+  assert.match(page, /const canonicalPath = localizePathname\("\/calls\/".*?, "en"\)/);
+  assert.match(robots, /disallow: \["\/api", "\/api\/", "\/admin", "\/admin\/"\]/);
+});
