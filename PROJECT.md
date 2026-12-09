@@ -717,7 +717,7 @@ Domain-independent Admin/CMS and UX implementation may proceed under this roadma
 
 ### Current implementation state — verified implementation progress 2026-12-09
 
-**Verified main baseline:** `main` includes PRs #22–#29 and is at merge commit `818e511718009660188d5250c3d057963f1f59c3`. PR #29 CI run [48377689610](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48377689610) completed successfully, including database/migration/drift checks, TypeScript, ESLint, all tests, production build, Playwright Chromium, Admin/Auth browser smoke and screenshot upload. Post-merge CI run [48378445538](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48378445538) is running on the merge commit; verify its final result before calling the latest main baseline fully CI-verified. This is a code/test status, not a production deployment.
+**Verified main baseline:** `main` includes PRs #22–#29 and is at merge commit `818e511718009660188d5250c3d057963f1f59c3`. PR #29 CI run [48377689610](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48377689610) completed successfully, including database/migration/drift checks, TypeScript, ESLint, all tests, production build, Playwright Chromium, Admin/Auth browser smoke and screenshot upload. Post-merge CI run [48378445538](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48378445538) completed successfully on the merge commit. This is a code/test status, not a production deployment.
 
 **Merged implementation milestones**
 
