@@ -2183,7 +2183,8 @@ try {
   });
   assert.equal(sourceUsagePageTwoResponse.status, 200, "authorized Owner should navigate to the next cursor window");
   const sourceUsagePageTwoHtml = await sourceUsagePageTwoResponse.text();
-  const sourceUsagePageTwoSummary = sourceUsagePageTwoHtml.match(/(\d+)(?:\s|<!--.*?-->)*shown/);\n  assert.equal(sourceUsagePageTwoSummary?.[1], "2", "the final cursor window should contain the two remaining rows; observed " + (sourceUsagePageTwoHtml.match(/.{0,120}visible links.{0,180}/s)?.[0] ?? "no usage summary"));
+  const sourceUsagePageTwoSummary = sourceUsagePageTwoHtml.match(/(\d+)(?:\s|<!--.*?-->)*shown/);
+  assert.equal(sourceUsagePageTwoSummary?.[1], "2", "the final cursor window should contain the two remaining rows; observed " + (sourceUsagePageTwoHtml.match(/.{0,120}visible links.{0,180}/s)?.[0] ?? "no usage summary"));
   assert.match(sourceUsagePageTwoHtml, /27(?:\s|<!--.*?-->)*visible links/, "the total count should stay constant across cursor windows");
   assert.match(sourceUsagePageTwoHtml, /rel="prev"/, "later cursor windows should provide a previous-cursor link");
   assert.doesNotMatch(sourceUsagePageTwoHtml, /rel="next"/, "the final cursor window should not expose a next cursor");
