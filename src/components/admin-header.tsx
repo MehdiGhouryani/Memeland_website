@@ -12,6 +12,7 @@ export function AdminHeader({ displayName, role }: { displayName: string; role: 
   const ownerNavigation = role === "OWNER" ? [
     { href: "/admin/articles/categories", label: "Categories" },
     { href: "/admin/members", label: "Members / VIP" },
+    { href: "/admin/team", label: "Admin team" },
     { href: "/admin/audit", label: "Audit log" },
   ] : [];
   const navigation = [

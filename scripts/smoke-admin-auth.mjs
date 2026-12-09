@@ -93,7 +93,7 @@ async function stopServer(child) {
   if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
 }
 
-async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, callId, projectId, projectTranslationId, cookieHeader, reviewerCookieHeader }) {
+async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, callId, projectId, projectTranslationId, cookieHeader, reviewerCookieHeader, teamAdminId }) {
   if (process.env.CAPTURE_UI_SCREENSHOTS !== "1") return;
 
   const playwrightModule = process.env.PLAYWRIGHT_MODULE_PATH ?? "playwright";
@@ -1078,6 +1078,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           { href: "/admin/audit", label: "Audit log" },
           { href: "/admin/articles/categories", label: "Categories" },
           { href: "/admin/members", label: "Members / VIP" },
+          { href: "/admin/team", label: "Admin team" },
           { href: "/", label: "Public site ↗" },
         ];
         for (const requiredLink of requiredAdminLinks) {
@@ -1113,6 +1114,68 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         animations: "disabled",
       });
     }
+
+    for (const viewport of [
+      { name: "desktop", width: 1440, height: 1000 },
+      { name: "tablet", width: 820, height: 1180 },
+      { name: "mobile", width: 390, height: 844 },
+    ]) {
+      await adminPage.setViewportSize({ width: viewport.width, height: viewport.height });
+      const teamPageResponse = await adminPage.goto(localOrigin + "/admin/team", {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      assert.ok(teamPageResponse?.ok(), "OWNER must be able to open Admin team management");
+      assert.match(await adminPage.locator("h1").innerText(), /Admin team/);
+      assert.equal(await adminPage.locator('form[aria-label="Admin team filters"]').count(), 1);
+      assert.equal(await adminPage.locator('input[autocomplete="new-password"]').count(), 1,
+        "Admin creation form must expose a temporary password field");
+      assert.equal(await adminPage.locator('select').count() >= 3, true,
+        "Admin team filters and role selector must be available");
+      const teamLayout = await adminPage.evaluate(() => ({
+        viewportWidth: document.documentElement.clientWidth,
+        documentWidth: document.documentElement.scrollWidth,
+      }));
+      assert.ok(teamLayout.documentWidth <= teamLayout.viewportWidth + 2,
+        `Admin team directory overflows at ${viewport.name}: ${teamLayout.documentWidth}px in ${teamLayout.viewportWidth}px`);
+      await adminPage.evaluate(() => document.fonts.ready);
+      await adminPage.screenshot({
+        path: resolve(outputDirectory, `${viewport.name}-admin-team.png`),
+        fullPage: viewport.name === "desktop",
+        animations: "disabled",
+      });
+    }
+
+    await adminPage.setViewportSize({ width: 1440, height: 1000 });
+    const teamSessionsResponse = await adminPage.goto(
+      localOrigin + "/admin/team/" + teamAdminId + "/sessions",
+      { waitUntil: "domcontentloaded", timeout: 60000 },
+    );
+    assert.ok(teamSessionsResponse?.ok(), "OWNER must be able to inspect an administrator's active sessions");
+    assert.match(await adminPage.locator("h1").innerText(), /CI Independent Reviewer/);
+    await adminPage.getByText("Session tokens are never displayed in this workspace.", { exact: true }).waitFor({ state: "visible" });
+    assert.equal(await adminPage.getByRole("button", { name: "REVOKE SESSION", exact: true }).count(), 1,
+      "the active target session must have a revoke control");
+    await adminPage.evaluate(() => document.fonts.ready);
+    await adminPage.screenshot({
+      path: resolve(outputDirectory, "desktop-admin-team-sessions.png"),
+      fullPage: true,
+      animations: "disabled",
+    });
+    await adminPage.setViewportSize({ width: 390, height: 844 });
+    const sessionLayout = await adminPage.evaluate(() => ({
+      viewportWidth: document.documentElement.clientWidth,
+      documentWidth: document.documentElement.scrollWidth,
+    }));
+    assert.ok(sessionLayout.documentWidth <= sessionLayout.viewportWidth + 2,
+      "Admin session management must not overflow on mobile");
+    await adminPage.evaluate(() => document.fonts.ready);
+    await adminPage.screenshot({
+      path: resolve(outputDirectory, "mobile-admin-team-sessions.png"),
+      fullPage: true,
+      animations: "disabled",
+    });
+
     // Exercise the complete Update evidence workflow through the real OWNER and independent OWNER browser sessions.
     let browserUpdateTitle = "Browser UI evidence workflow " + randomBytes(5).toString("hex");
     const browserUpdateBody = "This browser-created update verifies the complete evidence-first editorial workflow from the admin interface.\n\nThe update is published only after a separate OWNER review and retains its selected source reference.";
@@ -1529,6 +1592,151 @@ try {
   const reviewerCookies = reviewerSignInResponse.headers.getSetCookie();
   assert.ok(reviewerCookies.length > 0);
   const reviewerCookieHeader = reviewerCookies.map((cookie) => cookie.split(";")[0]).join("; ");
+
+  const managedAdminEmail = "ci-managed-admin-" + randomBytes(4).toString("hex") + "@memeland.test";
+  const managedAdminPassword = `${randomBytes(32).toString("base64url")}C3!`;
+  const managedAdminName = "CI Independent Reviewer";
+  const managedAdminCreateResponse = await fetch(`${localOrigin}/api/admin/team`, {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({
+      email: managedAdminEmail,
+      displayName: managedAdminName,
+      password: managedAdminPassword,
+      role: "ANALYST",
+    }),
+  });
+  const managedAdminCreateText = await managedAdminCreateResponse.clone().text();
+  assert.equal(managedAdminCreateResponse.status, 201,
+    "OWNER must create an Analyst using the authenticated Admin API: " + managedAdminCreateText.slice(0, 1000));
+  const managedAdmin = await managedAdminCreateResponse.json();
+  assert.equal(managedAdmin.email, managedAdminEmail);
+  assert.equal(managedAdmin.role, "ANALYST");
+  assert.ok(managedAdmin.id);
+  assert.equal(Object.hasOwn(managedAdmin, "password"), false, "the created Admin response must never contain a password");
+  const managedAdminId = managedAdmin.id;
+
+  const teamDirectoryResponse = await fetch(
+    `${localOrigin}/api/admin/team?q=${encodeURIComponent(managedAdminEmail)}&role=ANALYST&status=ACTIVE&page=1&pageSize=5`,
+    { headers: requestHeaders({ Cookie: cookieHeader }) },
+  );
+  assert.equal(teamDirectoryResponse.status, 200, "OWNER team directory filters must be available");
+  const teamDirectory = await teamDirectoryResponse.json();
+  assert.equal(teamDirectory.totalCount, 1);
+  assert.equal(teamDirectory.items[0].id, managedAdminId);
+  assert.equal(teamDirectory.items[0].activeSessionCount, 0);
+  assert.equal(Object.hasOwn(teamDirectory.items[0], "password"), false);
+
+  const ownerIdDatabase = openDatabase();
+  let smokeOwnerId = "";
+  try {
+    const owner = ownerIdDatabase.prepare('SELECT "id" FROM "AdminUser" WHERE lower("email")=lower(?)').get(adminEmail);
+    assert.ok(owner);
+    smokeOwnerId = owner.id;
+  } finally {
+    ownerIdDatabase.close();
+  }
+
+  const selfRoleChangeResponse = await fetch(`${localOrigin}/api/admin/team/${smokeOwnerId}`, {
+    method: "PATCH",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({ action: "role", role: "EDITOR" }),
+  });
+  assert.equal(selfRoleChangeResponse.status, 409, "an OWNER must not be able to demote their own account");
+  assert.equal((await selfRoleChangeResponse.json()).error, "CANNOT_CHANGE_OWN_ROLE");
+
+  const selfDeactivateResponse = await fetch(`${localOrigin}/api/admin/team/${smokeOwnerId}`, {
+    method: "PATCH",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({ action: "deactivate", reason: "CI self-protection check" }),
+  });
+  assert.equal(selfDeactivateResponse.status, 409, "an OWNER must not be able to deactivate their own account");
+  assert.equal((await selfDeactivateResponse.json()).error, "CANNOT_DEACTIVATE_SELF");
+
+  async function signInManagedAdmin() {
+    const response = await fetch(`${localOrigin}/api/auth/sign-in/email`, {
+      method: "POST",
+      headers: requestHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({
+        email: managedAdminEmail,
+        password: managedAdminPassword,
+        callbackURL: "/admin",
+      }),
+      redirect: "manual",
+    });
+    const responseText = await response.clone().text();
+    assert.equal(response.status, 200, "managed Admin must be able to sign in: " + responseText.slice(0, 1000));
+    const sessionCookies = response.headers.getSetCookie();
+    assert.ok(sessionCookies.length > 0);
+    return sessionCookies.map((cookie) => cookie.split(";")[0]).join("; ");
+  }
+
+  let managedAdminCookieHeader = await signInManagedAdmin();
+  const nonOwnerTeamDirectoryResponse = await fetch(`${localOrigin}/api/admin/team`, {
+    headers: requestHeaders({ Cookie: managedAdminCookieHeader }),
+  });
+  assert.equal(nonOwnerTeamDirectoryResponse.status, 403,
+    "non-OWNER administrators must not read the Admin team directory");
+  const nonOwnerSessionDirectoryResponse = await fetch(`${localOrigin}/api/admin/team/${managedAdminId}/sessions`, {
+    headers: requestHeaders({ Cookie: managedAdminCookieHeader }),
+  });
+  assert.equal(nonOwnerSessionDirectoryResponse.status, 403,
+    "non-OWNER administrators must not inspect Admin sessions");
+
+  const managedSessionsResponse = await fetch(`${localOrigin}/api/admin/team/${managedAdminId}/sessions`, {
+    headers: requestHeaders({ Cookie: cookieHeader }),
+  });
+  assert.equal(managedSessionsResponse.status, 200);
+  const managedSessions = await managedSessionsResponse.json();
+  assert.equal(managedSessions.sessions.length, 1, "the Owner must see the target's active session");
+  assert.ok(managedSessions.sessions[0].id);
+  assert.equal(Object.hasOwn(managedSessions.sessions[0], "token"), false, "session tokens must never be exposed by the DTO");
+
+  const selectedSessionId = managedSessions.sessions[0].id;
+  const revokeSessionResponse = await fetch(`${localOrigin}/api/admin/team/${managedAdminId}/sessions`, {
+    method: "POST",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({ action: "revoke", sessionId: selectedSessionId }),
+  });
+  assert.equal(revokeSessionResponse.status, 200, "OWNER must revoke one selected session");
+  const staleSessionResponse = await fetch(`${localOrigin}/api/auth/get-session`, {
+    headers: requestHeaders({ Cookie: managedAdminCookieHeader }),
+  });
+  assert.equal(staleSessionResponse.status, 200);
+  const staleSession = await staleSessionResponse.json();
+  assert.ok(staleSession === null || staleSession.session === null, "revoked session must no longer authenticate");
+
+  const roleChangeResponse = await fetch(`${localOrigin}/api/admin/team/${managedAdminId}`, {
+    method: "PATCH",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({ action: "role", role: "EDITOR" }),
+  });
+  assert.equal(roleChangeResponse.status, 200, "OWNER must be able to change a different Admin's role");
+  const roleChangeResult = await roleChangeResponse.json();
+  assert.equal(roleChangeResult.role, "EDITOR");
+  assert.equal(roleChangeResult.sessions.length, 0, "role changes must revoke all earlier sessions");
+  const roleChangeStalePayload = await (await fetch(`${localOrigin}/api/auth/get-session`, {
+    headers: requestHeaders({ Cookie: managedAdminCookieHeader }),
+  })).json();
+  assert.ok(roleChangeStalePayload === null || roleChangeStalePayload.session === null,
+    "the revoked session must stay invalid after an OWNER role change");
+
+  const deactivateResponse = await fetch(`${localOrigin}/api/admin/team/${managedAdminId}`, {
+    method: "PATCH",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({ action: "deactivate", reason: "CI administrator lifecycle smoke test" }),
+  });
+  assert.equal(deactivateResponse.status, 200, "OWNER must be able to deactivate a different Admin");
+  const deactivatedAdmin = await deactivateResponse.json();
+  assert.equal(deactivatedAdmin.isActive, false);
+  assert.equal(deactivatedAdmin.sessions.length, 0, "deactivation must revoke every session");
+  const reactivateResponse = await fetch(`${localOrigin}/api/admin/team/${managedAdminId}`, {
+    method: "PATCH",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({ action: "reactivate" }),
+  });
+  assert.equal(reactivateResponse.status, 200, "OWNER must be able to reactivate a different Admin");
+  assert.equal((await reactivateResponse.json()).isActive, true);
 
   const authenticatedAdminPage = await fetch(`${localOrigin}/admin`, {
     headers: requestHeaders({ Cookie: cookieHeader }),
@@ -2672,6 +2880,18 @@ try {
   assert.match(publicCallHtml, /CI Update Source Reference/);
 
 
+  const screenshotSessionsDatabase = openDatabase();
+  let screenshotTeamAdminId = "";
+  try {
+    const reviewerAdmin = screenshotSessionsDatabase.prepare(
+      'SELECT "id" FROM "AdminUser" WHERE lower("email")=lower(?)',
+    ).get(reviewerEmail);
+    assert.ok(reviewerAdmin, "the CI Reviewer account must exist for session screenshots");
+    screenshotTeamAdminId = reviewerAdmin.id;
+  } finally {
+    screenshotSessionsDatabase.close();
+  }
+
   await capturePublicScreenshots({
     projectSlug: createdProject.slug,
     articleSlug: createdDraft.slug,
@@ -2681,6 +2901,7 @@ try {
     projectTranslationId: createdProject.id,
     cookieHeader,
     reviewerCookieHeader,
+    teamAdminId: screenshotTeamAdminId,
   });
 
   const archiveResponse = await fetch(`${localOrigin}/api/admin/articles/${createdDraft.id}/archive`, {
