@@ -379,6 +379,15 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   .admin-header__brand-row{ gap: 12px; }
   .admin-header__desktop-links{ display: none; }
   .admin-header__mobile-menu{ display: block; }
+  .admin-header__mobile-panel{
+    position: fixed;
+    top: 76px;
+    inset-inline: 16px;
+    width: auto;
+    max-width: 380px;
+    max-height: calc(100dvh - 92px);
+    margin-inline: auto;
+  }
   .admin-header__account{ gap: 8px; }
 
   .site-nav__links{ display: none; }
