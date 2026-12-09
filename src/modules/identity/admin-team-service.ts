@@ -362,6 +362,7 @@ export async function deactivateAdminUser(adminId: string, input: unknown) {
     await tx.adminUser.update({
       where: { id: adminId },
       data: {
+        isActive: false,
         banned: true,
         banReason: parsed.reason,
         banExpires: null,
