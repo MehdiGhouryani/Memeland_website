@@ -14,7 +14,7 @@ type RouteContext = {
 export async function GET(_request: Request, context: RouteContext) {
   const { group, id } = await context.params;
   const rawId = id.endsWith(".xml") ? id.slice(0, -4) : "";
-  if (!isSitemapPartitionGroup(group) || !/^(0|[1-9][0-9]*)$/.test(rawId)) notFound();
+  if (!isSitemapPartitionGroup(group) || !/^(0|[1-9][0-9]*)$/.test(rawId)) return new Response("Not Found", { status: 404 });
 
   const partitionId = Number(rawId);
   if (!Number.isSafeInteger(partitionId)) return new Response("Not Found", { status: 404 });
