@@ -5,10 +5,13 @@ import { localizePathname } from "@/lib/i18n/locales";
 import type { SupportedLocale } from "@/lib/i18n/locales";
 import { getOpportunityTypeLabel } from "@/lib/i18n/content-labels";
 import { RichTextRenderer } from "@/modules/content/rich-text-renderer";
-import type { PublicProjectDetail } from "@/modules/content/public-dal";
+import type { PublicProjectDetail, PublicSourceSummary } from "@/modules/content/public-dal";
 import type { PublicCallSummary } from "@/modules/content/public-call-dal";
 
-type OpportunityProfileView = Omit<PublicProjectDetail, "publishedAt"> & { publishedAt: string | null };
+type OpportunityProfileView = Omit<PublicProjectDetail, "publishedAt" | "sources"> & {
+  publishedAt: string | null;
+  sources: Array<Pick<PublicSourceSummary, "title" | "publisher" | "canonicalUrl">>;
+};
 
 export function OpportunityDetailContent({
   project,

@@ -1162,6 +1162,24 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
     const browserUpdateId = new URL(adminPage.url()).pathname.split("/").at(-1);
     assert.ok(browserUpdateId, "the Update form must navigate to its saved record");
     await adminPage.getByRole("heading", { name: "Evidence attached to this update" }).waitFor({ state: "visible" });
+    const privateUpdatePreviewResponse = await adminPage.goto(
+      localOrigin + `/admin/project-updates/${browserUpdateId}/preview`,
+      { waitUntil: "domcontentloaded", timeout: 60000 },
+    );
+    assert.ok(privateUpdatePreviewResponse?.ok(), "authorized Admin must open the private Opportunity Update preview");
+    assert.match(await adminPage.locator('meta[name="robots"]').getAttribute("content") ?? "", /noindex/i);
+    assert.equal(await adminPage.getByRole("heading", { name: "Opportunity update preview", exact: true }).count(), 1);
+    assert.equal(await adminPage.locator(".updates-entry__title").innerText(), browserUpdateTitle);
+    const anonymousUpdatePreview = await fetch(localOrigin + `/admin/project-updates/${browserUpdateId}/preview`, {
+      headers: requestHeaders(),
+      redirect: "manual",
+    });
+    assert.equal(anonymousUpdatePreview.status, 307, "private Opportunity Update preview must require an Admin session");
+    await adminPage.goto(
+      localOrigin + `/admin/project-updates/${browserUpdateId}`,
+      { waitUntil: "domcontentloaded", timeout: 60000 },
+    );
+    await adminPage.getByRole("heading", { name: "Evidence attached to this update" }).waitFor({ state: "visible" });
     const detailEvidenceLink = adminPage.locator("a").filter({ hasText: "CI Update Source Reference" }).first();
     await detailEvidenceLink.waitFor({ state: "visible" });
     assert.match(
@@ -2362,8 +2380,8 @@ try {
     }
 
     const browserUpdateRestoreEvent = projectAudit.prepare(
-      'SELECT "metadata" FROM "AuditEvent" WHERE "targetType"=? AND "targetId"=? AND "action"=? ORDER BY "occurredAt" DESC LIMIT 1',
-    ).get("ProjectUpdateTranslation", browserUpdateId, "PROJECT_UPDATE_DRAFT_RESTORED");
+      'SELECT "metadata" FROM "AuditEvent" WHERE "targetType"=? AND "action"=? ORDER BY "occurredAt" DESC LIMIT 1',
+    ).get("ProjectUpdateTranslation", "PROJECT_UPDATE_DRAFT_RESTORED");
     assert.ok(browserUpdateRestoreEvent, "browser-created Opportunity Update restore must append an audit event");
     const browserUpdateRestoreMetadata = JSON.parse(browserUpdateRestoreEvent.metadata);
     assert.equal(browserUpdateRestoreMetadata.revisionNumber, 3, "the Update restore event must identify the newly appended revision");

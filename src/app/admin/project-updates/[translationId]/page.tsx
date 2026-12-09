@@ -32,6 +32,7 @@ export default async function AdminProjectUpdatePage({ params }: PageProps) {
       <section className="container py-12">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <Link href={update.project ? `/admin/projects/${update.project.id}` : "/admin/projects"} className="text-xs text-[var(--accent)]">← OPPORTUNITY</Link>
+          <Link href={`/admin/project-updates/${update.id}/preview`} className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">PREVIEW PUBLIC PAGE</Link>
           {canEdit ? <Link href={`/admin/project-updates/${update.id}/edit`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">EDIT DRAFT</Link> : null}
         </div>
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">

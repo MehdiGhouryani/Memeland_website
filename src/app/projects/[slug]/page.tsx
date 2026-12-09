@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/json-ld";
+import { OpportunityDetailContent } from "@/components/opportunity-detail-content";
 import { PageFrame } from "@/components/page-frame";
 import { ResearchSectionNav } from "@/components/research-section-nav";
 import { env } from "@/lib/env";
@@ -10,7 +11,6 @@ import { localizePathname } from "@/lib/i18n/locales";
 import { createPageMetadata } from "@/lib/metadata";
 import { getPublishedProjectDetail } from "@/modules/content/public-dal";
 import { getPublishedCallsForOpportunity } from "@/modules/content/public-call-dal";
-import { OpportunityDetailContent } from "@/components/opportunity-detail-content";
 
 export const dynamic = "force-dynamic";
 type PageProps = { params: Promise<{ slug: string }> };
@@ -71,5 +71,8 @@ export default async function ProjectDetailPage({ params }: PageProps) {
       <JsonLd data={structuredData} />
       <PageFrame locale={locale} eyebrow={copy.eyebrow} title={project.name} description={project.summary} compact>
         <ResearchSectionNav active="opportunities" locale={locale} />
-        <article className="mx-auto max-w-4xl">
-          <div className="project-detail__meta mb-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-[var(--line)] py-5 text-xs text-[var(--muted)]" lang={locale} dir={locale ===<OpportunityDetailContent project={project} calls={calls} locale={locale} />
+        <OpportunityDetailContent project={project} calls={calls} locale={locale} />
+      </PageFrame>
+    </>
+  );
+}
