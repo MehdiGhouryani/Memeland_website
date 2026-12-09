@@ -4,8 +4,9 @@ import { redirect } from "next/navigation";
 import { AdminListFilters } from "@/components/admin-list-filters";
 import { AdminPagination } from "@/components/admin-pagination";
 import { getCurrentAdmin } from "@/lib/admin-session";
-import { ADMIN_CONTENT_STATUSES, createAdminFilterQuery, parseAdminQueryValue, parseAdminSearchQuery, ADMIN_CONTENT_STATUS_OPTIONS, ADMIN_CALL_VISIBILITIES, ADMIN_CALL_VISIBILITY_OPTIONS, ADMIN_PUBLIC_CALL_VISIBILITIES, ADMIN_PUBLIC_CALL_VISIBILITY_OPTIONS } from "@/lib/admin-list-query";
-import { listAdminCalls } from "@/modules/content/call-service";
+import { ADMIN_CONTENT_STATUSES, ADMIN_CONTENT_SORTS, ADMIN_CONTENT_SORT_OPTIONS, createAdminFilterQuery, parseAdminQueryValue, parseAdminSearchQuery, parseAdminIdentifierQuery, ADMIN_CONTENT_STATUS_OPTIONS, ADMIN_CALL_VISIBILITIES, ADMIN_CALL_VISIBILITY_OPTIONS, ADMIN_PUBLIC_CALL_VISIBILITIES, ADMIN_PUBLIC_CALL_VISIBILITY_OPTIONS } from "@/lib/admin-list-query";
+import { listAdminContentAuthorOptions } from "@/modules/content/admin-list-options-service";
+import { listAdminCalls, listCallOpportunities } from "@/modules/content/call-service";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
