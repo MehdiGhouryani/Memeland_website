@@ -403,7 +403,7 @@ export async function getSitemapDirectoryLastModified() {
           project: { is: { status: { not: "ARCHIVED" } } },
         },
         orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
-        take: 100,
+        take: 1,
         select: {
           publishedAt: true,
           project: {
@@ -445,7 +445,7 @@ export async function getSitemapDirectoryLastModified() {
           },
         },
         orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
-        take: 100,
+        take: 1,
         select: { publishedAt: true, body: true },
       });
       const latest = candidates.find((row) =>
@@ -456,7 +456,7 @@ export async function getSitemapDirectoryLastModified() {
     prisma.opportunityCall.findMany({
       where: PUBLIC_CALL_WHERE,
       orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
-      take: 100,
+      take: 1,
       select: {
         publishedAt: true,
         entryMin: true,
