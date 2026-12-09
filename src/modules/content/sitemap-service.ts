@@ -345,7 +345,7 @@ export async function getSitemapEntries(
       if (!row.publishedAt || !isValidCallDetail(row)) return [];
       let lastModified = row.publishedAt;
       for (const event of row.events) {
-        if (!event.occurredAt || !richTextDocumentSchema.safeParse(event.body).success) continue;
+        if (!event.occurredAt || !callEventTypeSchema.safeParse(event.eventType).success || !richTextDocumentSchema.safeParse(event.body).success) continue;
         lastModified = maxDate(lastModified, event.occurredAt);
         break;
       }
