@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import {
   getSitemapEntries,
   isSitemapPartitionGroup,
@@ -18,7 +17,7 @@ export async function GET(_request: Request, context: RouteContext) {
   if (!isSitemapPartitionGroup(group) || !/^(0|[1-9][0-9]*)$/.test(rawId)) notFound();
 
   const partitionId = Number(rawId);
-  if (!Number.isSafeInteger(partitionId)) notFound();
+  if (!Number.isSafeInteger(partitionId)) return new Response("Not Found", { status: 404 });
 
   const startedAt = Date.now();
   const entries = await getSitemapEntries(group as SitemapPartitionGroup, partitionId);
