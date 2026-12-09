@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AdminListFilters } from "@/components/admin-list-filters";
 import { AdminPagination } from "@/components/admin-pagination";
 import { getCurrentAdmin } from "@/lib/admin-session";
+import { ADMIN_CONTENT_LOCALES, ADMIN_CONTENT_STATUSES, createAdminFilterQuery, parseAdminQueryValue, ADMIN_CONTENT_STATUS_OPTIONS, ADMIN_CONTENT_LOCALE_OPTIONS } from "@/lib/admin-list-query";
 import { listAdminProjectUpdates } from "@/modules/content/project-service";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +13,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-type PageProps = { searchParams: Promise<{ page?: string | string[] }> };
+type PageProps = { searchParams: Promise<{ page?: string | string[]; status?: string | string[]; locale?: string | string[] }> };
 
 const statusLabel: Record<string, string> = {
   DRAFT: "Draft",
@@ -34,7 +36,11 @@ export default async function AdminProjectUpdatesPage({ searchParams }: PageProp
 
   const query = await searchParams;
   const page = parsePage(query.page);
-  const result = await listAdminProjectUpdates({ page, pageSize: 20 });
+  const status = parseAdminQueryValue(query.status, ADMIN_CONTENT_STATUSES);
+  const locale = parseAdminQueryValue(query.locale, ADMIN_CONTENT_LOCALES);
+  const filterQuery = createAdminFilterQuery({ status, locale });
+  const filterActive = Boolean(status || locale);
+  const result = await listAdminProjectUpdates({ page, pageSize: 20, status, locale });
 
   return (
     <main className="min-h-screen">
@@ -51,17 +57,25 @@ export default async function AdminProjectUpdatesPage({ searchParams }: PageProp
             OPEN OPPORTUNITIES
           </Link>
         </div>
+        <AdminListFilters
+          action="/admin/project-updates"
+          ariaLabel="Update filters"
+          fields={[
+            { name: "status", label: "Status", value: status, options: ADMIN_CONTENT_STATUS_OPTIONS },
+            { name: "locale", label: "Language", value: locale, options: ADMIN_CONTENT_LOCALE_OPTIONS },
+          ]}
+        />
 
-        {result.items.length === 0 ? (
+{result.items.length === 0 ? (
           <div className="panel p-8 md:p-12">
-            <p className="eyebrow">{page === 1 ? "NO PROJECT UPDATES" : "END OF RESULTS"}</p>
-            <h2 className="mt-5 text-2xl">{page === 1 ? "Updates start from an opportunity." : "No updates on this page."}</h2>
+            <p className="eyebrow">{filterActive ? "NO MATCHING UPDATES" : page === 1 ? "NO PROJECT UPDATES" : "END OF RESULTS"}</p>
+            <h2 className="mt-5 text-2xl">{filterActive ? "No updates match these filters." : page === 1 ? "Updates start from an opportunity." : "No updates on this page."}</h2>
             <p className="muted mt-3 max-w-xl text-sm leading-7">
               {page === 1
                 ? "Open an opportunity and create an update there. This keeps every change connected to its project history."
                 : "Return to the previous page or choose an opportunity to continue."}
             </p>
-            <Link href={page === 1 ? "/admin/projects" : "/admin/project-updates?page=" + (page - 1)} className="mt-7 inline-flex rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713]">
+            <Link href={filterActive ? "/admin/project-updates" : page === 1 ? "/admin/projects" : "/admin/project-updates?page=" + (page - 1)} className="mt-7 inline-flex rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713]">
               {page === 1 ? "VIEW OPPORTUNITIES" : "PREVIOUS PAGE"}
             </Link>
           </div>
@@ -95,7 +109,7 @@ export default async function AdminProjectUpdatesPage({ searchParams }: PageProp
             </div>
           </div>
         )}
-        <AdminPagination page={page} hasMore={result.hasMore} basePath="/admin/project-updates" label="Project update pagination" />
+        <AdminPagination page={page} hasMore={result.hasMore} basePath="/admin/project-updates" label="Project update pagination" query={filterQuery} />
       </section>
     </main>
   );

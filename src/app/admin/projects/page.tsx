@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentAdmin } from "@/lib/admin-session";
+import { ADMIN_CONTENT_LOCALES, ADMIN_CONTENT_STATUSES, createAdminFilterQuery, parseAdminQueryValue, ADMIN_CONTENT_STATUS_OPTIONS, ADMIN_CONTENT_LOCALE_OPTIONS } from "@/lib/admin-list-query";
 import { listAdminProjects } from "@/modules/content/project-service";
 
 export const dynamic = "force-dynamic";
@@ -18,9 +19,7 @@ const statusLabel: Record<string, string> = {
   ARCHIVED: "Archived",
 };
 
-type PageProps = {
-  searchParams: Promise<{ page?: string | string[] }>;
-};
+type PageProps = { searchParams: Promise<{ page?: string | string[]; status?: string | string[]; locale?: string | string[] }> };
 
 function parsePage(value: string | string[] | undefined): number {
   const raw = Array.isArray(value) ? value[0] : value;
@@ -34,8 +33,19 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
   if (!adminUser) redirect("/admin/login");
   const query = await searchParams;
   const page = parsePage(query.page);
+  const status = parseAdminQueryValue(query.status, ADMIN_CONTENT_STATUSES);
+  const locale = parseAdminQueryValue(query.locale, ADMIN_CONTENT_LOCALES);
+  const filterQuery = createAdminFilterQuery({ status, locale });
+  const filterActive = Boolean(status || locale);
   const pageSize = 20;
-  const result = await listAdminProjects({ page, pageSize });
+  const result = await listAdminProjects({ page, pageSize, status, locale });
+  function projectPageHref(nextPage: number): string {
+    const params = new URLSearchParams(filterQuery);
+    if (nextPage > 1) params.set("page", String(nextPage));
+    else params.delete("page");
+    const suffix = params.toString();
+    return suffix ? `/admin/projects?${suffix}` : "/admin/projects";
+  }
 
   return (
     <main className="min-h-screen">
@@ -48,7 +58,16 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
           </div>
           <Link href="/admin/projects/new" className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713]">NEW OPPORTUNITY</Link>
         </div>
-        {result.items.length === 0 ? (
+        <AdminListFilters
+          action="/admin/projects"
+          ariaLabel="Opportunity filters"
+          fields={[
+            { name: "status", label: "Status", value: status, options: ADMIN_CONTENT_STATUS_OPTIONS },
+            { name: "locale", label: "Language", value: locale, options: ADMIN_CONTENT_LOCALE_OPTIONS },
+          ]}
+        />
+
+        {result.items.length === 0 ? (\n          filterActive ? (\n            <div className="panel p-8"><p className="eyebrow">NO MATCHING OPPORTUNITIES</p><p className="muted mt-3 text-sm">Adjust the selected filters or clear them to see the full list.</p><Link href="/admin/projects" className="mt-5 inline-flex rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">CLEAR FILTERS</Link></div>\n          ) : (
           page === 1 ? (
             <div className="panel p-8 md:p-12">
               <p className="eyebrow">NO OPPORTUNITIES YET</p>
@@ -88,10 +107,10 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
             <p className="muted text-xs">Page {page} · {result.items.length} shown</p>
             <div className="flex items-center gap-3">
               {page > 1 ? (
-                <Link href={page === 2 ? "/admin/projects" : `/admin/projects?page=${page - 1}`} rel="prev" className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold hover:border-[var(--accent)]">PREVIOUS</Link>
+                <Link href={projectPageHref(page - 1)} rel="prev" className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold hover:border-[var(--accent)]">PREVIOUS</Link>
               ) : null}
               {result.hasMore ? (
-                <Link href={`/admin/projects?page=${page + 1}`} rel="next" className="rounded-full bg-[var(--accent)] px-5 py-3 text-xs font-bold text-[#0b1713]">NEXT</Link>
+                <Link href={projectPageHref(page + 1)} rel="next" className="rounded-full bg-[var(--accent)] px-5 py-3 text-xs font-bold text-[#0b1713]">NEXT</Link>
               ) : null}
             </div>
           </nav>

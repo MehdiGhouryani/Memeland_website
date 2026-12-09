@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AdminListFilters } from "@/components/admin-list-filters";
 import { AdminPagination } from "@/components/admin-pagination";
 import { getCurrentAdmin } from "@/lib/admin-session";
+import { ADMIN_CONTENT_LOCALES, ADMIN_CONTENT_STATUSES, createAdminFilterQuery, parseAdminQueryValue, ADMIN_CONTENT_STATUS_OPTIONS, ADMIN_CONTENT_LOCALE_OPTIONS } from "@/lib/admin-list-query";
 import { listAdminArticles } from "@/modules/content/article-service";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +21,7 @@ const statusLabel: Record<string, string> = {
   ARCHIVED: "Archived",
 };
 
-type PageProps = { searchParams: Promise<{ page?: string | string[] }> };
+type PageProps = { searchParams: Promise<{ page?: string | string[]; status?: string | string[]; locale?: string | string[] }> };
 
 function parsePage(value: string | string[] | undefined): number {
   const raw = Array.isArray(value) ? value[0] : value;
@@ -34,7 +36,11 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
 
   const query = await searchParams;
   const page = parsePage(query.page);
-  const result = await listAdminArticles({ page, pageSize: 20 });
+  const status = parseAdminQueryValue(query.status, ADMIN_CONTENT_STATUSES);
+  const locale = parseAdminQueryValue(query.locale, ADMIN_CONTENT_LOCALES);
+  const filterQuery = createAdminFilterQuery({ status, locale });
+  const filterActive = Boolean(status || locale);
+  const result = await listAdminArticles({ page, pageSize: 20, status, locale });
 
   return (
     <main className="min-h-screen">
@@ -52,13 +58,21 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
             <Link href="/admin/articles/new" className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713]">NEW ARTICLE</Link>
           </div>
         </div>
+        <AdminListFilters
+          action="/admin/articles"
+          ariaLabel="Article filters"
+          fields={[
+            { name: "status", label: "Status", value: status, options: ADMIN_CONTENT_STATUS_OPTIONS },
+            { name: "locale", label: "Language", value: locale, options: ADMIN_CONTENT_LOCALE_OPTIONS },
+          ]}
+        />
 
-        {result.items.length === 0 ? (
+{result.items.length === 0 ? (
           <div className="panel p-8 md:p-12">
-            <p className="eyebrow">NO ARTICLES YET</p>
-            <h2 className="mt-5 text-2xl">Start with a research draft.</h2>
-            <p className="muted mt-3 max-w-xl text-sm leading-7">Create a private draft, add evidence, and submit it for an independent review before publication.</p>
-            <Link href="/admin/articles/new" className="mt-7 inline-flex rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713]">CREATE FIRST DRAFT</Link>
+            <p className="eyebrow">{filterActive ? "NO MATCHING ARTICLES" : "NO ARTICLES YET"}</p>
+            <h2 className="mt-5 text-2xl">{filterActive ? "No articles match these filters." : "Start with a research draft."}</h2>
+            <p className="muted mt-3 max-w-xl text-sm leading-7">{filterActive ? "Adjust the selected filters or clear them to see the full article list." : "Create a private draft, add evidence, and submit it for an independent review before publication."}</p>
+            {filterActive ? <Link href="/admin/articles" className="mt-7 inline-flex rounded-full border border-[var(--line-strong)] px-6 py-3 text-xs font-semibold">CLEAR FILTERS</Link> : <Link href="/admin/articles/new" className="mt-7 inline-flex rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713]">CREATE FIRST DRAFT</Link>}
           </div>
         ) : (
           <div className="overflow-hidden rounded-2xl border border-[var(--line)]">
@@ -86,7 +100,7 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
             </div>
           </div>
         )}
-        <AdminPagination page={page} hasMore={result.hasMore} basePath="/admin/articles" label="Article pagination" />
+        <AdminPagination page={page} hasMore={result.hasMore} basePath="/admin/articles" label="Article pagination" query={filterQuery} />
       </section>
     </main>
   );

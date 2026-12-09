@@ -317,8 +317,9 @@ export async function listAdminCalls(input: unknown = {}) {
   const where: Prisma.OpportunityCallWhereInput = {
     ...(query.projectId ? { projectId: query.projectId } : {}),
     ...(query.status ? { status: query.status } : {}),
-    ...(query.visibility ? { visibility: query.visibility } : {}),
-    ...(actor.role === "OWNER" ? {} : { authorId: actor.id }),
+    ...(actor.role === "OWNER"
+      ? (query.visibility ? { visibility: query.visibility } : {})
+      : { authorId: actor.id, visibility: "PUBLIC" }),
   };
   const rows = await prisma.opportunityCall.findMany({
     where,

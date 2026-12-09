@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AdminListFilters } from "@/components/admin-list-filters";
 import { AdminPagination } from "@/components/admin-pagination";
 import { getCurrentAdmin } from "@/lib/admin-session";
+import { ADMIN_CONTENT_STATUSES, createAdminFilterQuery, parseAdminQueryValue, ADMIN_CONTENT_STATUS_OPTIONS, ADMIN_CALL_VISIBILITIES, ADMIN_CALL_VISIBILITY_OPTIONS, ADMIN_PUBLIC_CALL_VISIBILITIES, ADMIN_PUBLIC_CALL_VISIBILITY_OPTIONS } from "@/lib/admin-list-query";
 import { listAdminCalls } from "@/modules/content/call-service";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +21,7 @@ const statusLabel: Record<string, string> = {
   ARCHIVED: "Archived",
 };
 
-type PageProps = { searchParams: Promise<{ page?: string | string[] }> };
+type PageProps = { searchParams: Promise<{ page?: string | string[]; status?: string | string[]; visibility?: string | string[] }> };
 
 function parsePage(value: string | string[] | undefined): number {
   const raw = Array.isArray(value) ? value[0] : value;
@@ -33,7 +35,12 @@ export default async function AdminCallsPage({ searchParams }: PageProps) {
   if (!adminUser) redirect("/admin/login");
   const query = await searchParams;
   const page = parsePage(query.page);
-  const result = await listAdminCalls({ page, pageSize: 20 });
+  const status = parseAdminQueryValue(query.status, ADMIN_CONTENT_STATUSES);
+  const allowedVisibility = adminUser.role === "OWNER" ? ADMIN_CALL_VISIBILITIES : ADMIN_PUBLIC_CALL_VISIBILITIES;
+  const visibility = parseAdminQueryValue(query.visibility, allowedVisibility);
+  const filterQuery = createAdminFilterQuery({ status, visibility });
+  const filterActive = Boolean(status || visibility);
+  const result = await listAdminCalls({ page, pageSize: 20, status, visibility });
 
   return (
     <main className="min-h-screen">
@@ -46,11 +53,20 @@ export default async function AdminCallsPage({ searchParams }: PageProps) {
           </div>
           <Link href="/admin/calls/new" className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713]">NEW CALL / SETUP</Link>
         </div>
+        <AdminListFilters
+          action="/admin/calls"
+          ariaLabel="Call filters"
+          fields={[
+            { name: "status", label: "Status", value: status, options: ADMIN_CONTENT_STATUS_OPTIONS },
+            { name: "visibility", label: "Audience", value: visibility, options: adminUser.role === "OWNER" ? ADMIN_CALL_VISIBILITY_OPTIONS : ADMIN_PUBLIC_CALL_VISIBILITY_OPTIONS },
+          ]}
+        />
+
         {result.items.length === 0 ? (
           <div className="panel p-8 md:p-12">
-            <p className="eyebrow">NO CALLS YET</p>
-            <h2 className="mt-5 text-2xl">Create the first setup from a verified token opportunity.</h2>
-            <p className="muted mt-3 max-w-2xl text-sm leading-7">A call has its own entry plan, target levels, invalidation, horizon and audience. Publishing is gated by independent OWNER review.</p>
+            <p className="eyebrow">{filterActive ? "NO MATCHING CALLS" : "NO CALLS YET"}</p>
+            <h2 className="mt-5 text-2xl">{filterActive ? "No calls match these filters." : "Create the first setup from a verified token opportunity."}</h2>
+            <p className="muted mt-3 max-w-2xl text-sm leading-7">{filterActive ? "Adjust the selected filters or clear them to see the full Call list." : "A call has its own entry plan, target levels, invalidation, horizon and audience. Publishing is gated by independent OWNER review."}</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/admin/calls/new" className="button-primary">CREATE CALL DRAFT ↗</Link>
               <Link href="/admin/projects" className="button-secondary">MANAGE OPPORTUNITIES</Link>
@@ -77,7 +93,7 @@ export default async function AdminCallsPage({ searchParams }: PageProps) {
             </div>
           </div>
         )}
-        <AdminPagination page={page} hasMore={result.hasMore} basePath="/admin/calls" label="Call pagination" />
+        <AdminPagination page={page} hasMore={result.hasMore} basePath="/admin/calls" label="Call pagination" query={filterQuery} />
         <div className="mt-10"><Link href="/admin/projects" className="text-xs text-[var(--accent)]">← OPPORTUNITIES</Link></div>
       </section>
     </main>

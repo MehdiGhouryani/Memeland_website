@@ -1,3 +1,25 @@
+export const ADMIN_CONTENT_STATUS_OPTIONS = [
+  { value: "DRAFT", label: "Draft" },
+  { value: "IN_REVIEW", label: "In review" },
+  { value: "APPROVED", label: "Approved" },
+  { value: "PUBLISHED", label: "Published" },
+  { value: "ARCHIVED", label: "Archived" },
+] as const;
+
+export const ADMIN_CONTENT_LOCALE_OPTIONS = [
+  { value: "en", label: "English" },
+  { value: "fa", label: "Persian" },
+] as const;
+
+export const ADMIN_CALL_VISIBILITY_OPTIONS = [
+  { value: "PUBLIC", label: "Public" },
+  { value: "ALPHA_PLUS", label: "Alpha Plus" },
+] as const;
+
+export const ADMIN_PUBLIC_CALL_VISIBILITY_OPTIONS = [
+  { value: "PUBLIC", label: "Public" },
+] as const;
+
 export const ADMIN_CONTENT_STATUSES = [
   "DRAFT",
   "IN_REVIEW",

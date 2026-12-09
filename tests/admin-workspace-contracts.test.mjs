@@ -113,3 +113,38 @@ test("authenticated Admin pages share one route-aware shell and do not render du
     assert.doesNotMatch(await source(path), /AdminHeader/, path);
   }
 });
+
+test("Admin content filters are server-backed and survive pagination", async () => {
+  const filters = await source("src/components/admin-list-filters.tsx");
+  const helper = await source("src/lib/admin-list-query.ts");
+  const pagination = await source("src/components/admin-pagination.tsx");
+  const pages = [
+    "src/app/admin/articles/page.tsx",
+    "src/app/admin/projects/page.tsx",
+    "src/app/admin/project-updates/page.tsx",
+    "src/app/admin/calls/page.tsx",
+  ];
+  assert.match(filters, /method="get"/);
+  assert.match(helper, /parseAdminQueryValue/);
+  assert.match(pagination, /new URLSearchParams\(query\)/);
+  assert.match(pagination, /pageHref\(page \+ 1\)/);
+  for (const path of pages) {
+    const page = await source(path);
+    assert.match(page, /<AdminListFilters/);
+    assert.match(page, /createAdminFilterQuery/);
+    assert.match(page, /filterActive/);
+    assert.match(page, /listAdmin/);
+  }
+  for (const path of [
+    "src/app/admin/articles/page.tsx",
+    "src/app/admin/project-updates/page.tsx",
+    "src/app/admin/calls/page.tsx",
+  ]) {
+    assert.match(await source(path), /query=\{filterQuery\}/);
+  }
+});
+
+test("non-OWNER Call directories are restricted to the author's Public calls", async () => {
+  const service = await source("src/modules/content/call-service.ts");
+  assert.match(service, /actor\.role === "OWNER"[\s\S]*?visibility: "PUBLIC"/);
+});
