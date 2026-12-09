@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
 export type MemberRow = {
@@ -20,7 +20,17 @@ const statusLabel: Record<MemberRow["alphaPlusStatus"], string> = {
   REVOKED: "VIP revoked",
 };
 
-export function MemberManager({ members }: { members: MemberRow[] }) {
+type MemberManagerProps = {
+  members: MemberRow[];
+  totalCount: number;
+  directoryControls: ReactNode;
+};
+
+export function MemberManager({
+  members,
+  totalCount,
+  directoryControls,
+}: MemberManagerProps) {
   const router = useRouter();
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteName, setInviteName] = useState("");
@@ -178,10 +188,18 @@ export function MemberManager({ members }: { members: MemberRow[] }) {
             <p className="eyebrow">MEMBER DIRECTORY</p>
             <h2 className="mt-2 text-xl font-semibold">Member accounts</h2>
           </div>
-          <span className="muted text-xs">{members.length} shown · max 200</span>
+          <span className="muted text-xs">{totalCount.toLocaleString("en-US")} total · {members.length} on this page</span>
         </div>
+        {directoryControls}
         {members.length === 0 ? (
-          <div className="panel p-8"><p className="muted text-sm">No member accounts have been created.</p></div>
+          <div className="panel p-8">
+            <p className="eyebrow">{totalCount > 0 ? "NO MEMBERS ON THIS PAGE" : "NO MEMBERS YET"}</p>
+            <p className="muted mt-3 text-sm">
+              {totalCount > 0
+                ? "This page is outside the current result range. Return to the first page."
+                : "No member accounts have been created or match the current filters."}
+            </p>
+          </div>
         ) : (
           <div className="space-y-3">
             {members.map((member) => (

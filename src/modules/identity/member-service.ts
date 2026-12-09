@@ -36,10 +36,14 @@ function serializeMember(member: {
   email: string;
   displayName: string;
   isActive: boolean;
+  banned?: boolean;
+  banExpires?: Date | null;
   createdAt: Date;
   entitlements: Array<{ expiresAt: Date | null; revokedAt: Date | null }>;
 }, now: Date) {
   const entitlement = member.entitlements[0] ?? null;
+  const activeBan = member.banned === true &&
+    (member.banExpires == null || member.banExpires > now);
   let alphaPlusStatus: "NONE" | "ACTIVE" | "EXPIRED" | "REVOKED" = "NONE";
   if (entitlement?.revokedAt) alphaPlusStatus = "REVOKED";
   else if (entitlement?.expiresAt && entitlement.expiresAt <= now) alphaPlusStatus = "EXPIRED";
@@ -49,34 +53,108 @@ function serializeMember(member: {
     id: member.id,
     email: member.email,
     displayName: member.displayName,
-    isActive: member.isActive,
+    isActive: member.isActive && !activeBan,
     createdAt: member.createdAt.toISOString(),
     alphaPlusStatus,
     alphaPlusExpiresAt: entitlement?.expiresAt?.toISOString() ?? null,
   };
 }
 
-export async function listMemberAccounts() {
+const memberListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
+  pageSize: z.coerce.number().int().min(1).max(50).default(20),
+  q: z.preprocess(
+    (value) => typeof value === "string" && value.trim().length < 2 ? undefined : value,
+    z.string().trim().min(2).max(100).optional(),
+  ),
+  status: z.preprocess(
+    (value) => value === "" ? undefined : value,
+    z.enum(["ACTIVE", "DISABLED"]).optional(),
+  ),
+  alphaPlus: z.preprocess(
+    (value) => value === "" ? undefined : value,
+    z.enum(["ACTIVE", "INACTIVE"]).optional(),
+  ),
+}).strict();
+
+const activeAlphaPlusEntitlement = {
+  key: "ALPHA_PLUS" as const,
+  revokedAt: null,
+};
+
+export async function listMemberAccounts(input: unknown = {}) {
   await requireAdminPermission("members", "read");
+  const query = memberListQuerySchema.parse(input);
   const prisma = await prepareDatabase();
   const now = new Date();
-  const rows = await prisma.memberUser.findMany({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: 200,
-    select: {
-      id: true,
-      email: true,
-      displayName: true,
+  const conditions: Prisma.MemberUserWhereInput[] = [];
+  if (query.q) {
+    conditions.push({
+      OR: [
+        { email: { contains: query.q } },
+        { displayName: { contains: query.q } },
+      ],
+    });
+  }
+
+  if (query.status === "ACTIVE") {
+    conditions.push({
       isActive: true,
-      createdAt: true,
-      entitlements: {
-        where: { key: "ALPHA_PLUS" },
-        select: { expiresAt: true, revokedAt: true },
-        take: 1,
+      OR: [{ banned: false }, { banned: true, banExpires: { lte: now } }],
+    });
+  } else if (query.status === "DISABLED") {
+    conditions.push({
+      OR: [
+        { isActive: false },
+        { banned: true, OR: [{ banExpires: null }, { banExpires: { gt: now } }] },
+      ],
+    });
+  }
+
+  const activeEntitlementWhere = {
+    ...activeAlphaPlusEntitlement,
+    OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+  };
+  if (query.alphaPlus === "ACTIVE") {
+    conditions.push({ entitlements: { some: activeEntitlementWhere } });
+  } else if (query.alphaPlus === "INACTIVE") {
+    conditions.push({ NOT: { entitlements: { some: activeEntitlementWhere } } });
+  }
+
+  const where: Prisma.MemberUserWhereInput = conditions.length > 0 ? { AND: conditions } : {};
+
+  const [rows, totalCount] = await Promise.all([
+    prisma.memberUser.findMany({
+      where,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: (query.page - 1) * query.pageSize,
+      take: query.pageSize + 1,
+      select: {
+        id: true,
+        email: true,
+        displayName: true,
+        isActive: true,
+        banned: true,
+        banExpires: true,
+        createdAt: true,
+        entitlements: {
+          where: { key: "ALPHA_PLUS" },
+          select: { expiresAt: true, revokedAt: true },
+          take: 1,
+        },
       },
-    },
-  });
-  return { items: rows.map((row) => serializeMember(row, now)) };
+    }),
+    prisma.memberUser.count({ where }),
+  ]);
+
+  const hasMore = rows.length > query.pageSize;
+  return {
+    items: rows.slice(0, query.pageSize).map((row) => serializeMember(row, now)),
+    page: query.page,
+    pageSize: query.pageSize,
+    hasMore,
+    totalCount,
+  };
 }
 
 

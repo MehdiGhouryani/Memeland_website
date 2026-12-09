@@ -1034,6 +1034,11 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       assert.equal(adminState.lang, "en", "admin screens must remain English");
       assert.equal(adminState.direction, "ltr", "admin screens must remain LTR");
       assert.match(adminState.title, /Members & Alpha Plus/);
+      const memberDirectoryFilters = adminPage.locator('form[aria-label="Member directory filters"]');
+      assert.equal(await memberDirectoryFilters.count(), 1, "OWNER member directory must expose one filter form");
+      assert.equal(await memberDirectoryFilters.locator('input[name="q"]').count(), 1, "member search must be available");
+      assert.equal(await memberDirectoryFilters.locator('select[name="status"]').count(), 1, "account status filter must be available");
+      assert.equal(await memberDirectoryFilters.locator('select[name="alphaPlus"]').count(), 1, "Alpha Plus filter must be available");
       assert.ok(
         adminState.documentWidth <= adminState.viewportWidth + 2,
         `admin member page overflows at ${viewport.name}: ${adminState.documentWidth}px in ${adminState.viewportWidth}px`,
@@ -2887,6 +2892,19 @@ try {
   assert.equal(provisionedMember.email, memberEmail);
   assert.equal(provisionedMember.alphaPlusStatus, "ACTIVE");
   assert.equal(provisionedMember.alphaPlusExpiresAt, memberExpiry);
+
+  const filteredMemberDirectoryResponse = await fetch(
+    `${localOrigin}/api/admin/members?q=${encodeURIComponent(memberEmail)}&status=ACTIVE&alphaPlus=ACTIVE&page=1&pageSize=5`,
+    { headers: requestHeaders({ Cookie: cookieHeader }) },
+  );
+  assert.equal(filteredMemberDirectoryResponse.status, 200, "OWNER member directory filters must be available through the authenticated API");
+  const filteredMemberDirectory = await filteredMemberDirectoryResponse.json();
+  assert.equal(filteredMemberDirectory.totalCount, 1, "search and status filters must isolate the invited member");
+  assert.equal(filteredMemberDirectory.items.length, 1);
+  assert.equal(filteredMemberDirectory.items[0].email, memberEmail);
+  assert.equal(filteredMemberDirectory.items[0].alphaPlusStatus, "ACTIVE");
+  assert.equal(filteredMemberDirectory.hasMore, false);
+
 
   const inviteAudit = openDatabase();
   try {
