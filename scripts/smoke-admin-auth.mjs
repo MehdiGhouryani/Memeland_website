@@ -1721,6 +1721,31 @@ try {
   });
   assert.equal(anonymousSourceUsage.status, 307, "private source usage must redirect anonymous visitors");
 
+  const beforeSourceCorrection = searchedArticleSource.retrievedAt;
+  const sourceCorrectionResponse = await fetch(localOrigin + "/api/admin/sources/" + articleSourceId, {
+    method: "PATCH",
+    headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({
+      title: "Corrected primary research source",
+      publisher: "Corrected Research Institute",
+      publishedAt: "2026-04-15T00:00:00.000Z",
+    }),
+  });
+  const sourceCorrectionText = await sourceCorrectionResponse.text();
+  assert.equal(sourceCorrectionResponse.status, 200, "Owner should correct shared Source metadata: " + sourceCorrectionText.slice(0, 1000));
+  const correctedSource = JSON.parse(sourceCorrectionText);
+  assert.equal(correctedSource.title, "Corrected primary research source");
+  assert.equal(correctedSource.publisher, "Corrected Research Institute");
+  assert.equal(correctedSource.publishedAt, "2026-04-15T00:00:00.000Z");
+  assert.equal(correctedSource.retrievedAt, beforeSourceCorrection, "metadata correction must preserve the system retrieval timestamp");
+
+  const anonymousSourceCorrection = await fetch(localOrigin + "/api/admin/sources/" + articleSourceId, {
+    method: "PATCH",
+    headers: requestHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ title: "Unauthorized metadata change" }),
+  });
+  assert.equal(anonymousSourceCorrection.status, 401, "Source metadata correction must require an Admin session");
+
   const privatePreviewPath = "/admin/articles/" + createdDraft.id + "/preview";
   const previewPlaywrightModule = process.env.PLAYWRIGHT_MODULE_PATH ?? "playwright";
   const { chromium: previewChromium } = await import(previewPlaywrightModule);

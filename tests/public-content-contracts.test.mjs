@@ -70,8 +70,14 @@ test("Source Library search is bounded and usage discovery is author-scoped", as
   const page = await readFile(join(root, "src/app/admin/sources/page.tsx"), "utf8");
   const detail = await readFile(join(root, "src/app/admin/sources/[sourceReferenceId]/page.tsx"), "utf8");
   const route = await readFile(join(root, "src/app/api/admin/sources/route.ts"), "utf8");
+  const updateRoute = await readFile(join(root, "src/app/api/admin/sources/[sourceReferenceId]/route.ts"), "utf8");
 
   assert.match(contracts, /sourceReferenceListQuerySchema[\s\S]*q: adminContentSearchSchema/);
+  assert.ok(service.includes("export async function updateSourceReference"));
+  assert.ok(service.includes('actor.role !== "OWNER"'));
+  assert.ok(service.includes('"SOURCE_REFERENCE_UPDATED"'));
+  assert.ok(service.includes("changedFields"));
+  assert.match(contracts, /sourceReferenceUpdateSchema[\\s\\S]*canonicalUrl: publicSourceUrlSchema\.optional\(\)/);
   assert.ok(service.includes("export async function getAdminSourceReference"));
   assert.ok(service.includes('requireAdminPermission("articles", "readPrivate")'));
   assert.ok(service.includes('translation: { authorId: actor.id }'));
@@ -86,6 +92,8 @@ test("Source Library search is bounded and usage discovery is author-scoped", as
   assert.ok(detail.includes("noarchive: true"));
   assert.ok(service.includes("/admin/project-updates/"));
   assert.ok(route.includes('q: params.get("q") ?? undefined'));
+  assert.ok(updateRoute.includes("updateSourceReference"));
+  assert.ok(updateRoute.includes("export async function PATCH"));
 });
 
 test("admin content UI uses protected API routes and contains no direct database writes", async () => {

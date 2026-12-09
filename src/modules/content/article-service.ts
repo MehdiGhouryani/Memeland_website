@@ -13,6 +13,7 @@ import {
   articleRevisionSnapshotSchema,
   sourceReferenceCreateSchema,
   sourceReferenceListQuerySchema,
+  sourceReferenceUpdateSchema,
 } from "./contracts";
 
 type AdminActor = {
@@ -1073,6 +1074,107 @@ export async function getAdminSourceReference(sourceReferenceId: string) {
       }))),
     },
     canSeePerformanceUsage: actor.role !== "EDITOR",
+  };
+}
+
+export async function updateSourceReference(sourceReferenceId: string, input: unknown) {
+  const actor = await requireAdminPermission("articles", "update");
+  if (actor.role !== "OWNER") {
+    throw new ArticleWorkflowError(
+      403,
+      "SOURCE_REFERENCE_OWNER_REQUIRED",
+      "Only an Owner can correct shared Source metadata.",
+    );
+  }
+
+  const parsed = sourceReferenceUpdateSchema.parse(input);
+  const prisma = await prepareDatabase();
+
+  const source = await prisma.$transaction(async (tx) => {
+    const current = await tx.sourceReference.findUnique({
+      where: { id: sourceReferenceId },
+      select: {
+        id: true,
+        canonicalUrl: true,
+        title: true,
+        publisher: true,
+        publishedAt: true,
+        retrievedAt: true,
+      },
+    });
+    if (!current) {
+      throw new ArticleWorkflowError(404, "SOURCE_REFERENCE_NOT_FOUND", "Source reference was not found.");
+    }
+
+    if (parsed.canonicalUrl !== undefined && parsed.canonicalUrl !== current.canonicalUrl) {
+      const duplicate = await tx.sourceReference.findFirst({
+        where: { canonicalUrl: parsed.canonicalUrl, id: { not: sourceReferenceId } },
+        select: { id: true },
+      });
+      if (duplicate) {
+        conflict("Another Source already uses this canonical URL.");
+      }
+    }
+
+    const data: Prisma.SourceReferenceUpdateInput = {};
+    if (parsed.canonicalUrl !== undefined) data.canonicalUrl = parsed.canonicalUrl;
+    if (parsed.title !== undefined) data.title = parsed.title;
+    if (Object.hasOwn(parsed, "publisher")) data.publisher = parsed.publisher ?? null;
+    if (Object.hasOwn(parsed, "publishedAt")) {
+      data.publishedAt = parsed.publishedAt ? new Date(parsed.publishedAt) : null;
+    }
+
+    const updated = await tx.sourceReference.update({
+      where: { id: sourceReferenceId },
+      data,
+      select: {
+        id: true,
+        canonicalUrl: true,
+        title: true,
+        publisher: true,
+        publishedAt: true,
+        retrievedAt: true,
+      },
+    });
+
+    const before = {
+      canonicalUrl: current.canonicalUrl,
+      title: current.title,
+      publisher: current.publisher,
+      publishedAt: current.publishedAt?.toISOString() ?? null,
+    };
+    const after = {
+      canonicalUrl: updated.canonicalUrl,
+      title: updated.title,
+      publisher: updated.publisher,
+      publishedAt: updated.publishedAt?.toISOString() ?? null,
+    };
+    const changedFields = (Object.keys(before) as Array<keyof typeof before>)
+      .filter((field) => before[field] !== after[field]);
+
+    if (changedFields.length > 0) {
+      await tx.auditEvent.create({
+        data: {
+          actorType: "ADMIN",
+          actorAdminId: actor.id,
+          action: "SOURCE_REFERENCE_UPDATED",
+          targetType: "SourceReference",
+          targetId: sourceReferenceId,
+          metadata: snapshotJson({ changedFields, before, after }),
+        },
+      });
+    }
+
+    return updated;
+  });
+
+  return {
+    id: source.id,
+    canonicalUrl: source.canonicalUrl,
+    title: source.title,
+    publisher: source.publisher,
+    publishedAt: source.publishedAt?.toISOString() ?? null,
+    retrievedAt: source.retrievedAt.toISOString(),
   };
 }
 

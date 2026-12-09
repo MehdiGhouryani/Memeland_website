@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { getAdminSourceReference } from "@/modules/content/article-service";
+import { SourceReferenceMetadataForm } from "./source-reference-metadata-form";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -88,6 +89,12 @@ export default async function AdminSourceUsagePage({ params }: PageProps) {
           </div>
           <Link href="/admin/sources" className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">BACK TO SOURCES</Link>
         </div>
+
+        {adminUser.role === "OWNER" ? (
+          <SourceReferenceMetadataForm source={source} />
+        ) : (
+          <p className="muted mb-7 text-xs">Shared Source metadata corrections are restricted to Owners.</p>
+        )}
 
         <div className="mb-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {groups.map((group) => (
