@@ -1359,37 +1359,50 @@ export async function getAdminSourceReference(
   const performanceVisible = actor.role !== "EDITOR";
 
   const [
-    articleCursorValid,
-    opportunityCursorValid,
-    updateCursorValid,
-    callCursorValid,
-    performanceCursorValid,
+    articleCursorRecord,
+    opportunityCursorRecord,
+    updateCursorRecord,
+    callCursorRecord,
+    performanceCursorRecord,
   ] = await Promise.all([
     cursors.articles
-      ? prisma.articleTranslation.count({ where: { id: cursors.articles.id, ...articleVisibilityWhere } })
-      : Promise.resolve(1),
+      ? prisma.articleTranslation.findFirst({
+          where: { id: cursors.articles.id, ...articleVisibilityWhere },
+          select: { updatedAt: true },
+        })
+      : Promise.resolve(null),
     cursors.opportunities
-      ? prisma.projectTranslation.count({ where: { id: cursors.opportunities.id, ...opportunityVisibilityWhere } })
-      : Promise.resolve(1),
+      ? prisma.projectTranslation.findFirst({
+          where: { id: cursors.opportunities.id, ...opportunityVisibilityWhere },
+          select: { updatedAt: true },
+        })
+      : Promise.resolve(null),
     cursors.updates
-      ? prisma.projectUpdateTranslation.count({ where: { id: cursors.updates.id, ...updateVisibilityWhere } })
-      : Promise.resolve(1),
+      ? prisma.projectUpdateTranslation.findFirst({
+          where: { id: cursors.updates.id, ...updateVisibilityWhere },
+          select: { updatedAt: true },
+        })
+      : Promise.resolve(null),
     cursors.calls
-      ? prisma.opportunityCall.count({ where: { id: cursors.calls.id, ...callVisibilityWhere } })
-      : Promise.resolve(1),
+      ? prisma.opportunityCall.findFirst({
+          where: { id: cursors.calls.id, ...callVisibilityWhere },
+          select: { updatedAt: true },
+        })
+      : Promise.resolve(null),
     cursors.performance && performanceVisible
-      ? prisma.performanceRecord.count({ where: { id: cursors.performance.id, ...performanceVisibilityWhere } })
-      : cursors.performance
-        ? Promise.resolve(0)
-        : Promise.resolve(1),
+      ? prisma.performanceRecord.findFirst({
+          where: { id: cursors.performance.id, ...performanceVisibilityWhere },
+          select: { updatedAt: true },
+        })
+      : Promise.resolve(null),
   ]);
 
   if (
-    articleCursorValid === 0 ||
-    opportunityCursorValid === 0 ||
-    updateCursorValid === 0 ||
-    callCursorValid === 0 ||
-    performanceCursorValid === 0
+    (cursors.articles && articleCursorRecord?.updatedAt.toISOString() !== cursors.articles.updatedAt.toISOString()) ||
+    (cursors.opportunities && opportunityCursorRecord?.updatedAt.toISOString() !== cursors.opportunities.updatedAt.toISOString()) ||
+    (cursors.updates && updateCursorRecord?.updatedAt.toISOString() !== cursors.updates.updatedAt.toISOString()) ||
+    (cursors.calls && callCursorRecord?.updatedAt.toISOString() !== cursors.calls.updatedAt.toISOString()) ||
+    (cursors.performance && performanceCursorRecord?.updatedAt.toISOString() !== cursors.performance.updatedAt.toISOString())
   ) {
     invalidSourceUsageCursor();
   }
