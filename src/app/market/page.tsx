@@ -56,11 +56,29 @@ function hasCallFilters(query: ReturnType<typeof parseCallQuery>) {
   return Boolean(query.symbol || query.horizon || query.riskLevel);
 }
 
+function marketCanonicalPath(query: ReturnType<typeof parseCallQuery>) {
+  const params = new URLSearchParams();
+  if (query.page > 1) params.set("page", String(query.page));
+  if (query.symbol) params.set("symbol", query.symbol);
+  if (query.horizon) params.set("horizon", query.horizon);
+  if (query.riskLevel) params.set("riskLevel", query.riskLevel);
+  const base = localizePathname("/market", "en");
+  const search = params.toString();
+  return search ? base + "?" + search : base;
+}
+
 type PageProps = { searchParams: Promise<SearchParams> };
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const [params, locale] = await Promise.all([searchParams, getRequestLocale()]);
   const channel = parseChannel(params.channel);
+  const parsedQuery = publicCallListQuerySchema.safeParse({
+    page: params.page ?? "1",
+    pageSize: 24,
+    symbol: params.symbol,
+    horizon: params.horizon,
+    riskLevel: params.riskLevel,
+  });
   const query = parseCallQuery(params);
   const copy = getMessages(locale).calls;
   const validChannel = !params.channel || params.channel === "PUBLIC" || params.channel === "ALPHA_PLUS";
@@ -69,7 +87,6 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
     return {
       title: copy.title + " | MemeLand",
       description: copy.description,
-      alternates: { canonical: localizePathname("/market", locale) },
       robots: { index: false, follow: false },
     };
   }
@@ -78,8 +95,8 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   return createPageMetadata({
     title: copy.title,
     description: copy.description,
-    path: localizePathname("/market", locale),
-    indexable: validChannel && locale === "en" && !hasCallFilters(query) && query.page === 1 && calls.items.length > 0,
+    path: marketCanonicalPath(query),
+    indexable: validChannel && parsedQuery.success && locale === "en" && !hasCallFilters(query) && query.page === 1 && calls.items.length > 0,
   });
 }
 
