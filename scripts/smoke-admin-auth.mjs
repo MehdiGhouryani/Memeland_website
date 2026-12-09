@@ -1281,13 +1281,14 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       });
       assert.ok(publicUpdateResponse?.ok(), "the published Opportunity page must remain public");
       await publicUpdatePage.getByText(browserUpdateTitle, { exact: true }).waitFor({ state: "visible" });
-      await publicUpdatePage.getByText(
-        "This browser-created update verifies the complete evidence-first editorial workflow from the admin interface.",
-        { exact: true },
-      ).waitFor({ state: "visible" });
       const publicUpdateSection = publicUpdatePage.locator("section[id^='project-updates-']")
         .filter({ hasText: browserUpdateTitle });
       assert.equal(await publicUpdateSection.count(), 1, "the published Update must have one public history section");
+      const publicUpdateBodyText = await publicUpdateSection.locator(".article-copy").innerText();
+      assert.ok(
+        publicUpdateBodyText.includes("This browser-created update verifies the complete evidence-first editorial workflow from the admin interface."),
+        "the published Update must preserve the authored paragraph in its public rendering",
+      );
       const publicSourceDetails = publicUpdateSection.locator("details.project-update__sources");
       assert.equal(await publicSourceDetails.count(), 1, "the Update must expose its collapsed evidence panel");
       await publicSourceDetails.locator("summary").click();
