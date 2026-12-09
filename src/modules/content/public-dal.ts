@@ -75,7 +75,7 @@ type PublicProjectUpdateSummary = PublicProjectUpdate & {
   };
 };
 
-export type PublicProjectDetail = PublicProjectSummary & {
+type PublicProjectDetail = PublicProjectSummary & {
   projectId: string;
   opportunity: ProjectOpportunity;
   thesis: string;

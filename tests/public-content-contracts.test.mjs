@@ -344,7 +344,7 @@ test("Persian, Latin UI and MemeLand brand typography use separate licensed font
 
 test("market price values use tabular Inter numerals in signal and opportunity details", async () => {
   const callDetail = await readFile(join(root, "src/app/calls/[slug]/page.tsx"), "utf8");
-  const opportunityDetail = await readFile(join(root, "src/app/projects/[slug]/page.tsx"), "utf8");
+  const opportunityDetail = await readFile(join(root, "src/components/opportunity-detail-content.tsx"), "utf8");
   const css = await readFile(join(root, "src/app/globals.css"), "utf8");
 
   assert.match(callDetail, /font-numeric[^"]*["'][^>]*>\{call\.entryMin\}/);
