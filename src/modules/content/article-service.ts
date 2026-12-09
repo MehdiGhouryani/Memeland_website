@@ -1105,7 +1105,19 @@ export async function listAdminSourceReferences(input: unknown = {}) {
   };
 }
 
-export async function getAdminSourceReference(sourceReferenceId: string) {
+const SOURCE_USAGE_PAGE_SIZE = 25;
+type SourceUsagePages = {
+  articlesPage?: number;
+  opportunitiesPage?: number;
+  updatesPage?: number;
+  callsPage?: number;
+  performancePage?: number;
+};
+
+export async function getAdminSourceReference(
+  sourceReferenceId: string,
+  requestedPages: SourceUsagePages = {},
+) {
   const actor = await requireAdminPermission("articles", "readPrivate");
   const prisma = await prepareDatabase();
   const source = await prisma.sourceReference.findUnique({
@@ -1124,6 +1136,16 @@ export async function getAdminSourceReference(sourceReferenceId: string) {
   });
   if (!source) notFound();
 
+  function safePage(value: number | undefined) {
+    return Number.isSafeInteger(value) && value! >= 1 && value! <= 10_000 ? value! : 1;
+  }
+  const pages = {
+    articlesPage: safePage(requestedPages.articlesPage),
+    opportunitiesPage: safePage(requestedPages.opportunitiesPage),
+    updatesPage: safePage(requestedPages.updatesPage),
+    callsPage: safePage(requestedPages.callsPage),
+    performancePage: safePage(requestedPages.performancePage),
+  };
   const ownTranslation = actor.role === "OWNER" ? {} : { authorId: actor.id };
   const ownCall = actor.role === "OWNER" ? {} : { authorId: actor.id };
   const [articleRows, projectRows, updateRows, callRows] = await Promise.all([
@@ -1134,8 +1156,12 @@ export async function getAdminSourceReference(sourceReferenceId: string) {
           select: { id: true, title: true, slug: true, locale: true, status: true, updatedAt: true },
         },
       },
-      orderBy: { translation: { updatedAt: "desc" } },
-      take: 26,
+      orderBy: [
+        { translation: { updatedAt: "desc" } },
+        { translation: { id: "asc" } },
+      ],
+      skip: (pages.articlesPage - 1) * SOURCE_USAGE_PAGE_SIZE,
+      take: SOURCE_USAGE_PAGE_SIZE + 1,
     }),
     prisma.projectTranslationSource.findMany({
       where: { sourceReferenceId, translation: ownTranslation },
@@ -1144,8 +1170,12 @@ export async function getAdminSourceReference(sourceReferenceId: string) {
           select: { id: true, name: true, slug: true, locale: true, status: true, updatedAt: true },
         },
       },
-      orderBy: { translation: { updatedAt: "desc" } },
-      take: 26,
+      orderBy: [
+        { translation: { updatedAt: "desc" } },
+        { translation: { id: "asc" } },
+      ],
+      skip: (pages.opportunitiesPage - 1) * SOURCE_USAGE_PAGE_SIZE,
+      take: SOURCE_USAGE_PAGE_SIZE + 1,
     }),
     prisma.projectUpdateTranslationSource.findMany({
       where: { sourceReferenceId, translation: ownTranslation },
@@ -1154,8 +1184,12 @@ export async function getAdminSourceReference(sourceReferenceId: string) {
           select: { id: true, title: true, locale: true, status: true, updatedAt: true },
         },
       },
-      orderBy: { translation: { updatedAt: "desc" } },
-      take: 26,
+      orderBy: [
+        { translation: { updatedAt: "desc" } },
+        { translation: { id: "asc" } },
+      ],
+      skip: (pages.updatesPage - 1) * SOURCE_USAGE_PAGE_SIZE,
+      take: SOURCE_USAGE_PAGE_SIZE + 1,
     }),
     prisma.opportunityCallSource.findMany({
       where: { sourceReferenceId, call: ownCall },
@@ -1164,8 +1198,12 @@ export async function getAdminSourceReference(sourceReferenceId: string) {
           select: { id: true, title: true, slug: true, status: true, visibility: true, updatedAt: true },
         },
       },
-      orderBy: { call: { updatedAt: "desc" } },
-      take: 26,
+      orderBy: [
+        { call: { updatedAt: "desc" } },
+        { call: { id: "asc" } },
+      ],
+      skip: (pages.callsPage - 1) * SOURCE_USAGE_PAGE_SIZE,
+      take: SOURCE_USAGE_PAGE_SIZE + 1,
     }),
   ]);
 
@@ -1178,15 +1216,23 @@ export async function getAdminSourceReference(sourceReferenceId: string) {
         },
         select: {
           performanceRecord: {
-            select: { id: true, instrument: true, timeframe: true, direction: true, status: true, openedAt: true },
+            select: { id: true, instrument: true, timeframe: true, direction: true, status: true, openedAt: true, updatedAt: true },
           },
         },
-        orderBy: { performanceRecord: { updatedAt: "desc" } },
-        take: 26,
+        orderBy: [
+          { performanceRecord: { updatedAt: "desc" } },
+          { performanceRecord: { id: "asc" } },
+        ],
+        skip: (pages.performancePage - 1) * SOURCE_USAGE_PAGE_SIZE,
+        take: SOURCE_USAGE_PAGE_SIZE + 1,
       });
 
-  function visibleItems<T>(rows: T[]) {
-    return { items: rows.slice(0, 25), hasMore: rows.length > 25 };
+  function visibleItems<T>(rows: T[], page: number) {
+    return {
+      items: rows.slice(0, SOURCE_USAGE_PAGE_SIZE),
+      page,
+      hasMore: rows.length > SOURCE_USAGE_PAGE_SIZE,
+    };
   }
 
   return {
@@ -1203,31 +1249,32 @@ export async function getAdminSourceReference(sourceReferenceId: string) {
         href: `/admin/articles/${row.translation.id}`,
         label: row.translation.title,
         detail: `${row.translation.locale.toUpperCase()} · ${row.translation.status}`,
-      }))),
+      })), pages.articlesPage),
       opportunities: visibleItems(projectRows.map((row) => ({
         ...row.translation,
         href: `/admin/projects/${row.translation.id}`,
         label: row.translation.name,
         detail: `${row.translation.locale.toUpperCase()} · ${row.translation.status}`,
-      }))),
+      })), pages.opportunitiesPage),
       updates: visibleItems(updateRows.map((row) => ({
         ...row.translation,
         href: `/admin/project-updates/${row.translation.id}`,
         label: row.translation.title,
         detail: `${row.translation.locale.toUpperCase()} · ${row.translation.status}`,
-      }))),
+      })), pages.updatesPage),
       calls: visibleItems(callRows.map((row) => ({
         ...row.call,
         href: `/admin/calls/${row.call.id}`,
         label: row.call.title,
         detail: `${row.call.visibility === "ALPHA_PLUS" ? "Alpha Plus" : "Public"} · ${row.call.status}`,
-      }))),
+      })), pages.callsPage),
       performance: visibleItems(performanceRows.map((row) => ({
         ...row.performanceRecord,
         label: row.performanceRecord.instrument,
         detail: `${row.performanceRecord.direction} · ${row.performanceRecord.timeframe} · ${row.performanceRecord.status}`,
-      }))),
+      })), pages.performancePage),
     },
+    pages,
     canSeePerformanceUsage: actor.role !== "EDITOR",
   };
 }
