@@ -1637,24 +1637,42 @@ try {
   assert.equal(createdDraft.sources.length, 1);
 
   const privatePreviewPath = "/admin/articles/" + createdDraft.id + "/preview";
-  const privatePreviewResponse = await adminPage.goto(localOrigin + privatePreviewPath, {
-    waitUntil: "domcontentloaded",
-    timeout: 60000,
-  });
-  assert.ok(privatePreviewResponse?.ok(), "OWNER must be able to open the private Article preview");
-  const previewRobots = await adminPage.locator('meta[name="robots"]').getAttribute("content");
-  assert.match(previewRobots ?? "", /noindex/i, "private Article preview must never be indexable");
-  assert.equal(await adminPage.getByRole("heading", { name: "Article publication preview", exact: true }).count(), 1);
-  assert.ok((await adminPage.locator("body").innerText()).includes("/research/ci-evidence-led-research-note"),
-    "private preview must disclose the expected public canonical path");
-  await adminPage.locator(".research-article__body").getByText("Research context", { exact: true }).waitFor({ state: "visible" });
-  if (process.env.CAPTURE_UI_SCREENSHOTS === "1") {
-    await adminPage.evaluate(() => document.fonts.ready);
-    await adminPage.screenshot({
-      path: resolve("artifacts/screenshots/desktop-admin-article-private-preview.png"),
-      fullPage: true,
-      animations: "disabled",
+  const previewPlaywrightModule = process.env.PLAYWRIGHT_MODULE_PATH ?? "playwright";
+  const { chromium: previewChromium } = await import(previewPlaywrightModule);
+  const previewBrowser = await previewChromium.launch({ headless: true });
+  try {
+    const previewContext = await previewBrowser.newContext({
+      viewport: { width: 1440, height: 1000 },
+      deviceScaleFactor: 1,
+      extraHTTPHeaders: {
+        Cookie: cookieHeader,
+        "X-Forwarded-Host": host,
+        "X-Forwarded-Proto": "https",
+      },
     });
+    const previewPage = await previewContext.newPage();
+    const privatePreviewResponse = await previewPage.goto(localOrigin + privatePreviewPath, {
+      waitUntil: "domcontentloaded",
+      timeout: 60000,
+    });
+    assert.ok(privatePreviewResponse?.ok(), "OWNER must be able to open the private Article preview");
+    const previewRobots = await previewPage.locator('meta[name="robots"]').getAttribute("content");
+    assert.match(previewRobots ?? "", /noindex/i, "private Article preview must never be indexable");
+    assert.equal(await previewPage.getByRole("heading", { name: "Article publication preview", exact: true }).count(), 1);
+    assert.ok((await previewPage.locator("body").innerText()).includes("/research/ci-evidence-led-research-note"),
+      "private preview must disclose the expected public canonical path");
+    await previewPage.locator(".research-article__body").getByText("Research context", { exact: true }).waitFor({ state: "visible" });
+    if (process.env.CAPTURE_UI_SCREENSHOTS === "1") {
+      await previewPage.evaluate(() => document.fonts.ready);
+      await previewPage.screenshot({
+        path: resolve("artifacts/screenshots/desktop-admin-article-private-preview.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+    }
+    await previewContext.close();
+  } finally {
+    await previewBrowser.close();
   }
   const anonymousPreview = await fetch(localOrigin + privatePreviewPath, {
     headers: requestHeaders(),
