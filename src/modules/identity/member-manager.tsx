@@ -23,13 +23,15 @@ const statusLabel: Record<MemberRow["alphaPlusStatus"], string> = {
 type MemberManagerProps = {
   members: MemberRow[];
   totalCount: number;
-  directoryControls: ReactNode;
+  directoryFilters: ReactNode;
+  directoryPagination: ReactNode;
 };
 
 export function MemberManager({
   members,
   totalCount,
-  directoryControls,
+  directoryFilters,
+  directoryPagination,
 }: MemberManagerProps) {
   const router = useRouter();
   const [inviteEmail, setInviteEmail] = useState("");
@@ -190,7 +192,7 @@ export function MemberManager({
           </div>
           <span className="muted text-xs">{totalCount.toLocaleString("en-US")} total · {members.length} on this page</span>
         </div>
-        {directoryControls}
+        {directoryFilters}
         {members.length === 0 ? (
           <div className="panel p-8">
             <p className="eyebrow">{totalCount > 0 ? "NO MEMBERS ON THIS PAGE" : "NO MEMBERS YET"}</p>
@@ -231,6 +233,7 @@ export function MemberManager({
             ))}
           </div>
         )}
+        {directoryPagination}
       </section>
     </div>
   );
