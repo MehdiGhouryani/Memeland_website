@@ -53,7 +53,7 @@ export default async function ProjectRevisionComparisonPage({ params }: PageProp
     {
       label: "Source references",
       before: displayValue(revision.snapshot.sourceReferenceIds),
-      after: displayValue(project.sources.map((source) => source.id)),
+      after: displayValue(project.sources.map((source) => source.id).sort()),
     },
     { label: "Opportunity type", before: displayValue(revision.snapshot.opportunity.opportunityType), after: displayValue(project.opportunity.opportunityType) },
     { label: "Ticker", before: displayValue(revision.snapshot.opportunity.symbol), after: displayValue(project.opportunity.symbol) },
