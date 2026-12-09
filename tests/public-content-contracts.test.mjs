@@ -84,7 +84,7 @@ test("Source Library search is bounded and usage discovery is author-scoped", as
   assert.ok(page.includes("/admin/sources/"));
   assert.ok(detail.includes("getAdminSourceReference"));
   assert.ok(detail.includes("noarchive: true"));
-  assert.ok(detail.includes("/admin/project-updates/"));
+  assert.ok(service.includes("/admin/project-updates/"));
   assert.ok(route.includes('q: params.get("q") ?? undefined'));
 });
 

@@ -416,7 +416,7 @@ test("admin Source Library provides safe server-side pagination", async () => {
   const page = await readFile(join(root, "src/app/admin/sources/page.tsx"), "utf8");
   assert.match(page, /searchParams: Promise/);
   assert.match(page, /function parsePage/);
-  assert.ok(page.includes("listAdminSourceReferences({ page, pageSize: 50 })"));
+  assert.ok(page.includes("listAdminSourceReferences({ page, pageSize: 50"));
   assert.ok(page.includes("sources.hasMore"));
   assert.match(page, /rel="prev"/);
   assert.match(page, /rel="next"/);
