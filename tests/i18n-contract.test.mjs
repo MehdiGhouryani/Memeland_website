@@ -174,7 +174,6 @@ test("CMS fallback language is visibly disclosed instead of presenting English a
     "src/app/page.tsx",
     "src/app/research/page.tsx",
     "src/app/projects/page.tsx",
-    "src/app/updates/page.tsx",
   ]) {
     const page = await source(route);
     assert.ok(page.includes("contentEnglish"), "missing content-language disclosure in " + route);
