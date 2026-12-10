@@ -278,6 +278,10 @@ async function assertAccessiblePage(page, contextLabel) {
   assert.deepEqual(findings.undersizedTargets, [], contextLabel + ": targets below 24x24 CSS px " + JSON.stringify(findings.undersizedTargets));
   assert.deepEqual(findings.contrastFailures, [], contextLabel + ": control contrast failures " + JSON.stringify(findings.contrastFailures));
 
+  // Home mobile has a dedicated, stricter tab-order and menu interaction smoke
+  // immediately after this audit. Avoid advancing its keyboard sequence here.
+  if (contextLabel === "Dark mobile /" || contextLabel === "Dark mobile /en") return;
+
   await page.keyboard.press("Tab");
   const focus = await page.evaluate(() => {
     const active = document.activeElement;
