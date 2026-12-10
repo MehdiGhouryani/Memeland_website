@@ -226,26 +226,33 @@ test("local SQLite uses one persistent file and deployment guards", async () => 
   assert.ok(!readme.includes("docker compose up -d db"));
 });
 
-test("public positioning reflects MEMELAND's DEX opportunity model without inventing calls", async () => {
+test("public positioning reflects the brand-first DEX research promise without inventing content", async () => {
   const home = await readFile(join(root, "src", "app", "page.tsx"), "utf8");
   const layout = await readFile(join(root, "src", "app", "layout.tsx"), "utf8");
   const calls = await readFile(join(root, "src", "app", "market", "page.tsx"), "utf8");
   const header = await readFile(join(root, "src", "components", "site-header.tsx"), "utf8");
+  const navLink = await readFile(join(root, "src", "components", "site-nav-link.tsx"), "utf8");
+  const messageCatalog = await readFile(join(root, "src", "lib", "i18n", "messages.ts"), "utf8");
+  const mobileNav = await readFile(join(root, "src", "components", "mobile-bottom-nav.tsx"), "utf8");
+  const callsView = await readFile(join(root, "src", "modules", "calls", "call-directory-view.tsx"), "utf8");
+  const updatesPage = await readFile(join(root, "src", "app", "updates", "page.tsx"), "utf8");
+  const researchNav = await readFile(join(root, "src", "components", "research-section-nav.tsx"), "utf8");
 
   assert.match(home, /getMessages/);
   assert.match(home, /getRequestLocale/);
   assert.match(home, /getPublishedProjectUpdateSummaries/);
-  const messageCatalog = await readFile(join(root, "src", "lib", "i18n", "messages.ts"), "utf8");
-  assert.match(messageCatalog, /Research the opportunity/);
-  assert.match(messageCatalog, /فرصت را با پژوهش بشناسید/);
+  assert.match(home, /latestUpdates\.items\.length > 0/);
+  assert.match(messageCatalog, /Look beyond the noise\./);
+  assert.match(messageCatalog, /فراتر از هیاهو نگاه کنید\./);
+  assert.match(messageCatalog, /Our approach/);
+  assert.match(messageCatalog, /رویکرد ما/);
   assert.match(layout, /public DEX opportunity research and reviewed updates/);
   assert.doesNotMatch(layout, /Independent Digital Asset Research/);
-  assert.match(header, /localizePathname\("\/market", locale\)/);
-  assert.doesNotMatch(header, /href: "\/updates"|href: "\/calls"|track-record|href: "\/about"/);
-  const callsView = await readFile(join(root, "src", "modules", "calls", "call-directory-view.tsx"), "utf8");
-  const mobileNav = await readFile(join(root, "src", "components", "mobile-bottom-nav.tsx"), "utf8");
-  const updatesPage = await readFile(join(root, "src", "app", "updates", "page.tsx"), "utf8");
-  const researchNav = await readFile(join(root, "src", "components", "research-section-nav.tsx"), "utf8");
+  assert.match(header, /SiteNavLink locale=\{locale\} path="\/market"/);
+  assert.match(header, /SiteNavLink locale=\{locale\} path="\/about"/);
+  assert.match(header, /SiteNavLink locale=\{locale\} path="\/track-record"/);
+  assert.match(navLink, /localizePathname\(path, locale\)/);
+
   assert.match(calls, /indexable: validChannel && parsedQuery\.success && locale === "en"/);
   assert.match(calls, /CallDirectoryView/);
   assert.match(calls, /channel === "ALPHA_PLUS" && member\?\.hasAlphaPlus/);
@@ -257,14 +264,18 @@ test("public positioning reflects MEMELAND's DEX opportunity model without inven
   assert.match(researchNav, /messages\.navigation\.research/);
   assert.match(researchNav, /messages\.navigation\.opportunities/);
   assert.match(researchNav, /messages\.navigation\.updates/);
+
   assert.match(mobileNav, /key: "home"/);
-  assert.match(mobileNav, /key: "market"/);
+  assert.match(mobileNav, /key: "about"/);
+  assert.match(mobileNav, /key: "trackRecord"/);
+  assert.match(mobileNav, /key: "research"/);
   assert.match(mobileNav, /messages\.navigation\[destination\.key\]/);
-  assert.doesNotMatch(mobileNav, /Updates|Opportunities|Calls|About/);
-  assert.doesNotMatch(home, /Performance|Alpha Plus/);
+  assert.doesNotMatch(mobileNav, /Updates|Opportunities|Calls/);
+  assert.doesNotMatch(home, /Alpha Plus/);
+  assert.match(home, /localizePathname\("\/track-record", locale\)/);
+  assert.match(home, /localizePathname\("\/about", locale\)/);
   assert.ok(mobileNav.includes('aria-current={active ? "page" : undefined}'));
 });
-
 
 test("global stylesheet preserves the Tailwind entrypoint and MEMELAND design foundation", async () => {
   const css = await readFile(join(root, "src", "app", "globals.css"), "utf8");

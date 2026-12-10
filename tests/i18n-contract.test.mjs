@@ -85,7 +85,9 @@ test("language switcher and Calls list use locale-aware paths and labels", async
   assert.match(page, /localizePathname\("\/market", locale\)/);
   assert.match(view, /localizePathname/);
   assert.match(view, /memberState/);
-  assert.match(header, /localizePathname\("\/member\/login", locale\)/);
+  assert.match(header, /SiteNavLink locale=\{locale\} path="\/member\/login"/);
+  const navLink = await source("src/components/site-nav-link.tsx");
+  assert.match(navLink, /localizePathname\(path, locale\)/);
 });
 
  

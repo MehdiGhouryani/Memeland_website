@@ -266,7 +266,8 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   assert.ok(adminLogin.includes("<BrandMark />"));
   assert.ok(home.includes('src="/brand/memeland-hero.webp"'));
   assert.ok(home.includes("home-hero__signature-image"));
-  assert.ok(home.includes("<BrandEmptyState"));
+  assert.ok(home.includes("latestUpdates.items.length > 0"));
+  assert.doesNotMatch(home, /BrandEmptyState/);
   assert.ok(brandEmptyState.includes("<BrandMark"));
   assert.ok(brandEmptyState.includes("brand-empty-state__emblem"));
   assert.doesNotMatch(brandEmptyState, /frog|mascot/i);

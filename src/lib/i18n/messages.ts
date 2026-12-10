@@ -96,7 +96,7 @@ const messageCatalog = {
       publicationNote: "Any future report must disclose its sample, dates, data sources, calculation method, included costs, and incomplete or cancelled records.",
     },
     home: {
-      eyebrow: "MEMELAND / DEX RESEARCH",
+      eyebrow: "MemeLand / DEX RESEARCH",
       titleLead: "Look beyond the noise.",
       titleAccent: "Understand the opportunity.",
       description: "MemeLand introduces emerging DEX opportunities through research, evidence and clear risk context—without promises or invented certainty.",
@@ -388,7 +388,7 @@ const messageCatalog = {
       publicationNote: "هر گزارش آینده باید نمونه، زمان، منبع داده، روش محاسبه، هزینه‌های لحاظ‌شده و موارد ناقص یا لغوشده را شفاف توضیح دهد.",
     },
     home: {
-      eyebrow: "MEMELAND / پژوهش بازار DEX",
+      eyebrow: "MemeLand / پژوهش بازار DEX",
       titleLead: "فراتر از هیاهو نگاه کنید.",
       titleAccent: "فرصت را آگاهانه بشناسید.",
       description: "MemeLand فرصت‌های نوظهور بازارهای DEX را با پژوهش، شواهد و توضیح روشن ریسک بررسی می‌کند؛ بدون وعده و قطعیت ساختگی.",
