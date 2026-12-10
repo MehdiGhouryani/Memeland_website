@@ -1818,6 +1818,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         }
       }
 
+      await lightAdminPage.setViewportSize({ width: 1440, height: 1000 });
       await lightAdminPage.goto(localOrigin + "/admin", {
         waitUntil: "domcontentloaded",
         timeout: 60000,
@@ -1826,6 +1827,8 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       assert.equal(await adminThemeToggle.count(), 1, "OWNER navigation must expose one theme control");
       assert.equal(await adminThemeToggle.getAttribute("aria-label"), "Dark theme");
       assert.equal(await adminThemeToggle.getAttribute("aria-pressed"), "true");
+      // Establish keyboard modality before checking the programmatically focused control.
+      await lightAdminPage.keyboard.press("Tab");
       await adminThemeToggle.focus();
       const adminToggleFocus = await adminThemeToggle.evaluate((element) => {
         const style = getComputedStyle(element);
