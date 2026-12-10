@@ -28,7 +28,7 @@ test("About emblem scene has explicit dark/light palettes and reduced-motion han
   const styles = await source("src/components/brand/memeland-emblem-scene.module.css");
 
   assert.match(styles, /--scene-emblem-highlight:/);
-  assert.match(styles, /:global\\(html\\[data-theme="light"\\]\\) \\.scene/);
+  assert.match(styles, /:global\(html\[data-theme="light"\]\) \.scene/);
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(styles, /animation: none !important/);
   assert.match(styles, /@media \(max-width: 720px\)/);
