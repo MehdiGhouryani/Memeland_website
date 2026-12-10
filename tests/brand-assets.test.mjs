@@ -43,14 +43,6 @@ async function sourceFiles(directory) {
   return result;
 }
 
-test("frog coin is a compact transparent 288px WebP", async () => {
-  const asset = await inspectWebp(join(brandDirectory, "memeland-frog-coin.webp"));
-  assert.equal(asset.width, 288);
-  assert.equal(asset.height, 288);
-  assert.equal(asset.hasAlpha, true, "frog coin must preserve its transparent background");
-  assert.ok(asset.bytes < 8 * 1024, `frog coin exceeds the 8 KB budget: ${asset.bytes}`);
-});
-
 test("Market radar is a compact transparent 128px WebP", async () => {
   const asset = await inspectWebp(join(brandDirectory, "memeland-market-radar.webp"));
   assert.equal(asset.width, 128);
@@ -70,7 +62,7 @@ test("supporting identity assets stay confined to their approved public sections
     if (source.includes("/brand/memeland-market-radar.webp")) radarUsers.push(relative(root, path));
   }
 
-  assert.deepEqual(frogUsers, ["src/app/about/page.tsx"]);
+  assert.deepEqual(frogUsers, []);
   assert.deepEqual(radarUsers, ["src/app/market/page.tsx"]);
 
   const brandMark = await readFile(join(root, "src", "components", "brand-mark.tsx"), "utf8");
