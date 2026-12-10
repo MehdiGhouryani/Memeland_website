@@ -1305,7 +1305,7 @@ async function sourceUsageCursorIds(
 ): Promise<string[]> {
   if (group === "performance" && actor.role === "EDITOR") return [];
 
-  const spec = SOURCE_USAGE_SQL[group];
+  const spec: SourceUsageSqlSpec = SOURCE_USAGE_SQL[group];
   const conditions = ['source."sourceReferenceId" = ?'];
   const values: Array<string | number> = [sourceReferenceId];
 
