@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { mkdir, readFile, rm } from "node:fs/promises";
 import Database from "better-sqlite3";
 import { resolve } from "node:path";
@@ -467,7 +467,7 @@ async function assertReflowAndTextSpacing(page, contextLabel) {
   }
 }
 
-async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, callId, projectId, projectTranslationId, cookieHeader, reviewerCookieHeader, teamAdminId }) {
+async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, callId, projectId, projectTranslationId, performanceRecordId, cookieHeader, reviewerCookieHeader, teamAdminId }) {
   if (process.env.CAPTURE_UI_SCREENSHOTS !== "1") return;
 
   const playwrightModule = process.env.PLAYWRIGHT_MODULE_PATH ?? "playwright";
@@ -1510,6 +1510,11 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           title: /Performance records/,
         },
         {
+          name: "admin-performance-evidence",
+          path: "/admin/performance/" + encodeURIComponent(performanceRecordId),
+          title: /CI PRIVATE DETAIL OWNER/,
+        },
+        {
           name: "admin-audit",
           path: "/admin/audit",
           title: /Audit log/,
@@ -1568,6 +1573,8 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         }
         if (viewport.name === "mobile" && target.name === "admin-call-detail") {
           await assertReflowAndTextSpacing(adminPage, "Dark OWNER admin Call detail");
+        } else if (viewport.name === "mobile" && target.name === "admin-performance-evidence") {
+          await assertReflowAndTextSpacing(adminPage, "Dark OWNER admin Performance evidence detail");
         }
         if (target.name === "admin-opportunities") {
           assert.equal(await adminPage.locator('a[href="/admin/projects/new"]').count(), 1);
@@ -1624,6 +1631,34 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
             assert.ok(headerRows.accountTop >= headerRows.brandBottom - 1,
               "Admin account controls must wrap below the brand and menu row at narrow widths");
           }
+        } else if (target.name === "admin-performance-evidence") {
+          const detailText = await adminPage.locator("body").innerText();
+          for (const expected of [
+            "CI PRIVATE DETAIL OWNER",
+            "CI Performance Evidence Source",
+            "CI Evidence Publisher",
+            "CI_OWNER_OBSERVATION_REFERENCE",
+            "Immutable payload SHA-256",
+            "Revision 1",
+            "CI Test Owner",
+            performanceObservationHash,
+          ]) {
+            assert.ok(detailText.includes(expected), "Performance evidence detail must show " + expected);
+          }
+          assert.match(
+            await adminPage.locator('meta[name="robots"]').getAttribute("content") ?? "",
+            /noindex.*nofollow.*noarchive/i,
+            "Performance evidence detail must remain private to search engines",
+          );
+          const sourceLink = adminPage.locator('a[href^="https://evidence.example.org/ci-performance/"]');
+          assert.equal(await sourceLink.count(), 1, "the registered evidence source must be linked exactly once");
+          assert.equal(await sourceLink.getAttribute("target"), "_blank");
+          assert.match(sourceLink.getAttribute ? await sourceLink.getAttribute("rel") ?? "" : "", /noopener/);
+          assert.doesNotMatch(
+            detailText,
+            /CI_RAW_OBSERVATION_PAYLOAD_MUST_NOT_RENDER|CI_RAW_REVISION_SNAPSHOT_MUST_NOT_RENDER|921337\.123456|991337\.77|881337\.66|771337\.55|887766\.5544/,
+            "raw observation, revision snapshot and financial result canaries must never enter rendered HTML",
+          );
         } else if (target.name === "admin-audit") {
           assert.equal(await adminPage.locator('form[action="/admin/audit"]').count(), 1);
           assert.equal(await adminPage.locator('input[name="q"]').count(), 1);
@@ -2312,6 +2347,9 @@ child.stdout.on("data", (chunk) => { serverOutput += chunk.toString(); });
 child.stderr.on("data", (chunk) => { serverOutput += chunk.toString(); });
 
 let browserUpdateId;
+let performanceRecordId = "";
+let analystPerformanceRecordId = "";
+let performanceObservationHash = "";
 
 try {
   await waitForServer(child, () => serverOutput.slice(-6000));
@@ -2451,6 +2489,120 @@ try {
     ownerIdDatabase.close();
   }
 
+  // Seed disposable records with sensitive canaries so the private evidence page
+  // is tested against real SQLite rows, not just source-code selection contracts.
+  const performanceFixtureDatabase = openDatabase();
+  try {
+    const now = new Date().toISOString();
+    const sourceReferenceId = "ci_performance_source_" + randomBytes(8).toString("hex");
+    const sourceUrl = "https://evidence.example.org/ci-performance/" + randomBytes(8).toString("hex");
+    performanceFixtureDatabase.prepare(`
+      INSERT INTO "SourceReference"
+        ("id","canonicalUrl","title","publisher","retrievedAt","createdAt","updatedAt","addedById")
+      VALUES (?,?,?,?,?,?,?,?)
+    `).run(
+      sourceReferenceId,
+      sourceUrl,
+      "CI Performance Evidence Source",
+      "CI Evidence Publisher",
+      now,
+      now,
+      now,
+      smokeOwnerId,
+    );
+
+    performanceRecordId = "ci_performance_owner_" + randomBytes(8).toString("hex");
+    analystPerformanceRecordId = "ci_performance_analyst_" + randomBytes(8).toString("hex");
+    const insertRecord = performanceFixtureDatabase.prepare(`
+      INSERT INTO "PerformanceRecord"
+        ("id","externalReference","instrument","direction","timeframe","entry","exit",
+         "grossReturnPct","netReturnPct","feesPct","openedAt","closedAt","methodologyVersion",
+         "status","createdById","createdAt","updatedAt")
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+    `);
+    const insertRevision = performanceFixtureDatabase.prepare(`
+      INSERT INTO "PerformanceRecordRevision"
+        ("id","performanceRecordId","editorId","revisionNumber","schemaVersion","snapshot","createdAt")
+      VALUES (?,?,?,?,?,?,?)
+    `);
+    const insertObservation = performanceFixtureDatabase.prepare(`
+      INSERT INTO "PerformanceObservation"
+        ("id","sourceSystem","externalReference","payload","payloadSchemaVersion",
+         "payloadSha256","observedAt","performanceRecordId","createdAt")
+      VALUES (?,?,?,?,?,?,?,?,?)
+    `);
+    const insertSourceLink = performanceFixtureDatabase.prepare(`
+      INSERT INTO "PerformanceRecordSource" ("performanceRecordId","sourceReferenceId")
+      VALUES (?,?)
+    `);
+
+    const addPerformanceFixture = (recordId, creatorId, instrument, suffix) => {
+      insertRecord.run(
+        recordId,
+        "CI_PERFORMANCE_EXTERNAL_" + suffix,
+        instrument,
+        "LONG",
+        "4H",
+        "921337.123456",
+        "887766.5544",
+        "991337.77",
+        "881337.66",
+        "771337.55",
+        now,
+        now,
+        "ci-test-only-not-an-approved-methodology",
+        "DRAFT",
+        creatorId,
+        now,
+        now,
+      );
+
+      insertRevision.run(
+        "ci_performance_revision_" + suffix,
+        recordId,
+        creatorId,
+        1,
+        1,
+        JSON.stringify({ privateCanary: "CI_RAW_REVISION_SNAPSHOT_MUST_NOT_RENDER" }),
+        now,
+      );
+
+      const payload = JSON.stringify({
+        privateCanary: "CI_RAW_OBSERVATION_PAYLOAD_MUST_NOT_RENDER",
+        sourceValue: "CI synthetic fixture only",
+      });
+      const payloadHash = createHash("sha256").update(payload).digest("hex");
+      insertObservation.run(
+        "ci_performance_observation_" + suffix,
+        "CI_FIXTURE_SOURCE",
+        "CI_OWNER_OBSERVATION_REFERENCE_" + suffix,
+        payload,
+        1,
+        payloadHash,
+        now,
+        recordId,
+        now,
+      );
+      insertSourceLink.run(recordId, sourceReferenceId);
+      return payloadHash;
+    };
+
+    performanceObservationHash = addPerformanceFixture(
+      performanceRecordId,
+      smokeOwnerId,
+      "CI PRIVATE DETAIL OWNER",
+      "OWNER",
+    );
+    addPerformanceFixture(
+      analystPerformanceRecordId,
+      managedAdminId,
+      "CI PRIVATE DETAIL ANALYST",
+      "ANALYST",
+    );
+  } finally {
+    performanceFixtureDatabase.close();
+  }
+
   const selfRoleChangeResponse = await fetch(`${localOrigin}/api/admin/team/${smokeOwnerId}`, {
     method: "PATCH",
     headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
@@ -2486,6 +2638,41 @@ try {
   }
 
   let managedAdminCookieHeader = await signInManagedAdmin();
+
+  const anonymousPerformanceDetail = await fetch(
+    localOrigin + "/admin/performance/" + encodeURIComponent(performanceRecordId),
+    { headers: requestHeaders(), redirect: "manual" },
+  );
+  assert.equal(anonymousPerformanceDetail.status, 307,
+    "anonymous visitors must be redirected away from private Performance evidence details");
+
+  const analystPerformanceListResponse = await fetch(localOrigin + "/admin/performance", {
+    headers: requestHeaders({ Cookie: managedAdminCookieHeader }),
+    redirect: "manual",
+  });
+  assert.equal(analystPerformanceListResponse.status, 200,
+    "ANALYST must be able to open the private Performance inventory");
+  const analystPerformanceListHtml = await analystPerformanceListResponse.text();
+  assert.match(analystPerformanceListHtml, /CI PRIVATE DETAIL ANALYST/,
+    "ANALYST must see a Performance record they created");
+  assert.doesNotMatch(analystPerformanceListHtml, /CI PRIVATE DETAIL OWNER/,
+    "ANALYST must not see a different author's Performance record");
+
+  const analystOwnPerformanceDetail = await fetch(
+    localOrigin + "/admin/performance/" + encodeURIComponent(analystPerformanceRecordId),
+    { headers: requestHeaders({ Cookie: managedAdminCookieHeader }), redirect: "manual" },
+  );
+  assert.equal(analystOwnPerformanceDetail.status, 200,
+    "ANALYST must be able to open their own evidence detail");
+  assert.match(await analystOwnPerformanceDetail.text(), /CI PRIVATE DETAIL ANALYST/);
+
+  const analystOtherPerformanceDetail = await fetch(
+    localOrigin + "/admin/performance/" + encodeURIComponent(performanceRecordId),
+    { headers: requestHeaders({ Cookie: managedAdminCookieHeader }), redirect: "manual" },
+  );
+  assert.equal(analystOtherPerformanceDetail.status, 404,
+    "ANALYST must not open another author's Performance evidence detail");
+
   const nonOwnerTeamDirectoryResponse = await fetch(`${localOrigin}/api/admin/team`, {
     headers: requestHeaders({ Cookie: managedAdminCookieHeader }),
   });
@@ -2555,6 +2742,19 @@ try {
   // Role changes and deactivation revoke sessions. Sign in again after reactivation
   // so the later Editor authorization smoke uses a fresh, valid session cookie.
   managedAdminCookieHeader = await signInManagedAdmin();
+
+  const editorPerformanceList = await fetch(localOrigin + "/admin/performance", {
+    headers: requestHeaders({ Cookie: managedAdminCookieHeader }),
+    redirect: "manual",
+  });
+  assert.equal(editorPerformanceList.status, 404,
+    "EDITOR must not open the private Performance inventory");
+  const editorPerformanceDetail = await fetch(
+    localOrigin + "/admin/performance/" + encodeURIComponent(analystPerformanceRecordId),
+    { headers: requestHeaders({ Cookie: managedAdminCookieHeader }), redirect: "manual" },
+  );
+  assert.equal(editorPerformanceDetail.status, 404,
+    "EDITOR must not open a private Performance evidence detail");
 
   const authenticatedAdminPage = await fetch(`${localOrigin}/admin`, {
     headers: requestHeaders({ Cookie: cookieHeader }),
@@ -3856,6 +4056,7 @@ try {
     callId: createdCall.id,
     projectId: createdProject.projectId,
     projectTranslationId: createdProject.id,
+    performanceRecordId,
     cookieHeader,
     reviewerCookieHeader,
     teamAdminId: screenshotTeamAdminId,
