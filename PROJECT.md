@@ -749,6 +749,15 @@ Domain-independent Admin/CMS and UX implementation may proceed under this roadma
 - CI run [48441424381](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48441424381) completed successfully on the exact PR head before merge: dependency audit, Prisma validation/generation/migrations/drift, TypeScript, ESLint, all 214 tests, production build, Chromium browser smoke and screenshot upload all passed.
 - Visual review of the captured screenshots confirmed the geometric emblem is visible and coherent in Persian Dark, Persian Light and English Light; the tested laptop and mobile layouts also kept the scene within the layout. This is a UI/code acceptance result, not a production deployment verification.
 
+**Home and Market theme QA — PR #41 merged**
+
+- PR #41 was squash-merged into `main` as commit `bd8dff97412316b54c175526914a65db096af005`.
+- Desktop review of Home in Dark and Light found the current hero artwork and page hierarchy consistent with the approved Home asset contract; the artwork was intentionally left unchanged.
+- Desktop review found one concrete Light-theme defect on Market: the opened filter's input/select controls used a hard-coded dark background while text color followed Light theme tokens. The controls now use `--field-background`, preserving Dark mode and switching to the Light field surface correctly.
+- A new contract test and Chromium smoke assertions verify all three visible filter controls against the active semantic background/text tokens. Light-mode text contrast is checked at a minimum 4.5:1; desktop screenshots are captured with filters open in both themes.
+- PR CI [48443570311](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48443570311) completed successfully on the exact PR head: dependency audit, Prisma validation/generation/migrations/drift, TypeScript, ESLint, all tests, production build, Chromium browser smoke and screenshot upload passed. Visual review confirmed the Market controls are readable in Light and the established Dark appearance is preserved.
+- The follow-up push CI on merged `main` is run [48444139225](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48444139225), in progress at this update. This is UI/code verification, not a production deployment.
+
 **Next implementation and release gates**
 
 - **Next code task — Source usage cursor pagination.** Replace PR #28's bounded offset paging with stable cursor pagination for each independently paged content-type usage section. Preserve updated-time plus ID ordering, section-isolated cursors, author/role scope, and current navigation behavior. Establish a measured count strategy rather than assuming exact counts remain cheap at large scale.
