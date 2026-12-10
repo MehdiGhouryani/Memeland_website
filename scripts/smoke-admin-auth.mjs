@@ -148,6 +148,77 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       assert.ok(englishThemeResponse?.ok(), "English home must load for theme smoke");
       assert.equal(await themePage.locator("html").getAttribute("data-theme"), "dark",
         "new visitors must start in the documented Dark theme");
+
+      const aboutDarkResponse = await themePage.goto(localOrigin + "/about", {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      assert.ok(aboutDarkResponse?.ok(), "Persian About page must load in Dark theme");
+      assert.equal(await themePage.locator("html").getAttribute("data-theme"), "dark");
+      assert.equal(await themePage.locator("html").getAttribute("lang"), "fa");
+      assert.equal(await themePage.locator("html").getAttribute("dir"), "rtl");
+      const darkAboutVisual = await themePage.locator(".about-meme-culture").evaluate((panel) => {
+        const scene = panel.querySelector(".memeland-emblem-scene");
+        const rect = scene?.getBoundingClientRect();
+        return {
+          sceneVisible: !!scene && rect.width > 0 && rect.height > 0,
+          emblemColor: scene ? getComputedStyle(scene).getPropertyValue("--scene-emblem-mid").trim() : "",
+          panelBackground: getComputedStyle(panel).backgroundImage,
+          documentWidth: document.documentElement.scrollWidth,
+          viewportWidth: document.documentElement.clientWidth,
+        };
+      });
+      assert.ok(darkAboutVisual.sceneVisible, "the vector emblem must render in Dark theme");
+      assert.ok(darkAboutVisual.emblemColor);
+      assert.ok(darkAboutVisual.panelBackground.includes("gradient"));
+      assert.ok(darkAboutVisual.documentWidth <= darkAboutVisual.viewportWidth + 2,
+        "Dark About layout must not overflow horizontally");
+      await themePage.evaluate(() => document.fonts.ready);
+      await themePage.screenshot({
+        path: resolve(outputDirectory, "desktop-about-dark-fa.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+
+      await themePage.locator(".site-nav__links .theme-toggle").click();
+      await themePage.waitForFunction(() => document.documentElement.dataset.theme === "light");
+      const aboutLightResponse = await themePage.goto(localOrigin + "/en/about", {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      assert.ok(aboutLightResponse?.ok(), "English About page must load in Light theme");
+      const lightAboutVisual = await themePage.locator(".about-meme-culture").evaluate((panel) => {
+        const scene = panel.querySelector(".memeland-emblem-scene");
+        const rect = scene?.getBoundingClientRect();
+        return {
+          sceneVisible: !!scene && rect.width > 0 && rect.height > 0,
+          emblemColor: scene ? getComputedStyle(scene).getPropertyValue("--scene-emblem-mid").trim() : "",
+          panelBackground: getComputedStyle(panel).backgroundImage,
+          documentWidth: document.documentElement.scrollWidth,
+          viewportWidth: document.documentElement.clientWidth,
+        };
+      });
+      assert.ok(lightAboutVisual.sceneVisible, "the vector emblem must render in Light theme");
+      assert.notEqual(lightAboutVisual.emblemColor, darkAboutVisual.emblemColor,
+        "the emblem palette must change between Dark and Light themes");
+      assert.ok(lightAboutVisual.panelBackground.includes("gradient"));
+      assert.ok(lightAboutVisual.documentWidth <= lightAboutVisual.viewportWidth + 2,
+        "Light About layout must not overflow horizontally");
+      await themePage.evaluate(() => document.fonts.ready);
+      await themePage.screenshot({
+        path: resolve(outputDirectory, "desktop-about-light-en.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+
+      await themePage.goto(localOrigin + "/about", { waitUntil: "domcontentloaded", timeout: 60000 });
+      assert.equal(await themePage.locator("html").getAttribute("lang"), "fa");
+      assert.equal(await themePage.locator("html").getAttribute("dir"), "rtl");
+      await themePage.screenshot({
+        path: resolve(outputDirectory, "desktop-about-light-fa.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
       const desktopThemeToggle = themePage.locator(".site-nav__links .theme-toggle");
       assert.equal(await desktopThemeToggle.count(), 1);
       await desktopThemeToggle.click();
