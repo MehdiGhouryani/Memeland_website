@@ -14,6 +14,10 @@ const migrationPath = new URL(
   "../prisma/migrations/20261204210000_performance_decimal_text/migration.sql",
   import.meta.url,
 );
+const observationImmutabilityMigrationPath = new URL(
+  "../prisma/migrations/20261210204000_performance_observation_immutability/migration.sql",
+  import.meta.url,
+);
 
 test("performance decimal migration preserves dependent evidence and stores future values as exact TEXT", async () => {
   const directory = await mkdtemp(join(tmpdir(), "memeland-performance-decimal-"));
@@ -60,6 +64,7 @@ test("performance decimal migration preserves dependent evidence and stores futu
     assert.ok(["integer", "real", "text"].includes(before.storageType));
 
     database.exec(await readFile(migrationPath, "utf8"));
+    database.exec(await readFile(observationImmutabilityMigrationPath, "utf8"));
 
     const columnTypes = new Map(
       database.pragma('table_info("PerformanceRecord")').map((column) => [column.name, column.type]),
@@ -80,6 +85,50 @@ test("performance decimal migration preserves dependent evidence and stores futu
     );
     assert.equal(
       database.prepare('SELECT COUNT(*) AS count FROM "PerformanceObservation" WHERE "id"=? AND "performanceRecordId"=?').get(observationId, recordId).count,
+      1,
+    );
+
+    // A captured source observation is an immutable evidence snapshot. Only its
+    // nullable association with a PerformanceRecord may be changed.
+    const immutableObservationUpdates = [
+      ['UPDATE "PerformanceObservation" SET "id"=? WHERE "id"=?', "changed-observation-id"],
+      ['UPDATE "PerformanceObservation" SET "sourceSystem"=? WHERE "id"=?', "changed-source"],
+      ['UPDATE "PerformanceObservation" SET "externalReference"=? WHERE "id"=?', "changed-external-reference"],
+      ['UPDATE "PerformanceObservation" SET "payload"=? WHERE "id"=?', JSON.stringify({ entry: "999" })],
+      ['UPDATE "PerformanceObservation" SET "payloadSchemaVersion"=? WHERE "id"=?', 2],
+      ['UPDATE "PerformanceObservation" SET "payloadSha256"=? WHERE "id"=?', "b".repeat(64)],
+      ['UPDATE "PerformanceObservation" SET "observedAt"=? WHERE "id"=?', "2026-12-05T12:00:00.000Z"],
+      ['UPDATE "PerformanceObservation" SET "createdAt"=? WHERE "id"=?', "2026-12-05T12:00:00.000Z"],
+    ];
+    for (const [sql, value] of immutableObservationUpdates) {
+      assert.throws(
+        () => database.prepare(sql).run(value, observationId),
+        /Performance observation evidence is immutable/,
+        sql,
+      );
+    }
+    assert.throws(
+      () => database.prepare('DELETE FROM "PerformanceObservation" WHERE "id"=?').run(observationId),
+      /Performance observations are append-only/,
+    );
+
+    database.prepare('UPDATE "PerformanceObservation" SET "performanceRecordId"=NULL WHERE "id"=?').run(observationId);
+    assert.equal(
+      database.prepare('SELECT "performanceRecordId" FROM "PerformanceObservation" WHERE "id"=?').get(observationId).performanceRecordId,
+      null,
+    );
+    database.prepare('UPDATE "PerformanceObservation" SET "performanceRecordId"=? WHERE "id"=?').run(recordId, observationId);
+    assert.equal(
+      database.prepare('SELECT "performanceRecordId" FROM "PerformanceObservation" WHERE "id"=?').get(observationId).performanceRecordId,
+      recordId,
+    );
+
+    const additionalObservationId = "observation_append_" + randomUUID().replaceAll("-", "");
+    database.prepare(
+      'INSERT INTO "PerformanceObservation" ("id","sourceSystem","externalReference","payload","payloadSchemaVersion","payloadSha256","observedAt","performanceRecordId","createdAt") VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?)',
+    ).run(additionalObservationId, "test-source", "trade-append-" + randomUUID(), JSON.stringify({ entry: "12345.6789" }), "c".repeat(64), now, recordId, now);
+    assert.equal(
+      database.prepare('SELECT COUNT(*) AS count FROM "PerformanceObservation" WHERE "id"=?').get(additionalObservationId).count,
       1,
     );
 

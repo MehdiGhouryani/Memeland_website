@@ -43,6 +43,7 @@ jobs:
       - run: test -s prisma/migrations/20261207190000_call_revision_schema_v2/migration.sql
       - run: test -s prisma/migrations/20261208110000_evm_contract_case_normalization/migration.sql
       - run: test -s prisma/migrations/20261208164000_audit_event_occurred_at_idx/migration.sql
+      - run: test -s prisma/migrations/20261210204000_performance_observation_immutability/migration.sql
       - run: grep -Fq 'NEW."schemaVersion"<>2' prisma/migrations/20261207190000_call_revision_schema_v2/migration.sql
       - run: grep -Fq 'CREATE TABLE "ProjectUpdateTranslationSource"' prisma/migrations/20261205160000_project_update_sources/migration.sql
       - run: grep -Fq 'CREATE TABLE "MemberUser"' prisma/migrations/20261205200000_member_identity_entitlements/migration.sql
@@ -50,6 +51,8 @@ jobs:
       - run: grep -Fq 'CREATE TABLE "ArticleTranslation"' prisma/migrations/20261203220000_sqlite_mvp/migration.sql
       - run: grep -Fq 'CREATE TRIGGER "ArticleTranslation_slug_insert"' prisma/migrations/20261203220000_sqlite_mvp/migration.sql
       - run: grep -Fq 'CREATE TRIGGER "AuditEvent_no_delete"' prisma/migrations/20261203220000_sqlite_mvp/migration.sql
+      - run: grep -Fq 'CREATE TRIGGER "PerformanceObservation_evidence_no_update"' prisma/migrations/20261210204000_performance_observation_immutability/migration.sql
+      - run: grep -Fq 'CREATE TRIGGER "PerformanceObservation_no_delete"' prisma/migrations/20261210204000_performance_observation_immutability/migration.sql
       - run: grep -Fq 'DELETE FROM "AdminSession"' prisma/migrations/20261204200000_admin_auth/migration.sql
       - run: grep -Fq 'CREATE TRIGGER "AdminSession_token_insert"' prisma/migrations/20261204200000_admin_auth/migration.sql
       - run: grep -Fq 'CREATE TRIGGER "AdminSession_create_audit"' prisma/migrations/20261204200000_admin_auth/migration.sql

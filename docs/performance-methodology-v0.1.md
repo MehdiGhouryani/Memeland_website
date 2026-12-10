@@ -29,6 +29,7 @@ The repository already has:
 
 - PerformanceRecordRevision for append-only version history.
 - PerformanceObservation with source system, external reference, raw JSON payload, payload schema version, SHA-256 hash, and observation time.
+- SQLite migration `20261210204000_performance_observation_immutability` prevents updates to the observation identity, source system/reference, raw payload, payload schema version/hash, observed time, and creation time, and prevents deleting observations. Only the nullable `performanceRecordId` association can be attached/detached; the captured source evidence itself cannot be rewritten.
 - PerformanceRecordSource for source-reference links.
 - SQLite lifecycle/value triggers and OWNER/ANALYST permissions.
 
