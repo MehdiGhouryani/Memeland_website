@@ -1,3 +1,5 @@
+import styles from "./memeland-emblem-scene.module.css";
+
 type MemeLandEmblemSceneProps = {
   alt: string;
 };
@@ -10,9 +12,9 @@ type MemeLandEmblemSceneProps = {
  */
 export function MemeLandEmblemScene({ alt }: MemeLandEmblemSceneProps) {
   return (
-    <div className="memeland-emblem-scene" role="img" aria-label={alt}>
+    <div className={styles.scene} role="img" aria-label={alt}>
       <svg
-        className="memeland-emblem-scene__artwork"
+        className={styles.artwork}
         viewBox="0 0 640 560"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
@@ -77,7 +79,7 @@ export function MemeLandEmblemScene({ alt }: MemeLandEmblemSceneProps) {
         <circle cx="320" cy="270" r="222" fill="url(#memeland-scene-aura)" opacity=".9" />
         <circle cx="320" cy="270" r="150" fill="var(--scene-inner-glow)" filter="url(#memeland-scene-soft-glow)" />
 
-        <g className="memeland-emblem-scene__orbit memeland-emblem-scene__orbit--outer">
+        <g className={styles.orbit + " " + styles.orbitOuter}>
           <ellipse
             cx="320"
             cy="278"
@@ -99,7 +101,7 @@ export function MemeLandEmblemScene({ alt }: MemeLandEmblemSceneProps) {
             strokeLinecap="round"
           />
         </g>
-        <g className="memeland-emblem-scene__orbit memeland-emblem-scene__orbit--inner">
+        <g className={styles.orbit + " " + styles.orbitInner}>
           <ellipse
             cx="320"
             cy="278"
@@ -111,7 +113,7 @@ export function MemeLandEmblemScene({ alt }: MemeLandEmblemSceneProps) {
           />
         </g>
 
-        <g className="memeland-emblem-scene__particles" aria-hidden="true">
+        <g className={styles.particles} aria-hidden="true">
           <circle cx="122" cy="251" r="4" fill="var(--scene-particle)" />
           <circle cx="122" cy="251" r="12" fill="var(--scene-particle)" opacity=".38" filter="url(#memeland-scene-tight-glow)" />
           <circle cx="521" cy="216" r="3" fill="var(--scene-particle-warm)" />
@@ -122,7 +124,7 @@ export function MemeLandEmblemScene({ alt }: MemeLandEmblemSceneProps) {
           <path d="M499 326v13m-6.5-6.5h13" stroke="var(--scene-particle)" strokeWidth="1.2" strokeLinecap="round" opacity=".48" />
         </g>
 
-        <g className="memeland-emblem-scene__pedestal" filter="url(#memeland-scene-shadow)">
+        <g className={styles.pedestal} filter="url(#memeland-scene-shadow)">
           <ellipse cx="320" cy="443" rx="170" ry="31" fill="var(--scene-shadow)" opacity=".56" />
           <path
             d="M174 393c0-22 65-40 146-40s146 18 146 40v39c0 23-65 41-146 41s-146-18-146-41z"
@@ -138,7 +140,7 @@ export function MemeLandEmblemScene({ alt }: MemeLandEmblemSceneProps) {
           <path d="M215 466c55 17 155 17 210 0" fill="none" stroke="var(--scene-metal-lowlight)" strokeWidth="1" opacity=".35" />
         </g>
 
-        <g className="memeland-emblem-scene__emblem">
+        <g className={styles.emblem}>
           <path
             d="M182 337 262 210 320 292 378 210 458 337 405 337 376 289 320 365 264 289 235 337z"
             transform="translate(0 17)"
@@ -195,7 +197,7 @@ export function MemeLandEmblemScene({ alt }: MemeLandEmblemSceneProps) {
           opacity=".36"
         />
       </svg>
-      <span className="memeland-emblem-scene__label" aria-hidden="true">
+      <span className={styles.label} aria-hidden="true">
         MEMELAND <span>INTELLIGENCE CORE</span>
       </span>
     </div>
