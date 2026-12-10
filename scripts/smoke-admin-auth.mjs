@@ -1988,6 +1988,10 @@ try {
   assert.equal(reactivateResponse.status, 200, "OWNER must be able to reactivate a different Admin");
   assert.equal((await reactivateResponse.json()).isActive, true);
 
+  // Role changes and deactivation revoke sessions. Sign in again after reactivation
+  // so the later Editor authorization smoke uses a fresh, valid session cookie.
+  managedAdminCookieHeader = await signInManagedAdmin();
+
   const authenticatedAdminPage = await fetch(`${localOrigin}/admin`, {
     headers: requestHeaders({ Cookie: cookieHeader }),
     redirect: "manual",
