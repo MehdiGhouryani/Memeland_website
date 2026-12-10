@@ -1780,7 +1780,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       ];
       for (const viewport of [
         { name: "desktop", width: 1440, height: 1000, capture: true },
-        { name: "mobile", width: 390, height: 844, capture: false },
+        { name: "mobile", width: 390, height: 844, capture: true },
       ]) {
         await lightAdminPage.setViewportSize({ width: viewport.width, height: viewport.height });
         for (const target of lightAdminTargets) {
