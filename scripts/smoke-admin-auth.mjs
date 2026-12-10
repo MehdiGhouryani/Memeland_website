@@ -394,7 +394,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       // cross-route theme gap and captures a desktop Light screenshot per route.
       for (const viewport of [
         { name: "desktop", width: 1440, height: 1000, capture: true },
-        { name: "mobile", width: 390, height: 844, capture: false },
+        { name: "mobile", width: 390, height: 844, capture: true },
       ]) {
         await themePage.setViewportSize({ width: viewport.width, height: viewport.height });
         for (const target of targets) {
@@ -431,8 +431,8 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           if (viewport.capture) {
             await themePage.evaluate(() => document.fonts.ready);
             await themePage.screenshot({
-              path: resolve(outputDirectory, `light-desktop-${target.name}.png`),
-              fullPage: true,
+              path: resolve(outputDirectory, `light-${viewport.name}-${target.name}.png`),
+              fullPage: viewport.name === "desktop",
               animations: "disabled",
             });
           }
@@ -1810,8 +1810,8 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           if (viewport.capture) {
             await lightAdminPage.evaluate(() => document.fonts.ready);
             await lightAdminPage.screenshot({
-              path: resolve(outputDirectory, `light-desktop-admin-${target.name}.png`),
-              fullPage: true,
+              path: resolve(outputDirectory, `light-${viewport.name}-admin-${target.name}.png`),
+              fullPage: viewport.name === "desktop",
               animations: "disabled",
             });
           }
