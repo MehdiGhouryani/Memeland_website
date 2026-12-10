@@ -3,7 +3,7 @@
 > **Single source of truth** for ChatGPT, AI coding agents, developers, and future implementation sessions.
 > Read this file before changing the repository. Follow it as an executable project brief, not as optional background reading. Keep it current after every meaningful implementation batch.
 
-**Last verified:** 2026-12-09  
+**Last verified:** 2026-12-10  
 **Repository:** https://github.com/MehdiGhouryani/Memeland_website  
 **Default branch:** main  
 **Product:** MemeLand — a DEX opportunity-intelligence and trading-community platform.
@@ -720,7 +720,7 @@ Domain-independent Admin/CMS and UX implementation may proceed under this roadma
 
 ### Current implementation state — verified implementation progress 2026-12-10
 
-**Verified main baseline:** `main` includes PRs #22–#42 and is at merge commit `13febb9d1dff9846b4344aa53ab843842af81b02` (PR #42). The full CI runs for PR #37 [48407570807](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48407570807), PR #38 [48412413809](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48412413809), PR #39 [48588707896](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48588707896), and PR #42 [48605693694](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48605693694) completed successfully on their exact PR heads. The PR #42 pipeline includes dependency audit, database validation/generation/migrations/drift, TypeScript, ESLint, all 216 tests, production build, Playwright Chromium, extended public/Member/Admin Light-theme browser smoke and screenshot upload. This is a code/test status, not a production deployment.
+**Verified main baseline:** `main` includes PRs #22–#43 and is at squash merge commit `91778ece27546bcd8525b43ba36cd786ac523da0` (PR #43). The full CI runs for PR #37 [48407570807](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48407570807), PR #38 [48412413809](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48412413809), PR #39 [48588707896](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48588707896), PR #42 [48605693694](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48605693694), and PR #43 [48614149454](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48614149454) completed successfully on their exact final PR heads. The verified PR #43 pipeline includes dependency audit, database validation/generation/migrations/drift, TypeScript, ESLint, all 216 tests, production build, Playwright Chromium, the expanded cross-route accessibility browser smoke and screenshot upload. This is a code/test status, not a production deployment.
 
 **Merged implementation milestones**
 
@@ -759,6 +759,14 @@ Domain-independent Admin/CMS and UX implementation may proceed under this roadma
 - PR CI [48443570311](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48443570311) completed successfully on the exact PR head: dependency audit, Prisma validation/generation/migrations/drift, TypeScript, ESLint, all tests, production build, Chromium browser smoke and screenshot upload passed. Visual review confirmed the Market controls are readable in Light and the established Dark appearance is preserved.
 - The PR #41 merge follow-up is historical; current `main` now includes PR #42. The PR #42 push-triggered `main` CI is run [48609356202](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48609356202), queued when this status was last checked. This is UI/code verification, not a production deployment.
 
+**Cross-route WCAG browser audit — PR #43 merged**
+
+- PR #43 was squash-merged into `main` as `91778ece27546bcd8525b43ba36cd786ac523da0`, from the exact tested head `e33461ac3671da084bff13df950c1ba687b3b2c7`.
+- The Playwright Admin/Auth smoke now applies a shared accessibility assertion across public, Member and authenticated OWNER/Admin route passes in Dark and Light themes, at desktop and mobile viewport contexts. It checks the main landmark and page heading; accessible names for visible links, buttons and form controls; explicit labels for visible fields; unresolved ARIA ID references; duplicate IDs; missing image alt attributes; minimum 24×24 CSS-pixel targets for sampled high-value controls; computed contrast for visible controls on determinable solid backgrounds (4.5:1 normal text / 3:1 large text); and visible keyboard focus on the first Tab stop where the route has no dedicated navigation-order smoke.
+- The audit found and fixed two concrete defects: a source-disclosure summary control below 24×24 CSS pixels now has a 24-pixel minimum height; and the live Call event editor's event-type select and update textarea now have explicit associated labels.
+- CI run [48614149454](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48614149454) completed successfully on the exact final PR head, including dependency audit, Prisma validation/generation/deploy/drift, TypeScript, ESLint, all 216 tests, production build, Chromium browser smoke and screenshot artifact upload. The captured screenshot artifact is [memeland-main-ui-screenshots](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48614149454/artifacts/16439095131).
+- This is targeted automated browser coverage, not a full WCAG 2.2 AA conformance claim. Complex gradient/translucent backgrounds, comprehensive focus-order/reflow review and manual screen-reader testing remain outstanding. No new Prisma schema migration or runtime dependency was added.
+
 **Cross-route responsive and Light-theme QA — PR #42 merged**
 
 - PR #42 was squash-merged into `main` as commit `13febb9d1dff9846b4344aa53ab843842af81b02`.
@@ -767,9 +775,7 @@ Domain-independent Admin/CMS and UX implementation may proceed under this roadma
 - CI run [48605693694](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48605693694) completed successfully on the exact final PR head, including dependency audit, Prisma validation/generation/deploy/drift, TypeScript, ESLint, all 216 tests, production build, Chromium browser smoke and screenshot artifact upload.
 - Review of representative desktop and mobile Light screenshots found no obvious clipping, horizontal overflow or broken theme surfaces across the reviewed public, Member and Admin screens. This closes the cross-route visual/browser-smoke milestone; it is not a full WCAG conformance claim or a manual screen-reader audit.
 
-**Next implementation and release gates**
-
-- **Next code task — focused WCAG 2.2 AA accessibility audit and remediation.** Extend the real-browser checks across shared public, Member and Admin controls for computed text contrast (4.5:1 normal / 3:1 large), keyboard order and unobscured visible focus, pointer target size, semantic labels and field-error associations in both themes. Fix evidenced violations in focused changes; record manual screen-reader review separately. Do not claim accessibility certification from automated checks. Contact and Track Record remain noindex under their current product/content policies.
+**Next QA task — manual screen-reader and extended WCAG review.** The targeted browser audit in PR #43 is complete, but it is not a full WCAG 2.2 AA conformance assessment. Review representative public, Member and OWNER/Admin flows with screen readers; verify focus order, zoom/reflow and text-spacing behavior; and measure contrast on gradients, translucent/overlapping surfaces and other backgrounds excluded from deterministic solid-background sampling. Record defects and remediate them before making any accessibility-conformance claim. Contact and Track Record remain noindex under their current product/content policies.
 - Decide and implement the safe non-secret Settings surface only after its owner-approved scope is defined. Credentials, secrets, database paths and host configuration must stay outside website Settings.
 - Complete approved public social-preview/structured-data work and search/GEO measurement only with verified organization/author facts and after production hosting is live. Search Console/Bing ownership, sitemap submission, event-based IndexNow and field Core Web Vitals baselines are not verified.
 - No production deployment is verified. `MemeLandPro.com` is purchased but not connected to hosting; DNS, canonical apex-versus-www choice, HTTPS, production `APP_URL`, SQLite persistent storage, single-instance hosting, off-instance backup/restore drill and verified member email sending remain separate launch gates.
@@ -781,11 +787,11 @@ Domain-independent Admin/CMS and UX implementation may proceed under this roadma
 - Non-Owner Call lists and dashboard totals are Public-only. Alpha Plus records remain restricted by server-side checks; Source usage results do not reveal another author's private Call usage.
 - Article and Opportunity translations keep separate authors, statuses, revisions and review lifecycle while retaining a shared parent identity. An author cannot approve their own translation.
 - Independent review, author/reviewer separation, append-only audit events, immutable historical revisions, and issued Call-term semantics are preserved.
-- PRs #38, #39 and #42 add no Prisma schema migration or runtime dependency.
+- PRs #38, #39, #42 and #43 add no Prisma schema migration or runtime dependency.
 
 ### Immediate next task
 
-Implement and run a focused WCAG 2.2 AA browser audit across shared public, Member and Admin UI in Dark and Light themes, covering contrast, keyboard/focus behavior, target size, accessible names and field-error semantics. Remediate verified violations and record manual screen-reader testing as a separate outstanding release check.
+Perform manual screen-reader testing on representative public, Member and OWNER/Admin flows, then complete the remaining WCAG review for keyboard/focus order, zoom/reflow, text spacing, and contrast on gradient/translucent surfaces. Track and fix verified issues without treating the automated PR #43 browser audit as a full conformance claim.
 
 ---
 
