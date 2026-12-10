@@ -253,6 +253,97 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         fullPage: true,
         animations: "disabled",
       });
+
+      const lightMarketResponse = await themePage.goto(localOrigin + "/en/market?channel=PUBLIC", {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      assert.ok(lightMarketResponse?.ok(), "English Market must load in Light theme");
+      const lightMarketFilter = themePage.locator("details.call-filter");
+      await lightMarketFilter.locator("summary").click();
+      await lightMarketFilter.locator(".call-filter__form").waitFor({ state: "visible" });
+      const lightFilterColors = await lightMarketFilter.locator(".call-filter__form").evaluate((form) => {
+        const backgroundProbe = document.createElement("span");
+        backgroundProbe.style.backgroundColor = "var(--field-background)";
+        const textProbe = document.createElement("span");
+        textProbe.style.color = "var(--text)";
+        document.body.append(backgroundProbe, textProbe);
+        const expectedBackground = getComputedStyle(backgroundProbe).backgroundColor;
+        const expectedText = getComputedStyle(textProbe).color;
+        backgroundProbe.remove();
+        textProbe.remove();
+
+        const luminance = (color) => {
+          const channels = (color.match(/[\\d.]+/g) ?? []).slice(0, 3).map(Number);
+          const linear = channels.map((channel) => {
+            const value = channel / 255;
+            return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+          });
+          return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+        };
+        const contrast = (foreground, background) => {
+          const first = luminance(foreground);
+          const second = luminance(background);
+          return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+        };
+        return {
+          expectedBackground,
+          expectedText,
+          fields: Array.from(form.querySelectorAll("input, select")).map((control) => ({
+            background: getComputedStyle(control).backgroundColor,
+            text: getComputedStyle(control).color,
+            contrast: contrast(getComputedStyle(control).color, getComputedStyle(control).backgroundColor),
+          })),
+        };
+      });
+      assert.equal(lightFilterColors.fields.length, 3, "Market must expose its symbol, horizon and risk filters");
+      assert.ok(lightFilterColors.fields.every((field) =>
+        field.background === lightFilterColors.expectedBackground
+        && field.text === lightFilterColors.expectedText
+        && field.contrast >= 4.5
+      ), `Light Market filter controls must use semantic tokens with readable contrast: ${JSON.stringify(lightFilterColors)}`);
+      await themePage.screenshot({
+        path: resolve(outputDirectory, "desktop-market-light-en-filter-open.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+
+      await desktopThemeToggle.click();
+      await themePage.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+      const darkMarketResponse = await themePage.goto(localOrigin + "/en/market?channel=PUBLIC", {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      assert.ok(darkMarketResponse?.ok(), "English Market must load in Dark theme");
+      const darkMarketFilter = themePage.locator("details.call-filter");
+      await darkMarketFilter.locator("summary").click();
+      await darkMarketFilter.locator(".call-filter__form").waitFor({ state: "visible" });
+      const darkFilterColors = await darkMarketFilter.locator(".call-filter__form").evaluate((form) => {
+        const backgroundProbe = document.createElement("span");
+        backgroundProbe.style.backgroundColor = "var(--field-background)";
+        const textProbe = document.createElement("span");
+        textProbe.style.color = "var(--text)";
+        document.body.append(backgroundProbe, textProbe);
+        const expectedBackground = getComputedStyle(backgroundProbe).backgroundColor;
+        const expectedText = getComputedStyle(textProbe).color;
+        backgroundProbe.remove();
+        textProbe.remove();
+        return Array.from(form.querySelectorAll("input, select")).map((control) => ({
+          background: getComputedStyle(control).backgroundColor,
+          text: getComputedStyle(control).color,
+        })).every((field) => field.background === expectedBackground && field.text === expectedText);
+      });
+      assert.equal(darkFilterColors, true, "Dark Market controls must continue to follow the semantic theme tokens");
+      await themePage.screenshot({
+        path: resolve(outputDirectory, "desktop-market-dark-en-filter-open.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+
+      await desktopThemeToggle.click();
+      await themePage.waitForFunction(() => document.documentElement.dataset.theme === "light");
+      await themePage.goto(localOrigin + "/en", { waitUntil: "domcontentloaded", timeout: 60000 });
+
       const reloadedEnglishTheme = await themePage.reload({ waitUntil: "domcontentloaded" });
       assert.ok(reloadedEnglishTheme?.ok());
       assert.equal(await themePage.locator("html").getAttribute("data-theme"), "light",
