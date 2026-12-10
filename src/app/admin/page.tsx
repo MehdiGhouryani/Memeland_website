@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { getAdminWorkspaceOverview } from "@/modules/identity/admin-overview-service";
+import { hasAdminPermission } from "@/modules/identity/permissions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -40,6 +41,7 @@ export default async function AdminHomePage() {
 
   const overview = await getAdminWorkspaceOverview();
   const activeQueues = overview.queues.filter((queue) => queue.totalCount > 0);
+  const canReadPerformance = hasAdminPermission(adminUser.role, "performance", "readPrivate");
 
   return (
     <main className="min-h-screen">
@@ -62,6 +64,11 @@ export default async function AdminHomePage() {
             <Link href="/admin/projects/new" className="admin-dashboard__action">
               New opportunity draft <span aria-hidden="true">↗</span>
             </Link>
+            {canReadPerformance ? (
+              <Link href="/admin/performance" className="admin-dashboard__action">
+                Private evidence ledger <span aria-hidden="true">↗</span>
+              </Link>
+            ) : null}
           </nav>
         </header>
 

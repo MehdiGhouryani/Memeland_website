@@ -1035,8 +1035,8 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
 
         if (target.name === "about-fa" || target.name === "about-en") {
           const expectedAboutTitle = target.locale === "fa"
-            ? "فرهنگ میم. کنجکاوی بازار."
-            : "Meme culture. Market curiosity.";
+            ? "نگاهی پژوهش‌محور به بازارهای نوظهور DEX."
+            : "A research-led view of emerging DEX markets.";
           assert.ok((await page.title()).includes(expectedAboutTitle),
             "About metadata title must match the active locale");
         }
@@ -1053,11 +1053,11 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
 
         if (target.name === "track-record-fa" || target.name === "track-record-en") {
           const expectedHeading = target.locale === "fa"
-            ? "نتایج، روشن و قابل‌بررسی."
-            : "A clear view of results.";
+            ? "عملکرد، همراه با شواهد و زمینه."
+            : "Performance with evidence and context.";
           const expectedNotice = target.locale === "fa"
-            ? "شفافیت، پیش از اعداد."
-            : "Clarity before numbers.";
+            ? "هنوز آمار عملکرد عمومیِ تأییدشده‌ای منتشر نشده است."
+            : "No verified public performance figures are available yet.";
           assert.ok((await page.locator("h1").first().innerText()).includes(expectedHeading),
             "Track Record heading must match the active locale");
           assert.ok((await page.locator("#performance-notice-title").innerText()).includes(expectedNotice),
@@ -1479,6 +1479,11 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           title: /Sources/,
         },
         {
+          name: "admin-performance",
+          path: "/admin/performance",
+          title: /Performance records/,
+        },
+        {
           name: "admin-audit",
           path: "/admin/audit",
           title: /Audit log/,
@@ -1517,7 +1522,9 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         assert.equal(await activeNavigation.count(), 1, `exactly one admin navigation item must be active: ${target.name}`);
         const expectedActiveHref = target.path.startsWith("/admin/calls")
           ? "/admin/calls"
-          : target.path.startsWith("/admin/projects")
+          : target.path.startsWith("/admin/performance")
+            ? "/admin/performance"
+            : target.path.startsWith("/admin/projects")
             ? "/admin/projects"
             : target.path.startsWith("/admin/sources")
               ? "/admin/sources"
@@ -1576,6 +1583,10 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
             "the first Source Library page must expose its next page");
         } else if (target.name === "admin-sources-page-two") {
           assert.equal(await adminPage.locator('nav[aria-label="Source library pagination"] a[rel="prev"]').count(), 1);
+        } else if (target.name === "admin-performance") {
+          assert.equal(await adminPage.locator('form[action="/admin/performance"]').count(), 1);
+          assert.doesNotMatch(await adminPage.locator("body").innerText(), /gross return|net return|ROI|P&L/i,
+            "the private inventory must not display unapproved financial results");
         } else if (target.name === "admin-audit") {
           assert.equal(await adminPage.locator('form[action="/admin/audit"]').count(), 1);
           assert.equal(await adminPage.locator('input[name="q"]').count(), 1);
@@ -1739,6 +1750,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           { href: "/admin/projects", label: "Opportunities" },
           { href: "/admin/calls", label: "Calls" },
           { href: "/admin/sources", label: "Sources" },
+          { href: "/admin/performance", label: "Performance ledger" },
           { href: "/admin/audit", label: "Audit log" },
           { href: "/admin/articles/categories", label: "Categories" },
           { href: "/admin/members", label: "Members / VIP" },
@@ -2136,6 +2148,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         { name: "opportunities", path: "/admin/projects" },
         { name: "calls", path: "/admin/calls" },
         { name: "sources", path: "/admin/sources" },
+        { name: "performance", path: "/admin/performance" },
         { name: "sources-page-two", path: "/admin/sources?page=2" },
         { name: "audit", path: "/admin/audit" },
         { name: "members", path: "/admin/members" },

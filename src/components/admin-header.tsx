@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { AdminSignOutButton } from "./admin-sign-out-button";
 import { BrandMark, BrandWordmark } from "./brand-mark";
 import { ThemeToggle } from "./theme-toggle";
+import { hasAdminPermission } from "@/modules/identity/permissions";
 
 type NavigationItem = { href: string; label: string };
 type NavigationGroup = { key: string; label: string; items: NavigationItem[] };
@@ -13,11 +14,15 @@ export function AdminHeader({ displayName, role }: { displayName: string; role: 
   const pathname = usePathname() ?? "/admin";
 
   const dashboardItem: NavigationItem = { href: "/admin", label: "Dashboard" };
+  const performanceItems: NavigationItem[] = hasAdminPermission(role, "performance", "readPrivate")
+    ? [{ href: "/admin/performance", label: "Performance ledger" }]
+    : [];
   const contentItems: NavigationItem[] = [
     { href: "/admin/articles", label: "Research" },
     { href: "/admin/projects", label: "Opportunities" },
     { href: "/admin/project-updates", label: "Project updates" },
     { href: "/admin/calls", label: "Calls" },
+    ...performanceItems,
     { href: "/admin/sources", label: "Sources" },
   ];
   const ownerItems: NavigationItem[] = role === "OWNER" ? [

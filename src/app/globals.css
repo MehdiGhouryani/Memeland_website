@@ -2521,3 +2521,18 @@ html[data-theme="light"] .admin-header__account .muted{
   .admin-workspace-row__statuses{gap:5px;}
   .admin-workspace-status{flex:1 1 98px;justify-content:space-between;}
 }
+
+
+/* Private metadata-only Performance inventory; no numerical outcome presentation. */
+.admin-performance__intro{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin-bottom:28px;}
+.admin-performance__notice{max-width:440px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:11px;line-height:1.8;}
+.admin-performance__list{display:grid;gap:12px;}
+.admin-performance__record{min-width:0;padding:18px 20px;}
+.admin-performance__record-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}
+.admin-performance__instrument{margin-top:5px;color:var(--text);font-size:20px;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.admin-performance__status{flex:none;padding:6px 9px;border:1px solid var(--line-strong);border-radius:999px;color:var(--muted);font-size:10px;font-weight:650;}
+.admin-performance__record-meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;padding-top:13px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;}
+.admin-performance__record-meta strong{color:var(--text);font-weight:600;}
+.admin-performance__evidence{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;}
+.admin-performance__evidence span{padding:5px 8px;border:1px solid var(--line);border-radius:7px;color:var(--muted);font-size:10px;}
+@media(max-width:850px){.admin-performance__intro{align-items:flex-start;flex-direction:column;}}

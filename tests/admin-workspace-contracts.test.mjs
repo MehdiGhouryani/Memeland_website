@@ -431,3 +431,15 @@ test("Admin navigation groups Content and OWNER controls while retaining route-a
   assert.match(header, /role === "OWNER"/);
   assert.match(header, /Content navigation/);
 });
+
+
+test("Performance ledger is offered only through the private read-permission boundary", async () => {
+  const header = await source("src/components/admin-header.tsx");
+  const dashboard = await source("src/app/admin/page.tsx");
+  const route = await source("src/app/admin/performance/page.tsx");
+  assert.match(header, /hasAdminPermission\(role, "performance", "readPrivate"\)/);
+  assert.match(header, /Performance ledger/);
+  assert.match(dashboard, /canReadPerformance/);
+  assert.match(route, /notFound\(\)/);
+  assert.match(route, /index: false, follow: false, noarchive: true/);
+});
