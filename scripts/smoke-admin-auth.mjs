@@ -314,15 +314,15 @@ async function assertReflowAndTextSpacing(page, contextLabel) {
     documentWidth: document.documentElement.scrollWidth,
   }));
   assert.ok(initialLayout.viewportWidth <= 320,
-    \`\${contextLabel}: reflow checkpoint must use a 320 CSS-pixel viewport\`);
+    `${contextLabel}: reflow checkpoint must use a 320 CSS-pixel viewport`);
   assert.ok(initialLayout.documentWidth <= initialLayout.viewportWidth + 2,
-    \`\${contextLabel}: 320px reflow has horizontal page overflow (\${initialLayout.documentWidth}px / \${initialLayout.viewportWidth}px)\`);
+    `${contextLabel}: 320px reflow has horizontal page overflow (${initialLayout.documentWidth}px / ${initialLayout.viewportWidth}px)`);
 
   const spacingOverride = await page.addStyleTag({
     content: [
       "html body *:not(#memeland-a11y-spacing-probe) { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }",
       "html body p:not(#memeland-a11y-spacing-probe) { margin-block-end: 2em !important; }",
-    ].join("\\n"),
+    ].join("\n"),
   });
 
   try {
@@ -414,22 +414,22 @@ async function assertReflowAndTextSpacing(page, contextLabel) {
     });
 
     assert.ok(findings.viewportWidth <= 320,
-      \`\${contextLabel}: text-spacing check must remain at 320 CSS pixels\`);
+      `${contextLabel}: text-spacing check must remain at 320 CSS pixels`);
     assert.ok(findings.documentWidth <= findings.viewportWidth + 2,
-      \`\${contextLabel}: text-spacing override caused page overflow (\${findings.documentWidth}px / \${findings.viewportWidth}px)\`);
-    assert.ok(findings.textSamples > 0, \`\${contextLabel}: expected visible text samples\`);
+      `${contextLabel}: text-spacing override caused page overflow (${findings.documentWidth}px / ${findings.viewportWidth}px)`);
+    assert.ok(findings.textSamples > 0, `${contextLabel}: expected visible text samples`);
     assert.deepEqual(findings.horizontalOverflowElements, [],
-      \`\${contextLabel}: clipped or overflowing content under 320px/text-spacing override \${JSON.stringify(findings.horizontalOverflowElements)}\`);
+      `${contextLabel}: clipped or overflowing content under 320px/text-spacing override ${JSON.stringify(findings.horizontalOverflowElements)}`);
     assert.deepEqual(findings.spacingFailures, [],
-      \`\${contextLabel}: text does not honor 1.5 line height, 0.12em letter spacing and 0.16em word spacing \${JSON.stringify(findings.spacingFailures)}\`);
+      `${contextLabel}: text does not honor 1.5 line height, 0.12em letter spacing and 0.16em word spacing ${JSON.stringify(findings.spacingFailures)}`);
     assert.deepEqual(findings.paragraphSpacingFailures, [],
-      \`\${contextLabel}: paragraphs must keep at least 2em after-spacing \${JSON.stringify(findings.paragraphSpacingFailures)}\`);
+      `${contextLabel}: paragraphs must keep at least 2em after-spacing ${JSON.stringify(findings.paragraphSpacingFailures)}`);
 
     if (process.env.CAPTURE_UI_SCREENSHOTS === "1") {
       const safeName = contextLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       await page.evaluate(() => document.fonts.ready);
       await page.screenshot({
-        path: resolve("artifacts/screenshots", \`reflow-spacing-\${safeName}.png\`),
+        path: resolve("artifacts/screenshots", `reflow-spacing-${safeName}.png`),
         fullPage: true,
         animations: "disabled",
       });
