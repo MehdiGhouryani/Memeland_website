@@ -261,7 +261,7 @@ async function assertAccessiblePage(page, contextLabel) {
     const publicNavigation = document.querySelector(".site-nav")
       ? {
           desktopPrimary: Array.from(document.querySelectorAll(".site-nav__primary > a")).map(normalizePublicPath),
-          desktopUtilities: Array.from(document.querySelectorAll(".site-nav__utilities > a.site-nav__link")).map(normalizePublicPath),
+          desktopUtilities: Array.from(document.querySelectorAll(".site-nav__utilities > a.site-nav__link--utility")).map(normalizePublicPath),
           mobilePrimary: Array.from(document.querySelectorAll(".site-mobile-menu__primary > a")).map(normalizePublicPath),
           mobileUtilities: Array.from(document.querySelectorAll(".site-mobile-menu__utility > a")).map(normalizePublicPath),
         }
