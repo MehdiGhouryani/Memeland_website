@@ -2514,10 +2514,10 @@ try {
     analystPerformanceRecordId = "ci_performance_analyst_" + randomBytes(8).toString("hex");
     const insertRecord = performanceFixtureDatabase.prepare(`
       INSERT INTO "PerformanceRecord"
-        ("id","externalReference","instrument","direction","timeframe","entry","exit",
+        ("id","externalReference","instrument","direction","timeframe","entry","exit","outcome",
          "grossReturnPct","netReturnPct","feesPct","openedAt","closedAt","methodologyVersion",
          "status","createdById","createdAt","updatedAt")
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
     `);
     const insertRevision = performanceFixtureDatabase.prepare(`
       INSERT INTO "PerformanceRecordRevision"
@@ -2544,6 +2544,7 @@ try {
         "4H",
         "921337.123456",
         "887766.5544",
+        "WIN",
         "991337.77",
         "881337.66",
         "771337.55",
