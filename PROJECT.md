@@ -719,7 +719,7 @@ The public website is a brand-first MVP. UX improvements ship alongside product-
 
 ### Current implementation state — verified implementation progress 2026-12-10
 
-**Verified main baseline:** `main` is at `78e865f41176f3c61e33b81c67a7a513ad0dbb6b`. Push CI run [48638507291](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48638507291) completed successfully on this exact SHA: 222 tests passed (0 failed), DB validation/migrations/drift, TypeScript, ESLint, production build, Playwright Chromium Admin/Auth smoke, and screenshot artifact upload all succeeded. This is a green code/test baseline, not a production deployment.
+**Latest verified code baseline:** code commit `78e865f41176f3c61e33b81c67a7a513ad0dbb6b`. Push CI run [48638507291](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48638507291) completed successfully on this exact code SHA: 222 tests passed (0 failed), DB validation/migrations/drift, TypeScript, ESLint, production build, Playwright Chromium Admin/Auth smoke, and screenshot artifact upload all succeeded. The current `main` also includes a documentation-only synchronization commit, `aaf167e8fe6e4cfec92d0a73a04291cfdc9600f2`, whose CI is [48639615783](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48639615783) and is being verified separately. Neither run represents a production deployment.
 
 **Current brand-first MVP and UX implementation — verified 2026-12-10**
 
