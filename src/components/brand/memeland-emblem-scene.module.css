@@ -75,6 +75,8 @@
   animation: memeland-orbit-counter 58s linear infinite;
 }
 
+.pedestal { isolation: isolate; }
+
 .emblem {
   transform-box: view-box;
   transform-origin: 320px 290px;
@@ -109,7 +111,7 @@
   letter-spacing: .16em;
 }
 
- :global(html[data-theme="light"]) .scene {
+:global(html[data-theme="light"]) .scene {
   --scene-aura-core: rgba(33, 145, 98, .16);
   --scene-aura-mid: rgba(39, 135, 94, .09);
   --scene-aura-edge: rgba(230, 245, 235, 0);
