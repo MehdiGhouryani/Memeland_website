@@ -12,7 +12,7 @@ type MemeLandEmblemSceneProps = {
  */
 export function MemeLandEmblemScene({ alt }: MemeLandEmblemSceneProps) {
   return (
-    <div className={styles.scene} role="img" aria-label={alt}>
+    <div className={styles.scene} data-testid="memeland-emblem-scene" role="img" aria-label={alt}>
       <svg
         className={styles.artwork}
         viewBox="0 0 640 560"
