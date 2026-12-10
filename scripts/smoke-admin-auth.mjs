@@ -388,6 +388,56 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         fullPage: true,
         animations: "disabled",
       });
+
+      // Revisit every public, Member and Admin-login route in Light theme.
+      // The Dark pass below covers all responsive sizes; this pass closes the
+      // cross-route theme gap and captures a desktop Light screenshot per route.
+      for (const viewport of [
+        { name: "desktop", width: 1440, height: 1000, capture: true },
+        { name: "mobile", width: 390, height: 844, capture: false },
+      ]) {
+        await themePage.setViewportSize({ width: viewport.width, height: viewport.height });
+        for (const target of targets) {
+          const response = await themePage.goto(localOrigin + target.path, {
+            waitUntil: "domcontentloaded",
+            timeout: 60000,
+          });
+          assert.ok(
+            response?.ok(),
+            `Light theme ${viewport.name} target ${target.path} returned ${response?.status() ?? "no response"}`,
+          );
+          const lightRouteState = await themePage.evaluate(() => ({
+            theme: document.documentElement.dataset.theme,
+            lang: document.documentElement.lang,
+            direction: document.documentElement.dir,
+            viewportWidth: document.documentElement.clientWidth,
+            documentWidth: document.documentElement.scrollWidth,
+            mainLandmarks: document.querySelectorAll("main").length,
+            headings: document.querySelectorAll("h1").length,
+          }));
+          assert.equal(lightRouteState.theme, "light", `Light theme must persist on ${target.path}`);
+          assert.equal(lightRouteState.lang, target.locale, `wrong language on ${target.path}`);
+          assert.equal(
+            lightRouteState.direction,
+            target.locale === "fa" ? "rtl" : "ltr",
+            `wrong text direction on ${target.path}`,
+          );
+          assert.ok(lightRouteState.mainLandmarks >= 1, `missing main landmark on ${target.path}`);
+          assert.ok(lightRouteState.headings >= 1, `missing page heading on ${target.path}`);
+          assert.ok(
+            lightRouteState.documentWidth <= lightRouteState.viewportWidth + 2,
+            `Light theme horizontal overflow at ${target.path} / ${viewport.name}: ${lightRouteState.documentWidth}px in ${lightRouteState.viewportWidth}px`,
+          );
+          if (viewport.capture) {
+            await themePage.evaluate(() => document.fonts.ready);
+            await themePage.screenshot({
+              path: resolve(outputDirectory, `light-desktop-${target.name}.png`),
+              fullPage: true,
+              animations: "disabled",
+            });
+          }
+        }
+      }
     } finally {
       await themeContext.close();
     }
@@ -1703,6 +1753,98 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
     } finally {
       await publishedUpdateContext.close();
     }
+    // Verify the OWNER workspace in Light theme without weakening the active session.
+    const lightAdminContext = await browser.newContext({
+      viewport: { width: 1440, height: 1000 },
+      deviceScaleFactor: 1,
+      extraHTTPHeaders: {
+        Cookie: `${cookieHeader}; memeland_theme=light`,
+        "X-Forwarded-Host": host,
+        "X-Forwarded-Proto": "https",
+      },
+    });
+    try {
+      const lightAdminPage = await lightAdminContext.newPage();
+      const lightAdminTargets = [
+        { name: "dashboard", path: "/admin" },
+        { name: "research", path: "/admin/articles" },
+        { name: "categories", path: "/admin/articles/categories" },
+        { name: "opportunities", path: "/admin/projects" },
+        { name: "calls", path: "/admin/calls" },
+        { name: "sources", path: "/admin/sources" },
+        { name: "sources-page-two", path: "/admin/sources?page=2" },
+        { name: "audit", path: "/admin/audit" },
+        { name: "members", path: "/admin/members" },
+        { name: "team", path: "/admin/team" },
+        { name: "team-sessions", path: `/admin/team/${teamAdminId}/sessions` },
+      ];
+      for (const viewport of [
+        { name: "desktop", width: 1440, height: 1000, capture: true },
+        { name: "mobile", width: 390, height: 844, capture: false },
+      ]) {
+        await lightAdminPage.setViewportSize({ width: viewport.width, height: viewport.height });
+        for (const target of lightAdminTargets) {
+          const response = await lightAdminPage.goto(localOrigin + target.path, {
+            waitUntil: "domcontentloaded",
+            timeout: 60000,
+          });
+          assert.ok(response?.ok(), `OWNER Light theme must open ${target.path}`);
+          const routeState = await lightAdminPage.evaluate(() => ({
+            theme: document.documentElement.dataset.theme,
+            lang: document.documentElement.lang,
+            direction: document.documentElement.dir,
+            viewportWidth: document.documentElement.clientWidth,
+            documentWidth: document.documentElement.scrollWidth,
+            mainLandmarks: document.querySelectorAll("main").length,
+            headings: document.querySelectorAll("h1").length,
+          }));
+          assert.equal(routeState.theme, "light", `Admin Light theme must persist on ${target.path}`);
+          assert.equal(routeState.lang, "en", `Admin locale must remain English on ${target.path}`);
+          assert.equal(routeState.direction, "ltr", `Admin layout must remain LTR on ${target.path}`);
+          assert.ok(routeState.mainLandmarks >= 1, `Admin page is missing its main landmark: ${target.path}`);
+          assert.ok(routeState.headings >= 1, `Admin page is missing its page heading: ${target.path}`);
+          assert.ok(
+            routeState.documentWidth <= routeState.viewportWidth + 2,
+            `Admin Light theme horizontal overflow at ${target.path} / ${viewport.name}: ${routeState.documentWidth}px in ${routeState.viewportWidth}px`,
+          );
+          if (viewport.capture) {
+            await lightAdminPage.evaluate(() => document.fonts.ready);
+            await lightAdminPage.screenshot({
+              path: resolve(outputDirectory, `light-desktop-admin-${target.name}.png`),
+              fullPage: true,
+              animations: "disabled",
+            });
+          }
+        }
+      }
+
+      await lightAdminPage.goto(localOrigin + "/admin", {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      const adminThemeToggle = lightAdminPage.locator(".admin-header__account .theme-toggle");
+      assert.equal(await adminThemeToggle.count(), 1, "OWNER navigation must expose one theme control");
+      assert.equal(await adminThemeToggle.getAttribute("aria-label"), "Dark theme");
+      assert.equal(await adminThemeToggle.getAttribute("aria-pressed"), "true");
+      await adminThemeToggle.focus();
+      const adminToggleFocus = await adminThemeToggle.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth };
+      });
+      assert.equal(adminToggleFocus.outlineStyle, "solid", "Admin theme control must show keyboard focus");
+      assert.equal(adminToggleFocus.outlineWidth, "2px", "Admin theme focus indicator must remain visible");
+      await lightAdminPage.keyboard.press("Enter");
+      await lightAdminPage.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+      assert.equal(await adminThemeToggle.getAttribute("aria-pressed"), "false");
+      assert.equal(await adminThemeToggle.getAttribute("aria-label"), "Light theme");
+      await lightAdminPage.keyboard.press("Enter");
+      await lightAdminPage.waitForFunction(() => document.documentElement.dataset.theme === "light");
+      assert.equal(await adminThemeToggle.getAttribute("aria-pressed"), "true");
+      assert.equal(await adminThemeToggle.getAttribute("aria-label"), "Dark theme");
+    } finally {
+      await lightAdminContext.close();
+    }
+
     await adminContext.close();
   } finally {
     await browser.close();
