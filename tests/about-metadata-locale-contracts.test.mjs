@@ -15,7 +15,7 @@ test("About page metadata follows the active Persian or English locale", async (
   assert.match(messages, /فرهنگ میم\. کنجکاوی بازار\./);
   assert.doesNotMatch(page, /title: "About"/);
   assert.match(messages, /MemeLand brings a distinct visual identity/);
-  assert.match(messages, /هویت بصری و متمایز می‌سازد/);
+  assert.match(messages, /هویتی بصری و متمایز می‌سازد/);
   assert.doesNotMatch(page, /memeland-frog-coin|next\/image/);
 });
 
