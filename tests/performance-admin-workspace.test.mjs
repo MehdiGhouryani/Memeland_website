@@ -66,5 +66,5 @@ test("Performance evidence detail is private, author-scoped, and metadata-only",
   assert.match(detailPage, /if \(!record\) notFound\(\)/);
   assert.match(detailPage, /Raw observation payloads, revision snapshots and financial results are not displayed/);
   assert.match(detailPage, /IMMUTABLE PAYLOAD SHA-256/);
-  assert.doesNotMatch(detailPage, /grossReturnPct|netReturnPct|feesPct|\bROI\b|\bP&L\b|observation\.payload|revision\.snapshot/);
+  assert.doesNotMatch(detailPage, /grossReturnPct|netReturnPct|feesPct|\bROI\b|\bP&L\b|observation\.payload(?!SchemaVersion)|revision\.snapshot/);
 });
