@@ -1,4 +1,4 @@
-.memeland-emblem-scene {
+.scene {
   --scene-aura-core: rgba(50, 220, 158, .2);
   --scene-aura-mid: rgba(18, 135, 104, .1);
   --scene-aura-edge: rgba(7, 44, 38, 0);
@@ -53,7 +53,7 @@
     radial-gradient(ellipse at 50% 48%, rgba(41, 174, 128, .1), transparent 60%);
 }
 
-.memeland-emblem-scene__artwork {
+.artwork {
   display: block;
   width: 100%;
   height: 100%;
@@ -61,31 +61,31 @@
   filter: drop-shadow(0 24px 42px rgba(0, 0, 0, .22));
 }
 
-.memeland-emblem-scene__orbit {
+.orbit {
   transform-box: view-box;
   transform-origin: 320px 278px;
   will-change: transform;
 }
 
-.memeland-emblem-scene__orbit--outer {
+.orbitOuter {
   animation: memeland-orbit-drift 42s linear infinite;
 }
 
-.memeland-emblem-scene__orbit--inner {
+.orbitInner {
   animation: memeland-orbit-counter 58s linear infinite;
 }
 
-.memeland-emblem-scene__emblem {
+.emblem {
   transform-box: view-box;
   transform-origin: 320px 290px;
   animation: memeland-emblem-float 7.2s ease-in-out infinite;
 }
 
-.memeland-emblem-scene__particles {
+.particles {
   animation: memeland-particles-breathe 5.5s ease-in-out infinite;
 }
 
-.memeland-emblem-scene__label {
+.label {
   position: absolute;
   inset-inline: 0;
   bottom: 2.5%;
@@ -102,14 +102,14 @@
   pointer-events: none;
 }
 
-.memeland-emblem-scene__label span {
+.label span {
   color: var(--accent);
   font-size: 8px;
   font-weight: 500;
   letter-spacing: .16em;
 }
 
-:global(html[data-theme="light"]) .memeland-emblem-scene {
+ :global(html[data-theme="light"]) .scene {
   --scene-aura-core: rgba(33, 145, 98, .16);
   --scene-aura-mid: rgba(39, 135, 94, .09);
   --scene-aura-edge: rgba(230, 245, 235, 0);
@@ -177,16 +177,16 @@
 }
 
 @media (max-width: 720px) {
-  .memeland-emblem-scene {
+  .scene {
     width: min(100%, 360px);
     margin-inline: auto;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .memeland-emblem-scene__orbit,
-  .memeland-emblem-scene__emblem,
-  .memeland-emblem-scene__particles {
+  .orbit,
+  .emblem,
+  .particles {
     animation: none !important;
     will-change: auto;
   }
