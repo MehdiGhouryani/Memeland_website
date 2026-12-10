@@ -16,22 +16,32 @@ export function SiteHeader({ locale, languageSwitchLinks }: { locale: SupportedL
             <BrandMark /><BrandWordmark /><span className="brand-tagline">DEX MARKET INSIGHTS</span>
           </SiteNavLink>
           <div className="site-nav__links">
-            <SiteNavLink locale={locale} path="/about">{messages.navigation.about}</SiteNavLink>
-            <SiteNavLink locale={locale} path="/research">{messages.navigation.research}</SiteNavLink>
-            <SiteNavLink locale={locale} path="/track-record">{messages.navigation.trackRecord}</SiteNavLink>
-            <SiteNavLink locale={locale} path="/market" className="site-nav__link site-nav__link--market">{messages.navigation.market}</SiteNavLink>
-            <SiteNavLink locale={locale} path="/member/login">{messages.navigation.memberLogin}</SiteNavLink>
-            <LanguageSwitcher locale={locale} links={languageSwitchLinks} /><ThemeToggle locale={locale} />
+            <div className="site-nav__primary">
+              <SiteNavLink locale={locale} path="/about">{messages.navigation.about}</SiteNavLink>
+              <SiteNavLink locale={locale} path="/research">{messages.navigation.research}</SiteNavLink>
+              <SiteNavLink locale={locale} path="/track-record">{messages.navigation.trackRecord}</SiteNavLink>
+            </div>
+            <div className="site-nav__utilities">
+              <SiteNavLink locale={locale} path="/market" className="site-nav__link site-nav__link--utility">{messages.navigation.market}</SiteNavLink>
+              <SiteNavLink locale={locale} path="/member/login" className="site-nav__link site-nav__link--utility site-nav__link--member">{messages.navigation.memberLogin}</SiteNavLink>
+              <LanguageSwitcher locale={locale} links={languageSwitchLinks} />
+              <ThemeToggle locale={locale} />
+            </div>
           </div>
           <details className="site-mobile-menu">
             <summary className="site-mobile-menu__toggle"><span aria-hidden="true" /><span aria-hidden="true" /><span aria-hidden="true" /><span className="sr-only">{messages.navigation.menu}</span></summary>
             <div className="site-mobile-menu__panel">
-              <SiteNavLink locale={locale} path="/about" className="site-mobile-menu__link">{messages.navigation.about}</SiteNavLink>
-              <SiteNavLink locale={locale} path="/research" className="site-mobile-menu__link">{messages.navigation.research}</SiteNavLink>
-              <SiteNavLink locale={locale} path="/track-record" className="site-mobile-menu__link">{messages.navigation.trackRecord}</SiteNavLink>
-              <SiteNavLink locale={locale} path="/market" className="site-mobile-menu__link">{messages.navigation.market}</SiteNavLink>
-              <SiteNavLink locale={locale} path="/member/login" className="site-mobile-menu__link site-mobile-menu__link--action">{messages.navigation.memberLogin}</SiteNavLink>
-              <LanguageSwitcher locale={locale} className="site-mobile-menu__link" links={languageSwitchLinks} /><ThemeToggle locale={locale} />
+              <div className="site-mobile-menu__primary">
+                <SiteNavLink locale={locale} path="/about" className="site-mobile-menu__link">{messages.navigation.about}</SiteNavLink>
+                <SiteNavLink locale={locale} path="/research" className="site-mobile-menu__link">{messages.navigation.research}</SiteNavLink>
+                <SiteNavLink locale={locale} path="/track-record" className="site-mobile-menu__link">{messages.navigation.trackRecord}</SiteNavLink>
+              </div>
+              <div className="site-mobile-menu__utility">
+                <SiteNavLink locale={locale} path="/market" className="site-mobile-menu__link">{messages.navigation.market}</SiteNavLink>
+                <SiteNavLink locale={locale} path="/member/login" className="site-mobile-menu__link site-mobile-menu__link--action">{messages.navigation.memberLogin}</SiteNavLink>
+              </div>
+              <LanguageSwitcher locale={locale} className="site-mobile-menu__link" links={languageSwitchLinks} />
+              <ThemeToggle locale={locale} />
             </div>
           </details>
         </nav>

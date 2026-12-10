@@ -2549,3 +2549,50 @@ html[data-theme="light"] .admin-header__account .muted{
 @media(max-width:600px){
   .admin-dashboard__queue-grid--single .admin-queue__items{grid-template-columns:minmax(0,1fr);}
 }
+
+/* Brand-first public navigation: keep core editorial destinations primary. */
+.site-nav__links{
+  gap: clamp(14px, 1.8vw, 24px);
+}
+.site-nav__primary,
+.site-nav__utilities{
+  display: flex;
+  align-items: center;
+}
+.site-nav__primary{
+  gap: clamp(16px, 2vw, 28px);
+}
+.site-nav__utilities{
+  gap: 10px;
+  padding-inline-start: 18px;
+  border-inline-start: 1px solid var(--line-strong);
+}
+.site-nav__link--utility{
+  color: var(--footer-muted);
+  font-size: 11px;
+}
+.site-nav__link--member{
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  white-space: nowrap;
+  font-size: 10px;
+}
+.site-nav__link--member:hover{
+  border-color: var(--accent-strong);
+}
+.site-mobile-menu__primary{
+  display: grid;
+}
+.site-mobile-menu__utility{
+  display: grid;
+  margin-block: 6px;
+  padding-block-start: 7px;
+  border-block-start: 1px solid var(--line);
+}
+.site-mobile-menu__utility .site-mobile-menu__link{
+  font-size: 12px;
+}

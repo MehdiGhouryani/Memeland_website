@@ -254,7 +254,21 @@ async function assertAccessiblePage(page, contextLabel) {
       }
     }
 
+    const normalizePublicPath = (anchor) => {
+      const pathname = new URL(anchor.href, window.location.href).pathname;
+      return pathname.replace(/^\\/(?:en|fa)(?=\\/|$)/, "") || "/";
+    };
+    const publicNavigation = document.querySelector(".site-nav")
+      ? {
+          desktopPrimary: Array.from(document.querySelectorAll(".site-nav__primary > a")).map(normalizePublicPath),
+          desktopUtilities: Array.from(document.querySelectorAll(".site-nav__utilities > a.site-nav__link")).map(normalizePublicPath),
+          mobilePrimary: Array.from(document.querySelectorAll(".site-mobile-menu__primary > a")).map(normalizePublicPath),
+          mobileUtilities: Array.from(document.querySelectorAll(".site-mobile-menu__utility > a")).map(normalizePublicPath),
+        }
+      : null;
+
     return {
+      publicNavigation,
       mainLandmarks: document.querySelectorAll("main, [role='main']").length,
       h1Count: document.querySelectorAll("h1").length,
       unnamedControls,
@@ -270,6 +284,18 @@ async function assertAccessiblePage(page, contextLabel) {
 
   assert.equal(findings.mainLandmarks, 1, contextLabel + ": expected one main landmark, found " + findings.mainLandmarks);
   assert.equal(findings.h1Count, 1, contextLabel + ": expected one h1, found " + findings.h1Count);
+  if (findings.publicNavigation) {
+    const expectedPrimary = ["/about", "/research", "/track-record"];
+    const expectedUtilities = ["/market", "/member/login"];
+    assert.deepEqual(findings.publicNavigation.desktopPrimary, expectedPrimary,
+      contextLabel + ": desktop primary navigation must stay brand-first");
+    assert.deepEqual(findings.publicNavigation.desktopUtilities, expectedUtilities,
+      contextLabel + ": Market and Member sign-in must remain secondary desktop destinations");
+    assert.deepEqual(findings.publicNavigation.mobilePrimary, expectedPrimary,
+      contextLabel + ": mobile menu primary navigation must stay brand-first");
+    assert.deepEqual(findings.publicNavigation.mobileUtilities, expectedUtilities,
+      contextLabel + ": Market and Member sign-in must remain secondary mobile destinations");
+  }
   assert.deepEqual(findings.unnamedControls, [], contextLabel + ": unnamed controls " + JSON.stringify(findings.unnamedControls));
   assert.deepEqual(findings.unlabeledFields, [], contextLabel + ": unlabeled fields " + JSON.stringify(findings.unlabeledFields));
   assert.deepEqual(findings.brokenReferences, [], contextLabel + ": broken ARIA references " + JSON.stringify(findings.brokenReferences));
