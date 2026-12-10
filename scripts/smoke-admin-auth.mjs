@@ -1638,22 +1638,21 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
             "CI Performance Evidence Source",
             "CI Evidence Publisher",
             "CI_OWNER_OBSERVATION_REFERENCE",
-            "Immutable payload SHA-256",
+            "IMMUTABLE PAYLOAD SHA-256",
             "Revision 1",
             "CI Test Owner",
             performanceObservationHash,
           ]) {
             assert.ok(detailText.includes(expected), "Performance evidence detail must show " + expected);
           }
-          assert.match(
-            await adminPage.locator('meta[name="robots"]').getAttribute("content") ?? "",
-            /noindex.*nofollow.*noarchive/i,
-            "Performance evidence detail must remain private to search engines",
-          );
+          const robotsContent = await adminPage.locator('meta[name="robots"]').getAttribute("content") ?? "";
+          assert.match(robotsContent, /noindex/i, "Performance evidence detail must be noindex");
+          assert.match(robotsContent, /nofollow/i, "Performance evidence detail must be nofollow");
+          assert.match(robotsContent, /noarchive/i, "Performance evidence detail must be noarchive");
           const sourceLink = adminPage.locator('a[href^="https://evidence.example.org/ci-performance/"]');
           assert.equal(await sourceLink.count(), 1, "the registered evidence source must be linked exactly once");
           assert.equal(await sourceLink.getAttribute("target"), "_blank");
-          assert.match(sourceLink.getAttribute ? await sourceLink.getAttribute("rel") ?? "" : "", /noopener/);
+          assert.match(await sourceLink.getAttribute("rel") ?? "", /noopener/);
           assert.doesNotMatch(
             detailText,
             /CI_RAW_OBSERVATION_PAYLOAD_MUST_NOT_RENDER|CI_RAW_REVISION_SNAPSHOT_MUST_NOT_RENDER|921337\.123456|991337\.77|881337\.66|771337\.55|887766\.5544/,
