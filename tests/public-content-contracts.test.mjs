@@ -117,7 +117,7 @@ test("Source Library search is bounded and usage discovery is author-scoped", as
   assert.ok(service.includes("export async function getAdminSourceReference"));
   assert.ok(service.includes('requireAdminPermission("articles", "readPrivate")'));
   assert.ok(service.includes('translation: { authorId: actor.id }'));
-  assert.ok(service.includes('call: { authorId: actor.id }'));
+  assert.match(service, /const ownCall = actor\.role === "OWNER"[\s\S]*authorId: actor\.id, visibility: "PUBLIC"/);
   assert.ok(service.includes('performanceRecord: { createdById: actor.id }'));
   assert.ok(service.includes("projectUpdateTranslationSource"));
   assert.ok(service.includes("opportunityCallSource"));
@@ -132,27 +132,80 @@ test("Source Library search is bounded and usage discovery is author-scoped", as
   assert.ok(updateRoute.includes("export async function PATCH"));
 });
 
-test("Source usage sections paginate independently with bounded and stable ordering", async () => {
+test("Source usage sections use independent stable cursors and exact role-scoped counts", async () => {
   const service = await readFile(join(root, "src/modules/content/article-service.ts"), "utf8");
+  const usageStart = service.indexOf("const SOURCE_USAGE_PAGE_SIZE = 25;");
+  const usageEnd = service.indexOf("\nexport async function updateSourceReference", usageStart);
+  assert.ok(usageStart >= 0 && usageEnd > usageStart, "Source usage service block should be identifiable");
+  const usageService = service.slice(usageStart, usageEnd);
   const detail = await readFile(join(root, "src/app/admin/sources/[sourceReferenceId]/page.tsx"), "utf8");
 
-  assert.ok(service.includes("SOURCE_USAGE_PAGE_SIZE = 25"));
-  for (const page of ["articlesPage", "opportunitiesPage", "updatesPage", "callsPage", "performancePage"]) {
-    assert.ok(service.includes(page), "missing server-side page state for " + page);
-    assert.ok(detail.includes(page), "missing route page state for " + page);
+  assert.ok(usageService.includes("SOURCE_USAGE_PAGE_SIZE = 25"));
+  for (const cursor of ["articlesCursor", "opportunitiesCursor", "updatesCursor", "callsCursor", "performanceCursor"]) {
+    assert.ok(service.includes(cursor), "missing service cursor " + cursor);
+    assert.ok(detail.includes(cursor), "missing route cursor " + cursor);
   }
-  assert.ok(service.includes("skip: (pages.articlesPage - 1) * SOURCE_USAGE_PAGE_SIZE"));
-  assert.ok(service.includes("skip: (pages.opportunitiesPage - 1) * SOURCE_USAGE_PAGE_SIZE"));
-  assert.ok(service.includes("skip: (pages.updatesPage - 1) * SOURCE_USAGE_PAGE_SIZE"));
-  assert.ok(service.includes("skip: (pages.callsPage - 1) * SOURCE_USAGE_PAGE_SIZE"));
-  assert.ok(service.includes("skip: (pages.performancePage - 1) * SOURCE_USAGE_PAGE_SIZE"));
-  assert.ok(service.includes("SOURCE_USAGE_PAGE_SIZE + 1"));
-  assert.ok(service.includes('{ translation: { id: "asc" } }'));
-  assert.ok(detail.includes("sourceUsagePageHref"));
-  assert.ok(detail.includes('rel="prev"'));
-  assert.ok(detail.includes('rel="next"'));
-  assert.ok(detail.includes("query.articlesPage"));
-  assert.ok(detail.includes("pages={pages}"));
+  assert.match(service, /decodeSourceUsageCursor\(requestedCursors\.articlesCursor, sourceReferenceId, "articles"\)/);
+  assert.match(service, /decodeSourceUsageCursor\(requestedCursors\.callsCursor, sourceReferenceId, "calls"\)/);
+  assert.ok(service.includes("!/^[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+$/.test(value)"));
+  assert.match(service, /createHmac\("sha256", SOURCE_USAGE_CURSOR_SECRET\)/);
+  assert.match(service, /timingSafeEqual\(actualSignature, expectedSignature\)/);
+  assert.match(service, /const \[payload, suppliedSignature\] = value.split\("\."\)/);
+  assert.match(service, /return payload \+ "\." \+ signature/);
+  assert.match(service, /cursor\.sourceReferenceId !== sourceReferenceId/);
+  assert.match(service, /cursor\.group !== group/);
+  assert.match(service, /cursor\.direction !== "after" && cursor\.direction !== "before"/);
+  assert.match(service, /cursor\.updatedAt !== undefined|timestamp\.toISOString\(\) !== cursor\.updatedAt/);
+  assert.match(usageService, /async function sourceUsageCursorIds/);
+  assert.match(usageService, /record\."updatedAt" < \?/);
+  assert.match(usageService, /record\."updatedAt" = \?/);
+  assert.match(usageService, /record\."updatedAt" > \?/);
+  assert.match(usageService, /record\."id" > \?/);
+  assert.match(usageService, /record\."id" < \?/);
+  assert.match(usageService, /cursor\.updatedAt\.toISOString\(\)/);
+  assert.match(usageService, /prisma\.\$queryRawUnsafe<Array<\{ id: string \}>>\(query, \.\.\.values\)/);
+  assert.match(usageService, /INNER JOIN/);
+  assert.match(usageService, /LIMIT \?/);
+  assert.match(usageService, /authorColumn: "authorId"/);
+  assert.match(usageService, /publicOnlyForNonOwner: true/);
+  assert.doesNotMatch(usageService, /sourceUsageCursorWhere/);
+  assert.match(service, /cursors\.articles[\s\S]*?articleCursorRecord\?\.updatedAt\.toISOString\(\)/);
+  assert.match(service, /cursors\.calls[\s\S]*?callCursorRecord\?\.updatedAt\.toISOString\(\)/);
+  assert.doesNotMatch(usageService, /\bskip:\s*\(\d|\bskip:\s*\(query\./, "Source usage must not use offset/skip pagination");
+  const normalizedUsageService = service.replace(/\s+/g, " ");
+  for (const group of ["articles", "opportunities", "updates", "calls", "performance"]) {
+    const expectedOrder = `orderBy: cursors.${group}?.direction === "before" ? [{ updatedAt: "asc" }, { id: "desc" }] : [{ updatedAt: "desc" }, { id: "asc" }]`;
+    assert.ok(normalizedUsageService.includes(expectedOrder), "the " + group + " query must use the stable updatedAt/id keyset order");
+  }
+
+  for (const model of [
+    "articleTranslation",
+    "projectTranslation",
+    "projectUpdateTranslation",
+    "opportunityCall",
+    "performanceRecord",
+  ]) {
+    assert.match(service, new RegExp("prisma\\." + model + "\\.(?:findMany|count)\\("));
+  }
+  assert.equal((service.match(/sources: \{ some: \{ sourceReferenceId \} \}/g) ?? []).length, 5,
+    "each content model must be scoped through its own Source relation before cursor filtering");
+  for (const total of ["articleTotal", "projectTotal", "updateTotal", "callTotal", "performanceTotal"]) {
+    assert.ok(service.includes(total), "missing exact visible usage count " + total);
+  }
+  assert.match(service, /const ownTranslation = actor\.role === "OWNER" \? \{\} : \{ authorId: actor\.id \}/);
+  assert.match(service, /authorId: actor\.id, visibility: "PUBLIC"/);
+  assert.match(service, /performanceVisible = actor\.role !== "EDITOR"/);
+  assert.match(service, /const performanceVisibilityWhere: Prisma\.PerformanceRecordWhereInput/);
+
+  assert.match(detail, /sourceUsageCursorHref/);
+  assert.match(detail, /const nextCursors = \{ \.\.\.cursors, \[group\.cursorParam\]: cursor \?\? undefined \}/);
+  assert.match(detail, /hasPrevious/);
+  assert.match(detail, /hasNext/);
+  assert.match(detail, /previousCursor/);
+  assert.match(detail, /nextCursor/);
+  assert.match(detail, /totalCount\.toLocaleString/);
+  assert.match(detail, /rel="prev"/);
+  assert.match(detail, /rel="next"/);
 });
 
 test("admin content UI uses protected API routes and contains no direct database writes", async () => {
