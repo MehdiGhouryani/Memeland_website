@@ -1433,6 +1433,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
 }
 .updates-entry__sources > summary, 
 .project-update__sources > summary{
+  min-height: 24px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
