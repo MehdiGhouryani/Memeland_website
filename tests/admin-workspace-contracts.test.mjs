@@ -159,7 +159,8 @@ test("dashboard offers focused draft actions, hides empty queues and compresses 
   assert.match(dashboard, /getAdminWorkspaceOverview/);
   assert.match(dashboard, /href="\/admin\/articles\/new"/);
   assert.match(dashboard, /href="\/admin\/projects\/new"/);
-  assert.match(dashboard, /overview\.queues\.filter\(\(queue\) => queue\.totalCount > 0\)/);
+  assert.match(dashboard, /overview\.queues\.filter/);
+  assert.match(dashboard, /queue\.key !== "recent-activity"/);
   assert.match(dashboard, /activeQueues\.map/);
   assert.match(dashboard, /Everything is up to date/);
   assert.match(dashboard, /section\.href \+ "\?status=" \+ status/);

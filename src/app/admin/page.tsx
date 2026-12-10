@@ -40,7 +40,9 @@ export default async function AdminHomePage() {
   if (!adminUser) redirect("/admin/login");
 
   const overview = await getAdminWorkspaceOverview();
-  const activeQueues = overview.queues.filter((queue) => queue.totalCount > 0);
+  const activeQueues = overview.queues.filter(
+    (queue) => queue.key !== "recent-activity" && queue.totalCount > 0,
+  );
   const canReadPerformance = hasAdminPermission(adminUser.role, "performance", "readPrivate");
 
   return (
