@@ -1,6 +1,8 @@
 # MEMELAND Website
 
-DEX opportunity-intelligence and trading-community platform. MEMELAND helps its audience discover early token opportunities, follow time-stamped calls and analysis, understand risk, and examine transparent performance records. Research & Insights supports this core activity.
+MemeLand is a brand-first DEX research and opportunity-intelligence website. Its public experience introduces the brand, explains its evidence-led research approach, presents genuine published work, and prioritizes transparent performance reporting when its methodology and evidence are ready. The existing repository also contains deeper Market, Calls, Member and Admin capabilities; these are preserved as domain infrastructure but are not the focus of the brand-site MVP.
+
+**MVP public-site direction:** keep the public experience focused on Home, About, Research and Track Record. Do not add unverified activity counts, token facts, calls, testimonials, performance figures or contact links. Track Record stays noindex and displays no figures until its methodology, evidence and review pipeline are approved.
 
 **Product concepts:** Opportunities are durable profiles for tokens, protocols, products or narratives; Calls/Signals are distinct, time-stamped trading setups linked to an opportunity; Live Updates preserve later commentary and amendments; Performance separates market movement, paper-signal outcomes and actual execution returns. Dedicated Opportunity/token identity and Call/Signal workflows are implemented. Member accounts use separate invitation-only email OTP authentication, and OWNER-managed Alpha Plus entitlements are enforced server-side for private Calls. Public self-registration and payments are not implemented. Live market-data integration and performance calculation/reporting are not implemented. Never publish invented token data, prices, calls, performance figures or Alpha Plus-only content.
 

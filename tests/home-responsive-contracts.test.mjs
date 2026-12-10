@@ -17,3 +17,27 @@ test("Home Hero uses a single readable column at tablet and mobile widths", asyn
     "the Home Hero must switch to one full-width column below 850px",
   );
 });
+
+
+test("brand-first Home leads with the approach and Track Record, and hides empty update blocks", async () => {
+  const home = await readFile(join(root, "src/app/page.tsx"), "utf8");
+  const messages = await readFile(join(root, "src/lib/i18n/messages.ts"), "utf8");
+  assert.match(home, /home-principles/);
+  assert.match(home, /localizePathname\("\/about", locale\)/);
+  assert.match(home, /localizePathname\("\/track-record", locale\)/);
+  assert.match(home, /latestUpdates\.items\.length > 0/);
+  assert.doesNotMatch(home, /BrandEmptyState/);
+  assert.match(messages, /Look beyond the noise\./);
+  assert.match(messages, /فراتر از هیاهو نگاه کنید\./);
+});
+
+test("primary mobile navigation represents Home, About, Track Record and Research", async () => {
+  const nav = await readFile(join(root, "src/components/mobile-bottom-nav.tsx"), "utf8");
+  const header = await readFile(join(root, "src/components/site-header.tsx"), "utf8");
+  assert.match(nav, /path: "\/", key: "home"/);
+  assert.match(nav, /path: "\/about", key: "about"/);
+  assert.match(nav, /path: "\/track-record", key: "trackRecord"/);
+  assert.match(nav, /path: "\/research", key: "research"/);
+  assert.match(nav, /aria-current=\{active \? "page" : undefined\}/);
+  assert.match(header, /SiteNavLink locale=\{locale\} path="\/track-record"/);
+});

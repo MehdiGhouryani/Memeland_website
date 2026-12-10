@@ -20,7 +20,7 @@ Brand claims must be earned through research quality, transparent records, sourc
 
 ## 2. Product promise and operating principles
 
-MemeLand is not merely a company brochure, article blog or signal feed. It is an evidence-led research and opportunity platform.
+The MemeLand website is the brand's public introduction: it should communicate a distinctive identity, explain the evidence-led research approach, show genuine published work and make performance transparency a visible priority. It should not become a feature-heavy trading application. The underlying opportunity and trading workflows remain domain capabilities, but they should not dictate the public navigation or overwhelm the MVP.
 
 1. Research before promotion.
 2. Every published claim should have a source, owner and review state.
@@ -35,7 +35,7 @@ MemeLand is not merely a company brochure, article blog or signal feed. It is an
 
 ## 3. Product information architecture
 
-The requested eight business areas are retained. The public navigation remains simple and Market-first, as directed by the current implementation contract in `PROJECT.md`. This document records product intent and does not define a second route-by-route delivery plan.
+The wider business areas remain part of the long-term product vision, but the public website MVP is brand-first. Keep navigation centered on Home, About, Research and Track Record. Market and Member access remain available as secondary destinations only when they serve a real visitor task. This document records product intent; `PROJECT.md` remains the single implementation contract.
 
 | Business area | Product role | Current route / proposed route |
 |---|---|---|
@@ -51,10 +51,10 @@ The requested eight business areas are retained. The public navigation remains s
 
 ### Navigation rules
 
-- Market remains the primary product destination.
-- Research is the editorial destination and groups Articles, Opportunities and Updates.
-- Home is reached through the brand mark; mobile navigation remains focused on Home and Market.
-- About, Contact, Risk Disclosure and other utility/legal pages remain accessible from the footer.
+- Home is reached through the brand mark. Primary public navigation is About, Research and Track Record.
+- Research is the editorial destination and may group Articles, Opportunities and Updates without promoting each as a separate top-level destination.
+- Market remains reachable but is not the dominant public-site CTA in the brand MVP.
+- Contact, Risk Disclosure and other utility/legal pages remain accessible from the footer when their content is verified.
 - Hall of Fame and Community can be introduced as discoverable destinations when their data, policy and admin workflows are ready; do not add empty or decorative navigation items.
 - Preserve existing stable URLs and redirect legacy routes rather than breaking bookmarks or search indexing.
 
@@ -62,9 +62,9 @@ The requested eight business areas are retained. The public navigation remains s
 
 The Home page should communicate what MemeLand does and direct visitors to useful, real content. Recommended sections:
 
-1. **Hero:** “The Future of DEX Discovery Starts Here.” Explain independent DEX research, early opportunity discovery and risk-aware analysis. Primary CTA: Market. Secondary CTA: Research.
+1. **Hero:** introduce MemeLand's perspective on emerging DEX opportunities with a clear, evidence-led promise. Primary CTA: About / approach. Secondary CTA: Track Record. Do not imply guaranteed outcomes or live market data.
 2. **What We Do:** Early Gem Discovery, DEX Research, Entry Strategy and Independent Analysis. Describe capabilities, not promised outcomes.
-3. **Verified Activity:** Only sourced, reproducible counts with definitions and an “as of” timestamp. Candidate metrics: projects reviewed, calls issued, active research coverage, community size and years/months of operation. Do not show a metric until its source and counting rule exist.
+3. **Trust and method:** explain evidence, review, risk and correction principles. Display numerical activity only when sourced, reproducible, defined and timestamped.
 4. **Latest Research:** Real published articles and research updates.
 5. **Selected Opportunities:** Real published profiles with accurate lifecycle status.
 6. **Track Record / Hall of Fame preview:** Only approved records with methodology, original issue evidence and loss/failed outcomes represented fairly.

@@ -6,7 +6,7 @@
 **Last verified:** 2026-12-10  
 **Repository:** https://github.com/MehdiGhouryani/Memeland_website  
 **Default branch:** main  
-**Product:** MemeLand — a DEX opportunity-intelligence and trading-community platform.
+**Product:** MemeLand — a brand-first DEX research and opportunity-intelligence website, supported by a secure internal content and evidence workspace.
 
 ---
 
@@ -58,15 +58,18 @@ After editing:
 
 ## 2. Product truth and scope
 
-MemeLand is an evidence-led DEX opportunity-intelligence platform and trading community. Research and analysis support the Market product; they are not substitutes for it.
+MemeLand is presented publicly through a focused brand-introduction website. It should explain what the brand studies, how it evaluates opportunities, what evidence supports its research, and how it treats risk. It should not feel like a feature-heavy trading application or a collection of unrelated dashboards.
 
-### Public experience
+### MVP product direction
 
-- **Market — primary product destination:** /market is the only public listing entry point for Calls. It exposes URL-backed Public and Alpha Plus channels. Market cards link to stable Call detail routes at /calls/[slug].
-- **Research — editorial library:** /research contains Articles. Opportunities live at /projects; their profiles live at /projects/[slug]. The chronological Updates feed lives at /updates. These are related Research destinations, not competing primary navigation items.
-- **Home:** explain the product clearly, make Market the dominant action, show only real published content, and provide a restrained route into Research.
-- **Utility pages:** About, Contact, and risk disclosures are supporting destinations. Show only owner-verified details.
-- **Performance:** remains non-indexable and must not make numerical or outcome claims until the methodology, evidence pipeline, calculation rules, and review process are approved and implemented.
+- The public experience is a **brand site first**: clear identity, concise positioning, credible explanation of the research approach, selected verified work, and a transparent Track Record when its evidence gate is satisfied.
+- **Home:** communicate the brand promise and guide visitors to the approach, real published research, and the Track Record. Do not make Market the dominant homepage action.
+- **About:** explain mission, research principles, evidence standards, and risk discipline. Keep visual identity purposeful rather than ornamental.
+- **Research:** retain the editorial library as supporting proof of work. Show only genuinely published articles and profiles; do not manufacture activity to fill empty states.
+- **Track Record:** a priority product area. Build its methodology, evidence, review and correction workflow before publishing figures. Until then, explain the reporting standard and clearly state that verified public figures are not available.
+- **Market, Calls, Opportunities, Updates, Member and Alpha Plus:** preserve working routes, data contracts and security boundaries, but treat them as secondary or deferred surfaces for this brand-site MVP. Do not expand these areas unless a concrete brand, evidence or operational need is approved.
+- **Contact and utility pages:** publish only owner-verified contact details and legal/disclosure information.
+- Do not invent activity counts, contributors, social links, testimonials, market status, token facts, performance or results.
 
 ### Distinct product concepts
 
@@ -650,19 +653,15 @@ For visual changes, use the actual browser at desktop, tablet, and narrow/mobile
 
 ## 11. MVP delivery roadmap — the authoritative implementation sequence
 
-Domain-independent Admin/CMS and UX implementation may proceed under this roadmap while production SEO configuration remains gated. Do not configure production canonical URLs, webmaster ownership, IndexNow, or crawler/training policy until the corresponding owner decisions in Section 8.6 are approved and the canonical production domain is verified.
+The public website is a brand-first MVP. UX improvements ship alongside product-scope changes; every page must have a clear purpose, useful hierarchy, responsive behavior and honest content states.
 
-1. **Production SEO sign-off (blocks production SEO launch, not CMS work).** Confirm production domain, crawler/training preferences (including Google-Extended), author/organization identity, locale policy, and the public/indexable route manifest. Confirm that the current Admin visibility rule remains OWNER workspace-wide and EDITOR/ANALYST authored-record scope unless an explicit collaboration policy is approved. Lock SEO, privacy, and performance acceptance criteria before shipping discoverability changes.
-2. **Shared foundations — design system and technical SEO.** Implement semantic design tokens and Dark/Light theme; in the same foundation phase implement canonical/robots/hreflang rules, locale-aware language switching, sitemap/lastmod parity, correct English-only Call indexing, social metadata, structured-data contracts, and automated SEO route tests.
-3. **Admin foundations — CMS-1 and CMS-2.** Build the shared Admin shell/navigation and role-aware operations dashboard/work queues. Keep existing server-side permissions, author scope, independent review, and private-data boundaries unchanged.
-4. **Content operations — CMS-3 and CMS-4.** Add searchable/filterable directories, actionable triage views, structured authoring, private previews, consistent validation/save feedback, and safe revision comparison/restore-as-new-revision.
-5. **Evidence, taxonomy, and localization — CMS-5.** Complete Sources/Category management, source usage discovery, Article/Opportunity translation creation and locale coverage, true translated slugs, and independent locale review. Preserve source provenance and publication gates.
-6. **Opportunities, Updates, Calls, and Setups.** Refine Opportunity identity, update history, Call creation/review/issue flow, exact financial terms, risk/invalidation, evidence, append-only events, and Public/Alpha Plus boundaries. Complete English-only Call indexability as part of SEO foundations.
-7. **OWNER and Member operations — CMS-6 plus Member UX.** Add secure Admin team/session controls and scalable Member/Alpha Plus management; refine invitation-only OTP/account pages in both themes and locales. Preserve identity separation, auditability, no public registration, and server-side entitlement checks.
-8. **Public UX and regression.** Verify Home, Market, Research, Articles, Opportunities, Updates, Calls, About, Contact, and Track Record in both themes and supported locales. Confirm each route's canonical/index policy and do not redesign without an evidenced issue.
-9. **Admin/public QA and search/GEO measurement — CMS-7 and SEO-6.** Complete authenticated role-based browser checks, responsive screenshot inspection, keyboard/accessibility review, Google Search Console and Bing Webmaster Tools verification, sitemap submission, event-based IndexNow, Core Web Vitals baselines, and AI Performance monitoring only after the production domain is verified.
-10. **Separate release gates.** Performance methodology approval, real market-data integration, production hosting/mail, security/CSP review, screen-reader review, off-instance backups/restore drill, and legal/editorial approval remain independent gates. Do not silently bundle them into UI polish or claim production readiness without evidence.
-
+1. **Brand-first public UX.** Refine Home, About, shared navigation, footer, mobile navigation, responsive behavior, content hierarchy and empty states. Keep Persian RTL and English LTR parity, Light/Dark theme parity, accessible focus and touch targets. One primary visitor action per page; no invented claims.
+2. **Track Record — methodology and evidence.** Approve the reporting policy; reconcile the record model with actual execution, paper-signal and price-movement evidence; implement validated ingestion, calculation, review, correction/revocation and a public read boundary. Keep all figures unpublished until this gate passes.
+3. **Focused Admin workspace.** Preserve the existing role-aware dashboard, queues, team governance, source provenance and audit capabilities. Simplify navigation and prioritize brand content, editorial review and Track Record operations. Defer unused Market/member workflows rather than deleting their data or security controls.
+4. **Editorial proof of work.** Keep Research focused on well-structured, source-backed Articles and Opportunity profiles. Improve authoring, previews, localization and publication feedback only where they materially improve publishing quality.
+5. **Public route and content policy.** Keep Home/About indexable; index Research only when substantive published content exists; keep Contact and Track Record noindex until their content and evidence gates are satisfied. Preserve stable URLs and locale-specific canonicals.
+6. **Accessible, responsive quality.** Extend browser coverage for desktop, tablet, 320px mobile, Persian RTL and English LTR in both themes. Include keyboard operation, focus order, text spacing, zoom/reflow, accessible names and empty/error states. Automated checks do not replace manual assistive-technology review.
+7. **Separate launch gates.** Production domain/hosting, mail delivery, persistent SQLite, encrypted off-instance backups, security/CSP, screen-reader review and legal/editorial approval remain separate. Do not confuse green CI with production deployment.
 ## 12. Current repository status and immediate next task
 
 ### Third pre-implementation audit — SEO/GEO/AEO verified 2026-12-09
@@ -720,7 +719,7 @@ Domain-independent Admin/CMS and UX implementation may proceed under this roadma
 
 ### Current implementation state — verified implementation progress 2026-12-10
 
-**Verified main baseline:** `main` includes PRs #22–#44 and is at squash merge commit `d832134b253917b6b1e4aad7bd87ea2778cefc14` (PR #44). The full CI runs for PR #37 [48407570807](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48407570807), PR #38 [48412413809](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48412413809), PR #39 [48588707896](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48588707896), PR #42 [48605693694](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48605693694), PR #43 [48614149454](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48614149454), and PR #44 [48619475760](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48619475760) completed successfully on their exact final PR heads. The verified PR #44 pipeline includes dependency audit, database validation/generation/migrations/drift, TypeScript, ESLint, all 216 tests, production build, Playwright Chromium, cross-route accessibility checks, 320 CSS-pixel reflow and text-spacing stress checks, and screenshot upload. This is a code/test status, not a production deployment.
+**Verified main baseline:** `main` is currently at `e0ec547bf4ae4be1590c80ae6f8f7a3d82da9ed6`. Push CI run [48620762219](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48620762219) completed successfully on this exact SHA, including dependency audit, Prisma validation/generation/migrations/drift, TypeScript, ESLint, all tests, production build, Chromium Admin/Auth browser smoke and screenshot upload. This is a green code baseline, not a production deployment.
 
 **Merged implementation milestones**
 
@@ -784,7 +783,7 @@ Domain-independent Admin/CMS and UX implementation may proceed under this roadma
 - CI run [48605693694](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48605693694) completed successfully on the exact final PR head, including dependency audit, Prisma validation/generation/deploy/drift, TypeScript, ESLint, all 216 tests, production build, Chromium browser smoke and screenshot artifact upload.
 - Review of representative desktop and mobile Light screenshots found no obvious clipping, horizontal overflow or broken theme surfaces across the reviewed public, Member and Admin screens. This closes the cross-route visual/browser-smoke milestone; it is not a full WCAG conformance claim or a manual screen-reader audit.
 
-**Next QA task — manual assistive-technology and zoom review.** The targeted browser checks in PRs #43 and #44 are complete, but they are not a full WCAG 2.2 AA conformance assessment. Manually test representative public, Member and OWNER/Admin flows with screen readers; verify keyboard focus order and operation; test browser zoom/reflow at 200% and 400%; and measure contrast on gradients, translucent/overlapping surfaces and other backgrounds excluded from deterministic solid-background sampling. Record and remediate verified defects before making any accessibility-conformance claim. Contact and Track Record remain noindex under their current product/content policies.
+**Next QA task — manual assistive-technology and zoom review.** The targeted browser checks in PRs #43 and #44 are complete, but they are not a full WCAG 2.2 AA conformance assessment. Continue the brand-first public UX implementation across Home, About, Track Record and shared navigation, with browser checks in Persian RTL and English LTR, both themes, desktop and narrow/mobile widths. Preserve server-side data visibility and the current noindex/evidence gates. In parallel, plan Track Record methodology and Admin workflow without publishing unverified figures. Manual screen-reader, focus-order and 200%/400% zoom review remain explicit accessibility tasks. Contact and Track Record remain noindex under their current product/content policies.
 - Decide and implement the safe non-secret Settings surface only after its owner-approved scope is defined. Credentials, secrets, database paths and host configuration must stay outside website Settings.
 - Complete approved public social-preview/structured-data work and search/GEO measurement only with verified organization/author facts and after production hosting is live. Search Console/Bing ownership, sitemap submission, event-based IndexNow and field Core Web Vitals baselines are not verified.
 - No production deployment is verified. `MemeLandPro.com` is purchased but not connected to hosting; DNS, canonical apex-versus-www choice, HTTPS, production `APP_URL`, SQLite persistent storage, single-instance hosting, off-instance backup/restore drill and verified member email sending remain separate launch gates.

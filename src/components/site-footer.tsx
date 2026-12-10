@@ -6,36 +6,18 @@ import { BrandMark, BrandWordmark } from "./brand-mark";
 export function SiteFooter({ locale }: { locale: SupportedLocale }) {
   const messages = getMessages(locale);
   const links = [
-    { href: "/research", label: messages.navigation.research },
-    { href: "/projects", label: messages.navigation.opportunities },
-    { href: "/updates", label: messages.navigation.updates },
-    { href: "/market", label: messages.navigation.market },
     { href: "/about", label: messages.navigation.about },
+    { href: "/track-record", label: messages.navigation.trackRecord },
+    { href: "/research", label: messages.navigation.research },
+    { href: "/market", label: messages.navigation.market },
     { href: "/contact", label: messages.navigation.contact },
   ];
-
-  return (
-    <footer className="site-footer">
-      <div className="container">
-        <div className="site-footer__top">
-          <Link href={localizePathname("/", locale)} className="brand-lockup" aria-label={"MemeLand · " + messages.navigation.home}>
-            <BrandMark />
-            <BrandWordmark />
-          </Link>
-          <nav className="site-footer__links" aria-label={messages.navigation.footer}>
-            {links.map((link) => (
-              <Link key={link.href} href={localizePathname(link.href, locale)}>
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-        <div className="site-footer__bottom">
-          <p>{messages.footer.tagline}</p>
-          <p>© {new Date().getFullYear()} MemeLand. {messages.footer.rights}</p>
-        </div>
-        <p className="site-footer__disclaimer">{messages.footer.disclaimer}</p>
-      </div>
-    </footer>
-  );
+  return <footer className="site-footer"><div className="container">
+    <div className="site-footer__top">
+      <Link href={localizePathname("/", locale)} className="brand-lockup" aria-label={"MemeLand · " + messages.navigation.home}><BrandMark /><BrandWordmark /></Link>
+      <nav className="site-footer__links" aria-label={messages.navigation.footer}>{links.map((link) => <Link key={link.href} href={localizePathname(link.href, locale)}>{link.label}</Link>)}</nav>
+    </div>
+    <div className="site-footer__bottom"><p>{messages.footer.tagline}</p><p>© {new Date().getFullYear()} MemeLand. {messages.footer.rights}</p></div>
+    <p className="site-footer__disclaimer">{messages.footer.disclaimer}</p>
+  </div></footer>;
 }
