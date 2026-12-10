@@ -295,6 +295,9 @@ async function assertAccessiblePage(page, contextLabel) {
   assert.equal(focus.focusVisible, true, contextLabel + ": first Tab stop must match :focus-visible");
   assert.ok(focus.outlineStyle !== "none" && focus.outlineWidth >= 2,
     contextLabel + ": first Tab stop must have a visible focus indicator: " + JSON.stringify(focus));
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  });
 }
 
 async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, callId, projectId, projectTranslationId, cookieHeader, reviewerCookieHeader, teamAdminId }) {
