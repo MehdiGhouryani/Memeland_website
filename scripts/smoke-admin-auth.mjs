@@ -304,6 +304,143 @@ async function assertAccessiblePage(page, contextLabel) {
   });
 }
 
+
+async function assertReflowAndTextSpacing(page, contextLabel) {
+  const previousViewport = page.viewportSize() ?? { width: 390, height: 844 };
+  await page.setViewportSize({ width: 320, height: 800 });
+
+  const initialLayout = await page.evaluate(() => ({
+    viewportWidth: document.documentElement.clientWidth,
+    documentWidth: document.documentElement.scrollWidth,
+  }));
+  assert.ok(initialLayout.viewportWidth <= 320,
+    `${contextLabel}: reflow checkpoint must use a 320 CSS-pixel viewport`);
+  assert.ok(initialLayout.documentWidth <= initialLayout.viewportWidth + 2,
+    `${contextLabel}: 320px reflow has horizontal page overflow (${initialLayout.documentWidth}px / ${initialLayout.viewportWidth}px)`);
+
+  const spacingOverride = await page.addStyleTag({
+    content: [
+      "html body *:not(#memeland-a11y-spacing-probe) { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }",
+      "html body p:not(#memeland-a11y-spacing-probe) { margin-block-end: 2em !important; }",
+    ].join("\n"),
+  });
+
+  try {
+    const findings = await page.evaluate(() => {
+      const visible = (element) => {
+        if (!(element instanceof HTMLElement)
+          || element.closest('[hidden], [inert], [aria-hidden="true"], .sr-only, .visually-hidden')) return false;
+        const style = getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+        return style.display !== "none" && style.visibility !== "hidden" && style.opacity !== "0"
+          && rect.width > 0 && rect.height > 0;
+      };
+      const hasScrollableAncestor = (element) => {
+        for (let node = element; node && node !== document.body; node = node.parentElement) {
+          const overflow = getComputedStyle(node).overflowX;
+          if (overflow === "auto" || overflow === "scroll") return true;
+        }
+        return false;
+      };
+      const horizontalOverflowElements = Array.from(document.querySelectorAll("body *"))
+        .filter(visible)
+        .filter((element) => {
+          if (["SVG", "PATH", "IMG", "CANVAS", "VIDEO", "IFRAME"].includes(element.tagName)) return false;
+          const style = getComputedStyle(element);
+          if (style.display === "inline" || style.display === "contents" || element.clientWidth === 0) return false;
+          if (hasScrollableAncestor(element)) return false;
+          return element.scrollWidth > element.clientWidth + 2;
+        })
+        .map((element) => ({
+          tag: element.tagName.toLowerCase(),
+          className: typeof element.className === "string" ? element.className : "",
+          clientWidth: element.clientWidth,
+          scrollWidth: element.scrollWidth,
+        }))
+        .slice(0, 12);
+
+      const textSelector = "h1,h2,h3,h4,h5,h6,p,li,dd,dt,blockquote,figcaption,label,button,a,summary,span,strong,em,small,code";
+      const textElements = Array.from(document.querySelectorAll(textSelector))
+        .filter(visible)
+        .filter((element) => (element.textContent ?? "").trim().length > 0);
+      const spacingFailures = textElements.map((element) => {
+        const style = getComputedStyle(element);
+        const fontSize = Number.parseFloat(style.fontSize);
+        const lineHeight = Number.parseFloat(style.lineHeight);
+        const letterSpacing = Number.parseFloat(style.letterSpacing);
+        const wordSpacing = Number.parseFloat(style.wordSpacing);
+        return {
+          tag: element.tagName.toLowerCase(),
+          className: typeof element.className === "string" ? element.className : "",
+          fontSize,
+          lineHeight,
+          letterSpacing,
+          wordSpacing,
+        };
+      }).filter((style) => (
+        !Number.isFinite(style.fontSize)
+        || !Number.isFinite(style.lineHeight)
+        || !Number.isFinite(style.letterSpacing)
+        || !Number.isFinite(style.wordSpacing)
+        || style.lineHeight + 0.5 < style.fontSize * 1.5
+        || style.letterSpacing + 0.5 < style.fontSize * 0.12
+        || style.wordSpacing + 0.5 < style.fontSize * 0.16
+      )).slice(0, 12);
+
+      const paragraphSpacingFailures = Array.from(document.querySelectorAll("p"))
+        .filter(visible)
+        .map((paragraph) => {
+          const style = getComputedStyle(paragraph);
+          const fontSize = Number.parseFloat(style.fontSize);
+          return {
+            className: paragraph.className,
+            fontSize,
+            marginBlockEnd: Number.parseFloat(style.marginBlockEnd),
+          };
+        })
+        .filter((paragraph) => !Number.isFinite(paragraph.fontSize)
+          || !Number.isFinite(paragraph.marginBlockEnd)
+          || paragraph.marginBlockEnd + 0.5 < paragraph.fontSize * 2)
+        .slice(0, 12);
+
+      return {
+        viewportWidth: document.documentElement.clientWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        textSamples: textElements.length,
+        paragraphSamples: document.querySelectorAll("p").length,
+        horizontalOverflowElements,
+        spacingFailures,
+        paragraphSpacingFailures,
+      };
+    });
+
+    assert.ok(findings.viewportWidth <= 320,
+      `${contextLabel}: text-spacing check must remain at 320 CSS pixels`);
+    assert.ok(findings.documentWidth <= findings.viewportWidth + 2,
+      `${contextLabel}: text-spacing override caused page overflow (${findings.documentWidth}px / ${findings.viewportWidth}px)`);
+    assert.ok(findings.textSamples > 0, `${contextLabel}: expected visible text samples`);
+    assert.deepEqual(findings.horizontalOverflowElements, [],
+      `${contextLabel}: clipped or overflowing content under 320px/text-spacing override ${JSON.stringify(findings.horizontalOverflowElements)}`);
+    assert.deepEqual(findings.spacingFailures, [],
+      `${contextLabel}: text does not honor 1.5 line height, 0.12em letter spacing and 0.16em word spacing ${JSON.stringify(findings.spacingFailures)}`);
+    assert.deepEqual(findings.paragraphSpacingFailures, [],
+      `${contextLabel}: paragraphs must keep at least 2em after-spacing ${JSON.stringify(findings.paragraphSpacingFailures)}`);
+
+    if (process.env.CAPTURE_UI_SCREENSHOTS === "1") {
+      const safeName = contextLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({
+        path: resolve("artifacts/screenshots", `reflow-spacing-${safeName}.png`),
+        fullPage: true,
+        animations: "disabled",
+      });
+    }
+  } finally {
+    await spacingOverride.evaluate((style) => style.remove());
+    await page.setViewportSize(previousViewport);
+  }
+}
+
 async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, callId, projectId, projectTranslationId, cookieHeader, reviewerCookieHeader, teamAdminId }) {
   if (process.env.CAPTURE_UI_SCREENSHOTS !== "1") return;
 
@@ -640,6 +777,9 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
             `Light theme horizontal overflow at ${target.path} / ${viewport.name}: ${lightRouteState.documentWidth}px in ${lightRouteState.viewportWidth}px`,
           );
           await assertAccessiblePage(themePage, "Light " + viewport.name + " " + target.path);
+          if (viewport.name === "mobile" && ["home-fa", "market-fa", "market-en", "calls-detail-fa", "member-login-fa"].includes(target.name)) {
+            await assertReflowAndTextSpacing(themePage, "Light public " + target.name);
+          }
           if (viewport.capture) {
             await themePage.evaluate(() => document.fonts.ready);
             await themePage.screenshot({
@@ -833,6 +973,9 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         );
         if (viewport.name === "desktop" || viewport.name === "mobile") {
           await assertAccessiblePage(page, "Dark " + viewport.name + " " + target.path);
+        }
+        if (viewport.name === "mobile" && ["home-fa", "market-fa", "market-en", "calls-detail-fa", "member-login-fa"].includes(target.name)) {
+          await assertReflowAndTextSpacing(page, "Dark public " + target.name);
         }
         if (target.name === "market-fa" || target.name === "market-en") {
           const cardLayout = await page.evaluate(() => {
@@ -1389,6 +1532,9 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
 
         if (viewport.name === "desktop" || viewport.name === "mobile") {
           await assertAccessiblePage(adminPage, "Dark OWNER " + viewport.name + " " + target.name);
+        }
+        if (viewport.name === "mobile" && target.name === "admin-call-detail") {
+          await assertReflowAndTextSpacing(adminPage, "Dark OWNER admin Call detail");
         }
         if (target.name === "admin-opportunities") {
           assert.equal(await adminPage.locator('a[href="/admin/projects/new"]').count(), 1);
@@ -1995,6 +2141,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         { name: "members", path: "/admin/members" },
         { name: "team", path: "/admin/team" },
         { name: "team-sessions", path: `/admin/team/${teamAdminId}/sessions` },
+        { name: "call-detail", path: "/admin/calls/" + callId },
       ];
       for (const viewport of [
         { name: "desktop", width: 1440, height: 1000, capture: true },
@@ -2026,6 +2173,9 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
             `Admin Light theme horizontal overflow at ${target.path} / ${viewport.name}: ${routeState.documentWidth}px in ${routeState.viewportWidth}px`,
           );
           await assertAccessiblePage(lightAdminPage, "Light OWNER " + viewport.name + " " + target.name);
+          if (viewport.name === "mobile" && target.name === "call-detail") {
+            await assertReflowAndTextSpacing(lightAdminPage, "Light OWNER admin Call detail");
+          }
           if (viewport.capture) {
             await lightAdminPage.evaluate(() => document.fonts.ready);
             await lightAdminPage.screenshot({

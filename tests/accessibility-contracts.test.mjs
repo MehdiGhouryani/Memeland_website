@@ -8,6 +8,29 @@ async function source(path) {
   return readFile(join(root, path), "utf8");
 }
 
+
+test("browser smoke exercises 320px reflow and WCAG text-spacing overrides across themes and authenticated Admin", async () => {
+  const smoke = await source("scripts/smoke-admin-auth.mjs");
+  const css = await source("src/app/globals.css");
+
+  assert.match(smoke, /async function assertReflowAndTextSpacing\(page, contextLabel\)/);
+  assert.match(smoke, /setViewportSize\(\{ width: 320, height: 800 \}\)/);
+  assert.match(smoke, /line-height: 1\.5 !important/);
+  assert.match(smoke, /letter-spacing: 0\.12em !important/);
+  assert.match(smoke, /word-spacing: 0\.16em !important/);
+  assert.match(smoke, /margin-block-end: 2em !important/);
+  assert.match(smoke, /\.sr-only, \.visually-hidden/);
+  assert.match(smoke, /Light public "\s*\+\s*target\.name/);
+  assert.match(smoke, /"member-login-fa"/);
+  assert.match(smoke, /Dark public "\s*\+\s*target\.name/);
+  assert.match(smoke, /"calls-detail-fa"/);
+  assert.match(smoke, /Dark OWNER admin Call detail/);
+  assert.match(smoke, /Light OWNER admin Call detail/);
+  assert.match(css, /@media \(max-width: 380px\)[\s\S]*?\.admin-header__nav\s*\{[^}]*flex-wrap:\s*wrap/);
+  assert.match(css, /\.admin-header__brand-row\s*\{[^}]*flex:\s*1 1 100%/);
+  assert.match(css, /\.admin-header__account\s*\{[^}]*flex:\s*1 1 100%/);
+});
+
 test("keyboard focus remains visible and reduced-motion CSS removes continuous movement", async () => {
   const css = await source("src/app/globals.css");
 
