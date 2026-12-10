@@ -2346,7 +2346,7 @@ try {
   assert.equal(sourceUsagePageTwoResponse.status, 200, "authorized Owner should navigate to the next cursor window");
   const sourceUsagePageTwoHtml = await sourceUsagePageTwoResponse.text();
   const sourceUsagePageTwoArticleSection = sourceUsagePageTwoHtml.match(/<section id="usage-articles"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
-  const sourceUsagePageTwoCount = sourceUsagePageTwoArticleSection.match(/(\\d+)(?:\\s|<!--.*?-->)*visible links/);
+  const sourceUsagePageTwoCount = sourceUsagePageTwoArticleSection.match(/(\d+)(?:\s|<!--.*?-->)*visible links/);
   assert.equal(
     sourceUsagePageTwoCount?.[1],
     "27",
