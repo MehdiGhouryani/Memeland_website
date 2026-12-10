@@ -93,6 +93,210 @@ async function stopServer(child) {
   if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
 }
 
+
+
+async function assertAccessiblePage(page, contextLabel) {
+  const findings = await page.evaluate(() => {
+    const visible = (element) => {
+      if (!(element instanceof HTMLElement) || element.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
+      const style = getComputedStyle(element);
+      const rect = element.getBoundingClientRect();
+      return style.display !== "none" && style.visibility !== "hidden" && style.opacity !== "0"
+        && rect.width > 0 && rect.height > 0;
+    };
+    const text = (element) => (element.textContent ?? "").replace(/\s+/g, " ").trim();
+    const referenceText = (element, attribute) => (element.getAttribute(attribute) ?? "")
+      .trim().split(/\s+/).filter(Boolean)
+      .map((id) => document.getElementById(id)).filter(Boolean).map(text).join(" ").trim();
+    const accessibleName = (element) => {
+      const ariaLabel = element.getAttribute("aria-label")?.trim();
+      if (ariaLabel) return ariaLabel;
+      const labelledBy = referenceText(element, "aria-labelledby");
+      if (labelledBy) return labelledBy;
+      if (element instanceof HTMLInputElement) {
+        if (["button", "submit", "reset"].includes(element.type) && element.value.trim()) return element.value.trim();
+        return Array.from(element.labels ?? []).map(text).filter(Boolean).join(" ")
+          || element.getAttribute("title")?.trim() || "";
+      }
+      if (element instanceof HTMLSelectElement || element instanceof HTMLTextAreaElement) {
+        return Array.from(element.labels ?? []).map(text).filter(Boolean).join(" ")
+          || element.getAttribute("title")?.trim() || "";
+      }
+      return text(element)
+        || Array.from(element.querySelectorAll("img")).map((image) => image.getAttribute("alt") ?? "").filter(Boolean).join(" ")
+        || element.getAttribute("title")?.trim() || "";
+    };
+
+    const controls = Array.from(document.querySelectorAll(
+      'a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"]',
+    )).filter(visible);
+    const unnamedControls = controls.filter((element) => !accessibleName(element)).map((element) => ({
+      tag: element.tagName.toLowerCase(),
+      type: element.getAttribute("type"),
+      className: typeof element.className === "string" ? element.className : "",
+    })).slice(0, 12);
+    const unlabeledFields = Array.from(document.querySelectorAll(
+      'input:not([type="hidden"]), select, textarea',
+    )).filter(visible).filter((element) => !accessibleName(element)).map((element) => ({
+      tag: element.tagName.toLowerCase(),
+      type: element.getAttribute("type"),
+      name: element.getAttribute("name"),
+      id: element.id,
+    })).slice(0, 12);
+
+    const brokenReferences = [];
+    for (const element of document.querySelectorAll("[aria-labelledby], [aria-describedby], [aria-controls]")) {
+      for (const attribute of ["aria-labelledby", "aria-describedby", "aria-controls"]) {
+        const value = element.getAttribute(attribute);
+        if (!value) continue;
+        for (const id of value.trim().split(/\s+/).filter(Boolean)) {
+          if (!document.getElementById(id)) brokenReferences.push({ attribute, id, tag: element.tagName.toLowerCase() });
+        }
+      }
+    }
+    const idCounts = new Map();
+    for (const element of document.querySelectorAll("[id]")) idCounts.set(element.id, (idCounts.get(element.id) ?? 0) + 1);
+    const duplicateIds = Array.from(idCounts.entries()).filter(([, count]) => count > 1).map(([id]) => id).slice(0, 12);
+    const imagesWithoutAlt = Array.from(document.querySelectorAll("img")).filter(visible)
+      .filter((image) => !image.hasAttribute("alt") && image.getAttribute("aria-hidden") !== "true")
+      .map((image) => image.getAttribute("src") ?? "(no src)").slice(0, 12);
+
+    const targetSelector = [
+      "button", "summary", "select", "textarea",
+      'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"])',
+      ".site-mobile-bottom__link", ".admin-nav-link", ".site-mobile-menu__link",
+      ".theme-toggle", ".site-mobile-menu__toggle", ".button-primary", ".button-secondary",
+    ].join(",");
+    const undersizedTargets = Array.from(new Set(document.querySelectorAll(targetSelector)))
+      .filter(visible).map((element) => {
+        const rect = element.getBoundingClientRect();
+        return {
+          tag: element.tagName.toLowerCase(),
+          className: typeof element.className === "string" ? element.className : "",
+          width: Math.round(rect.width * 10) / 10,
+          height: Math.round(rect.height * 10) / 10,
+        };
+      }).filter((target) => target.width < 24 || target.height < 24).slice(0, 12);
+
+    const parseColor = (value) => {
+      const match = value.match(/rgba?\(([^)]+)\)/i);
+      if (!match) return null;
+      const parts = match[1].split(/[,/ ]+/).filter(Boolean).map(Number);
+      if (parts.length < 3 || parts.slice(0, 3).some((part) => !Number.isFinite(part))) return null;
+      return { r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 && Number.isFinite(parts[3]) ? parts[3] : 1 };
+    };
+    const composite = (foreground, background) => ({
+      r: foreground.r * foreground.a + background.r * (1 - foreground.a),
+      g: foreground.g * foreground.a + background.g * (1 - foreground.a),
+      b: foreground.b * foreground.a + background.b * (1 - foreground.a),
+      a: 1,
+    });
+    const luminance = (color) => {
+      const channels = [color.r, color.g, color.b].map((channel) => {
+        const value = channel / 255;
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+      });
+      return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+    };
+    const ratio = (foreground, background) => {
+      const first = luminance(foreground);
+      const second = luminance(background);
+      return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+    };
+    const solidBackground = (element) => {
+      for (let node = element; node instanceof HTMLElement; node = node.parentElement) {
+        const style = getComputedStyle(node);
+        const color = parseColor(style.backgroundColor);
+        if (color && color.a >= 0.99 && style.backgroundImage === "none") return color;
+        if (style.backgroundImage !== "none") return null;
+      }
+      return null;
+    };
+    const contrastFailures = [];
+    const contrastCandidates = Array.from(document.querySelectorAll(
+      'input:not([type="hidden"]), select, textarea, button, .button-primary, .button-secondary',
+    )).filter(visible).filter((element) => !element.matches(":disabled"));
+    for (const element of contrastCandidates) {
+      const style = getComputedStyle(element);
+      if (Number(style.opacity) < 0.99) continue;
+      const background = solidBackground(element);
+      const foreground = parseColor(style.color);
+      if (!background || !foreground) continue;
+      const renderedForeground = foreground.a < 1 ? composite(foreground, background) : foreground;
+      const fontSize = Number.parseFloat(style.fontSize);
+      const fontWeight = Number.parseInt(style.fontWeight, 10) || 400;
+      const minimum = fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700) ? 3 : 4.5;
+      const foregroundRatio = ratio(renderedForeground, background);
+      if (foregroundRatio + 0.01 < minimum) {
+        contrastFailures.push({
+          tag: element.tagName.toLowerCase(),
+          type: element.getAttribute("type"),
+          className: typeof element.className === "string" ? element.className : "",
+          ratio: Math.round(foregroundRatio * 100) / 100,
+          minimum,
+        });
+      }
+      if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
+        const placeholder = parseColor(getComputedStyle(element, "::placeholder").color);
+        if (placeholder && placeholder.a > 0) {
+          const renderedPlaceholder = placeholder.a < 1 ? composite(placeholder, background) : placeholder;
+          const placeholderRatio = ratio(renderedPlaceholder, background);
+          if (placeholderRatio + 0.01 < 4.5) {
+            contrastFailures.push({
+              tag: element.tagName.toLowerCase(),
+              type: "placeholder",
+              className: typeof element.className === "string" ? element.className : "",
+              ratio: Math.round(placeholderRatio * 100) / 100,
+              minimum: 4.5,
+            });
+          }
+        }
+      }
+    }
+
+    return {
+      mainLandmarks: document.querySelectorAll("main, [role='main']").length,
+      h1Count: document.querySelectorAll("h1").length,
+      unnamedControls,
+      unlabeledFields,
+      brokenReferences: brokenReferences.slice(0, 12),
+      duplicateIds,
+      imagesWithoutAlt,
+      undersizedTargets,
+      contrastFailures: contrastFailures.slice(0, 12),
+      contrastSamples: contrastCandidates.length,
+    };
+  });
+
+  assert.equal(findings.mainLandmarks, 1, contextLabel + ": expected one main landmark, found " + findings.mainLandmarks);
+  assert.equal(findings.h1Count, 1, contextLabel + ": expected one h1, found " + findings.h1Count);
+  assert.deepEqual(findings.unnamedControls, [], contextLabel + ": unnamed controls " + JSON.stringify(findings.unnamedControls));
+  assert.deepEqual(findings.unlabeledFields, [], contextLabel + ": unlabeled fields " + JSON.stringify(findings.unlabeledFields));
+  assert.deepEqual(findings.brokenReferences, [], contextLabel + ": broken ARIA references " + JSON.stringify(findings.brokenReferences));
+  assert.deepEqual(findings.duplicateIds, [], contextLabel + ": duplicate IDs " + JSON.stringify(findings.duplicateIds));
+  assert.deepEqual(findings.imagesWithoutAlt, [], contextLabel + ": images without alt text " + JSON.stringify(findings.imagesWithoutAlt));
+  assert.deepEqual(findings.undersizedTargets, [], contextLabel + ": targets below 24x24 CSS px " + JSON.stringify(findings.undersizedTargets));
+  assert.deepEqual(findings.contrastFailures, [], contextLabel + ": control contrast failures " + JSON.stringify(findings.contrastFailures));
+
+  await page.keyboard.press("Tab");
+  const focus = await page.evaluate(() => {
+    const active = document.activeElement;
+    if (!(active instanceof HTMLElement) || active === document.body) return null;
+    const style = getComputedStyle(active);
+    const rect = active.getBoundingClientRect();
+    return {
+      visible: style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0,
+      focusVisible: active.matches(":focus-visible"),
+      outlineStyle: style.outlineStyle,
+      outlineWidth: Number.parseFloat(style.outlineWidth),
+    };
+  });
+  assert.ok(focus?.visible, contextLabel + ": first Tab stop must be visible");
+  assert.equal(focus.focusVisible, true, contextLabel + ": first Tab stop must match :focus-visible");
+  assert.ok(focus.outlineStyle !== "none" && focus.outlineWidth >= 2,
+    contextLabel + ": first Tab stop must have a visible focus indicator: " + JSON.stringify(focus));
+}
+
 async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, callId, projectId, projectTranslationId, cookieHeader, reviewerCookieHeader, teamAdminId }) {
   if (process.env.CAPTURE_UI_SCREENSHOTS !== "1") return;
 
@@ -428,6 +632,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
             lightRouteState.documentWidth <= lightRouteState.viewportWidth + 2,
             `Light theme horizontal overflow at ${target.path} / ${viewport.name}: ${lightRouteState.documentWidth}px in ${lightRouteState.viewportWidth}px`,
           );
+          await assertAccessiblePage(themePage, "Light " + viewport.name + " " + target.path);
           if (viewport.capture) {
             await themePage.evaluate(() => document.fonts.ready);
             await themePage.screenshot({
@@ -619,6 +824,9 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           documentState.documentWidth <= documentState.viewportWidth + 2,
           `horizontal overflow at ${target.path} / ${viewport.name}: ${documentState.documentWidth}px document in ${documentState.viewportWidth}px viewport`,
         );
+        if (viewport.name === "desktop" || viewport.name === "mobile") {
+          await assertAccessiblePage(page, "Dark " + viewport.name + " " + target.path);
+        }
         if (target.name === "market-fa" || target.name === "market-en") {
           const cardLayout = await page.evaluate(() => {
             const grid = document.querySelector(".call-card-grid");
@@ -1172,6 +1380,9 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           `admin Call route overflows at ${viewport.name}: ${target.name} / ${state.documentWidth}px in ${state.viewportWidth}px`,
         );
 
+        if (viewport.name === "desktop" || viewport.name === "mobile") {
+          await assertAccessiblePage(adminPage, "Dark OWNER " + viewport.name + " " + target.name);
+        }
         if (target.name === "admin-opportunities") {
           assert.equal(await adminPage.locator('a[href="/admin/projects/new"]').count(), 1);
         } else if (target.name === "admin-opportunity-new") {
@@ -1807,6 +2018,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
             routeState.documentWidth <= routeState.viewportWidth + 2,
             `Admin Light theme horizontal overflow at ${target.path} / ${viewport.name}: ${routeState.documentWidth}px in ${routeState.viewportWidth}px`,
           );
+          await assertAccessiblePage(lightAdminPage, "Light OWNER " + viewport.name + " " + target.name);
           if (viewport.capture) {
             await lightAdminPage.evaluate(() => document.fonts.ready);
             await lightAdminPage.screenshot({
