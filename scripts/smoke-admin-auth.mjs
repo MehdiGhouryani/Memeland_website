@@ -158,7 +158,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       assert.equal(await themePage.locator("html").getAttribute("lang"), "fa");
       assert.equal(await themePage.locator("html").getAttribute("dir"), "rtl");
       const darkAboutVisual = await themePage.locator(".about-meme-culture").evaluate((panel) => {
-        const scene = panel.querySelector(".memeland-emblem-scene");
+        const scene = panel.querySelector('[data-testid="memeland-emblem-scene"]');
         const rect = scene?.getBoundingClientRect();
         return {
           sceneVisible: !!scene && rect.width > 0 && rect.height > 0,
@@ -188,7 +188,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       });
       assert.ok(aboutLightResponse?.ok(), "English About page must load in Light theme");
       const lightAboutVisual = await themePage.locator(".about-meme-culture").evaluate((panel) => {
-        const scene = panel.querySelector(".memeland-emblem-scene");
+        const scene = panel.querySelector('[data-testid="memeland-emblem-scene"]');
         const rect = scene?.getBoundingClientRect();
         return {
           sceneVisible: !!scene && rect.width > 0 && rect.height > 0,
