@@ -39,3 +39,32 @@ test("Performance list selection does not load financial result fields", async (
   assert.match(selectBlock, /methodologyVersion: true/);
   assert.match(selectBlock, /_count:/);
 });
+
+test("Performance evidence detail is private, author-scoped, and metadata-only", async () => {
+  const service = await source("src/modules/content/performance-admin-service.ts");
+  const listPage = await source("src/app/admin/performance/page.tsx");
+  const detailPage = await source("src/app/admin/performance/[performanceRecordId]/page.tsx");
+  const detailStart = service.indexOf("export async function getAdminPerformanceEvidenceRecord");
+  assert.ok(detailStart >= 0, "detail service must be implemented");
+  const detailService = service.slice(detailStart);
+
+  assert.match(detailService, /requireAdminPermission\("performance", "readPrivate"\)/);
+  assert.match(detailService, /actor\.role === "OWNER" \? \{\} : \{ createdById: actor\.id \}/);
+  assert.match(detailService, /id: recordId/);
+  assert.match(detailService, /sourceReference: \{/);
+  assert.match(detailService, /payloadSchemaVersion: true/);
+  assert.match(detailService, /payloadSha256: true/);
+  assert.match(detailService, /revisionNumber: true/);
+  assert.match(detailService, /editor: \{ select: \{ displayName: true \} \}/);
+  assert.doesNotMatch(detailService, /payload:\s*true|snapshot:\s*true|entry:\s*true|exit:\s*true|grossReturnPct|netReturnPct|feesPct|decimal\.js|Number\(/);
+
+  assert.match(listPage, /admin\/performance\//);
+  assert.match(listPage, /View evidence details/);
+  assert.match(detailPage, /robots: \{ index: false, follow: false, noarchive: true \}/);
+  assert.match(detailPage, /hasAdminPermission\(adminUser\.role, "performance", "readPrivate"\)/);
+  assert.match(detailPage, /getAdminPerformanceEvidenceRecord/);
+  assert.match(detailPage, /if \(!record\) notFound\(\)/);
+  assert.match(detailPage, /Raw observation payloads, revision snapshots and financial results are not displayed/);
+  assert.match(detailPage, /IMMUTABLE PAYLOAD SHA-256/);
+  assert.doesNotMatch(detailPage, /grossReturnPct|netReturnPct|feesPct|\bROI\b|\bP&L\b|observation\.payload|revision\.snapshot/);
+});

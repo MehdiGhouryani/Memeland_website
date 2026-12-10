@@ -1,0 +1,194 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { getCurrentAdmin } from "@/lib/admin-session";
+import { hasAdminPermission } from "@/modules/identity/permissions";
+import { getAdminPerformanceEvidenceRecord } from "@/modules/content/performance-admin-service";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Performance evidence details | MemeLand Admin",
+  robots: { index: false, follow: false, noarchive: true },
+};
+
+type PageProps = { params: Promise<{ performanceRecordId: string }> };
+
+const STATUS_LABELS: Record<string, string> = {
+  DRAFT: "Draft",
+  IN_REVIEW: "In review",
+  APPROVED: "Approved · internal",
+  REVOKED: "Revoked",
+};
+
+const DIRECTION_LABELS: Record<string, string> = {
+  LONG: "Long",
+  SHORT: "Short",
+};
+
+function formatUtcDate(value: Date | null): string {
+  if (!value) return "Not recorded";
+  return new Intl.DateTimeFormat("en", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "UTC",
+  }).format(value) + " UTC";
+}
+
+function safeExternalHref(value: string): string | null {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+export default async function AdminPerformanceEvidenceDetailPage({ params }: PageProps) {
+  const adminUser = await getCurrentAdmin();
+  if (!adminUser) redirect("/admin/login");
+  if (!hasAdminPermission(adminUser.role, "performance", "readPrivate")) notFound();
+
+  const { performanceRecordId } = await params;
+  const record = await getAdminPerformanceEvidenceRecord(performanceRecordId);
+  if (!record) notFound();
+
+  return (
+    <main className="min-h-screen">
+      <section className="container py-12">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <Link href="/admin/performance" className="text-xs text-[var(--accent)] hover:underline">
+              ← PERFORMANCE RECORDS
+            </Link>
+            <p className="eyebrow mt-6">PRIVATE EVIDENCE REVIEW</p>
+            <h1 className="section-title mt-2">{record.instrument}</h1>
+            <p className="muted mt-2 text-sm">
+              {DIRECTION_LABELS[record.direction] ?? record.direction} · {record.timeframe} · {STATUS_LABELS[record.status] ?? record.status}
+            </p>
+          </div>
+          <div className="admin-performance__detail-notice">
+            Metadata and provenance only. Raw observation payloads, revision snapshots and financial results are not displayed here.
+          </div>
+        </div>
+
+        <section className="panel p-5 md:p-6" aria-labelledby="performance-record-metadata-title">
+          <h2 id="performance-record-metadata-title" className="text-sm font-semibold">Record metadata</h2>
+          <dl className="admin-performance__detail-grid mt-5">
+            <div><dt>Opened</dt><dd>{formatUtcDate(record.openedAt)}</dd></div>
+            <div><dt>Closed</dt><dd>{formatUtcDate(record.closedAt)}</dd></div>
+            <div><dt>Methodology version</dt><dd>{record.methodologyVersion}</dd></div>
+            <div><dt>Created by</dt><dd>{record.createdBy.displayName}</dd></div>
+            <div><dt>Reviewer</dt><dd>{record.reviewer?.displayName ?? "Not assigned"}</dd></div>
+            <div><dt>Created</dt><dd>{formatUtcDate(record.createdAt)}</dd></div>
+            <div><dt>Last updated</dt><dd>{formatUtcDate(record.updatedAt)}</dd></div>
+          </dl>
+        </section>
+
+        <div className="mt-6 grid gap-6">
+          <section className="panel p-5 md:p-6" aria-labelledby="performance-source-title">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="eyebrow">REGISTERED REFERENCES</p>
+                <h2 id="performance-source-title" className="mt-2 text-sm font-semibold">Linked sources</h2>
+              </div>
+              <span className="muted text-xs">{record.sources.length} source link(s)</span>
+            </div>
+            {record.sources.length === 0 ? (
+              <p className="muted mt-5 text-sm">No source references are linked to this record.</p>
+            ) : (
+              <ul className="mt-5 divide-y divide-[var(--line)]">
+                {record.sources.map(({ sourceReference }) => {
+                  const href = safeExternalHref(sourceReference.canonicalUrl);
+                  return (
+                    <li key={sourceReference.id} className="py-4 first:pt-0 last:pb-0">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          {href ? (
+                            <a href={href} target="_blank" rel="noopener noreferrer" className="break-words text-sm font-medium text-[var(--accent)] hover:underline">
+                              {sourceReference.title}
+                            </a>
+                          ) : (
+                            <p className="break-words text-sm font-medium">{sourceReference.title}</p>
+                          )}
+                          <p className="muted mt-1 text-xs">{sourceReference.publisher ?? "Publisher not recorded"}</p>
+                          <p className="muted mt-1 break-all text-[10px]">{sourceReference.canonicalUrl}</p>
+                        </div>
+                        <p className="muted text-[10px]">
+                          Retrieved {formatUtcDate(sourceReference.retrievedAt)}
+                        </p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          <section className="panel p-5 md:p-6" aria-labelledby="performance-observations-title">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="eyebrow">CAPTURED SOURCE SNAPSHOTS</p>
+                <h2 id="performance-observations-title" className="mt-2 text-sm font-semibold">Observation provenance</h2>
+              </div>
+              <span className="muted text-xs">{record.observations.length} observation(s)</span>
+            </div>
+            {record.observations.length === 0 ? (
+              <p className="muted mt-5 text-sm">No source observations are attached to this record.</p>
+            ) : (
+              <ol className="mt-5 space-y-4">
+                {record.observations.map((observation) => (
+                  <li key={observation.id} className="rounded-xl border border-[var(--line)] p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold">{observation.sourceSystem}</p>
+                        <p className="muted mt-1 break-all text-xs">External reference: {observation.externalReference}</p>
+                      </div>
+                      <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px]">
+                        Payload schema v{observation.payloadSchemaVersion}
+                      </span>
+                    </div>
+                    <dl className="admin-performance__detail-grid mt-4">
+                      <div><dt>Observed</dt><dd>{formatUtcDate(observation.observedAt)}</dd></div>
+                      <div><dt>Captured</dt><dd>{formatUtcDate(observation.createdAt)}</dd></div>
+                    </dl>
+                    <div className="mt-4 border-t border-[var(--line)] pt-3">
+                      <p className="muted text-[10px]">IMMUTABLE PAYLOAD SHA-256</p>
+                      <code className="mt-2 block break-all text-[10px] leading-5">{observation.payloadSha256}</code>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+
+          <section className="panel p-5 md:p-6" aria-labelledby="performance-revisions-title">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="eyebrow">APPEND-ONLY HISTORY</p>
+                <h2 id="performance-revisions-title" className="mt-2 text-sm font-semibold">Revision metadata</h2>
+              </div>
+              <span className="muted text-xs">{record.revisions.length} revision(s)</span>
+            </div>
+            {record.revisions.length === 0 ? (
+              <p className="muted mt-5 text-sm">No revision metadata has been recorded.</p>
+            ) : (
+              <ol className="mt-5 divide-y divide-[var(--line)]">
+                {record.revisions.map((revision) => (
+                  <li key={revision.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                    <div>
+                      <p className="text-sm font-semibold">Revision {revision.revisionNumber}</p>
+                      <p className="muted mt-1 text-xs">Schema v{revision.schemaVersion} · {revision.editor.displayName}</p>
+                    </div>
+                    <time className="muted text-xs" dateTime={revision.createdAt.toISOString()}>
+                      {formatUtcDate(revision.createdAt)}
+                    </time>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        </div>
+      </section>
+    </main>
+  );
+}

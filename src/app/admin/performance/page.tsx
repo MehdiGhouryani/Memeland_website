@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AdminListFilters } from "@/components/admin-list-filters";
 import { AdminPagination } from "@/components/admin-pagination";
@@ -123,6 +124,15 @@ export default async function AdminPerformancePage({ searchParams }: PageProps) 
                   <span>{record._count.sources} source links</span>
                   <span>{record._count.observations} observations</span>
                   <span>{record._count.revisions} revisions</span>
+                </div>
+                <div className="mt-4 border-t border-[var(--line)] pt-3">
+                  <Link
+                    href={`/admin/performance/${encodeURIComponent(record.id)}`}
+                    className="text-xs font-semibold text-[var(--accent)] hover:underline"
+                    aria-label={`View evidence details for ${record.instrument}`}
+                  >
+                    View evidence details <span aria-hidden="true">↗</span>
+                  </Link>
                 </div>
               </article>
             ))}

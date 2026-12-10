@@ -70,3 +70,75 @@ export async function listAdminPerformanceRecords(input: unknown = {}) {
     },
   };
 }
+
+/**
+ * Private evidence metadata for one record. Object visibility is scoped to the
+ * OWNER workspace or the ANALYST's own records. Raw observation payloads,
+ * revision snapshots and all financial-result fields are intentionally omitted.
+ */
+export async function getAdminPerformanceEvidenceRecord(recordId: string) {
+  const actor = await requireAdminPermission("performance", "readPrivate");
+  if (typeof recordId !== "string" || recordId.length < 1 || recordId.length > 128) {
+    return null;
+  }
+
+  const prisma = await prepareDatabase();
+  const where: Prisma.PerformanceRecordWhereInput = {
+    id: recordId,
+    ...(actor.role === "OWNER" ? {} : { createdById: actor.id }),
+  };
+
+  return prisma.performanceRecord.findFirst({
+    where,
+    select: {
+      id: true,
+      instrument: true,
+      direction: true,
+      timeframe: true,
+      openedAt: true,
+      closedAt: true,
+      methodologyVersion: true,
+      status: true,
+      createdAt: true,
+      updatedAt: true,
+      createdBy: { select: { displayName: true } },
+      reviewer: { select: { displayName: true } },
+      sources: {
+        select: {
+          sourceReference: {
+            select: {
+              id: true,
+              title: true,
+              publisher: true,
+              canonicalUrl: true,
+              publishedAt: true,
+              retrievedAt: true,
+            },
+          },
+        },
+      },
+      observations: {
+        orderBy: [{ observedAt: "desc" }, { id: "asc" }],
+        select: {
+          id: true,
+          sourceSystem: true,
+          externalReference: true,
+          payloadSchemaVersion: true,
+          payloadSha256: true,
+          observedAt: true,
+          createdAt: true,
+        },
+      },
+      revisions: {
+        orderBy: [{ revisionNumber: "desc" }],
+        select: {
+          id: true,
+          revisionNumber: true,
+          schemaVersion: true,
+          createdAt: true,
+          editor: { select: { displayName: true } },
+        },
+      },
+    },
+  });
+}

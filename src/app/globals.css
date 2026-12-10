@@ -2596,3 +2596,32 @@ html[data-theme="light"] .admin-header__account .muted{
 .site-mobile-menu__utility .site-mobile-menu__link{
   font-size: 12px;
 }
+
+/* Private read-only Performance evidence detail; metadata and provenance only. */
+.admin-performance__detail-notice{
+  max-width:440px;
+  padding:13px 15px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.8;
+}
+.admin-performance__detail-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px 24px;
+}
+.admin-performance__detail-grid dt{
+  color:var(--muted);
+  font-size:10px;
+}
+.admin-performance__detail-grid dd{
+  margin-top:5px;
+  color:var(--text);
+  font-size:12px;
+  overflow-wrap:anywhere;
+}
+@media(max-width:600px){
+  .admin-performance__detail-grid{grid-template-columns:minmax(0,1fr);}
+}
