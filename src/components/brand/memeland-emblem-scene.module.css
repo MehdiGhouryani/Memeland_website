@@ -1,0 +1,193 @@
+.memeland-emblem-scene {
+  --scene-aura-core: rgba(50, 220, 158, .2);
+  --scene-aura-mid: rgba(18, 135, 104, .1);
+  --scene-aura-edge: rgba(7, 44, 38, 0);
+  --scene-inner-glow: rgba(63, 234, 175, .22);
+  --scene-orbit-start: #d5f4df;
+  --scene-orbit-mid: #63e3b4;
+  --scene-orbit-end: #e2c88d;
+  --scene-orbit-fine: rgba(140, 238, 198, .48);
+  --scene-orbit-soft: rgba(132, 229, 192, .22);
+  --scene-metal-light: #45685b;
+  --scene-metal-mid: #1d3934;
+  --scene-metal-deep: #10231f;
+  --scene-metal-shadow: #07100f;
+  --scene-metal-stroke: rgba(180, 237, 208, .36);
+  --scene-metal-highlight: rgba(202, 250, 226, .72);
+  --scene-metal-lowlight: rgba(3, 16, 14, .68);
+  --scene-edge-start: #e1d2a3;
+  --scene-edge-mid: #54dcae;
+  --scene-edge-end: #b5f5d4;
+  --scene-emblem-highlight: #f1f5d0;
+  --scene-emblem-light: #8df0c5;
+  --scene-emblem-mid: #24c993;
+  --scene-emblem-deep: #08795f;
+  --scene-emblem-side: #063f35;
+  --scene-side-light: #a7dcbf;
+  --scene-side-deep: #061d19;
+  --scene-emblem-outline: rgba(226, 255, 235, .72);
+  --scene-emblem-reflection: #e4ffeb;
+  --scene-emblem-highlight-line: rgba(244, 255, 235, .92);
+  --scene-emblem-shadow-line: rgba(3, 38, 31, .78);
+  --scene-emblem-glow: #61e9b3;
+  --scene-particle: #83f2c6;
+  --scene-particle-warm: #d9c58f;
+  --scene-shadow: #020807;
+  --scene-platform-inset: #102820;
+  --scene-platform-line: rgba(142, 226, 190, .46);
+  --scene-glass-light: #ddffeb;
+  --scene-glass-mid: #6de7bd;
+  --scene-glass-deep: #173f34;
+  --scene-glass-stroke: rgba(176, 247, 210, .55);
+  --scene-floor-line: rgba(119, 215, 178, .28);
+
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 420px);
+  aspect-ratio: 1.14 / 1;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(41, 174, 128, .1), transparent 60%);
+}
+
+.memeland-emblem-scene__artwork {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 24px 42px rgba(0, 0, 0, .22));
+}
+
+.memeland-emblem-scene__orbit {
+  transform-box: view-box;
+  transform-origin: 320px 278px;
+  will-change: transform;
+}
+
+.memeland-emblem-scene__orbit--outer {
+  animation: memeland-orbit-drift 42s linear infinite;
+}
+
+.memeland-emblem-scene__orbit--inner {
+  animation: memeland-orbit-counter 58s linear infinite;
+}
+
+.memeland-emblem-scene__emblem {
+  transform-box: view-box;
+  transform-origin: 320px 290px;
+  animation: memeland-emblem-float 7.2s ease-in-out infinite;
+}
+
+.memeland-emblem-scene__particles {
+  animation: memeland-particles-breathe 5.5s ease-in-out infinite;
+}
+
+.memeland-emblem-scene__label {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 2.5%;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--muted);
+  font-family: var(--font-space-grotesk), var(--font-inter), sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .19em;
+  text-align: center;
+  pointer-events: none;
+}
+
+.memeland-emblem-scene__label span {
+  color: var(--accent);
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: .16em;
+}
+
+:global(html[data-theme="light"]) .memeland-emblem-scene {
+  --scene-aura-core: rgba(33, 145, 98, .16);
+  --scene-aura-mid: rgba(39, 135, 94, .09);
+  --scene-aura-edge: rgba(230, 245, 235, 0);
+  --scene-inner-glow: rgba(48, 153, 106, .18);
+  --scene-orbit-start: #96743e;
+  --scene-orbit-mid: #288b64;
+  --scene-orbit-end: #b08a4f;
+  --scene-orbit-fine: rgba(44, 116, 80, .42);
+  --scene-orbit-soft: rgba(44, 116, 80, .2);
+  --scene-metal-light: #b7cfc1;
+  --scene-metal-mid: #6f9280;
+  --scene-metal-deep: #315d4a;
+  --scene-metal-shadow: #17372a;
+  --scene-metal-stroke: rgba(36, 95, 66, .62);
+  --scene-metal-highlight: rgba(244, 255, 246, .9);
+  --scene-metal-lowlight: rgba(9, 46, 28, .58);
+  --scene-edge-start: #a77f3e;
+  --scene-edge-mid: #23865d;
+  --scene-edge-end: #4b9872;
+  --scene-emblem-highlight: #fbffe6;
+  --scene-emblem-light: #77dba6;
+  --scene-emblem-mid: #168a62;
+  --scene-emblem-deep: #07583f;
+  --scene-emblem-side: #043b2b;
+  --scene-side-light: #93c4a6;
+  --scene-side-deep: #0a3024;
+  --scene-emblem-outline: rgba(19, 91, 57, .82);
+  --scene-emblem-reflection: #f3fff2;
+  --scene-emblem-highlight-line: rgba(244, 255, 235, .94);
+  --scene-emblem-shadow-line: rgba(3, 54, 36, .84);
+  --scene-emblem-glow: #249d70;
+  --scene-particle: #268c62;
+  --scene-particle-warm: #9e7739;
+  --scene-shadow: #294536;
+  --scene-platform-inset: #c0d8c9;
+  --scene-platform-line: rgba(37, 111, 74, .52);
+  --scene-glass-light: #ffffff;
+  --scene-glass-mid: #80d5aa;
+  --scene-glass-deep: #285c40;
+  --scene-glass-stroke: rgba(41, 112, 72, .74);
+  --scene-floor-line: rgba(49, 119, 82, .34);
+
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(57, 150, 99, .1), transparent 60%);
+}
+
+@keyframes memeland-orbit-drift {
+  from { transform: rotate(-18deg); }
+  to { transform: rotate(342deg); }
+}
+
+@keyframes memeland-orbit-counter {
+  from { transform: rotate(16deg); }
+  to { transform: rotate(-344deg); }
+}
+
+@keyframes memeland-emblem-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes memeland-particles-breathe {
+  0%, 100% { opacity: .72; }
+  50% { opacity: 1; }
+}
+
+@media (max-width: 720px) {
+  .memeland-emblem-scene {
+    width: min(100%, 360px);
+    margin-inline: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memeland-emblem-scene__orbit,
+  .memeland-emblem-scene__emblem,
+  .memeland-emblem-scene__particles {
+    animation: none !important;
+    will-change: auto;
+  }
+}
