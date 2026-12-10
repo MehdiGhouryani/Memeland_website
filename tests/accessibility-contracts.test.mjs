@@ -18,8 +18,8 @@ test("browser smoke exercises 320px reflow and WCAG text-spacing overrides acros
   assert.match(smoke, /letter-spacing: 0\.12em !important/);
   assert.match(smoke, /word-spacing: 0\.16em !important/);
   assert.match(smoke, /margin-block-end: 2em !important/);
-  assert.match(smoke, /Light public .*member-login-fa/);
-  assert.match(smoke, /Dark public .*calls-detail-fa/);
+  assert.match(smoke, /Light public "\\s*\\+\\s*target\\.name/);\n  assert.match(smoke, /"member-login-fa"/);
+  assert.match(smoke, /Dark public "\\s*\\+\\s*target\\.name/);\n  assert.match(smoke, /"calls-detail-fa"/);
   assert.match(smoke, /Dark OWNER admin Call detail/);
   assert.match(smoke, /Light OWNER admin Call detail/);
 });
