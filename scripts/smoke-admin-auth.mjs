@@ -219,6 +219,12 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         fullPage: true,
         animations: "disabled",
       });
+
+      // Restore the original Dark baseline so the existing theme persistence checks
+      // below continue to exercise the same initial state.
+      await themePage.locator(".site-nav__links .theme-toggle").click();
+      await themePage.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+      await themePage.goto(localOrigin + "/en", { waitUntil: "domcontentloaded", timeout: 60000 });
       const desktopThemeToggle = themePage.locator(".site-nav__links .theme-toggle");
       assert.equal(await desktopThemeToggle.count(), 1);
       await desktopThemeToggle.click();
