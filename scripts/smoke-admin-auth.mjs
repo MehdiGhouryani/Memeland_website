@@ -2346,13 +2346,15 @@ try {
   assert.equal(sourceUsagePageTwoResponse.status, 200, "authorized Owner should navigate to the next cursor window");
   const sourceUsagePageTwoHtml = await sourceUsagePageTwoResponse.text();
   const sourceUsagePageTwoArticleSection = sourceUsagePageTwoHtml.match(/<section id="usage-articles"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
-  assert.match(sourceUsagePageTwoHtml, /27(?:\s|<!--.*?-->)*visible links/, "the total count should stay constant across cursor windows");
-  assert.match(sourceUsagePageTwoHtml, /rel="prev"/, "later cursor windows should provide a previous-cursor link");
-  assert.equal(sourceUsageFixtureIdsOnSecondPage.length, 2,
-    "the final cursor window should contain exactly the two remaining duplicate-timestamp rows");
-  assert.doesNotMatch(sourceUsagePageTwoArticleSection, /rel="next"/,
-    "the final cursor window should not expose a next cursor");
+  assert.match(sourceUsagePageTwoHtml, /27(?:\\s|<!--.*?-->)*visible links/, "the total count should stay constant across cursor windows");
   const sourceUsageFixtureIdsOnSecondPage = sourceUsageFixtureIds.filter((id) => sourceUsagePageTwoHtml.includes(id));
+  assert.equal(sourceUsageFixtureIdsOnSecondPage.length, 2,
+    "the final cursor window should contain exactly the two remaining duplicate-timestamp rows; Article section: " +
+      sourceUsagePageTwoArticleSection.slice(sourceUsagePageTwoArticleSection.indexOf("<nav"), sourceUsagePageTwoArticleSection.indexOf("</nav>") + 6));
+  assert.match(sourceUsagePageTwoArticleSection, /rel="prev"/,
+    "later Article cursor windows should provide a previous-cursor link");
+  assert.doesNotMatch(sourceUsagePageTwoArticleSection, /rel="next"/,
+    "the final Article cursor window should not expose a next cursor");
   assert.deepEqual(
     sourceUsageFixtureIdsOnSecondPage,
     sourceUsageFixtureIds.slice(24),
