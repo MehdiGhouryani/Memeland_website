@@ -341,26 +341,19 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         }));
         assert.equal(documentState.lang, target.locale, `wrong document language at ${target.path}`);
         assert.equal(documentState.direction, target.locale === "fa" ? "rtl" : "ltr", `wrong text direction at ${target.path}`);
-        const frogCoinImage = page.locator(".about-meme-culture__art img");
+        const aboutScene = page.locator('[data-testid="memeland-emblem-scene"]');
         if (target.name === "about-fa" || target.name === "about-en") {
-          assert.equal(await frogCoinImage.count(), 1, "frog coin must render only in the dedicated About meme-culture section");
-          await page.waitForFunction(
-            (selector) => {
-              const image = document.querySelector(selector);
-              return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0;
-            },
-            ".about-meme-culture__art img",
-            { timeout: 10000 },
-          );
-          const frogCoinState = await frogCoinImage.evaluate((image) => ({
-            loaded: image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0 && image.naturalWidth === image.naturalHeight,
-            dimensions: image instanceof HTMLImageElement ? `${image.naturalWidth}×${image.naturalHeight}` : "not-an-image",
-            alt: image.getAttribute("alt"),
+          assert.equal(await aboutScene.count(), 1, "the geometric MemeLand emblem must render only on About");
+          const sceneState = await aboutScene.evaluate((scene) => ({
+            accessibleName: scene.getAttribute("aria-label"),
+            svgVisible: !!scene.querySelector("svg") && scene.querySelector("svg").getBoundingClientRect().width > 0,
           }));
-          assert.equal(frogCoinState.loaded, true, `transparent frog coin must decode as a square image; observed ${frogCoinState.dimensions}`);
-          assert.ok(frogCoinState.alt?.length, "frog coin must have localized alternative text");
+          assert.ok(sceneState.accessibleName?.length, "the About emblem must have localized alternative text");
+          assert.equal(sceneState.svgVisible, true, "the vector emblem must render at a visible size");
+          assert.equal(await page.locator(".about-meme-culture__art img").count(), 0,
+            "the retired frog image must not render on About");
         } else {
-          assert.equal(await frogCoinImage.count(), 0, "frog coin must not appear on unrelated routes");
+          assert.equal(await aboutScene.count(), 0, "the About emblem must not appear on unrelated routes");
         }
         const marketRadarImage = page.locator(".call-filter__summary-icon img");
         if (target.expectedChannel) {
