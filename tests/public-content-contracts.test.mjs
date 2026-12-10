@@ -156,14 +156,7 @@ test("Source usage sections use independent stable cursors and exact role-scoped
   assert.match(service, /cursor\.group !== group/);
   assert.match(service, /cursor\.direction !== "after" && cursor\.direction !== "before"/);
   assert.match(service, /cursor\.updatedAt !== undefined|timestamp\.toISOString\(\) !== cursor\.updatedAt/);
-  assert.match(usageService, /function sourceUsageCursorWhere/);
-  assert.match(usageService, /updatedAt: \{ lt: cursor\.updatedAt \}/);
-  assert.match(usageService, /updatedAt: \{ gt: cursor\.updatedAt \}/);
-  assert.match(usageService, /id: \{ gt: cursor\.id \}/);
-  assert.match(usageService, /id: \{ lt: cursor\.id \}/);
-  assert.doesNotMatch(usageService, /\bcursor:\s*\{\s*id:/);
-  assert.doesNotMatch(usageService, /\bskip:\s*1/);
-  assert.match(service, /cursors\.articles[\s\S]*?articleCursorRecord\?\.updatedAt\.toISOString\(\)/);
+  assert.match(usageService, /async function sourceUsageCursorIds/);\n  assert.match(usageService, /record\."updatedAt" < \?/);\n  assert.match(usageService, /record\."updatedAt" = \?/);\n  assert.match(usageService, /record\."updatedAt" > \?/);\n  assert.match(usageService, /record\."id" > \?/);\n  assert.match(usageService, /record\."id" < \?/);\n  assert.match(usageService, /cursor\.updatedAt\.toISOString\(\)/);\n  assert.match(usageService, /prisma\.\$queryRawUnsafe<Array<\{ id: string \}>>\(query, \.\.\.values\)/);\n  assert.match(usageService, /INNER JOIN/);\n  assert.match(usageService, /LIMIT \?/);\n  assert.match(usageService, /authorColumn: "authorId"/);\n  assert.match(usageService, /publicOnlyForNonOwner: true/);\n  assert.doesNotMatch(usageService, /sourceUsageCursorWhere/);\n  assert.match(service, /cursors\.articles[\s\S]*?articleCursorRecord\?\.updatedAt\.toISOString\(\)/);
   assert.match(service, /cursors\.calls[\s\S]*?callCursorRecord\?\.updatedAt\.toISOString\(\)/);
   assert.doesNotMatch(usageService, /\bskip:\s*\(\d|\bskip:\s*\(query\./, "Source usage must not use offset/skip pagination");
   const normalizedUsageService = service.replace(/\s+/g, " ");

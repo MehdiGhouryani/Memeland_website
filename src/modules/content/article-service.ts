@@ -1254,32 +1254,7 @@ function encodeSourceUsageCursor(
   return payload + "." + signature;
 }
 
-function sourceUsageCursorWhere<TWhere>(
-  cursor: DecodedSourceUsageCursor | null,
-): TWhere {
-  if (!cursor) return {} as TWhere;
-
-  // Canonical order: updatedAt DESC, id ASC. Compare both fields explicitly
-  // so equal timestamps are resolved by the stable id tie-breaker.
-  if (cursor.direction === "after") {
-    return {
-      OR: [
-        { updatedAt: { lt: cursor.updatedAt } },
-        { updatedAt: cursor.updatedAt, id: { gt: cursor.id } },
-      ],
-    } as TWhere;
-  }
-
-  // Previous navigation queries the inverse ordering then reverses the window.
-  return {
-    OR: [
-      { updatedAt: { gt: cursor.updatedAt } },
-      { updatedAt: cursor.updatedAt, id: { lt: cursor.id } },
-    ],
-  } as TWhere;
-}
-
-function visibleSourceUsageItems<T extends { id: string; updatedAt: Date }>(
+type SourceUsageSqlSpec = {\n  table: string;\n  sourceTable: string;\n  sourceForeignKey: string;\n  authorColumn?: string;\n  publicOnlyForNonOwner?: boolean;\n};\n\nconst SOURCE_USAGE_SQL = {\n  articles: {\n    table: "ArticleTranslation",\n    sourceTable: "ArticleTranslationSource",\n    sourceForeignKey: "translationId",\n    authorColumn: "authorId",\n  },\n  opportunities: {\n    table: "ProjectTranslation",\n    sourceTable: "ProjectTranslationSource",\n    sourceForeignKey: "translationId",\n    authorColumn: "authorId",\n  },\n  updates: {\n    table: "ProjectUpdateTranslation",\n    sourceTable: "ProjectUpdateTranslationSource",\n    sourceForeignKey: "translationId",\n    authorColumn: "authorId",\n  },\n  calls: {\n    table: "OpportunityCall",\n    sourceTable: "OpportunityCallSource",\n    sourceForeignKey: "callId",\n    authorColumn: "authorId",\n    publicOnlyForNonOwner: true,\n  },\n  performance: {\n    table: "PerformanceRecord",\n    sourceTable: "PerformanceRecordSource",\n    sourceForeignKey: "performanceRecordId",\n    authorColumn: "createdById",\n  },\n} as const satisfies Record<SourceUsageGroup, SourceUsageSqlSpec>;\n\nasync function sourceUsageCursorIds(\n  prisma: Awaited<ReturnType<typeof prepareDatabase>>,\n  sourceReferenceId: string,\n  group: SourceUsageGroup,\n  cursor: DecodedSourceUsageCursor | null,\n  actor: { id: string; role: string },\n): Promise<string[]> {\n  if (group === "performance" && actor.role === "EDITOR") return [];\n\n  const spec = SOURCE_USAGE_SQL[group];\n  const conditions = ['source."sourceReferenceId" = ?'];\n  const values: Array<string | number> = [sourceReferenceId];\n\n  if (actor.role !== "OWNER" && spec.authorColumn) {\n    conditions.push('record."' + spec.authorColumn + '" = ?');\n    values.push(actor.id);\n  }\n  if (actor.role !== "OWNER" && spec.publicOnlyForNonOwner) {\n    conditions.push('record."visibility" = ?');\n    values.push("PUBLIC");\n  }\n\n  if (cursor?.direction === "after") {\n    conditions.push('(record."updatedAt" < ? OR (record."updatedAt" = ? AND record."id" > ?))');\n    values.push(cursor.updatedAt.toISOString(), cursor.updatedAt.toISOString(), cursor.id);\n  } else if (cursor?.direction === "before") {\n    conditions.push('(record."updatedAt" > ? OR (record."updatedAt" = ? AND record."id" < ?))');\n    values.push(cursor.updatedAt.toISOString(), cursor.updatedAt.toISOString(), cursor.id);\n  }\n\n  // Identifiers come from the fixed server-owned spec above; all values are bound.\n  const updatedAtOrder = cursor?.direction === "before" ? "ASC" : "DESC";\n  const idOrder = cursor?.direction === "before" ? "DESC" : "ASC";\n  values.push(SOURCE_USAGE_PAGE_SIZE + 1);\n  const query = [\n    'SELECT record."id" AS "id"',\n    'FROM "' + spec.table + '" AS record',\n    'INNER JOIN "' + spec.sourceTable + '" AS source ON source."'+ spec.sourceForeignKey + '" = record."id"',\n    "WHERE " + conditions.join(" AND "),\n    'ORDER BY record."updatedAt" ' + updatedAtOrder + ', record."id" ' + idOrder,\n    "LIMIT ?",\n  ].join("\n");\n  const rows = await prisma.$queryRawUnsafe<Array<{ id: string }>>(query, ...values);\n  return rows.map((row) => row.id);\n}\nfunction visibleSourceUsageItems<T extends { id: string; updatedAt: Date }>(
   rows: T[],
   cursor: DecodedSourceUsageCursor | null,
   sourceReferenceId: string,
@@ -1423,80 +1398,7 @@ export async function getAdminSourceReference(
   ) {
     invalidSourceUsageCursor();
   }
-  const [
-    articleRows, articleTotal,
-    projectRows, projectTotal,
-    updateRows, updateTotal,
-    callRows, callTotal,
-    performanceRows, performanceTotal,
-  ] = await Promise.all([
-    prisma.articleTranslation.findMany({
-      where: {
-        ...articleVisibilityWhere,
-        ...sourceUsageCursorWhere<Prisma.ArticleTranslationWhereInput>(cursors.articles),
-      },
-      select: { id: true, title: true, slug: true, locale: true, status: true, updatedAt: true },
-      orderBy: cursors.articles?.direction === "before"
-        ? [{ updatedAt: "asc" }, { id: "desc" }]
-        : [{ updatedAt: "desc" }, { id: "asc" }],
-      take: SOURCE_USAGE_PAGE_SIZE + 1,
-    }),
-    prisma.articleTranslation.count({ where: articleVisibilityWhere }),
-    prisma.projectTranslation.findMany({
-      where: {
-        ...opportunityVisibilityWhere,
-        ...sourceUsageCursorWhere<Prisma.ProjectTranslationWhereInput>(cursors.opportunities),
-      },
-      select: { id: true, name: true, slug: true, locale: true, status: true, updatedAt: true },
-      orderBy: cursors.opportunities?.direction === "before"
-        ? [{ updatedAt: "asc" }, { id: "desc" }]
-        : [{ updatedAt: "desc" }, { id: "asc" }],
-      take: SOURCE_USAGE_PAGE_SIZE + 1,
-    }),
-    prisma.projectTranslation.count({ where: opportunityVisibilityWhere }),
-    prisma.projectUpdateTranslation.findMany({
-      where: {
-        ...updateVisibilityWhere,
-        ...sourceUsageCursorWhere<Prisma.ProjectUpdateTranslationWhereInput>(cursors.updates),
-      },
-      select: { id: true, title: true, locale: true, status: true, updatedAt: true },
-      orderBy: cursors.updates?.direction === "before"
-        ? [{ updatedAt: "asc" }, { id: "desc" }]
-        : [{ updatedAt: "desc" }, { id: "asc" }],
-      take: SOURCE_USAGE_PAGE_SIZE + 1,
-    }),
-    prisma.projectUpdateTranslation.count({ where: updateVisibilityWhere }),
-    prisma.opportunityCall.findMany({
-      where: {
-        ...callVisibilityWhere,
-        ...sourceUsageCursorWhere<Prisma.OpportunityCallWhereInput>(cursors.calls),
-      },
-      select: { id: true, title: true, slug: true, status: true, visibility: true, updatedAt: true },
-      orderBy: cursors.calls?.direction === "before"
-        ? [{ updatedAt: "asc" }, { id: "desc" }]
-        : [{ updatedAt: "desc" }, { id: "asc" }],
-      take: SOURCE_USAGE_PAGE_SIZE + 1,
-    }),
-    prisma.opportunityCall.count({ where: callVisibilityWhere }),
-    performanceVisible
-      ? prisma.performanceRecord.findMany({
-          where: {
-            ...performanceVisibilityWhere,
-            ...sourceUsageCursorWhere<Prisma.PerformanceRecordWhereInput>(cursors.performance),
-          },
-          select: { id: true, instrument: true, timeframe: true, direction: true, status: true, openedAt: true, updatedAt: true },
-          orderBy: cursors.performance?.direction === "before"
-            ? [{ updatedAt: "asc" }, { id: "desc" }]
-            : [{ updatedAt: "desc" }, { id: "asc" }],
-          take: SOURCE_USAGE_PAGE_SIZE + 1,
-        })
-      : Promise.resolve([]),
-    performanceVisible
-      ? prisma.performanceRecord.count({ where: performanceVisibilityWhere })
-      : Promise.resolve(0),
-  ]);
-
-  const articleUsage = visibleSourceUsageItems(
+  const [\n    articleIds, articleTotal,\n    projectIds, projectTotal,\n    updateIds, updateTotal,\n    callIds, callTotal,\n    performanceIds, performanceTotal,\n  ] = await Promise.all([\n    sourceUsageCursorIds(prisma, sourceReferenceId, "articles", cursors.articles, actor),\n    prisma.articleTranslation.count({ where: articleVisibilityWhere }),\n    sourceUsageCursorIds(prisma, sourceReferenceId, "opportunities", cursors.opportunities, actor),\n    prisma.projectTranslation.count({ where: opportunityVisibilityWhere }),\n    sourceUsageCursorIds(prisma, sourceReferenceId, "updates", cursors.updates, actor),\n    prisma.projectUpdateTranslation.count({ where: updateVisibilityWhere }),\n    sourceUsageCursorIds(prisma, sourceReferenceId, "calls", cursors.calls, actor),\n    prisma.opportunityCall.count({ where: callVisibilityWhere }),\n    performanceVisible\n      ? sourceUsageCursorIds(prisma, sourceReferenceId, "performance", cursors.performance, actor)\n      : Promise.resolve([]),\n    performanceVisible\n      ? prisma.performanceRecord.count({ where: performanceVisibilityWhere })\n      : Promise.resolve(0),\n  ]);\n\n  const [\n    articleRows,\n    projectRows,\n    updateRows,\n    callRows,\n    performanceRows,\n  ] = await Promise.all([\n    articleIds.length\n      ? prisma.articleTranslation.findMany({\n          where: { ...articleVisibilityWhere, id: { in: articleIds } },\n          select: { id: true, title: true, slug: true, locale: true, status: true, updatedAt: true },\n          orderBy: cursors.articles?.direction === "before"\n            ? [{ updatedAt: "asc" }, { id: "desc" }]\n            : [{ updatedAt: "desc" }, { id: "asc" }],\n          take: articleIds.length,\n        })\n      : Promise.resolve([]),\n    projectIds.length\n      ? prisma.projectTranslation.findMany({\n          where: { ...opportunityVisibilityWhere, id: { in: projectIds } },\n          select: { id: true, name: true, slug: true, locale: true, status: true, updatedAt: true },\n          orderBy: cursors.opportunities?.direction === "before"\n            ? [{ updatedAt: "asc" }, { id: "desc" }]\n            : [{ updatedAt: "desc" }, { id: "asc" }],\n          take: projectIds.length,\n        })\n      : Promise.resolve([]),\n    updateIds.length\n      ? prisma.projectUpdateTranslation.findMany({\n          where: { ...updateVisibilityWhere, id: { in: updateIds } },\n          select: { id: true, title: true, locale: true, status: true, updatedAt: true },\n          orderBy: cursors.updates?.direction === "before"\n            ? [{ updatedAt: "asc" }, { id: "desc" }]\n            : [{ updatedAt: "desc" }, { id: "asc" }],\n          take: updateIds.length,\n        })\n      : Promise.resolve([]),\n    callIds.length\n      ? prisma.opportunityCall.findMany({\n          where: { ...callVisibilityWhere, id: { in: callIds } },\n          select: { id: true, title: true, slug: true, status: true, visibility: true, updatedAt: true },\n          orderBy: cursors.calls?.direction === "before"\n            ? [{ updatedAt: "asc" }, { id: "desc" }]\n            : [{ updatedAt: "desc" }, { id: "asc" }],\n          take: callIds.length,\n        })\n      : Promise.resolve([]),\n    performanceVisible && performanceIds.length\n      ? prisma.performanceRecord.findMany({\n          where: { ...performanceVisibilityWhere, id: { in: performanceIds } },\n          select: { id: true, instrument: true, timeframe: true, direction: true, status: true, openedAt: true, updatedAt: true },\n          orderBy: cursors.performance?.direction === "before"\n            ? [{ updatedAt: "asc" }, { id: "desc" }]\n            : [{ updatedAt: "desc" }, { id: "asc" }],\n          take: performanceIds.length,\n        })\n      : Promise.resolve([]),\n  ]);\n\n  const articleUsage = visibleSourceUsageItems(
     articleRows,
     cursors.articles,
     sourceReferenceId,
