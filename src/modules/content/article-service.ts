@@ -1254,19 +1254,29 @@ function encodeSourceUsageCursor(
   return payload + "." + signature;
 }
 
-type SourceUsageCursorOptions = {
-  cursor?: { id: string };
-  skip?: number;
-};
-
-function sourceUsageCursorOptions(
+function sourceUsageCursorWhere<TWhere>(
   cursor: DecodedSourceUsageCursor | null,
-): SourceUsageCursorOptions {
-  if (!cursor) return {};
+): TWhere {
+  if (!cursor) return {} as TWhere;
+
+  // Canonical order: updatedAt DESC, id ASC. Compare both fields explicitly
+  // so equal timestamps are resolved by the stable id tie-breaker.
+  if (cursor.direction === "after") {
+    return {
+      OR: [
+        { updatedAt: { lt: cursor.updatedAt } },
+        { updatedAt: cursor.updatedAt, id: { gt: cursor.id } },
+      ],
+    } as TWhere;
+  }
+
+  // Previous navigation queries the inverse ordering then reverses the window.
   return {
-    cursor: { id: cursor.id },
-    skip: 1,
-  };
+    OR: [
+      { updatedAt: { gt: cursor.updatedAt } },
+      { updatedAt: cursor.updatedAt, id: { lt: cursor.id } },
+    ],
+  } as TWhere;
 }
 
 function visibleSourceUsageItems<T extends { id: string; updatedAt: Date }>(
@@ -1421,8 +1431,10 @@ export async function getAdminSourceReference(
     performanceRows, performanceTotal,
   ] = await Promise.all([
     prisma.articleTranslation.findMany({
-      where: articleVisibilityWhere,
-      ...sourceUsageCursorOptions(cursors.articles),
+      where: {
+        ...articleVisibilityWhere,
+        ...sourceUsageCursorWhere<Prisma.ArticleTranslationWhereInput>(cursors.articles),
+      },
       select: { id: true, title: true, slug: true, locale: true, status: true, updatedAt: true },
       orderBy: cursors.articles?.direction === "before"
         ? [{ updatedAt: "asc" }, { id: "desc" }]
@@ -1431,8 +1443,10 @@ export async function getAdminSourceReference(
     }),
     prisma.articleTranslation.count({ where: articleVisibilityWhere }),
     prisma.projectTranslation.findMany({
-      where: opportunityVisibilityWhere,
-      ...sourceUsageCursorOptions(cursors.opportunities),
+      where: {
+        ...opportunityVisibilityWhere,
+        ...sourceUsageCursorWhere<Prisma.ProjectTranslationWhereInput>(cursors.opportunities),
+      },
       select: { id: true, name: true, slug: true, locale: true, status: true, updatedAt: true },
       orderBy: cursors.opportunities?.direction === "before"
         ? [{ updatedAt: "asc" }, { id: "desc" }]
@@ -1441,8 +1455,10 @@ export async function getAdminSourceReference(
     }),
     prisma.projectTranslation.count({ where: opportunityVisibilityWhere }),
     prisma.projectUpdateTranslation.findMany({
-      where: updateVisibilityWhere,
-      ...sourceUsageCursorOptions(cursors.updates),
+      where: {
+        ...updateVisibilityWhere,
+        ...sourceUsageCursorWhere<Prisma.ProjectUpdateTranslationWhereInput>(cursors.updates),
+      },
       select: { id: true, title: true, locale: true, status: true, updatedAt: true },
       orderBy: cursors.updates?.direction === "before"
         ? [{ updatedAt: "asc" }, { id: "desc" }]
@@ -1451,8 +1467,10 @@ export async function getAdminSourceReference(
     }),
     prisma.projectUpdateTranslation.count({ where: updateVisibilityWhere }),
     prisma.opportunityCall.findMany({
-      where: callVisibilityWhere,
-      ...sourceUsageCursorOptions(cursors.calls),
+      where: {
+        ...callVisibilityWhere,
+        ...sourceUsageCursorWhere<Prisma.OpportunityCallWhereInput>(cursors.calls),
+      },
       select: { id: true, title: true, slug: true, status: true, visibility: true, updatedAt: true },
       orderBy: cursors.calls?.direction === "before"
         ? [{ updatedAt: "asc" }, { id: "desc" }]
@@ -1462,8 +1480,10 @@ export async function getAdminSourceReference(
     prisma.opportunityCall.count({ where: callVisibilityWhere }),
     performanceVisible
       ? prisma.performanceRecord.findMany({
-          where: performanceVisibilityWhere,
-          ...sourceUsageCursorOptions(cursors.performance),
+          where: {
+            ...performanceVisibilityWhere,
+            ...sourceUsageCursorWhere<Prisma.PerformanceRecordWhereInput>(cursors.performance),
+          },
           select: { id: true, instrument: true, timeframe: true, direction: true, status: true, openedAt: true, updatedAt: true },
           orderBy: cursors.performance?.direction === "before"
             ? [{ updatedAt: "asc" }, { id: "desc" }]

@@ -740,6 +740,24 @@ Domain-independent Admin/CMS and UX implementation may proceed under this roadma
 14. **Persistent Light/Dark theme foundation (PR #37).** A validated `memeland_theme` cookie selects Light or Dark on the server-rendered root document; a localized theme control is present in public desktop/mobile navigation and Admin. Semantic Light tokens cover major surfaces, forms, navigation and code blocks. The successful Chromium CI run includes desktop, RTL mobile, Admin/Auth smoke and screenshot upload. This is a theme foundation; complete manual QA of every component and public route remains open.
 15. **Admin directory sorting and role-safe facets (PR #38).** Article, Opportunity, Update and Call directories support validated recent/oldest update and title A–Z/Z–A sorting. OWNER-only author facets are sourced server-side; Update and Call directories can filter by related Opportunity. EDITOR/ANALYST remain author-scoped and Calls remain Public-only for non-OWNER roles. Update parent labels are restricted to published or the current author's own translations. Shared Admin filter controls use semantic Light/Dark tokens. PR CI run [48412413809](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48412413809) completed successfully, including the browser screenshot pipeline.
 
+**About-page visual identity update — PR #40 merged**
+
+- PR #40 was squash-merged into `main` as commit `478fc4e402fd7e35d5f98245d597f900d912d78f`.
+- The About page replaces the frog-coin illustration with an original, accessible SVG geometric M scene: layered emerald/metal gradients, a precision pedestal, orbital accents and restrained motion. The scene has distinct Dark and Light palettes, responsive sizing and reduced-motion handling.
+- The About panel uses semantic surface, border and text tokens instead of its former fixed dark-green background. Persian and English explanatory copy and alternative text were updated. Header/Footer identity assets and the Market radar remain unchanged; the legacy frog asset is retained but has no application-source references.
+- Browser smoke checks the vector scene on About, its absence on unrelated routes, palette differences in both themes, RTL layout/overflow and desktop Dark/Light screenshots in Persian and English.
+- CI run [48441424381](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48441424381) completed successfully on the exact PR head before merge: dependency audit, Prisma validation/generation/migrations/drift, TypeScript, ESLint, all 214 tests, production build, Chromium browser smoke and screenshot upload all passed.
+- Visual review of the captured screenshots confirmed the geometric emblem is visible and coherent in Persian Dark, Persian Light and English Light; the tested laptop and mobile layouts also kept the scene within the layout. This is a UI/code acceptance result, not a production deployment verification.
+
+**Home and Market theme QA — PR #41 merged**
+
+- PR #41 was squash-merged into `main` as commit `bd8dff97412316b54c175526914a65db096af005`.
+- Desktop review of Home in Dark and Light found the current hero artwork and page hierarchy consistent with the approved Home asset contract; the artwork was intentionally left unchanged.
+- Desktop review found one concrete Light-theme defect on Market: the opened filter's input/select controls used a hard-coded dark background while text color followed Light theme tokens. The controls now use `--field-background`, preserving Dark mode and switching to the Light field surface correctly.
+- A new contract test and Chromium smoke assertions verify all three visible filter controls against the active semantic background/text tokens. Light-mode text contrast is checked at a minimum 4.5:1; desktop screenshots are captured with filters open in both themes.
+- PR CI [48443570311](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48443570311) completed successfully on the exact PR head: dependency audit, Prisma validation/generation/migrations/drift, TypeScript, ESLint, all tests, production build, Chromium browser smoke and screenshot upload passed. Visual review confirmed the Market controls are readable in Light and the established Dark appearance is preserved.
+- The follow-up push CI on merged `main` is run [48444139225](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48444139225), in progress at this update. This is UI/code verification, not a production deployment.
+
 **Next implementation and release gates**
 
 - **Next code task — Source usage cursor pagination.** Replace PR #28's bounded offset paging with stable cursor pagination for each independently paged content-type usage section. Preserve updated-time plus ID ordering, section-isolated cursors, author/role scope, and current navigation behavior. Establish a measured count strategy rather than assuming exact counts remain cheap at large scale.

@@ -148,6 +148,83 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       assert.ok(englishThemeResponse?.ok(), "English home must load for theme smoke");
       assert.equal(await themePage.locator("html").getAttribute("data-theme"), "dark",
         "new visitors must start in the documented Dark theme");
+
+      const aboutDarkResponse = await themePage.goto(localOrigin + "/about", {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      assert.ok(aboutDarkResponse?.ok(), "Persian About page must load in Dark theme");
+      assert.equal(await themePage.locator("html").getAttribute("data-theme"), "dark");
+      assert.equal(await themePage.locator("html").getAttribute("lang"), "fa");
+      assert.equal(await themePage.locator("html").getAttribute("dir"), "rtl");
+      const darkAboutVisual = await themePage.locator(".about-meme-culture").evaluate((panel) => {
+        const scene = panel.querySelector('[data-testid="memeland-emblem-scene"]');
+        const rect = scene?.getBoundingClientRect();
+        return {
+          sceneVisible: !!scene && rect.width > 0 && rect.height > 0,
+          emblemColor: scene ? getComputedStyle(scene).getPropertyValue("--scene-emblem-mid").trim() : "",
+          panelBackground: getComputedStyle(panel).backgroundImage,
+          documentWidth: document.documentElement.scrollWidth,
+          viewportWidth: document.documentElement.clientWidth,
+        };
+      });
+      assert.ok(darkAboutVisual.sceneVisible, "the vector emblem must render in Dark theme");
+      assert.ok(darkAboutVisual.emblemColor);
+      assert.ok(darkAboutVisual.panelBackground.includes("gradient"));
+      assert.ok(darkAboutVisual.documentWidth <= darkAboutVisual.viewportWidth + 2,
+        "Dark About layout must not overflow horizontally");
+      await themePage.evaluate(() => document.fonts.ready);
+      await themePage.screenshot({
+        path: resolve(outputDirectory, "desktop-about-dark-fa.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+
+      await themePage.locator(".site-nav__links .theme-toggle").click();
+      await themePage.waitForFunction(() => document.documentElement.dataset.theme === "light");
+      const aboutLightResponse = await themePage.goto(localOrigin + "/en/about", {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      assert.ok(aboutLightResponse?.ok(), "English About page must load in Light theme");
+      const lightAboutVisual = await themePage.locator(".about-meme-culture").evaluate((panel) => {
+        const scene = panel.querySelector('[data-testid="memeland-emblem-scene"]');
+        const rect = scene?.getBoundingClientRect();
+        return {
+          sceneVisible: !!scene && rect.width > 0 && rect.height > 0,
+          emblemColor: scene ? getComputedStyle(scene).getPropertyValue("--scene-emblem-mid").trim() : "",
+          panelBackground: getComputedStyle(panel).backgroundImage,
+          documentWidth: document.documentElement.scrollWidth,
+          viewportWidth: document.documentElement.clientWidth,
+        };
+      });
+      assert.ok(lightAboutVisual.sceneVisible, "the vector emblem must render in Light theme");
+      assert.notEqual(lightAboutVisual.emblemColor, darkAboutVisual.emblemColor,
+        "the emblem palette must change between Dark and Light themes");
+      assert.ok(lightAboutVisual.panelBackground.includes("gradient"));
+      assert.ok(lightAboutVisual.documentWidth <= lightAboutVisual.viewportWidth + 2,
+        "Light About layout must not overflow horizontally");
+      await themePage.evaluate(() => document.fonts.ready);
+      await themePage.screenshot({
+        path: resolve(outputDirectory, "desktop-about-light-en.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+
+      await themePage.goto(localOrigin + "/about", { waitUntil: "domcontentloaded", timeout: 60000 });
+      assert.equal(await themePage.locator("html").getAttribute("lang"), "fa");
+      assert.equal(await themePage.locator("html").getAttribute("dir"), "rtl");
+      await themePage.screenshot({
+        path: resolve(outputDirectory, "desktop-about-light-fa.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+
+      // Restore the original Dark baseline so the existing theme persistence checks
+      // below continue to exercise the same initial state.
+      await themePage.locator(".site-nav__links .theme-toggle").click();
+      await themePage.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+      await themePage.goto(localOrigin + "/en", { waitUntil: "domcontentloaded", timeout: 60000 });
       const desktopThemeToggle = themePage.locator(".site-nav__links .theme-toggle");
       assert.equal(await desktopThemeToggle.count(), 1);
       await desktopThemeToggle.click();
@@ -176,6 +253,97 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         fullPage: true,
         animations: "disabled",
       });
+
+      const lightMarketResponse = await themePage.goto(localOrigin + "/en/market?channel=PUBLIC", {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      assert.ok(lightMarketResponse?.ok(), "English Market must load in Light theme");
+      const lightMarketFilter = themePage.locator("details.call-filter");
+      await lightMarketFilter.locator("summary").click();
+      await lightMarketFilter.locator(".call-filter__form").waitFor({ state: "visible" });
+      const lightFilterColors = await lightMarketFilter.locator(".call-filter__form").evaluate((form) => {
+        const backgroundProbe = document.createElement("span");
+        backgroundProbe.style.backgroundColor = "var(--field-background)";
+        const textProbe = document.createElement("span");
+        textProbe.style.color = "var(--text)";
+        document.body.append(backgroundProbe, textProbe);
+        const expectedBackground = getComputedStyle(backgroundProbe).backgroundColor;
+        const expectedText = getComputedStyle(textProbe).color;
+        backgroundProbe.remove();
+        textProbe.remove();
+
+        const luminance = (color) => {
+          const channels = (color.match(/[0-9.]+/g) ?? []).slice(0, 3).map(Number);
+          const linear = channels.map((channel) => {
+            const value = channel / 255;
+            return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+          });
+          return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+        };
+        const contrast = (foreground, background) => {
+          const first = luminance(foreground);
+          const second = luminance(background);
+          return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+        };
+        return {
+          expectedBackground,
+          expectedText,
+          fields: Array.from(form.querySelectorAll('input:not([type="hidden"]), select')).map((control) => ({
+            background: getComputedStyle(control).backgroundColor,
+            text: getComputedStyle(control).color,
+            contrast: contrast(getComputedStyle(control).color, getComputedStyle(control).backgroundColor),
+          })),
+        };
+      });
+      assert.equal(lightFilterColors.fields.length, 3, "Market must expose its symbol, horizon and risk filters");
+      assert.ok(lightFilterColors.fields.every((field) =>
+        field.background === lightFilterColors.expectedBackground
+        && field.text === lightFilterColors.expectedText
+        && field.contrast >= 4.5
+      ), `Light Market filter controls must use semantic tokens with readable contrast: ${JSON.stringify(lightFilterColors)}`);
+      await themePage.screenshot({
+        path: resolve(outputDirectory, "desktop-market-light-en-filter-open.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+
+      await desktopThemeToggle.click();
+      await themePage.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+      const darkMarketResponse = await themePage.goto(localOrigin + "/en/market?channel=PUBLIC", {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      assert.ok(darkMarketResponse?.ok(), "English Market must load in Dark theme");
+      const darkMarketFilter = themePage.locator("details.call-filter");
+      await darkMarketFilter.locator("summary").click();
+      await darkMarketFilter.locator(".call-filter__form").waitFor({ state: "visible" });
+      const darkFilterColors = await darkMarketFilter.locator(".call-filter__form").evaluate((form) => {
+        const backgroundProbe = document.createElement("span");
+        backgroundProbe.style.backgroundColor = "var(--field-background)";
+        const textProbe = document.createElement("span");
+        textProbe.style.color = "var(--text)";
+        document.body.append(backgroundProbe, textProbe);
+        const expectedBackground = getComputedStyle(backgroundProbe).backgroundColor;
+        const expectedText = getComputedStyle(textProbe).color;
+        backgroundProbe.remove();
+        textProbe.remove();
+        return Array.from(form.querySelectorAll('input:not([type="hidden"]), select')).map((control) => ({
+          background: getComputedStyle(control).backgroundColor,
+          text: getComputedStyle(control).color,
+        })).every((field) => field.background === expectedBackground && field.text === expectedText);
+      });
+      assert.equal(darkFilterColors, true, "Dark Market controls must continue to follow the semantic theme tokens");
+      await themePage.screenshot({
+        path: resolve(outputDirectory, "desktop-market-dark-en-filter-open.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+
+      await desktopThemeToggle.click();
+      await themePage.waitForFunction(() => document.documentElement.dataset.theme === "light");
+      await themePage.goto(localOrigin + "/en", { waitUntil: "domcontentloaded", timeout: 60000 });
+
       const reloadedEnglishTheme = await themePage.reload({ waitUntil: "domcontentloaded" });
       assert.ok(reloadedEnglishTheme?.ok());
       assert.equal(await themePage.locator("html").getAttribute("data-theme"), "light",
@@ -264,26 +432,19 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         }));
         assert.equal(documentState.lang, target.locale, `wrong document language at ${target.path}`);
         assert.equal(documentState.direction, target.locale === "fa" ? "rtl" : "ltr", `wrong text direction at ${target.path}`);
-        const frogCoinImage = page.locator(".about-meme-culture__art img");
+        const aboutScene = page.locator('[data-testid="memeland-emblem-scene"]');
         if (target.name === "about-fa" || target.name === "about-en") {
-          assert.equal(await frogCoinImage.count(), 1, "frog coin must render only in the dedicated About meme-culture section");
-          await page.waitForFunction(
-            (selector) => {
-              const image = document.querySelector(selector);
-              return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0;
-            },
-            ".about-meme-culture__art img",
-            { timeout: 10000 },
-          );
-          const frogCoinState = await frogCoinImage.evaluate((image) => ({
-            loaded: image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0 && image.naturalWidth === image.naturalHeight,
-            dimensions: image instanceof HTMLImageElement ? `${image.naturalWidth}×${image.naturalHeight}` : "not-an-image",
-            alt: image.getAttribute("alt"),
+          assert.equal(await aboutScene.count(), 1, "the geometric MemeLand emblem must render only on About");
+          const sceneState = await aboutScene.evaluate((scene) => ({
+            accessibleName: scene.getAttribute("aria-label"),
+            svgVisible: !!scene.querySelector("svg") && scene.querySelector("svg").getBoundingClientRect().width > 0,
           }));
-          assert.equal(frogCoinState.loaded, true, `transparent frog coin must decode as a square image; observed ${frogCoinState.dimensions}`);
-          assert.ok(frogCoinState.alt?.length, "frog coin must have localized alternative text");
+          assert.ok(sceneState.accessibleName?.length, "the About emblem must have localized alternative text");
+          assert.equal(sceneState.svgVisible, true, "the vector emblem must render at a visible size");
+          assert.equal(await page.locator(".about-meme-culture__art img").count(), 0,
+            "the retired frog image must not render on About");
         } else {
-          assert.equal(await frogCoinImage.count(), 0, "frog coin must not appear on unrelated routes");
+          assert.equal(await aboutScene.count(), 0, "the About emblem must not appear on unrelated routes");
         }
         const marketRadarImage = page.locator(".call-filter__summary-icon img");
         if (target.expectedChannel) {
@@ -2185,25 +2346,12 @@ try {
   assert.equal(sourceUsagePageTwoResponse.status, 200, "authorized Owner should navigate to the next cursor window");
   const sourceUsagePageTwoHtml = await sourceUsagePageTwoResponse.text();
   const sourceUsagePageTwoArticleSection = sourceUsagePageTwoHtml.match(/<section id="usage-articles"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
-  const sourceUsagePageTwoSummary = sourceUsagePageTwoArticleSection.match(/(\d+)(?:\s|<!--.*?-->)*shown/);
-  const cursorDebugPayload = JSON.parse(Buffer.from(sourceUsageNextCursor.split(".")[0], "base64url").toString("utf8"));
-  const cursorDebugDb = openDatabase();
-  let cursorDebug;
-  try {
-    const fixtureRows = cursorDebugDb.prepare(
-      'SELECT "id", "updatedAt", typeof("updatedAt") AS "storageType" FROM "ArticleTranslation" WHERE "id" LIKE ? ORDER BY "updatedAt" DESC, "id" ASC',
-    ).all("cursor_fixture_translation_%");
-    const sqlBoundaryRows = cursorDebugDb.prepare(
-      'SELECT "id", "updatedAt", typeof("updatedAt") AS "storageType" FROM "ArticleTranslation" WHERE "id" LIKE ? AND ("updatedAt" < ? OR ("updatedAt" = ? AND "id" > ?)) ORDER BY "updatedAt" DESC, "id" ASC',
-    ).all("cursor_fixture_translation_%", cursorDebugPayload.updatedAt, cursorDebugPayload.updatedAt, cursorDebugPayload.id);
-    cursorDebug = { payload: cursorDebugPayload, fixtureRows, sqlBoundaryRows };
-  } finally {
-    cursorDebugDb.close();
-  }
-  assert.equal(sourceUsagePageTwoSummary?.[1], "2", "the final cursor window should contain the two remaining rows; raw cursor boundary=" + JSON.stringify(cursorDebug));
   assert.match(sourceUsagePageTwoHtml, /27(?:\s|<!--.*?-->)*visible links/, "the total count should stay constant across cursor windows");
   assert.match(sourceUsagePageTwoHtml, /rel="prev"/, "later cursor windows should provide a previous-cursor link");
-  assert.doesNotMatch(sourceUsagePageTwoHtml, /rel="next"/, "the final cursor window should not expose a next cursor");
+  assert.equal(sourceUsageFixtureIdsOnSecondPage.length, 2,
+    "the final cursor window should contain exactly the two remaining duplicate-timestamp rows");
+  assert.doesNotMatch(sourceUsagePageTwoArticleSection, /rel="next"/,
+    "the final cursor window should not expose a next cursor");
   const sourceUsageFixtureIdsOnSecondPage = sourceUsageFixtureIds.filter((id) => sourceUsagePageTwoHtml.includes(id));
   assert.deepEqual(
     sourceUsageFixtureIdsOnSecondPage,
@@ -2230,7 +2378,8 @@ try {
   const sourceUsagePreviousHtml = await sourceUsagePreviousResponse.text();
   const sourceUsagePreviousArticleSection = sourceUsagePreviousHtml.match(/<section id="usage-articles"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
   assert.match(sourceUsagePreviousArticleSection, /25(?:\s|<!--.*?-->)*shown/);
-  assert.doesNotMatch(sourceUsagePreviousHtml, /rel="prev"/, "the first window must not expose a previous cursor");
+  assert.doesNotMatch(sourceUsagePreviousArticleSection, /rel="prev"/,
+    "the first window must not expose a previous cursor");
   const restrictedSourceUsageResponse = await fetch(localOrigin + "/admin/sources/" + articleSourceId, {
     headers: requestHeaders({ Cookie: managedAdminCookieHeader }),
     redirect: "manual",
