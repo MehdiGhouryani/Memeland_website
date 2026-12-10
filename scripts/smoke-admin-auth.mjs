@@ -256,7 +256,7 @@ async function assertAccessiblePage(page, contextLabel) {
 
     const normalizePublicPath = (anchor) => {
       const pathname = new URL(anchor.href, window.location.href).pathname;
-      return pathname.replace(/^\\/(?:en|fa)(?=\\/|$)/, "") || "/";
+      return pathname.replace(/^\/(?:en|fa)(?=\/|$)/, "") || "/";
     };
     const publicNavigation = document.querySelector(".site-nav")
       ? {
