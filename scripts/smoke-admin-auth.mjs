@@ -2346,7 +2346,13 @@ try {
   assert.equal(sourceUsagePageTwoResponse.status, 200, "authorized Owner should navigate to the next cursor window");
   const sourceUsagePageTwoHtml = await sourceUsagePageTwoResponse.text();
   const sourceUsagePageTwoArticleSection = sourceUsagePageTwoHtml.match(/<section id="usage-articles"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
-  assert.match(sourceUsagePageTwoHtml, /27(?:\\s|<!--.*?-->)*visible links/, "the total count should stay constant across cursor windows");
+  const sourceUsagePageTwoCount = sourceUsagePageTwoArticleSection.match(/(\\d+)(?:\\s|<!--.*?-->)*visible links/);
+  assert.equal(
+    sourceUsagePageTwoCount?.[1],
+    "27",
+    "the total count should stay constant across cursor windows; Article section HTML: " +
+      sourceUsagePageTwoArticleSection.slice(0, 1800),
+  );
   const sourceUsageFixtureIdsOnSecondPage = sourceUsageFixtureIds.filter((id) => sourceUsagePageTwoHtml.includes(id));
   assert.equal(sourceUsageFixtureIdsOnSecondPage.length, 2,
     "the final cursor window should contain exactly the two remaining duplicate-timestamp rows; Article section: " +
