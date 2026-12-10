@@ -332,17 +332,23 @@ export function CallEventEditor({ callId }: { callId: string }) {
     <form onSubmit={submit} className="panel space-y-4 p-5">
       <p className="eyebrow">APPEND LIVE UPDATE</p>
       <p className="muted text-xs">This adds a permanent timeline event. It does not change the issued entry, targets or invalidation.</p>
-      <select value={eventType} onChange={(event) => setEventType(event.target.value)} className="w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-3 py-2 text-sm">
-        <option value="COMMENTARY">Commentary</option>
-        <option value="ENTRY_FILLED">Entry filled</option>
-        <option value="TARGET_REACHED">Target reached</option>
-        <option value="STOP_HIT">Stop / invalidation</option>
-        <option value="PARTIAL_EXIT">Partial exit</option>
-        <option value="CLOSED">Call closed</option>
-        <option value="AMENDMENT">Amendment note</option>
-        <option value="NOTE">Other note</option>
-      </select>
-      <textarea required rows={4} value={text} onChange={(event) => setText(event.target.value)} placeholder="Write the timestamped update and its context…" className="w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-3 py-2 text-sm leading-6" />
+      <div className="space-y-2">
+        <label htmlFor="call-event-type" className="eyebrow block">UPDATE TYPE</label>
+        <select id="call-event-type" value={eventType} onChange={(event) => setEventType(event.target.value)} className="w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-3 py-2 text-sm">
+          <option value="COMMENTARY">Commentary</option>
+          <option value="ENTRY_FILLED">Entry filled</option>
+          <option value="TARGET_REACHED">Target reached</option>
+          <option value="STOP_HIT">Stop / invalidation</option>
+          <option value="PARTIAL_EXIT">Partial exit</option>
+          <option value="CLOSED">Call closed</option>
+          <option value="AMENDMENT">Amendment note</option>
+          <option value="NOTE">Other note</option>
+        </select>
+      </div>
+      <div className="space-y-2">
+        <label htmlFor="call-event-text" className="eyebrow block">UPDATE DETAILS</label>
+        <textarea id="call-event-text" required rows={4} value={text} onChange={(event) => setText(event.target.value)} placeholder="Write the timestamped update and its context…" className="w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-3 py-2 text-sm leading-6" />
+      </div>
       {error ? <p role="alert" className="text-xs text-red-300">{error}</p> : null}
       <button type="submit" disabled={pending} className="rounded-full border border-[var(--line-strong)] px-5 py-2 text-xs font-semibold disabled:opacity-50">
         {pending ? "APPENDING…" : "APPEND EVENT"}
