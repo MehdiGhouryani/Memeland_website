@@ -328,7 +328,8 @@ async function assertReflowAndTextSpacing(page, contextLabel) {
   try {
     const findings = await page.evaluate(() => {
       const visible = (element) => {
-        if (!(element instanceof HTMLElement) || element.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
+        if (!(element instanceof HTMLElement)
+          || element.closest('[hidden], [inert], [aria-hidden="true"], .sr-only, .visually-hidden')) return false;
         const style = getComputedStyle(element);
         const rect = element.getBoundingClientRect();
         return style.display !== "none" && style.visibility !== "hidden" && style.opacity !== "0"
