@@ -87,7 +87,7 @@ export default async function AdminHomePage() {
           </div>
 
           {activeQueues.length > 0 ? (
-            <div className="admin-dashboard__queue-grid">
+            <div className={"admin-dashboard__queue-grid" + (activeQueues.length === 1 ? " admin-dashboard__queue-grid--single" : "")}>
               {activeQueues.map((queue) => (
                 <section key={queue.key} className="admin-queue panel">
                   <div className="admin-queue__heading">

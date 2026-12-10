@@ -174,6 +174,8 @@ test("dashboard offers focused draft actions, hides empty queues and compresses 
   assert.match(overview, /const callScope = actor\.role === "OWNER"[\s\S]*visibility: "PUBLIC" as const/);
   assert.match(overview, /opportunityCall\.groupBy\([\s\S]*?where: callScope/);
   assert.match(css, /\.admin-dashboard__queue-grid/);
+  assert.match(dashboard, /activeQueues\.length === 1/);
+  assert.match(css, /\.admin-dashboard__queue-grid--single/);
   assert.match(css, /\.admin-workspace-row__statuses/);
 });
 

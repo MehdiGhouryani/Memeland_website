@@ -2365,8 +2365,8 @@ html[data-theme="light"] .admin-header__account .muted{
   color: var(--muted);
 }
 
-/* Preserve the authenticated Admin header hierarchy when text spacing is enlarged on very narrow viewports. */
-@media (max-width: 380px) {
+/* Keep the authenticated Admin header in two clear rows on narrow mobile screens. */
+@media (max-width: 500px) {
   .admin-header__nav {
     flex-wrap: wrap;
     row-gap: 10px;
@@ -2536,3 +2536,16 @@ html[data-theme="light"] .admin-header__account .muted{
 .admin-performance__evidence{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;}
 .admin-performance__evidence span{padding:5px 8px;border:1px solid var(--line);border-radius:7px;color:var(--muted);font-size:10px;}
 @media(max-width:850px){.admin-performance__intro{align-items:flex-start;flex-direction:column;}}
+
+
+/* A single active queue uses the full dashboard measure instead of leaving an empty column. */
+.admin-dashboard__queue-grid--single{grid-template-columns:minmax(0,1fr);}
+.admin-dashboard__queue-grid--single .admin-queue__items{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  column-gap:24px;
+}
+.admin-dashboard__queue-grid--single .admin-queue__items li{min-width:0;}
+@media(max-width:600px){
+  .admin-dashboard__queue-grid--single .admin-queue__items{grid-template-columns:minmax(0,1fr);}
+}

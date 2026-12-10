@@ -1587,6 +1587,17 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           assert.equal(await adminPage.locator('form[action="/admin/performance"]').count(), 1);
           assert.doesNotMatch(await adminPage.locator("body").innerText(), /gross return|net return|ROI|P&L/i,
             "the private inventory must not display unapproved financial results");
+          const adminViewport = adminPage.viewportSize();
+          if (adminViewport && adminViewport.width <= 500) {
+            const headerRows = await adminPage.evaluate(() => {
+              const brandRow = document.querySelector(".admin-header__brand-row")?.getBoundingClientRect();
+              const account = document.querySelector(".admin-header__account")?.getBoundingClientRect();
+              return brandRow && account ? { brandBottom: brandRow.bottom, accountTop: account.top } : null;
+            });
+            assert.ok(headerRows, "the narrow Admin header rows must be measurable");
+            assert.ok(headerRows.accountTop >= headerRows.brandBottom - 1,
+              "Admin account controls must wrap below the brand and menu row at narrow widths");
+          }
         } else if (target.name === "admin-audit") {
           assert.equal(await adminPage.locator('form[action="/admin/audit"]').count(), 1);
           assert.equal(await adminPage.locator('input[name="q"]').count(), 1);

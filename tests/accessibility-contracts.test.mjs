@@ -26,7 +26,7 @@ test("browser smoke exercises 320px reflow and WCAG text-spacing overrides acros
   assert.match(smoke, /"calls-detail-fa"/);
   assert.match(smoke, /Dark OWNER admin Call detail/);
   assert.match(smoke, /Light OWNER admin Call detail/);
-  assert.match(css, /@media \(max-width: 380px\)[\s\S]*?\.admin-header__nav\s*\{[^}]*flex-wrap:\s*wrap/);
+  assert.match(css, /@media \(max-width: 500px\)[\s\S]*?\.admin-header__nav\s*\{[^}]*flex-wrap:\s*wrap/);
   assert.match(css, /\.admin-header__brand-row\s*\{[^}]*flex:\s*1 1 100%/);
   assert.match(css, /\.admin-header__account\s*\{[^}]*flex:\s*1 1 100%/);
 });
