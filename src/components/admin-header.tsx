@@ -35,7 +35,7 @@ export function AdminHeader({ displayName, role }: { displayName: string; role: 
     { key: "external", label: "External navigation", items: [publicItem] },
   ];
 
-  const navigation: NavigationItem[] = [dashboardItem, ...contentItems, ...ownerItems, publicItem];
+  const navigation = [dashboardItem, ...contentItems, ...ownerItems, publicItem] satisfies NavigationItem[];
   const activeHref = navigation
     .filter((item) => item.href !== "/"
       && (item.href === "/admin" ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/")))
