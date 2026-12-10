@@ -7,48 +7,64 @@ import { BrandMark, BrandWordmark } from "./brand-mark";
 import { ThemeToggle } from "./theme-toggle";
 
 type NavigationItem = { href: string; label: string };
+type NavigationGroup = { key: string; label: string; items: NavigationItem[] };
 
 export function AdminHeader({ displayName, role }: { displayName: string; role: string }) {
-  const pathname = usePathname();
-  const ownerNavigation = role === "OWNER" ? [
-    { href: "/admin/articles/categories", label: "Categories" },
-    { href: "/admin/members", label: "Members / VIP" },
-    { href: "/admin/team", label: "Admin team" },
-    { href: "/admin/audit", label: "Audit log" },
-  ] : [];
-  const navigation = [
-    { href: "/admin", label: "Dashboard" },
+  const pathname = usePathname() ?? "/admin";
+
+  const dashboardItem: NavigationItem = { href: "/admin", label: "Dashboard" };
+  const contentItems: NavigationItem[] = [
     { href: "/admin/articles", label: "Research" },
     { href: "/admin/projects", label: "Opportunities" },
     { href: "/admin/project-updates", label: "Project updates" },
     { href: "/admin/calls", label: "Calls" },
     { href: "/admin/sources", label: "Sources" },
-    ...ownerNavigation,
-    { href: "/", label: "Public site ↗" },
   ];
-  const navigationGroups: { label: string; items: NavigationItem[] }[] = [
-    { label: "Main workspace navigation", items: navigation.slice(0, 5) },
-    { label: "Library and administration navigation", items: navigation.slice(5, -1) },
+  const ownerItems: NavigationItem[] = role === "OWNER" ? [
+    { href: "/admin/articles/categories", label: "Categories" },
+    { href: "/admin/members", label: "Members / VIP" },
+    { href: "/admin/team", label: "Admin team" },
+    { href: "/admin/audit", label: "Audit log" },
+  ] : [];
+  const publicItem: NavigationItem = { href: "/", label: "Public site ↗" };
+
+  const mobileGroups: NavigationGroup[] = [
+    { key: "overview", label: "Overview navigation", items: [dashboardItem] },
+    { key: "content", label: "Content navigation", items: contentItems },
+    ...(ownerItems.length > 0 ? [{ key: "owner", label: "Owner controls navigation", items: ownerItems }] : []),
+    { key: "external", label: "External navigation", items: [publicItem] },
   ];
-  const activeHref = navigation
-    .filter((item) =>
-      item.href === "/admin"
-        ? pathname === item.href
-        : item.href !== "/" && (pathname === item.href || pathname.startsWith(`${item.href}/`)),
-    )
+
+  const activeHref = [dashboardItem, ...contentItems, ...ownerItems]
+    .filter((item) => item.href === "/admin"
+      ? pathname === item.href
+      : pathname === item.href || pathname.startsWith(item.href + "/"))
     .sort((left, right) => right.href.length - left.href.length)[0]?.href;
+
+  const activeContent = contentItems.find((item) => item.href === activeHref);
+  const activeOwner = ownerItems.find((item) => item.href === activeHref);
 
   function renderNavigationItem(item: NavigationItem) {
     const active = item.href === activeHref;
     return (
-      <Link
-        key={item.href}
-        href={item.href}
-        className="admin-nav-link"
-        aria-current={active ? "page" : undefined}
-      >
+      <Link key={item.href} href={item.href} className="admin-nav-link" aria-current={active ? "page" : undefined}>
         {item.label}
       </Link>
+    );
+  }
+
+  function renderDesktopMenu(label: string, items: NavigationItem[], activeItem: NavigationItem | undefined) {
+    return (
+      <details className={"admin-nav-menu" + (activeItem ? " admin-nav-menu--active" : "")}>
+        <summary aria-label={activeItem ? label + ": " + activeItem.label : label + " navigation"}
+          aria-current={activeItem ? "page" : undefined}>
+          <span className="admin-nav-menu__label">{label}</span>
+          <span className="admin-nav-menu__current">{activeItem?.label ?? "Browse"}</span>
+        </summary>
+        <div className="admin-nav-menu__panel" role="group" aria-label={label + " navigation"}>
+          {items.map(renderNavigationItem)}
+        </div>
+      </details>
     );
   }
 
@@ -63,27 +79,20 @@ export function AdminHeader({ displayName, role }: { displayName: string; role: 
           <details className="admin-header__mobile-menu">
             <summary>ADMIN MENU</summary>
             <div className="admin-header__mobile-panel">
-              {navigationGroups.map((group) => (
-                <div key={group.label} className="admin-nav-group" role="group" aria-label={group.label}>
+              {mobileGroups.map((group) => (
+                <div key={group.key} className="admin-nav-group" role="group" aria-label={group.label}>
                   {group.items.map(renderNavigationItem)}
                 </div>
               ))}
-              <div className="admin-nav-group" role="group" aria-label="External navigation">
-                {renderNavigationItem(navigation[navigation.length - 1])}
-              </div>
             </div>
           </details>
         </div>
 
         <div className="admin-header__desktop-links">
-          {navigationGroups.map((group) => (
-            <div key={group.label} className="admin-nav-group" role="group" aria-label={group.label}>
-              {group.items.map(renderNavigationItem)}
-            </div>
-          ))}
-          <div className="admin-nav-group" role="group" aria-label="External navigation">
-            {renderNavigationItem(navigation[navigation.length - 1])}
-          </div>
+          {renderNavigationItem(dashboardItem)}
+          {renderDesktopMenu("Content", contentItems, activeContent)}
+          {ownerItems.length > 0 ? renderDesktopMenu("Administration", ownerItems, activeOwner) : null}
+          {renderNavigationItem(publicItem)}
         </div>
 
         <div className="admin-header__account">

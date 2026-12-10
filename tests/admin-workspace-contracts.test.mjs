@@ -150,16 +150,31 @@ test("non-OWNER Call directories are restricted to the author's Public calls", a
   assert.match(service, /actor\.role === "OWNER"[\s\S]*?visibility: "PUBLIC"/);
 });
 
-test("dashboard status counts open filtered workspaces and keep Owner tools restricted", async () => {
+test("dashboard offers focused draft actions, hides empty queues and compresses workspace summaries", async () => {
   const dashboard = await source("src/app/admin/page.tsx");
   const overview = await source("src/modules/identity/admin-overview-service.ts");
-  assert.ok(dashboard.includes('href={`${section.href}?status=${status}`}'));
-  assert.ok(dashboard.includes('adminUser.role === "OWNER"'));
-  for (const href of ["/admin/members", "/admin/articles/categories", "/admin/audit"]) {
-    assert.ok(dashboard.includes(href), href);
+  const header = await source("src/components/admin-header.tsx");
+  const css = await source("src/app/globals.css");
+
+  assert.match(dashboard, /getAdminWorkspaceOverview/);
+  assert.match(dashboard, /href="\/admin\/articles\/new"/);
+  assert.match(dashboard, /href="\/admin\/projects\/new"/);
+  assert.match(dashboard, /overview\.queues\.filter\(\(queue\) => queue\.totalCount > 0\)/);
+  assert.match(dashboard, /activeQueues\.map/);
+  assert.match(dashboard, /Everything is up to date/);
+  assert.match(dashboard, /section\.href \+ "\?status=" \+ status/);
+  assert.match(dashboard, /WORKSPACE_STATUSES/);
+  assert.doesNotMatch(dashboard, /Owner controls/);
+  assert.match(header, /contentItems/);
+  assert.match(header, /ownerItems: NavigationItem\[\] = role === "OWNER"/);
+  assert.match(header, /admin-nav-menu/);
+  for (const href of ["/admin/members", "/admin/team", "/admin/audit", "/admin/articles/categories"]) {
+    assert.ok(header.includes(href), href);
   }
-  assert.match(overview, /const callScope = actor\.role === "OWNER"[\s\S]*?visibility: "PUBLIC" as const/);
+  assert.match(overview, /const callScope = actor\.role === "OWNER"[\s\S]*visibility: "PUBLIC" as const/);
   assert.match(overview, /opportunityCall\.groupBy\([\s\S]*?where: callScope/);
+  assert.match(css, /\.admin-dashboard__queue-grid/);
+  assert.match(css, /\.admin-workspace-row__statuses/);
 });
 
 test("Admin content search is bounded, server-side and retained in query pagination", async () => {
@@ -403,4 +418,16 @@ test("Admin list filter controls use semantic Light and Dark theme tokens", asyn
   const filters = await source("src/components/admin-list-filters.tsx");
   assert.match(filters, /bg-\[var\(--field-background\)\]/);
   assert.match(filters, /text-\[var\(--accent-foreground\)\]/);
+});
+
+
+test("Admin navigation groups Content and OWNER controls while retaining route-aware links", async () => {
+  const header = await source("src/components/admin-header.tsx");
+  assert.match(header, /renderDesktopMenu/);
+  assert.match(header, /aria-current=\{active \? "page" : undefined\}/);
+  assert.match(header, /<summary aria-label=\{activeItem \? label/);
+  assert.match(header, /<details className="admin-header__mobile-menu">/);
+  assert.match(header, /<summary>ADMIN MENU<\/summary>/);
+  assert.match(header, /role === "OWNER"/);
+  assert.match(header, /Content navigation/);
 });
