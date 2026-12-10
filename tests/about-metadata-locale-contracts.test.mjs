@@ -16,7 +16,7 @@ test("About page metadata follows the active Persian or English locale", async (
   assert.doesNotMatch(page, /title: "About"/);
   assert.match(messages, /MemeLand brings a distinct visual identity/);
   assert.match(messages, /هویت بصری و متمایز می‌سازد/);
-  assert.doesNotMatch(page, /memeland-frog-coin|next\\/image/);
+  assert.doesNotMatch(page, /memeland-frog-coin|next\/image/);
 });
 
 test("About page uses the geometric MemeLand emblem scene instead of the frog illustration", async () => {
