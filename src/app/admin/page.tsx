@@ -66,7 +66,7 @@ export default async function AdminHomePage() {
         </header>
 
         <section className="admin-dashboard__section" aria-labelledby="admin-work-queue-title">
-          <div className="admin-dashboard__section-heading">
+          <div className="admin-dashboard__heading">
             <div>
               <p className="eyebrow">NEXT ACTIONS</p>
               <h2 id="admin-work-queue-title">{adminUser.role === "OWNER" ? "Operations inbox" : "Your work"}</h2>
@@ -133,7 +133,7 @@ export default async function AdminHomePage() {
         </section>
 
         <section className="admin-dashboard__section" aria-labelledby="admin-status-title">
-          <div className="admin-dashboard__section-heading">
+          <div className="admin-dashboard__heading">
             <div>
               <p className="eyebrow">AT A GLANCE</p>
               <h2 id="admin-status-title">Content status</h2>
@@ -156,7 +156,7 @@ export default async function AdminHomePage() {
         </section>
 
         <section className="admin-dashboard__section" aria-labelledby="admin-workspaces-title">
-          <div className="admin-dashboard__section-heading">
+          <div className="admin-dashboard__heading">
             <div>
               <p className="eyebrow">CONTENT OPERATIONS</p>
               <h2 id="admin-workspaces-title">Workspaces</h2>

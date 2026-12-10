@@ -35,10 +35,10 @@ export function AdminHeader({ displayName, role }: { displayName: string; role: 
     { key: "external", label: "External navigation", items: [publicItem] },
   ];
 
-  const activeHref = [dashboardItem, ...contentItems, ...ownerItems]
-    .filter((item) => item.href === "/admin"
-      ? pathname === item.href
-      : pathname === item.href || pathname.startsWith(item.href + "/"))
+  const navigation: NavigationItem[] = [dashboardItem, ...contentItems, ...ownerItems, publicItem];
+  const activeHref = navigation
+    .filter((item) => item.href !== "/"
+      && (item.href === "/admin" ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/")))
     .sort((left, right) => right.href.length - left.href.length)[0]?.href;
 
   const activeContent = contentItems.find((item) => item.href === activeHref);

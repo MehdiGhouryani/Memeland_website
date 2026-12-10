@@ -313,7 +313,7 @@ test("OWNER operations inbox separates independent review from approved publicat
   assert.match(overview, /approvedAt: \{ not: null \}/);
   assert.match(overview, /Oldest submissions first/);
   assert.match(overview, /INBOX_ITEM_LIMIT = 8/);
-  assert.match(dashboard, /overview\.queues\.map/);
+  assert.match(dashboard, /activeQueues\.map/);
   assert.match(dashboard, /aria-labelledby="admin-work-queue-title"/);
   assert.match(dashboard, /ADMIN_INBOX_STATUS_LABELS/);
 });
@@ -343,7 +343,7 @@ test("Admin inbox shows age and scoped recent activity without widening private 
   assert.match(dashboard, /item\.ageDays >= 7/);
   assert.match(dashboard, /Needs attention/);
   assert.match(overview, /Recent workspace activity/);
-  assert.match(dashboard, /overview\.queues\.map/);
+  assert.match(dashboard, /activeQueues\.map/);
 });
 
 
