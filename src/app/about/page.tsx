@@ -1,5 +1,5 @@
-import Image from "next/image";
 import { PageFrame } from "@/components/page-frame";
+import { MemeLandEmblemScene } from "@/components/brand/memeland-emblem-scene";
 import type { Metadata } from "next";
 import { createPageMetadata } from "@/lib/metadata";
 import { getMessages } from "@/lib/i18n/messages";
@@ -31,8 +31,7 @@ export default async function AboutPage() {
           <p className="about-meme-culture__note">{copy.memeNote}</p>
         </div>
         <figure className="about-meme-culture__art">
-          <Image src="/brand/memeland-frog-coin.webp" alt={copy.imageAlt}
-            width={288} height={288} sizes="(max-width: 720px) 62vw, 288px" />
+          <MemeLandEmblemScene alt={copy.imageAlt} />
           <figcaption className="about-meme-culture__caption">{copy.caption}</figcaption>
         </figure>
       </section>

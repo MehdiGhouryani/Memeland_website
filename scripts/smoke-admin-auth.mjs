@@ -148,6 +148,83 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       assert.ok(englishThemeResponse?.ok(), "English home must load for theme smoke");
       assert.equal(await themePage.locator("html").getAttribute("data-theme"), "dark",
         "new visitors must start in the documented Dark theme");
+
+      const aboutDarkResponse = await themePage.goto(localOrigin + "/about", {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      assert.ok(aboutDarkResponse?.ok(), "Persian About page must load in Dark theme");
+      assert.equal(await themePage.locator("html").getAttribute("data-theme"), "dark");
+      assert.equal(await themePage.locator("html").getAttribute("lang"), "fa");
+      assert.equal(await themePage.locator("html").getAttribute("dir"), "rtl");
+      const darkAboutVisual = await themePage.locator(".about-meme-culture").evaluate((panel) => {
+        const scene = panel.querySelector('[data-testid="memeland-emblem-scene"]');
+        const rect = scene?.getBoundingClientRect();
+        return {
+          sceneVisible: !!scene && rect.width > 0 && rect.height > 0,
+          emblemColor: scene ? getComputedStyle(scene).getPropertyValue("--scene-emblem-mid").trim() : "",
+          panelBackground: getComputedStyle(panel).backgroundImage,
+          documentWidth: document.documentElement.scrollWidth,
+          viewportWidth: document.documentElement.clientWidth,
+        };
+      });
+      assert.ok(darkAboutVisual.sceneVisible, "the vector emblem must render in Dark theme");
+      assert.ok(darkAboutVisual.emblemColor);
+      assert.ok(darkAboutVisual.panelBackground.includes("gradient"));
+      assert.ok(darkAboutVisual.documentWidth <= darkAboutVisual.viewportWidth + 2,
+        "Dark About layout must not overflow horizontally");
+      await themePage.evaluate(() => document.fonts.ready);
+      await themePage.screenshot({
+        path: resolve(outputDirectory, "desktop-about-dark-fa.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+
+      await themePage.locator(".site-nav__links .theme-toggle").click();
+      await themePage.waitForFunction(() => document.documentElement.dataset.theme === "light");
+      const aboutLightResponse = await themePage.goto(localOrigin + "/en/about", {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      assert.ok(aboutLightResponse?.ok(), "English About page must load in Light theme");
+      const lightAboutVisual = await themePage.locator(".about-meme-culture").evaluate((panel) => {
+        const scene = panel.querySelector('[data-testid="memeland-emblem-scene"]');
+        const rect = scene?.getBoundingClientRect();
+        return {
+          sceneVisible: !!scene && rect.width > 0 && rect.height > 0,
+          emblemColor: scene ? getComputedStyle(scene).getPropertyValue("--scene-emblem-mid").trim() : "",
+          panelBackground: getComputedStyle(panel).backgroundImage,
+          documentWidth: document.documentElement.scrollWidth,
+          viewportWidth: document.documentElement.clientWidth,
+        };
+      });
+      assert.ok(lightAboutVisual.sceneVisible, "the vector emblem must render in Light theme");
+      assert.notEqual(lightAboutVisual.emblemColor, darkAboutVisual.emblemColor,
+        "the emblem palette must change between Dark and Light themes");
+      assert.ok(lightAboutVisual.panelBackground.includes("gradient"));
+      assert.ok(lightAboutVisual.documentWidth <= lightAboutVisual.viewportWidth + 2,
+        "Light About layout must not overflow horizontally");
+      await themePage.evaluate(() => document.fonts.ready);
+      await themePage.screenshot({
+        path: resolve(outputDirectory, "desktop-about-light-en.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+
+      await themePage.goto(localOrigin + "/about", { waitUntil: "domcontentloaded", timeout: 60000 });
+      assert.equal(await themePage.locator("html").getAttribute("lang"), "fa");
+      assert.equal(await themePage.locator("html").getAttribute("dir"), "rtl");
+      await themePage.screenshot({
+        path: resolve(outputDirectory, "desktop-about-light-fa.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+
+      // Restore the original Dark baseline so the existing theme persistence checks
+      // below continue to exercise the same initial state.
+      await themePage.locator(".site-nav__links .theme-toggle").click();
+      await themePage.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+      await themePage.goto(localOrigin + "/en", { waitUntil: "domcontentloaded", timeout: 60000 });
       const desktopThemeToggle = themePage.locator(".site-nav__links .theme-toggle");
       assert.equal(await desktopThemeToggle.count(), 1);
       await desktopThemeToggle.click();
@@ -264,26 +341,19 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         }));
         assert.equal(documentState.lang, target.locale, `wrong document language at ${target.path}`);
         assert.equal(documentState.direction, target.locale === "fa" ? "rtl" : "ltr", `wrong text direction at ${target.path}`);
-        const frogCoinImage = page.locator(".about-meme-culture__art img");
+        const aboutScene = page.locator('[data-testid="memeland-emblem-scene"]');
         if (target.name === "about-fa" || target.name === "about-en") {
-          assert.equal(await frogCoinImage.count(), 1, "frog coin must render only in the dedicated About meme-culture section");
-          await page.waitForFunction(
-            (selector) => {
-              const image = document.querySelector(selector);
-              return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0;
-            },
-            ".about-meme-culture__art img",
-            { timeout: 10000 },
-          );
-          const frogCoinState = await frogCoinImage.evaluate((image) => ({
-            loaded: image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0 && image.naturalWidth === image.naturalHeight,
-            dimensions: image instanceof HTMLImageElement ? `${image.naturalWidth}×${image.naturalHeight}` : "not-an-image",
-            alt: image.getAttribute("alt"),
+          assert.equal(await aboutScene.count(), 1, "the geometric MemeLand emblem must render only on About");
+          const sceneState = await aboutScene.evaluate((scene) => ({
+            accessibleName: scene.getAttribute("aria-label"),
+            svgVisible: !!scene.querySelector("svg") && scene.querySelector("svg").getBoundingClientRect().width > 0,
           }));
-          assert.equal(frogCoinState.loaded, true, `transparent frog coin must decode as a square image; observed ${frogCoinState.dimensions}`);
-          assert.ok(frogCoinState.alt?.length, "frog coin must have localized alternative text");
+          assert.ok(sceneState.accessibleName?.length, "the About emblem must have localized alternative text");
+          assert.equal(sceneState.svgVisible, true, "the vector emblem must render at a visible size");
+          assert.equal(await page.locator(".about-meme-culture__art img").count(), 0,
+            "the retired frog image must not render on About");
         } else {
-          assert.equal(await frogCoinImage.count(), 0, "frog coin must not appear on unrelated routes");
+          assert.equal(await aboutScene.count(), 0, "the About emblem must not appear on unrelated routes");
         }
         const marketRadarImage = page.locator(".call-filter__summary-icon img");
         if (target.expectedChannel) {
