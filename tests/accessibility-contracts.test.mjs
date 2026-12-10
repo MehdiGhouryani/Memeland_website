@@ -8,6 +8,22 @@ async function source(path) {
   return readFile(join(root, path), "utf8");
 }
 
+
+test("browser smoke exercises 320px reflow and WCAG text-spacing overrides across themes and authenticated Admin", async () => {
+  const smoke = await source("scripts/smoke-admin-auth.mjs");
+
+  assert.match(smoke, /async function assertReflowAndTextSpacing\(page, contextLabel\)/);
+  assert.match(smoke, /setViewportSize\(\{ width: 320, height: 800 \}\)/);
+  assert.match(smoke, /line-height: 1\.5 !important/);
+  assert.match(smoke, /letter-spacing: 0\.12em !important/);
+  assert.match(smoke, /word-spacing: 0\.16em !important/);
+  assert.match(smoke, /margin-block-end: 2em !important/);
+  assert.match(smoke, /Light public .*member-login-fa/);
+  assert.match(smoke, /Dark public .*calls-detail-fa/);
+  assert.match(smoke, /Dark OWNER admin Call detail/);
+  assert.match(smoke, /Light OWNER admin Call detail/);
+});
+
 test("keyboard focus remains visible and reduced-motion CSS removes continuous movement", async () => {
   const css = await source("src/app/globals.css");
 
