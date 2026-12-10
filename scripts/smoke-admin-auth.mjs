@@ -289,7 +289,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         return {
           expectedBackground,
           expectedText,
-          fields: Array.from(form.querySelectorAll("input, select")).map((control) => ({
+          fields: Array.from(form.querySelectorAll('input:not([type="hidden"]), select')).map((control) => ({
             background: getComputedStyle(control).backgroundColor,
             text: getComputedStyle(control).color,
             contrast: contrast(getComputedStyle(control).color, getComputedStyle(control).backgroundColor),
@@ -328,7 +328,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         const expectedText = getComputedStyle(textProbe).color;
         backgroundProbe.remove();
         textProbe.remove();
-        return Array.from(form.querySelectorAll("input, select")).map((control) => ({
+        return Array.from(form.querySelectorAll('input:not([type="hidden"]), select')).map((control) => ({
           background: getComputedStyle(control).backgroundColor,
           text: getComputedStyle(control).color,
         })).every((field) => field.background === expectedBackground && field.text === expectedText);
