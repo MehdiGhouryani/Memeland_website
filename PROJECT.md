@@ -719,7 +719,15 @@ The public website is a brand-first MVP. UX improvements ship alongside product-
 
 ### Current implementation state — verified implementation progress 2026-12-10
 
-**Verified main baseline:** `main` is currently at `e0ec547bf4ae4be1590c80ae6f8f7a3d82da9ed6`. Push CI run [48620762219](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48620762219) completed successfully on this exact SHA, including dependency audit, Prisma validation/generation/migrations/drift, TypeScript, ESLint, all tests, production build, Chromium Admin/Auth browser smoke and screenshot upload. This is a green code baseline, not a production deployment.
+**Verified main baseline:** `main` is at `78e865f41176f3c61e33b81c67a7a513ad0dbb6b`. Push CI run [48638507291](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48638507291) completed successfully on this exact SHA: 222 tests passed (0 failed), DB validation/migrations/drift, TypeScript, ESLint, production build, Playwright Chromium Admin/Auth smoke, and screenshot artifact upload all succeeded. This is a green code/test baseline, not a production deployment.
+
+**Current brand-first MVP and UX implementation — verified 2026-12-10**
+
+- Home, About and Track Record now follow the brand-first public direction in Persian RTL and English LTR. Home prioritizes the research approach, verified published work and the reporting standard; empty update content is not rendered. Public Track Record remains `noindex` and shows no numerical results.
+- Shared public navigation has route-aware active states, a shorter mobile destination set and a simpler footer. Admin navigation is grouped into Content and OWNER Administration, while preserving role-aware route visibility.
+- Admin Dashboard now prioritizes actual review/publication queues and draft actions. Recent activity is excluded from Next Actions; the empty-queue state is shown when no actionable items remain. Single active queues use the full content measure, and the narrow Admin header separates the account row from the brand/menu row.
+- `/admin/performance` is a private, read-only metadata inventory. Access is permission-checked in both the page and server service; OWNER sees workspace records and ANALYST sees only records they created. The query selects metadata and evidence counts only, not entry/exit or return fields, and performs no financial calculation. Public performance reporting remains blocked.
+- The latest Admin browser screenshots are retained in CI artifact `memeland-main-ui-screenshots` from run [48638507291](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48638507291).
 
 **Merged implementation milestones**
 
@@ -799,8 +807,13 @@ The public website is a brand-first MVP. UX improvements ship alongside product-
 
 ### Immediate next task
 
-Manually test representative public, Member and OWNER/Admin flows with screen readers; verify keyboard focus order and operation; test 200%/400% browser zoom and reflow; and review contrast on gradient/translucent surfaces. Record and fix verified issues without treating the automated PR #43/#44 browser checks as a full WCAG conformance claim.
+Complete the Track Record owner-decision and evidence gate before adding calculations or public output:
 
+1. Approve separate reporting populations: observed market-price movement, rule-based paper-signal outcomes, and actual execution/account returns. Do not mix or aggregate these populations.
+2. Approve the methodology details: inclusion/exclusion rules, timestamps and price source, benchmark/reference price, capital basis, fees/slippage, partial fills, open/expired/cancelled records, corrections/revocations, and reproducible calculation rules.
+3. Define explicit internal review and public publication states, reviewer independence, evidence requirements, and correction history. Until these decisions and their implementation/tests are approved, keep the current private inventory read-only and the public Track Record noindex with no figures.
+
+In parallel, complete manual screen-reader, keyboard focus-order, 200%/400% zoom/reflow, and gradient/translucent contrast review. Automated CI/browser smoke is not a full WCAG conformance claim.
 ---
 
 ---
