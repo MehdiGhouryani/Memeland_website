@@ -690,7 +690,6 @@ async function captureMemberOtpStepScreenshots({ memberEmail }) {
       viewport: { width: 1440, height: 1000 },
       deviceScaleFactor: 1,
       extraHTTPHeaders: {
-        Origin: appUrl,
         "X-Forwarded-Host": host,
         "X-Forwarded-Proto": "https",
       },
@@ -698,6 +697,12 @@ async function captureMemberOtpStepScreenshots({ memberEmail }) {
     const page = await context.newPage();
     const cspViolations = collectCspViolations(page);
     const seenNonces = new Set();
+    // Better Auth needs the trusted production Origin, but that header must only be
+    // overridden for the OTP API call; applying it globally breaks local Next.js RSC URLs.
+    await page.route("**/api/member-auth/email-otp/send-verification-otp", async (route) => {
+      const headers = { ...route.request().headers(), origin: appUrl };
+      await route.continue({ headers });
+    });
 
     try {
       const response = await page.goto(localOrigin + "/member/login", {
@@ -706,6 +711,7 @@ async function captureMemberOtpStepScreenshots({ memberEmail }) {
       });
       assert.ok(response?.ok(), "Member login must open before the OTP UI test");
       await assertNonceCsp(page, response, "Member OTP sign-in", seenNonces);
+      await page.waitForLoadState("networkidle", { timeout: 30000 });
       assert.equal(await page.locator("html").getAttribute("lang"), "fa");
       assert.equal(await page.locator("html").getAttribute("dir"), "rtl");
       assert.equal(await page.locator("html").getAttribute("data-theme"), "dark",
