@@ -66,3 +66,15 @@ test("Chromium smoke enforces nonce-bearing scripts, strict event handlers and n
   assert.match(smoke, /style\.nonce = nonce/);
   assert.doesNotMatch(smoke, /page\.addStyleTag/);
 });
+
+test("CSP directive source parsing splits on actual whitespace", async () => {
+  const smoke = await source("scripts/smoke-admin-auth.mjs");
+  assert.ok(
+    smoke.includes(String.raw\`entry.split(/\s+/)\`),
+    "CSP directive parsing must split on whitespace instead of matching a literal backslash",
+  );
+  assert.ok(
+    !smoke.includes(String.raw\`entry.split(/\\s+/)\`),
+    "the escaped-backslash parser regression must not return",
+  );
+});

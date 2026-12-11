@@ -89,7 +89,7 @@ async function assertNonceCsp(page, response, contextLabel, seenNonces) {
   const directive = (name) => {
     const entry = policy.split(";").map((part) => part.trim())
       .find((part) => part.startsWith(name + " "));
-    return entry ? entry.split(/\\s+/).slice(1) : [];
+    return entry ? entry.split(/\s+/).slice(1) : [];
   };
 
   const scriptSources = directive("script-src");
