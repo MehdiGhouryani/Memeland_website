@@ -20,6 +20,14 @@ const statusLabel: Record<MemberRow["alphaPlusStatus"], string> = {
   REVOKED: "VIP revoked",
 };
 
+function formatUtcDateTime(value: string): string {
+  return new Intl.DateTimeFormat("en", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "UTC",
+  }).format(new Date(value)) + " UTC";
+}
+
 type MemberManagerProps = {
   members: MemberRow[];
   totalCount: number;
@@ -219,7 +227,7 @@ export function MemberManager({
                     </span>
                     {member.alphaPlusExpiresAt ? (
                       <time className="muted" dateTime={member.alphaPlusExpiresAt}>
-                        Expires {new Date(member.alphaPlusExpiresAt).toLocaleString("en")}
+                        Expires {formatUtcDateTime(member.alphaPlusExpiresAt)}
                       </time>
                     ) : member.alphaPlusStatus === "ACTIVE" ? (
                       <span className="muted">No expiry</span>

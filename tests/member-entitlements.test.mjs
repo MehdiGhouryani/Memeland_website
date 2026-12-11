@@ -216,6 +216,11 @@ test("Member Directory screenshots verify filtered active and revoked rows at de
   assert.match(smoke, /extraHTTPHeaders: \{[\s\S]*Cookie: cookieHeader,[\s\S]*"X-Forwarded-Host": host,[\s\S]*"X-Forwarded-Proto": "https"/);
   assert.doesNotMatch(smoke.slice(smoke.indexOf("async function captureAdminMemberDirectoryScreenshots"), smoke.indexOf("async function capturePublicScreenshots")), /requestHeaders\(/);
   assert.match(manager, /statusLabel/);
+  assert.match(manager, /function formatUtcDateTime\(value: string\)/);
+  assert.match(manager, /timeZone: "UTC"/);
+  assert.match(manager, /formatUtcDateTime\(member\.alphaPlusExpiresAt\)/);
+  assert.match(smoke, /timezoneId: "Europe\/Berlin"/);
+  assert.match(smoke, /hydrationErrors/);
   assert.match(manager, /<details className="member-revoke-confirmation">/);
   assert.match(manager, /CONFIRM REVOKE/);
   assert.match(manager, /KEEP ACCESS/);

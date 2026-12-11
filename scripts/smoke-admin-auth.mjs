@@ -483,6 +483,7 @@ async function captureAdminMemberDirectoryScreenshots({
   const context = await browser.newContext({
     viewport: { width: 1440, height: 1000 },
     deviceScaleFactor: 1,
+    timezoneId: "Europe/Berlin",
     extraHTTPHeaders: {
       Cookie: cookieHeader,
       "X-Forwarded-Host": host,
@@ -490,6 +491,12 @@ async function captureAdminMemberDirectoryScreenshots({
     },
   });
   const page = await context.newPage();
+  const hydrationErrors = [];
+  page.on("console", (message) => {
+    if (message.type() === "error" && /hydration|text content did not match|server rendered html/i.test(message.text())) {
+      hydrationErrors.push(message.text());
+    }
+  });
   const statusLabel = expectedAlphaPlus === "ACTIVE" ? "VIP active" : "VIP revoked";
   const filterPath = "/admin/members?q=" + encodeURIComponent(memberEmail)
     + "&status=ACTIVE&alphaPlus=" + expectedAlphaPlus + "&page=1";
@@ -522,6 +529,14 @@ async function captureAdminMemberDirectoryScreenshots({
         "Member Directory must show the expected entitlement lifecycle state");
       assert.ok((await matchingMember.innerText()).includes(memberEmail),
         "Member Directory must show the invited member email");
+      const expiryTime = matchingMember.locator("time[dateTime]");
+      if (await expiryTime.count()) {
+        assert.match(await expiryTime.innerText(), / UTC$/,
+          "member expiry time must disclose its deterministic UTC timezone");
+      }
+      await page.evaluate(() => document.fonts.ready);
+      assert.deepEqual(hydrationErrors, [],
+        "Member Directory must not produce hydration errors when browser timezone differs from server timezone");
       const revokeDetails = matchingMember.locator("details.member-revoke-confirmation");
       assert.equal(await revokeDetails.count(), expectedAlphaPlus === "ACTIVE" ? 1 : 0,
         "revoke confirmation must only be available while Alpha Plus is active");
