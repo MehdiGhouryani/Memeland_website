@@ -223,7 +223,7 @@ Preserve the approved brand assets and roles:
 
 - Primary mark: public/brand/memeland-emblem.webp (geometric M ribbon).
 - Home artwork: public/brand/memeland-hero.webp (decorative DEX discovery artwork; never bake copy or calls to action into the image).
-- About-page accent only: public/brand/memeland-frog-coin.webp.
+- About-page accent: the geometric M SVG scene in src/components/brand/. The legacy frog asset is retained but is not referenced by application source.
 - Market-filter accent only: public/brand/memeland-market-radar.webp.
 - Persian typography: locally hosted Estedad Variable.
 - Latin/UI/market-data typography: locally hosted Inter Variable.
@@ -282,117 +282,25 @@ Apply these rules page by page:
 - GOV.UK Design System, [Table](https://design-system.service.gov.uk/components/table/) — reduce unnecessary columns/data and avoid shrinking text unless the table is genuinely dense.
 - W3C, [WCAG 2.2](https://www.w3.org/TR/wcag/) and the [Contrast Minimum explanation](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) — at least 4.5:1 for normal text and 3:1 for large text under SC 1.4.3 AA; also assess keyboard focus visibility/not obscured and target size (SC 2.5.8).
 
-### Admin and CMS — verified repository audit (2026-12-09)
+### Admin and CMS — current maintenance scope
 
-This is a source-level audit of the current Admin routes, UI components, service contracts, permission policy, tests, and browser-smoke script. It identifies implementation opportunities; it is not a claim that every authenticated screen has already passed a human usability study.
+The shared Admin layout, grouped role-aware navigation, operations queues, bounded searchable/sortable directories, block authoring, private previews, translation workflows, revision comparison/restore, Source usage/correction, Member directory and OWNER team/session management already exist. Preserve their server-side permission, publication, authorship and audit boundaries; do not rebuild these capabilities from the superseded December 9 audit.
 
-**Strong foundations to preserve**
+Remaining work is defect correction and consistency within those existing tasks: field-associated validation, focus and error recovery, unsaved input protection, theme/state parity, readable typography and responsive layouts. Do not add Settings, new member lifecycle capabilities, bulk publication, autosave or other speculative workflows. Section 11 is the sole current execution sequence.
 
-- Admin authentication is restricted and separate from Member authentication. The active role model is OWNER, EDITOR, and ANALYST, with fail-closed, server-side permission checks.
-- Article, Opportunity, Opportunity Update, and Call services already implement controlled draft/review/approval/publication/archive lifecycles, author/reviewer/publisher attribution, source references, immutable revisions, and audit events. Call terms remain immutable after issue; later changes are appended as events.
-- Alpha Plus visibility is owner-controlled and enforced by trusted server logic. A Call author cannot approve their own Call. These rules must remain true even when the interface is redesigned.
-- The dashboard uses database aggregation rather than counting only the first content-list page. Owners see workspace totals; non-owner users currently see totals scoped to their authored records.
-- Content lists already have bounded pagination. Several service schemas already accept useful filters: Article and Opportunity status/locale, Update status/locale/parent Opportunity, and Call status/visibility/parent Opportunity. The Audit page already supports search, action, actor, target-type filters, and pagination.
-- The Member workspace supports invitation-only provisioning, Alpha Plus grant/expiry/revoke, and audited access changes. The Audit page is owner-only and read-only.
-- Automated permission/workflow tests and the Admin/Auth browser-smoke pipeline already exist. Preserve and extend them rather than replacing them with visual-only checks.
-
-**Verified UX and management gaps**
-
-1. **The Admin shell is not yet a unified application layout.** There is no shared src/app/admin/layout.tsx in the current route tree; individual pages mount AdminHeader themselves. The header uses a long, flat navigation row, does not render a route-aware active state, and has no consistent breadcrumb/context pattern. This makes orientation and navigation harder as the CMS grows.
-2. **The dashboard is a status summary, not an operations inbox.** It shows aggregate status totals and links to workspaces, but the counters are not actionable queue links. It does not surface records awaiting OWNER review, drafts needing the current author's attention, recent relevant activity, aging work, or actionable blockers. Non-owner counts are authored-record counts, not a complete view of what that person can act on.
-3. **The list UI does not expose the filtering capability already present in services.** Article, Opportunity, Update, and Call pages currently pass page/pageSize only. Available status, locale, visibility, and parent-Opportunity filters are not wired into the visible lists. There is no text-search control in these lists, and ordering is fixed to updatedAt descending in the services. This creates avoidable page-by-page browsing as the content library grows.
-4. **Editorial authoring is inconsistent and too technical.** ArticleEditor exposes the rich-text document as editable raw V1 JSON in a textarea. ProjectUpdateEditor provides paragraph-only text entry. Opportunity and Call forms are structured, but long forms need stronger grouping, contextual help, field-level feedback parity, and a useful preview. There is no consistent public-page preview or visible SEO/social snippet preview from the editor.
-5. **Save and revision feedback can be clearer.** Saves create immutable revisions, and detail pages show revision numbers/editors/timestamps. The reviewed UI does not provide a side-by-side revision diff or a safe restore-as-new-revision action. A consistent dirty/saved state and protection against accidentally leaving an unsaved form should be added. Do not introduce frequent autosave writes until their interaction with immutable revision history is explicitly designed.
-6. **Translation operations are incomplete.** New Article and Opportunity forms start in English, and Category administration explicitly creates English categories. The database supports locale-specific translations, but there is no complete translation-management workspace to create a missing locale version, compare language coverage, review its independent status, or navigate to the correct translated slug. The README also documents Persian CMS/category work as follow-on scope.
-7. **The source library is a basic register, not a full evidence-management tool.** It supports adding a source and paginated browsing, and the database enforces unique canonical URLs. The UI does not provide source search, usage counts/linked-content discovery, a clear duplicate match before submission, or controlled metadata correction. Any correction to shared evidence must be audited and must not silently rewrite the meaning of an already-issued Call.
-8. **Member operations do not scale beyond the initial directory.** listMemberAccounts fetches at most 200 records, with no search, filters, or pagination. The page supports invitation and Alpha Plus grant/revoke, but not a full searchable member lifecycle workspace. Account disable/reactivate controls are not exposed there, despite account state existing in the data model.
-9. **Administrator and site-settings management have no dedicated UI.** The permission vocabulary includes admins and settings, but the current route/API tree has no Admin-user management or Settings workspace. The first OWNER is provisioned through the trusted CLI. Role changes, administrator deactivation, session inspection/revocation, and safe application-setting management therefore need an explicit, audited product surface rather than ad hoc controls.
-10. **Visual acceptance is not yet comprehensive across all Admin tasks.** Browser smoke already exercises important Owner/reviewer workflows and captures several authenticated Admin pages. Extend that coverage to the complete set of dashboards, filtered lists, article editor, update editor, member lifecycle, category/translation views, validation/failure states, and all relevant roles/viewports. A generated screenshot is not accepted until someone inspects it.
-
-### Admin/CMS implementation backlog
-
-Execute in this order. The Admin/CMS work is a product and workflow improvement, not permission simplification.
-
-**CMS-0 — Permission and workflow preservation**
-
-1. Write a role/action matrix for each Admin route, list, detail, and form. The existing policy remains authoritative: OWNER workspace-wide; EDITOR/ANALYST authored-record scope unless a separately approved collaboration model is implemented.
-2. Keep publication/approval, object ownership, Call author/reviewer independence, visibility, and lifecycle checks in server services/DAL. A hidden or disabled UI action is never an authorization boundary.
-3. Define the review-queue meaning for each role, the source of each dashboard count, and the criteria for stale/blocked work. Do not count content a role cannot read.
-4. Define safe revision comparison/restore semantics. A restore must create a new revision and must never mutate or delete historical snapshots.
-5. Keep the first OWNER bootstrap restricted to the trusted CLI until a separately reviewed, authenticated invitation/onboarding path is implemented.
-
-**CMS-1 — Unified Admin shell and navigation**
-
-1. Introduce a shared Admin layout/shell so authenticated Admin pages do not repeat header and account chrome.
-2. Group navigation by task (Content, Evidence, Access, System), highlight the active route with aria-current, and add consistent page titles/breadcrumbs and contextual back links.
-3. Keep privileged links role-aware, but retain server authorization on every route and action. Display the active administrator and role clearly without exposing sensitive account data.
-4. Make desktop navigation, tablet navigation, and the mobile menu keyboard-operable, focus-visible, escape/reopen friendly, and usable without hover. Preserve English/LTR Admin UI.
-5. Standardize page width, headings, action placement, empty/loading/error states, buttons, status language, tables, confirmation dialogs, and toasts/inline feedback. Avoid a one-off redesign per module.
-
-**CMS-2 — Role-aware operations dashboard**
-
-1. Turn status totals into links that open the corresponding pre-filtered list.
-2. Add clear work queues: OWNER review queue (submitted items awaiting independent review/approval), the current author's drafts and requested changes, and records blocked by missing evidence or required fields.
-3. Show separate counts for all records, items awaiting this role's action, and items waiting on another role. Never present these as interchangeable totals.
-4. Add a bounded recent-activity view. OWNER may see workspace audit activity; other roles may see only their own permitted content/activity and must not gain access to the Audit resource.
-5. Prioritize genuinely actionable next steps and make empty queues useful. Do not add made-up health, traffic, delivery, or market-data metrics.
-
-**CMS-3 — Searchable content directories and efficient triage**
-
-1. Wire existing service filters into Article, Opportunity, Update, and Call lists. Add bounded server-side text search and supported facets for status, locale, author (OWNER only), content type, visibility, and parent Opportunity as appropriate to each resource.
-2. Preserve filter/search/sort state in URL query parameters and across pagination. Add a clear-filters action and visible active-filter state. Use stable ordering and bounded page sizes; avoid loading an unbounded collection into the browser.
-3. Add task-oriented views such as All, Drafts, In review, Approved, Published, and Archived, but only where the current role may read that scope. Do not imply that a non-owner can approve/publish.
-4. Use consistent desktop tables and deliberate mobile record cards. Keep identity, status, locale, author, source count, revision count, visibility, and updated time only where they help the decision.
-5. Offer only safe row-level shortcuts. Do not add bulk approve/publish, bulk visibility changes, or any batch operation that bypasses per-record review, ownership, or audit checks.
-
-**CMS-4 — Better authoring, preview, and revision control**
-
-1. Replace raw Article JSON editing with a structured, accessible block editor for the existing allowlisted rich-text schema. Support the approved paragraph, heading, list, quote, code, and divider blocks without adding raw HTML or unsafe embed support.
-2. Align Opportunity Update editing with the same safe authoring and preview model; paragraph-only entry must not silently become the permanent ceiling if editorial needs richer supported blocks.
-3. Improve Call setup entry with clearly separated identity, audience, horizon, exact quote-currency/price plan, targets, invalidation, risk, and source sections. Keep exact decimal strings; never use floating-point financial arithmetic.
-4. Add a private, noindex preview that uses the actual public page template while remaining behind Admin authorization. Include locale, slug, canonical/indexability expectations, SEO title/description length feedback, and social-preview checks where applicable.
-5. Provide consistent field-level validation, server-error summaries, preserved input, keyboard operation, save/pending/saved/error states, and a warning before leaving with unsaved changes.
-6. Show revision metadata and a readable diff between selected revisions. A restore operation must create a new immutable revision with the restoring actor/time recorded. Never edit a historical snapshot in place.
-7. Do not implement autosave until its write frequency, conflict handling, crash recovery, revision creation, and stale-tab behavior are specified and tested.
-
-**CMS-5 — Evidence, taxonomy, and multilingual content operations**
-
-1. Upgrade Sources with search by title/publisher/domain, linked-content/usage counts, duplicate canonical-URL feedback, and audited correction of source metadata. Preserve source identifiers and all existing relationships.
-2. Upgrade Categories with locale-aware names/slugs and publication-aware usage. Do not allow deletion or mutation that silently breaks published Article taxonomy.
-3. Add a translation workspace for Articles and Opportunities that shows available locales, missing translations, per-locale publication/review state, authors, SEO metadata, and the actual translated slug. Creating a translation must preserve the shared parent identity while keeping each locale's content/review lifecycle independent.
-4. Make translation creation and language links use real published sibling records. No machine-generated translation is publishable without human review; no missing locale should be presented as complete.
-5. Keep Opportunity Updates attached to the correct Opportunity identity and locale. Each Update continues to require its own evidence and review/publication state.
-
-**CMS-6 — OWNER administration, Members, and safe settings**
-
-1. Add an OWNER-only Admin team workspace for listing administrators, provisioning/inviting administrators through an approved secure flow, changing roles, deactivating/reactivating accounts, and inspecting/revoking active sessions. Every privilege/session change must be audited and confirmed; public registration remains disabled.
-2. Keep the initial OWNER bootstrap separate and secure. Prevent removal/deactivation of the last viable OWNER and prevent an OWNER from accidentally locking out the platform.
-3. Upgrade Members with server-side search, status/entitlement/expiry filters, real pagination, member detail, and clear invite/grant/extend/revoke state. Add account disable/reactivate only with explicit audit, session invalidation, and a documented reactivation policy.
-4. Keep Member sessions and Alpha Plus entitlements separate from Admin identities. Preserve email privacy and non-enumerating Member authentication responses.
-5. Add a Settings workspace only for explicitly approved, non-secret application settings. Secrets, auth keys, database paths, SMTP/API credentials, and deployment/runtime configuration remain in the host secret manager/environment—not editable in the website.
-6. Retain the read-only, searchable OWNER Audit log and extend its event vocabulary/filters as new management actions are added.
-
-**CMS-7 — Admin QA, accessibility, and operational acceptance**
-
-1. Test as OWNER, EDITOR, and ANALYST, including direct route/API access, cross-author attempts, denied actions, self-approval, stale edits, and private Alpha Plus boundaries.
-2. Test every filter/search/pagination combination, empty and out-of-range results, long titles/URLs/contract addresses, validation failures, network failures, double submission, and revision restore.
-3. Capture and inspect authenticated Admin screenshots at 1440, 1024, 768, 390, and 360 pixels for dashboard, every directory, editor, detail/review, Sources, Categories, Members, Audit, and Admin team/settings surfaces. Include keyboard and focus checks; record manual screen-reader work separately.
-4. Require no horizontal overflow, no dead controls, accessible labels/errors, visible state changes, consistent status language, and WCAG 2.2 AA contrast/focus/target-size checks across both themes.
-5. Extend CI smoke tests with role-scoped dashboard/list assertions and screenshot coverage. Keep the existing browser workflow tests and trust-boundary tests intact.
-
-### Light and dark themes — approved direction, not yet implemented
+### Light and dark themes — implemented foundation and completion contract
 
 **Dark remains the default theme** to preserve the established MemeLand identity. Add a complete explicit Light theme; do not replace the dark brand or ship a partial light palette.
 
-The current verified implementation is dark-only. Do not claim that a theme toggle, Light theme, theme cookie, or theme provider already exists.
+The server-rendered Dark/Light foundation and shared theme toggle are implemented. Root data-theme is selected from the validated memeland_theme cookie. Completion means fixing demonstrated gaps in component surfaces and interaction/error states, not recreating this foundation.
 
-Implementation contract:
+Maintenance and completion contract:
 
 1. Use semantic CSS variables for page background, surface levels, border, primary/secondary text, accent, accent-on-color, focus, success, warning, danger, info, and overlays.
 2. Support root data-theme="dark" and data-theme="light" selectors. Keep component styles token-driven; do not rely on changing only the body background while form controls, tables, dialogs, badges, and hover states remain dark.
-   Before implementation, account for the dark-only global-error fallback and the existing hard-coded surfaces in Member/Admin login, member management, editors, Source forms, Audit filters, and Admin list states. Migrate them in focused slices; do not mass-rewrite globals.css.
+   During completion, account for the dark-only global-error fallback and the existing hard-coded surfaces in Member/Admin login, member management, editors, Source forms, Audit filters, and Admin list states. Migrate them in focused slices; do not mass-rewrite globals.css.
 3. Dark is the default and the fallback for invalid/missing preference.
-4. Persist the explicit choice in a non-sensitive memeland-theme cookie with path /, SameSite=Lax, and a one-year lifetime. Add Secure on HTTPS.
+4. Persist the explicit choice in a non-sensitive memeland_theme cookie with path /, SameSite=Lax, and a one-year lifetime. Add Secure on HTTPS.
 5. Read the cookie on the server in the root layout and render the correct initial theme on the HTML element to avoid a wrong-theme flash. Do not use localStorage as the sole persistence mechanism.
 6. Add one shared, keyboard-operable, accessible theme control to the public shell, Member sign-in/account surfaces, Admin shell, and standalone sign-in surfaces. Localize public labels in Persian and English; admin remains English/LTR.
 7. Update the HTML color-scheme and native form-control appearance consistently with the active theme.
@@ -402,20 +310,9 @@ Implementation contract:
 
 Do not add a system/automatic mode unless the owner explicitly asks for it. The approved first release is a clear Dark/Light choice with Dark as the default.
 
-### Page-by-page execution order
+### Route coverage
 
-Complete one group at a time. Do not start a later phase while the shared foundation or required trust-boundary tests are failing.
-
-| Order | Surface | Required work |
-|---|---|---|
-| 0 | Shared theme foundation | Semantic tokens, server-rendered preference, cookie persistence, shared toggle, bilingual labels, control-state coverage, theme tests. |
-| 1 | Member | /member/login and /member: OTP steps, resend/back behavior, expiry/empty/error/success states, responsive layout, theme parity. Preserve all Member auth and entitlement contracts. |
-| 2 | Admin shell and login | Admin login, shared header/navigation, mobile/tablet menu, dashboard shell, sign-out, focus and permission-aware navigation. |
-| 3 | OWNER controls | Members/Alpha Plus grants, Audit log, permission-denied and empty states, responsive data tables, confirmation and error recovery. |
-| 4 | Editorial workspace | Articles, categories, Sources, create/edit/detail, rich-text editor, source selection, author/reviewer feedback, review/publish/archive states. |
-| 5 | Opportunities and Updates | Directory, create/edit/detail, token identity, filters, source references, Update author/reviewer lifecycle and pagination. |
-| 6 | Calls and Setups | Directory/workbench, create/edit/detail, multi-setup data, exact prices, risk/status, source evidence, append-only timeline, Public/Alpha Plus states. |
-| 7 | Public regression | Home, Market, Research, Article, Opportunity, Updates, Calls, About, Contact, and Track Record in both themes and supported locales. |
+Follow the phased sequence in Section 11. Within each affected phase, verify shared Public navigation, Home, About, Research and details, Opportunities and Updates, Market/Calls, Contact, Track Record, Member login/account and the existing Admin directories/editors/review/access screens. Include the relevant roles, locales, viewports and normal/empty/loading/error/locked states. This is a regression coverage list, not authorization to expand product scope.
 
 ### Per-page acceptance checklist
 
@@ -448,36 +345,14 @@ Treat discoverability as a product capability with explicit technical, editorial
 - Apply human fact-checking and editorial approval to AI-assisted body copy, translations, metadata, structured data, and image alt text.
 - AEO-friendly structure means descriptive titles/headings, a clear short summary, direct explanations where useful, semantic lists/tables, named entities with context, visible evidence, and source links. It does not mean formulaic FAQ stuffing or hiding important caveats.
 
-### 8.2 Verified current implementation audit — 2026-12-09
+### 8.2 Verified discoverability foundation — 2026-12-11
 
-This is a repository-code audit. No verified production hostname or deployed site was available in this review, so live crawl/index status, HTTP response behavior, Search Console data, Bing data, and field Core Web Vitals are **not yet verified**.
-
-**What already exists and should be retained**
-
-- The shared metadata helper in src/lib/metadata.ts centralizes page titles, descriptions, canonical URLs, Open Graph basics, Twitter metadata, and noindex behavior.
-- The root layout supplies a validated APP_URL metadata base and Organization/WebSite JSON-LD.
-- Article detail pages emit Article JSON-LD; Opportunity and Call detail pages currently emit Report JSON-LD.
-- Public Article and Opportunity detail metadata uses CMS SEO title/description with title/excerpt/summary fallback. CMS contracts already bound the fields (SEO title up to 70 characters; SEO description up to 160).
-- Public reads are server-side and publication-gated. Article/Opportunity pages only index the actual locale version; when the page presents source-language fallback, it shows a language notice and is not indexable.
-- Market listing metadata is deliberately indexable only for a non-empty, unfiltered, first-page English Public view. Alpha Plus and filtered/empty/other-locale Market views are noindex.
-- Track Record is deliberately noindex while the methodology and evidence pipeline remain unapproved. Contact is currently a placeholder and deliberately noindex. The /calls route redirects to Market and should not be listed as a sitemap URL.
-- Member login, Admin login, and privileged surfaces have noindex metadata. Server-side auth and entitlement checks are the actual privacy boundary; robots rules are never authorization.
-- robots currently allows OAI-SearchBot, blocks GPTBot, disallows /api/ and /admin/ for the wildcard crawler, and advertises the root sitemap. Keep search crawling separate from training-use policy.
-- Sitemap currently includes canonical public home/About variants, actual published Article and Opportunity translations, English Market/Public Call URLs, and the Updates listing when it has content. It correctly omits Contact and Track Record under their current noindex policies, and omits the /calls redirect.
-
-**Verified gaps and mismatches to fix before public launch**
-
-1. **No HTML alternate-language relationship is generated.** The metadata helper emits a canonical but no alternates.languages / rel="alternate" hreflang set. The current language switcher merely puts hrefLang on a normal navigation anchor and reuses the same path/slug; it does not identify a real translated sibling. ArticleTranslation and ProjectTranslation have a shared parent ID and separately stored locale-specific slugs, so the correct mapping is available but is not used by the switcher or page metadata.
-2. **Public Call detail indexability is inconsistent with Call language.** The Call model has no locale-specific translation and the public DAL requires an English-published Opportunity. The sitemap emits Calls under /en/calls/[slug], and the detail body identifies its trading thesis as English, but detail metadata currently indexes a public Call for either request locale. Make the English URL the sole indexable canonical Call URL; the Persian-shell version must not compete as a second language edition. Keep Alpha Plus detail private/noindex and outside all public discovery surfaces.
-3. **Structured-data modification dates are not trustworthy yet.** Article and Opportunity JSON-LD currently set dateModified equal to publishedAt. This is not a reliable later modification date. Publish a true public-content modification time derived from the last materially changed published revision, not a draft edit, internal workflow update, or fabricated refresh. Call event/issued-term semantics must remain distinct and immutable.
-4. **Open Graph sharing images are not a complete per-page system.** The shared metadata helper and root metadata do not currently define a consistent page-specific social image. Plan a real, accessible default MemeLand share image and accurate page-specific share images for high-value Article/Opportunity/Call pages only where a genuine image or verified data can support them.
-5. **Pagination and query canonical policy needs an explicit route-level decision.** Filtered views are appropriately noindex, but pagination pages have different record sets while current helper canonicals generally point to the base listing. Do not assume page 2 is a duplicate of page 1. Decide and test a separate policy for filters, search, channel, and pagination; preserve crawlable pagination and ensure every important detail URL is independently discoverable.
-6. **Sitemap lastmod is based on publication time.** It does not represent a later substantive published revision. Expose a safe public contentModifiedAt derived from the effective published revision/event and use it consistently in sitemap and applicable JSON-LD. Never leak private draft changes through lastmod.
-7. **Sitemap generation is dynamic and sequential.** It loops through published Article and Opportunity pages and queries the listing functions one page at a time; it also has a fixed 10,000-page loop guard. Keep the output correct, but plan bounded generation, caching/revalidation, observability, and a sitemap index before growth approaches protocol limits. A sitemap is limited to 50,000 URLs or 50 MB uncompressed per file.
-8. **robots path matching should cover the exact protected roots.** The current patterns use /admin/ and /api/; verify the root paths /admin and /api as well as descendants. Keep noindex discoverable where crawlers need to see it; do not use robots.txt to canonicalize or secure private content.
-9. **Production origin and webmaster ownership are unverified.** Local APP_URL defaults to localhost and CI uses memeland.test. There is no verified public production domain in the repository. Canonicals, sitemap URLs, Open Graph URLs, IndexNow, and webmaster properties must not ship against a placeholder host.
-10. **Structured-data coverage and entity identity need a controlled review.** Organization/WebSite, Article, and Report graphs exist. Validate whether Report accurately describes each Opportunity and Call page; connect publisher references to one stable Organization @id; add logo, author URLs, sameAs, and BreadcrumbList only when real/visible/owner-verified. There is no reason to invent ratings, financial product markup, reviews, or FAQ rich-result markup.
-11. **Content AEO governance is not yet a formal editorial checklist.** The site already has sources, author identity, risk fields, revisions, and publication review. The editor/reviewer workflow must also verify a useful summary, clear claims, locale-specific title/description, source provenance, current dates, risk/limitations, and accurate visible structured facts before a page is published.
+- The metadata helper supplies localized page metadata, canonical URLs and optional language alternates. Article/Opportunity detail and language switching use genuinely published sibling translations.
+- Public Calls have an English-only indexable canonical; Persian-shell versions canonicalize to English and remain noindex. Alpha Plus stays private/noindex and outside public discovery.
+- Listing pagination/filter policies are implemented and specified in Section 8.3. robots covers protected roots and advertises the partitioned sitemap index.
+- Sitemap partitions are bounded, have cache headers and expose timing/count observability. Published times/events drive public modification dates; private draft activity must not affect them.
+- Page-specific share images, final organization/contact identity, actual production canonicals, webmaster ownership and field performance remain unverified or incomplete. They do not authorize new features during the current UX/launch maintenance pass.
+- No verified production deployment exists. Local/CI metadata and successful browser checks are not evidence of production indexing, field Core Web Vitals or AI citations.
 
 ### 8.3 Indexability and URL policy — authoritative route matrix
 
@@ -509,9 +384,9 @@ Maintain this matrix in the implementation tests whenever routes or publication 
 - Use absolute URLs from the verified production origin. Include only real canonical public URLs. Keep sitemap output consistent with each page's canonical and robots state.
 
 
-### 8.4 Detailed implementation backlog
+### 8.4 Discoverability reference checklist
 
-Execute in this order; keep the work testable and separate it from general visual polish.
+This checklist describes standards and possible follow-on work; it is not the active implementation backlog. Section 11 controls execution. Recheck actual code before treating an item here as missing. New integrations, author-profile surfaces and editorial workflows remain outside the frozen scope.
 
 **SEO-0 — Domain, policy, and route decisions (blocking precondition)**
 
@@ -651,187 +526,52 @@ For trust-boundary changes, add negative tests for unauthorized roles, wrong own
 
 For visual changes, use the actual browser at desktop, tablet, and narrow/mobile widths. Capture both Persian RTL and English LTR where the surface is localized. Inspect image loading/cropping, focus states, validation, long values, responsive tables, and no-content states. Build success is not visual QA.
 
-## 11. MVP delivery roadmap — Product completion and Launch Readiness
+## 11. MVP delivery roadmap — approved maintenance phases
 
-The product scope is frozen around the brand-first MVP. The objective is a reliable, coherent release of the existing product, not a larger product. **Do not add new routes, workflows, dashboards, settings screens, member capabilities or market-data integrations** unless a verified launch blocker cannot be solved without them and the owner explicitly approves the scope change.
+The owner has authorized direct implementation on `main`. Scope is frozen: improve infrastructure, existing UX/UI, typography, responsive sizing, theme completeness, file organization and release readiness. Do not add routes, workflows, dashboards, Settings, payment/member capabilities, market integrations or performance figures.
 
-1. **Scope freeze and defect triage.** Preserve the approved public brand journey and existing internal workflows. Fix reproducible defects, broken links, misleading states, incomplete flows, security gaps and operational failures. Remove or defer clutter only after reference and regression analysis; do not delete working data contracts or access controls.
-2. **UX completion.** Verify Home, About, Research, Track Record, language switching, navigation, empty/error states, Member sign-in and the existing Admin tasks in Persian RTL and English LTR, Light and Dark themes, desktop/tablet/mobile. Improve only demonstrated friction; no ornamental redesign or speculative controls.
-3. **Security hardening.** Verify authentication, authorization, ownership boundaries, CSRF/origin protection, rate limits, secure cookies, sensitive-data isolation, security headers and the production CSP. Preserve Better Auth protections and server-side authorization. Do not claim OWASP ASVS compliance from automated tests alone.
-4. **Operational resilience.** Verify the production Node version, validated environment, a persistent absolute SQLite path, one application instance, migration/rollback procedure, encrypted backups stored off-instance, and a successful restore drill. Verify real member email delivery to a monitored inbox.
-5. **Production environment and release.** Select the host and canonical domain; complete DNS, HTTPS, canonical redirects, production APP_URL and secret configuration. Run a pre-production deployment rehearsal, smoke the real domain, verify health/readiness and logs/alerts, and document rollback/recovery.
-6. **Content, legal and accessibility acceptance.** Publish only owner-approved brand copy, contact/disclosure details and genuinely published research. Complete manual keyboard/focus, screen-reader, 200%/400% zoom/reflow and contrast checks. Automated screenshots and CI are evidence, not a substitute for these reviews.
-7. **Track Record remains evidence-gated.** The brand site may launch with a clear explanation and no numerical results. Keep Track Record noindex and figures unpublished until reporting populations, methodology, evidence, independent review, correction history and legal/editorial approval are complete.
+| Phase | Work | Exit gate |
+|---|---|---|
+| 0 — Baseline and instructions | Reconcile this file with current code/CI, record confirmed defects and the single execution order. | Current instructions match the repository; no parallel roadmap. |
+| 1 — Critical defects | Fix false-positive database readiness, Light empty-state surfaces, primary-button hover contrast, and theme preservation in the global error fallback. | Focused regression tests plus relevant real-browser checks pass. |
+| 2 — Theme and visual foundation | Incrementally align semantic colors, borders, focus and control states; replace demonstrated hard-coded/override defects in focused components. | Affected components work in both themes, including interaction and failure states. |
+| 3 — Existing interactions and forms | Normalize Persian/Arabic OTP digits, transfer focus between steps, close menus predictably, correct duplicated titles, align field errors/unsaved-input protection and Member sign-out recovery. | Existing success, pending, failure and retry flows preserve valid input and authorization. |
+| 4 — Readability and layout | Refine font roles, size/weight/line-height, text measures, section spacing, form/table density and RTL details using before/after review. | Affected Persian/English desktop/mobile screenshots are inspected. |
+| 5 — Organization and measured optimization | Finish justified file/module/style/test organization; remove only proven unused code; optimize measured font/image/runtime bottlenecks. | Behavior and security contracts stay intact; improvements have evidence. |
+| 6 — Release QA | Exercise existing routes, roles, themes, locales, keyboard, zoom and failure states; resolve local auth-smoke reproducibility. | Required tests/build/CI pass; manual/unverified checks are explicit. |
+| 7 — Deployment rehearsal | Verify host/domain/TLS, one persistent SQLite instance, production secrets, migrations/recovery, off-instance backups/restore, real OTP delivery and operational logs. | Production-shaped deployment and recovery are verified. |
+
+### Main-branch change discipline
+
+- Work in small coherent commits on `main`; verify locally before publishing and inspect exact-head CI before starting a subsequent phase.
+- Keep behavior changes separate from mechanical file moves or formatting. Never force-push over another contributor's work.
+- Perform limited organization alongside each phase; Phase 5 collects remaining independent work. Move/delete only after tracing imports, callers, CSS cascade, tests and runtime references. Preserve URLs and public module contracts.
+- Do not mass-rewrite globals.css. Extract styles only when a demonstrated readability/ownership problem is solved without changing cascade behavior. Share UI patterns only where semantics genuinely match.
+- Preserve the existing permission/workflow tests and browser assertions when organizing test code. Improve failure diagnostics without weakening checks.
+- Measure performance before optimization. Preserve request-specific nonce CSP and explicit private/no-store boundaries; never cache personalized HTML or entitlement decisions for shared delivery.
+- Update Section 12 in place after each phase with concrete validation and the single next task. External hosting/contact/email decisions block only their dependent release steps, not independent code work.
+
 ## 12. Current repository status and immediate next task
 
-### Third pre-implementation audit — SEO/GEO/AEO verified 2026-12-09
+**Verified baseline:** `main` at `ad86621e0057b907de76a54d4231b4aed72b9d86`. Exact-head [CI run 48797884401](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48797884401) passed dependency audit, database checks, TypeScript, lint, tests, production build and Chromium Admin/Auth/Member smoke. The pre-implementation local audit passed 234 tests, production build, TypeScript, migration/drift and SQLite integration checks. Local lint reported two warnings. CI is not a production deployment.
 
-**Verified repository baseline:** branch main, commit 3381e72e5b6e127887ab617903f82df87ea361de. CI [48301874482](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48301874482) completed successfully on this exact commit, including dependency/security audit, Prisma validation/generation, SQLite migration/drift, TypeScript, ESLint, all 166 tests, production build, Playwright Chromium, Admin/Auth/Member browser smoke, and screenshot artifact. This validates the docs-only planning change and existing app baseline; it does **not** prove field SEO, production indexing, or citation outcomes.
+**Existing capabilities to preserve:** brand-first bilingual Public pages, cookie-persisted Dark/Light themes, separate invitation-only Member OTP and Admin authentication, role/ownership-scoped CMS and evidence workflows, immutable revisions/audit/issued Call terms, published-only Public reads and server-enforced Alpha Plus entitlement checks. Track Record remains noindex and figure-free. CSP with fresh document nonces is already implemented in src/proxy.ts; do not recreate it from the superseded audit.
 
-**Repository inventory:** 223 tracked files: 145 under src/, 36 App Router page entry files, 39 API route handlers, 31 test files, 11 Prisma migrations, 11 public brand/font files, and 2 specialist reference docs under docs/. The sole project/AI implementation guide remains PROJECT.md; do not create parallel SEO plans or handoff files.
+**Phase 0:** current instructions and phases reconciled; obsolete audit/milestone diary removed. No application behavior, data model or dependency change.
 
-**SEO/GEO/AEO audit evidence**
+**Confirmed Phase 1 defects:**
 
-1. src/lib/metadata.ts centralizes canonical, title, description, Open Graph basics, Twitter basics, and noindex. Root metadataBase uses validated APP_URL. This is a useful base, not a complete multilingual metadata system.
-2. No head-level rel="alternate" hreflang set is generated. The visible language switcher reuses the current slug. Article and Opportunity translations are tied by shared parent IDs and can have different slugs; resolve the actual published sibling translation rather than copying the slug.
-3. Market is only indexable for a non-empty, unfiltered, first-page English Public view, and its sitemap entry is English-only. This is consistent with the English-only Call domain.
-4. Public Call detail metadata currently uses indexable: !isAlphaPlus without checking request locale, despite Call content being English and sitemap entries being English-only. This is a confirmed metadata/indexing mismatch. The only indexable Call canonical must be its English URL.
-5. Article and Opportunity detail JSON-LD currently set dateModified equal to publishedAt. This is not a reliable later modification date. Use the effective last meaningful published revision only.
-6. The global Organization/WebSite graph, Article graph, and Report graphs exist. The shared metadata layer does not define a consistent page-specific Open Graph image. Report semantics, Organization identity linkage, author URLs, logo, sameAs, and visible breadcrumbs need review before expansion; add only verified facts and meaningful supported types.
-7. Sitemap includes actual public Home/About and published Article/Opportunity/Call URLs plus the Updates listing. Contact is correctly absent because it is explicitly noindex; Track Record is correctly absent until its performance gate is cleared; /calls redirects and is not a sitemap entry. Do not "fix" these exclusions by indiscriminately indexing placeholders.
-8. Sitemap currently uses publication timestamps as lastmod; Article/Project JSON-LD also use publication time as dateModified. The current sitemap is dynamic and fetches paginated published content sequentially with a fixed page guard. Introduce accurate public-content modification timestamps, bounded/cached generation, and a sitemap-index strategy as content scale requires.
-9. robots currently allows OAI-SearchBot and disallows GPTBot. Google-Extended has no explicit group and therefore currently inherits wildcard behavior; because its policy combines Gemini training and non-Search grounding, obtain the owner's decision before changing it. The current /admin/ and /api/ disallow patterns should also be checked against exact root paths.
-10. SEO title/description fields and basic bounds already exist in Article and Opportunity editor contracts. Upgrade editorial quality/review workflow rather than adding duplicate metadata fields without need.
-11. No production hostname, DNS verification, Google Search Console property, Bing Webmaster Tools property, IndexNow key, or field Core Web Vitals baseline is verified. Current local/CI APP_URL values are not a production canonical origin.
-12. Bing AI Performance is available in Bing Webmaster Tools and can expose aggregated cited-page and grounding-query/citation trends. Google documents its Search generative AI reporting/control separately. OpenAI crawler controls distinguish OAI-SearchBot, GPTBot, and user-initiated ChatGPT-User. These controls and reports are not interchangeable.
+- `/api/health/ready` reported 200 ready on a new SQLite file with no migrations. Initialization is memoized and readiness currently does not independently verify the application schema.
+- Shared BrandEmptyState keeps a hard-coded dark gradient while its text follows Light tokens.
+- Primary-button Light hover renders white text over #dcefe3 (approximately 1.19:1 contrast).
+- Global error fallback replaces the document without restoring the theme and has a dark-only standalone stylesheet.
 
-**Other pre-implementation constraints still apply**
+**Later-phase findings:** Persian OTP digits are stripped; OTP-step focus remains on BODY; Escape does not close the mobile menu; login titles repeat the site name; field-validation and unsaved-input behavior are inconsistent across editors. Small functional text and page/header spacing need targeted visual review. Do not treat these as authorization for additional features.
 
-- No additional source, asset, migration, test, or runtime dependency deletion is justified without exact reference analysis and passing regression coverage.
-- Keep the Dark/Light migration incremental. Do not repeat the broad CSS rewrite that previously caused regression.
-- Optimize fonts, caching, DAL reads, and sitemap generation from measurements; do not remove approved assets or cache Member/Admin/personalized responses.
-- Keep production hosting, SQLite persistence, email, CSP/security, backups, screen-reader review, and performance-methodology approval as explicit release gates.
-
-### Fourth pre-implementation audit — Admin/CMS UX and management verified 2026-12-09
-
-**Verified code baseline:** branch main, commit 3381e72e5b6e127887ab617903f82df87ea361de. CI run [48301874482](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48301874482) completed successfully, including dependency/security audit, Prisma validation/generation, SQLite migration/drift, TypeScript, ESLint, all 166 tests, production build, Chromium installation, and Admin/Auth/Member browser smoke/screenshot steps. This is a green code baseline, not a production deployment.
-
-**Admin/CMS audit evidence**
-
-1. Admin routes are separate page entries and each page mounts AdminHeader; the current route tree has no shared Admin layout. Header navigation is flat and has no active-route state.
-2. The dashboard aggregates Article, Opportunity, Call, and Update statuses from the database. OWNER sees workspace totals; EDITOR/ANALYST see author-scoped totals. The dashboard does not yet expose actionable review/draft/revision queues or recent role-scoped work.
-3. Admin Article/Opportunity/Update/Call services support bounded pagination and selected status/locale/visibility/parent filters, but the corresponding pages currently send pagination only. The visible lists have no text search or sort controls and use fixed updated-time ordering.
-4. Article authoring currently edits the serialized rich-text V1 JSON directly. Opportunity Update authoring is paragraph-only. No consistent block toolbar, public-template preview, SEO/social snippet preview, or unsaved-change warning is present across the CMS forms.
-5. Revision snapshots and attribution are preserved and visible as revision numbers/editors/timestamps. The current detail pages do not show field-level revision diffs or restore-as-new-revision controls.
-6. New Article and Opportunity forms initialize English content; Article Category administration is English-only. A complete translation-management interface for locale creation, slug mapping, coverage, and independent review is not present.
-7. Sources has paginated browsing and create-only UI. Source canonical URLs are unique at the data layer, but the workspace lacks search, linked-content usage discovery, and audited metadata correction controls.
-8. Member management lists a maximum of 200 accounts without search/filter/pagination. Invite and Alpha Plus grant/revoke exist; a complete Member lifecycle workspace is not present.
-9. Admin-user management and a Settings workspace are not present in the current Admin route/API tree. The first OWNER is provisioned through the trusted CLI; the permission model already names admins/settings resources but no corresponding UI/API surface exists.
-10. Existing tests verify role permissions, author/workflow boundaries, pagination contracts, real browser flows, and several authenticated Admin screenshots. Expand visual screenshot and interaction coverage to all Admin roles, high-value forms, filtered lists, and responsive/error states during implementation.
-
-**Other pre-implementation constraints still apply**
-
-- Do not widen EDITOR/ANALYST visibility beyond authored records as a side effect of better navigation, search, filters, or dashboard queues. Any team-wide collaboration/assignment model requires a separate explicit decision.
-- Admin team provisioning, role changes, account deactivation, and session revocation must be OWNER-only, audited, confirmed, and protected against deactivating the last viable OWNER.
-- Keep secrets, credentials, database paths, and host/runtime configuration outside the website Settings UI.
-- Preserve immutable revision history, Call issue semantics, source provenance, independent approval, Member/Admin identity separation, and Alpha Plus access control.
-- The planning audit does not make production claims and does not replace manual screenshot/usability review after implementation.
-
-### Current implementation state — verified 2026-12-11
-
-**Latest verified code commit on `main`:** `c0bbad24f070aa3a5376c8fccc46eda65a875de1`. Push CI run [48780809185](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48780809185) completed successfully on this exact SHA: 224 tests passed (0 failed), npm audit, Prisma validation/generation/deploy/drift, TypeScript, ESLint, production build, Chromium Admin/Auth/Member browser smoke and screenshot upload all passed. The browser smoke now renders the Member Directory in a Europe/Berlin browser timezone while the CI server uses UTC; expiry labels disclose UTC and no hydration errors were observed. It also exercises seeded Performance evidence records and role-based privacy boundaries. CI success is not a production deployment claim.
-
-**Current brand-first MVP and UX implementation — verified 2026-12-11**
-
-- Home, About and Track Record now follow the brand-first public direction in Persian RTL and English LTR. Home prioritizes the research approach, verified published work and the reporting standard; empty update content is not rendered. Public Track Record remains `noindex` and shows no numerical results.
-- Shared public navigation has route-aware active states and a deliberate brand-first hierarchy: About, Research and Track Record are the primary desktop/mobile-menu destinations, while Market and Member sign-in remain available as visually separated secondary utilities. The mobile bottom navigation stays limited to Home/About/Track Record/Research; the footer remains simplified. Admin navigation is grouped into Content and OWNER Administration, while preserving role-aware route visibility.
-- Admin Dashboard now prioritizes actual review/publication queues and draft actions. Recent activity is excluded from Next Actions; the empty-queue state is shown when no actionable items remain. Single active queues use the full content measure, and the narrow Admin header separates the account row from the brand/menu row.
-- `/admin/performance` is a private, read-only metadata inventory. Access is permission-checked in both the page and server service; OWNER sees workspace records and ANALYST sees only records they created. The query selects metadata and evidence counts only, not entry/exit or return fields, and performs no financial calculation. Each record links to a private read-only detail route that displays approved source-reference metadata, observation provenance/hash/timestamps, and revision metadata while excluding raw observation payloads and revision snapshots from its query/UI. The detail service repeats permission and author-scope checks; EDITOR remains denied; both inventory and detail page are noindex. SQLite preserves captured PerformanceObservation evidence fields as immutable snapshots and rejects observation deletion; only its nullable record association can change. No ingestion/write workflow or public performance reporting is enabled.
-- The latest Admin/public browser screenshots are retained in CI artifact `memeland-main-ui-screenshots` from run [48780809185](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48780809185) (artifact [16520147048](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48780809185/artifacts/16520147048)).
-
-**Merged implementation milestones**
-
-1. **Private public-template previews (PR #22).** Draft Opportunity and Opportunity Update previews reuse their public renderers, require an authenticated Admin session and existing author/parent access checks, and set noindex/noarchive. The browser smoke covers authorized and anonymous access.
-2. **Opportunity revision comparison and restore (PR #23).** Private comparison covers the Opportunity snapshot, including token identity, metadata and source links. Restore is Draft-only, validates the historical schema and source references, appends a new immutable revision and Audit event, and preserves earlier snapshots. Published token identity remains locked.
-3. **Source Library search and usage discovery (PR #24).** Bounded search covers title, publisher and canonical URL. Source pages show per-content-type usage links for Articles, Opportunities, Updates and Calls, plus permitted Performance records. EDITOR/ANALYST usage remains scoped to authored records; EDITORs do not see Performance usage and ANALYSTs see only their own Performance records.
-4. **OWNER-only audited Source correction (PR #25).** Shared Source title, publisher, canonical URL and publication date corrections are restricted in the service and UI to OWNER. Before/after snapshots and changed fields are recorded in append-only Audit. Source IDs, content links and system-managed retrieval timestamps are preserved.
-5. **Article and Opportunity translation workflows (PR #26).** A published source locale can create one separate target-locale Draft under the same Article/Opportunity parent. Evidence links and revision 1 are copied; author and review lifecycle remain independent. Sibling visibility is scoped to OWNER or published/own drafts. Source-language text is an editable template only; no machine translation is claimed.
-6. **Article category translations (PR #27).** One stable category identity has locale-specific labels and URL slugs. OWNER can add missing English/Persian translations; duplicate locales and duplicate slugs within a locale are rejected and changes are audited. OpportunityType labels are localized through the typed Persian/English message catalog.
-7. **Independent Source usage pagination (PR #28).** Source usage has independent bounded offset pages for Articles, Opportunities, Updates, Calls and permitted Performance records. Each section uses stable updated-time plus ID ordering, fetches one extra row to determine whether a next page exists, and preserves the other sections' page selections while navigating. This is bounded offset pagination, not cursor pagination.
-8. **Published-locale SEO and language switching (PR #29).** Public Article/Opportunity DAL exposes only genuinely published sibling translations, and metadata emits reciprocal hreflang only for valid localized equivalents. Language switching follows the real locale-specific slug or falls back to the localized directory. Public Calls have an English-only indexable canonical; Persian-shell variants are noindex and canonical-to-English; Alpha Plus metadata is noindex with no public canonical. robots rules cover both exact /api and /admin roots and descendants.
-9. **Public listing pagination/query canonical policy (PR #31).** Research, Opportunities and Updates page 2+ retain their own `?page=N` self-canonicals while remaining noindex. Filtered Opportunity and searched Updates variants retain normalized query parameters in noindex self-canonicals. Market remains indexable only for a non-empty, unfiltered, first-page English Public view; public page/filter variants receive separate English self-canonicals and remain noindex, Persian-shell Public Market canonicalizes to English, and Alpha Plus has no public canonical.
-10. **Published-content lastmod and partitioned XML sitemap (PR #32).** The root `/sitemap.xml` remains bounded to canonical directory URLs. `/sitemap-index.xml` points to bounded 10,000-URL partitions for published, renderable Article, Opportunity and Public Call details. Opportunity Updates remain embedded in Opportunity detail URLs, not separate detail routes. Article lastmod is based on publication time; Opportunity lastmod also incorporates the displayed locale-specific published Update translation and up to the six first Calls considered by the detail renderer; Call lastmod uses publication time and the latest valid append-only Public event. Draft/internal `updatedAt`, Alpha Plus content and query variants are excluded. XML output is escaped; sitemap responses have shared cache headers, partition count/timing headers and slow-partition logging. robots.txt advertises the sitemap index.
-11. **Scalable Member directory (PR #34).** The fixed 200-account list has been replaced with OWNER-only server-side name/email search, active/disabled and Alpha Plus active/inactive filters, stable bounded pagination and a total count. Active/disabled status accounts for permanent/temporary bans and expired bans. The same validated filters are exposed through the authenticated Admin API. Invitation-only account creation and entitlement controls remain unchanged.
-12. **OWNER-only Admin team and session governance (PR #35).** OWNERs can create administrators with OWNER/EDITOR/ANALYST roles, search and filter the team directory, change roles, deactivate/reactivate accounts and inspect/revoke sessions. Mutations are audited; role changes/deactivation revoke sessions; self-demotion/deactivation is blocked; and the last active OWNER cannot be demoted or deactivated. Session DTOs never expose session tokens. CI run [48404887712](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48404887712) completed successfully.
-13. **Operations inbox aging and recent activity (PR #36).** The Admin dashboard shows elapsed age for queued work and flags review/publication/submission items waiting at least seven days. A bounded recent-activity queue is workspace-wide for OWNER and author-scoped for EDITOR/ANALYST; non-OWNER Call activity remains Public-only. PR CI run [48404560754](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48404560754) completed successfully.
-14. **Persistent Light/Dark theme foundation (PR #37).** A validated `memeland_theme` cookie selects Light or Dark on the server-rendered root document; a localized theme control is present in public desktop/mobile navigation and Admin. Semantic Light tokens cover major surfaces, forms, navigation and code blocks. The successful Chromium CI run includes desktop, RTL mobile, Admin/Auth smoke and screenshot upload. This is a theme foundation; complete manual QA of every component and public route remains open.
-15. **Admin directory sorting and role-safe facets (PR #38).** Article, Opportunity, Update and Call directories support validated recent/oldest update and title A–Z/Z–A sorting. OWNER-only author facets are sourced server-side; Update and Call directories can filter by related Opportunity. EDITOR/ANALYST remain author-scoped and Calls remain Public-only for non-OWNER roles. Update parent labels are restricted to published or the current author's own translations. Shared Admin filter controls use semantic Light/Dark tokens. PR CI run [48412413809](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48412413809) completed successfully, including the browser screenshot pipeline.
-16. **Independent Source usage cursor pagination (PR #39).** Replaces PR #28's bounded offset pages with independent opaque HMAC cursors for Articles, Opportunities, Updates, Calls and permitted Performance records. SQLite applies a parameterized composite `(updatedAt, id)` boundary using the canonical `updatedAt DESC, id ASC` order; Previous queries use the inverse order and return rows in canonical order. Each section retains an exact visible-link count under the same OWNER/author/Public visibility scope as its rows. Cursors are bound to their Source and content type; malformed, modified and cross-section cursors fail closed. EDITOR/ANALYST remain author-scoped, non-OWNER Calls remain Public-only, and EDITORs do not see Performance usage. Browser fixtures with 26 identical timestamps verify no duplicate or omitted rows across Next/Previous navigation, alongside cursor tamper rejection and private-data isolation. No Prisma schema migration or runtime dependency was added. PR #39 was squash-merged as `6a988b15bced905f5bdec2acb3e84d608e60d804`; CI run [48588707896](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48588707896) completed successfully, including all 216 tests, production build and Chromium Admin/Auth/Member browser smoke.
-
-**About-page visual identity update — PR #40 merged**
-
-- PR #40 was squash-merged into `main` as commit `478fc4e402fd7e35d5f98245d597f900d912d78f`.
-- The About page replaces the frog-coin illustration with an original, accessible SVG geometric M scene: layered emerald/metal gradients, a precision pedestal, orbital accents and restrained motion. The scene has distinct Dark and Light palettes, responsive sizing and reduced-motion handling.
-- The About panel uses semantic surface, border and text tokens instead of its former fixed dark-green background. Persian and English explanatory copy and alternative text were updated. Header/Footer identity assets and the Market radar remain unchanged; the legacy frog asset is retained but has no application-source references.
-- Browser smoke checks the vector scene on About, its absence on unrelated routes, palette differences in both themes, RTL layout/overflow and desktop Dark/Light screenshots in Persian and English.
-- CI run [48441424381](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48441424381) completed successfully on the exact PR head before merge: dependency audit, Prisma validation/generation/migrations/drift, TypeScript, ESLint, all 214 tests, production build, Chromium browser smoke and screenshot upload all passed.
-- Visual review of the captured screenshots confirmed the geometric emblem is visible and coherent in Persian Dark, Persian Light and English Light; the tested laptop and mobile layouts also kept the scene within the layout. This is a UI/code acceptance result, not a production deployment verification.
-
-**Home and Market theme QA — PR #41 merged**
-
-- PR #41 was squash-merged into `main` as commit `bd8dff97412316b54c175526914a65db096af005`.
-- Desktop review of Home in Dark and Light found the current hero artwork and page hierarchy consistent with the approved Home asset contract; the artwork was intentionally left unchanged.
-- Desktop review found one concrete Light-theme defect on Market: the opened filter's input/select controls used a hard-coded dark background while text color followed Light theme tokens. The controls now use `--field-background`, preserving Dark mode and switching to the Light field surface correctly.
-- A new contract test and Chromium smoke assertions verify all three visible filter controls against the active semantic background/text tokens. Light-mode text contrast is checked at a minimum 4.5:1; desktop screenshots are captured with filters open in both themes.
-- PR CI [48443570311](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48443570311) completed successfully on the exact PR head: dependency audit, Prisma validation/generation/migrations/drift, TypeScript, ESLint, all tests, production build, Chromium browser smoke and screenshot upload passed. Visual review confirmed the Market controls are readable in Light and the established Dark appearance is preserved.
-- The PR #41 merge follow-up is historical; current `main` now includes PR #42. The PR #42 push-triggered `main` CI is run [48609356202](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48609356202), queued when this status was last checked. This is UI/code verification, not a production deployment.
-
-**Narrow reflow and text-spacing browser QA — PR #44 merged**
-
-- PR #44 was squash-merged into `main` as `d832134b253917b6b1e4aad7bd87ea2778cefc14`, from the exact tested head `58cc2da1bc635976b6d73d4d6c1f3457273ab589`.
-- The Chromium smoke now adds a 320 CSS-pixel viewport checkpoint and temporarily applies the WCAG text-spacing stress values: line height 1.5, paragraph spacing 2em, letter spacing 0.12em and word spacing 0.16em. It checks page-level and visible non-scrollable content for horizontal overflow and verifies the computed text-spacing values.
-- Representative Persian/RTL and English/LTR public routes, Member login and the authenticated OWNER Call detail are exercised in both Dark and Light themes. Light-theme OWNER Call detail was also added to the authenticated route matrix.
-- The stress test found a real narrow-width Admin header defect: at 320px the brand/menu row collapsed while its contents overflowed. A max-width 380px layout now gives the brand/menu and account controls separate rows. Visually hidden screen-reader-only text is excluded from visual overflow sampling, while the existing accessible-name audit remains active.
-- CI run [48619475760](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48619475760) completed successfully on the exact final PR head: all 41 job steps passed, including dependency audit, Prisma validation/generation/deploy/drift, TypeScript, ESLint, all tests, production build, Chromium smoke and screenshot upload. The screenshot artifact is [memeland-main-ui-screenshots](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48619475760/artifacts/16440256245).
-- This is targeted automated reflow/text-spacing coverage, not a full WCAG 2.2 AA conformance assessment. Manual screen-reader testing, comprehensive keyboard/focus-order review, actual 200%/400% zoom testing and contrast review on gradient/translucent backgrounds remain outstanding. PR #44 adds no Prisma schema migration or runtime dependency.
-
-**Cross-route WCAG browser audit — PR #43 merged**
-
-- PR #43 was squash-merged into `main` as `91778ece27546bcd8525b43ba36cd786ac523da0`, from the exact tested head `e33461ac3671da084bff13df950c1ba687b3b2c7`.
-- The Playwright Admin/Auth smoke now applies a shared accessibility assertion across public, Member and authenticated OWNER/Admin route passes in Dark and Light themes, at desktop and mobile viewport contexts. It checks the main landmark and page heading; accessible names for visible links, buttons and form controls; explicit labels for visible fields; unresolved ARIA ID references; duplicate IDs; missing image alt attributes; minimum 24×24 CSS-pixel targets for sampled high-value controls; computed contrast for visible controls on determinable solid backgrounds (4.5:1 normal text / 3:1 large text); and visible keyboard focus on the first Tab stop where the route has no dedicated navigation-order smoke.
-- The audit found and fixed two concrete defects: a source-disclosure summary control below 24×24 CSS pixels now has a 24-pixel minimum height; and the live Call event editor's event-type select and update textarea now have explicit associated labels.
-- CI run [48614149454](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48614149454) completed successfully on the exact final PR head, including dependency audit, Prisma validation/generation/deploy/drift, TypeScript, ESLint, all 216 tests, production build, Chromium browser smoke and screenshot artifact upload. The captured screenshot artifact is [memeland-main-ui-screenshots](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48614149454/artifacts/16439095131).
-- This is targeted automated browser coverage, not a full WCAG 2.2 AA conformance claim. Complex gradient/translucent backgrounds, comprehensive focus-order/reflow review and manual screen-reader testing remain outstanding. No new Prisma schema migration or runtime dependency was added.
-
-**Cross-route responsive and Light-theme QA — PR #42 merged**
-
-- PR #42 was squash-merged into `main` as commit `13febb9d1dff9846b4344aa53ab843842af81b02`.
-- The Chromium smoke now revisits every existing public, Member and Admin-login target in Light theme at desktop (1440px) and mobile (390px), asserting theme persistence, locale/direction, a main landmark, a page heading and no horizontal overflow. Desktop Light screenshots are captured for the public/Member routes; mobile screenshots are captured at viewport size.
-- An authenticated OWNER Light-theme pass covers Dashboard, Research, Categories, Opportunities, Calls, Sources (both pages), Audit, Members, Admin team and team sessions at desktop and mobile widths. It verifies route rendering, locale/direction, landmark/heading presence, overflow, and the Admin theme toggle's accessible name, pressed state, visible keyboard focus and Enter-key operation. The existing Dark responsive matrix and workflow coverage remain in place.
-- CI run [48605693694](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48605693694) completed successfully on the exact final PR head, including dependency audit, Prisma validation/generation/deploy/drift, TypeScript, ESLint, all 216 tests, production build, Chromium browser smoke and screenshot artifact upload.
-- Review of representative desktop and mobile Light screenshots found no obvious clipping, horizontal overflow or broken theme surfaces across the reviewed public, Member and Admin screens. This closes the cross-route visual/browser-smoke milestone; it is not a full WCAG conformance claim or a manual screen-reader audit.
-
-**Member Access Management and Alpha Plus safety — CI #913, #915 and latest #916 verified**
-
-- The OWNER-only Member Directory has bounded server-side name/email search, account-status and Alpha Plus filters, stable pagination, total/result counts, and explicit empty/out-of-range states.
-- The CI smoke provisions an invitation-only member, grants expiry-aware Alpha Plus access, and captures active and revoked Directory filters at desktop (1440px), tablet (820px), and mobile (390px).
-- Revoke uses a two-step native `details/summary` interaction. Enter opens confirmation; Keep Access closes it without sending a request; only Confirm Revoke calls the existing protected API. Errors and success feedback appear beside the Directory.
-- The timezone-stability check runs this browser context in `Europe/Berlin` against the UTC CI server. Expiry is rendered in explicit UTC on server and browser, and hydration-error assertions pass.
-- CI #913 passed on `ec479c2c43793cb0520fda271749970384bafee0`; artifact `16520028148` contains the six active/revoked Directory screenshots.
-- CI #915 passed on `061e42ce0ca993d8f32a28911036c659a6a2e6a7`: 224 tests passed, zero failed; artifact `16521350441` contains the verified screenshots.
-- Latest CI run [48780809185](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48780809185) passed on `c0bbad24f070aa3a5376c8fccc46eda65a875de1`: 224/224 tests and all browser, build, type, lint and database checks passed. Latest screenshot artifact is `16520147048`.
-- No Prisma schema migration, runtime dependency, member-session policy, OWNER authorization rule or audit-event contract was changed by this UI work.
-
-**Remaining Launch-readiness checks — no feature expansion**
-
-- **CSP/security headers:** `next.config.ts` currently sets `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options` and `Permissions-Policy`, but no Content Security Policy is configured. Design and test a production CSP against the actual Next.js/React output, scripts, JSON-LD and inline style usage before enforcing it. Do not weaken script policy merely to silence violations. Add HSTS only after the canonical public domain is served over verified HTTPS, preferably at the TLS edge.
-- **Authentication and trust boundaries:** retain Better Auth trusted-origin/CSRF checks, secure HttpOnly/SameSite cookies, rate limits, role/ownership checks and no public registration. Test direct unauthorized requests against trusted services and APIs, not just UI visibility.
-- **Production operations:** no production host, DNS, canonical apex/www policy, TLS or production `APP_URL` is verified. Confirm a persistent absolute SQLite volume on one application instance, migration/recovery procedure, encrypted backup stored off-instance and a successful restore drill. Verify actual Resend delivery to a real controlled inbox.
-- **Accessibility:** manual screen-reader, full keyboard/focus sequence, 200%/400% zoom/reflow and contrast checks on gradient/translucent surfaces remain open. Automated CI is not a WCAG 2.2 AA conformance claim.
-- **Content and measurement:** Contact/legal/disclosure details require owner verification. No live market data provider is connected; public Track Record remains noindex and has no numerical results. That is deliberate and does not block a brand-only launch. Do not add a Settings UI or other admin/member utility for launch.
-- Search Console/Bing ownership, sitemap submission and field Core Web Vitals can be completed once production hosting and canonical domain are live.
-
-**Security and data guarantees preserved**
-
-- OWNER retains workspace scope. EDITOR/ANALYST visibility remains author-scoped in content lists, Source usage and translation management.
-- Non-Owner Call lists and dashboard totals are Public-only. Alpha Plus records remain restricted by server-side checks; Source usage results do not reveal another author's private Call usage.
-- Article and Opportunity translations keep separate authors, statuses, revisions and review lifecycle while retaining a shared parent identity. An author cannot approve their own translation.
-- Independent review, author/reviewer separation, append-only audit events, immutable historical revisions, and issued Call-term semantics are preserved.
-- PRs #38, #39, #42, #43 and #44 add no Prisma schema migration or runtime dependency.
+**Validation limitations and release dependencies:** full local auth smoke failed at the reviewer sign-in fetch during the audit, while exact-head GitHub CI passed. Real email delivery, production host/DNS/TLS, persistent disk, backup scheduling/off-instance storage and restore drill remain unverified. Complete manual screen-reader, keyboard/focus, zoom and complex-background contrast review; obtain owner-verified contact/legal copy before public release.
 
 ### Immediate next task
 
-Complete the **Production Security and Operations Readiness** pass without expanding product scope:
+Implement Phase 1 critical defects in independently verifiable infrastructure and UI commits. Prove readiness rejects an unmigrated/failed database and returns ready only after the deployed schema is usable; preserve all publication/access boundaries. Verify empty states, primary hover and standalone error fallback in both themes and supported locales/viewports. Update this status with actual results before proceeding to Phase 2.
 
-1. Assess and implement a CSP compatible with the current App Router, nonce requirements, JSON-LD, scripts and style attributes; add CSP tests and review browser violations. Keep existing Better Auth origin/CSRF defenses enabled. Next.js Proxy can modify request and response headers; nonce policies must be unique per response and must not be reused across cached HTML. Nonce CSP also affects rendering/caching behavior, so verify the app's current dynamic-rendering assumptions before enforcing it.
-2. Confirm the production host, canonical domain and HTTPS path; then configure the exact production `APP_URL`, secrets and TLS-edge HSTS. Do not enable HSTS for an unverified production hostname.
-3. Rehearse a production-shaped deployment with one application instance and persistent absolute SQLite storage. Apply migrations with the documented deploy command, create an encrypted off-instance backup, restore it to a new file, run integrity/foreign-key checks, and document recovery steps.
-4. Verify real member OTP email delivery with a controlled inbox and confirm useful operational logs/alerts without logging secrets, OTPs or private content.
-5. Complete manual screen-reader, keyboard/focus order, 200%/400% zoom/reflow and complex-background contrast checks. Obtain owner approval for legal/contact/disclosure copy before public release.
-
-Track Record population definitions, methodology, evidence and independent publication review remain mandatory **only before publishing performance figures**. Until then keep it noindex and figure-free; this does not prevent launch of the brand-first website.
----
-
----
-
-**Maintenance rule:** update this file in place. Replace stale status with verified current facts, keep the immediate next task singular, and do not append another chronological project diary or create a competing roadmap.
+**Maintenance rule:** update this file in place, replace stale facts, keep one immediate next task, and do not append a chronological diary or create a competing roadmap.
