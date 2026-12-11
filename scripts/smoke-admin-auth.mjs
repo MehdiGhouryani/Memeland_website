@@ -522,9 +522,30 @@ async function captureAdminMemberDirectoryScreenshots({
         "Member Directory must show the expected entitlement lifecycle state");
       assert.ok((await matchingMember.innerText()).includes(memberEmail),
         "Member Directory must show the invited member email");
-      assert.equal(await matchingMember.getByRole("button", { name: "REVOKE VIP" }).count(),
-        expectedAlphaPlus === "ACTIVE" ? 1 : 0,
-        "Revoke action must only be available while Alpha Plus is active");
+      const revokeDetails = matchingMember.locator("details.member-revoke-confirmation");
+      assert.equal(await revokeDetails.count(), expectedAlphaPlus === "ACTIVE" ? 1 : 0,
+        "revoke confirmation must only be available while Alpha Plus is active");
+      if (expectedAlphaPlus === "ACTIVE" && viewport.name === "desktop") {
+        let revokeRequests = 0;
+        const revokePath = new RegExp("/api/admin/members/[^/]+/revoke$");
+        page.on("request", (request) => {
+          if (request.method() === "POST" && revokePath.test(new URL(request.url()).pathname)) {
+            revokeRequests += 1;
+          }
+        });
+        await revokeDetails.locator("summary").press("Enter");
+        assert.equal(await revokeDetails.evaluate((details) => details.open), true,
+          "keyboard activation must open the revoke confirmation");
+        assert.equal(await revokeDetails.getByRole("group").count(), 1);
+        assert.equal(await revokeDetails.getByRole("button", { name: "CONFIRM REVOKE" }).count(), 1);
+        assert.equal(await revokeDetails.getByRole("button", { name: "KEEP ACCESS" }).count(), 1);
+        assert.equal(revokeRequests, 0,
+          "opening the confirmation must not revoke access before explicit confirmation");
+        await revokeDetails.getByRole("button", { name: "KEEP ACCESS" }).click();
+        assert.equal(await revokeDetails.evaluate((details) => details.open), false,
+          "Keep access must close the confirmation without revoking");
+        assert.equal(revokeRequests, 0, "cancelling the confirmation must not send a revoke request");
+      }
 
       const layout = await page.evaluate(() => ({
         viewportWidth: document.documentElement.clientWidth,

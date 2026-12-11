@@ -43,6 +43,8 @@ export function MemberManager({
   const [notice, setNotice] = useState<string | null>(null);
   const [inviteError, setInviteError] = useState<string | null>(null);
   const [inviteNotice, setInviteNotice] = useState<string | null>(null);
+  const [revokeError, setRevokeError] = useState<string | null>(null);
+  const [revokeNotice, setRevokeNotice] = useState<string | null>(null);
 
   async function invite(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -108,19 +110,19 @@ export function MemberManager({
 
   async function revoke(memberId: string) {
     setPending(true);
-    setError(null);
-    setNotice(null);
+    setRevokeError(null);
+    setRevokeNotice(null);
     try {
       const response = await fetch("/api/admin/members/" + memberId + "/revoke", { method: "POST" });
       const result = await response.json().catch(() => null);
       if (!response.ok) {
-        setError(result?.message ?? "The VIP grant could not be revoked.");
+        setRevokeError(result?.message ?? "The VIP grant could not be revoked.");
         return;
       }
-      setNotice("Alpha Plus access has been revoked.");
+      setRevokeNotice("Alpha Plus access has been revoked.");
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setRevokeError("Network error. Please try again.");
     } finally {
       setPending(false);
     }
@@ -193,6 +195,8 @@ export function MemberManager({
           <span className="muted text-xs">{totalCount.toLocaleString("en-US")} total · {members.length} on this page</span>
         </div>
         {directoryFilters}
+        {revokeError ? <p role="alert" className="mb-4 text-sm text-red-300">{revokeError}</p> : null}
+        {revokeNotice ? <p role="status" aria-live="polite" className="mb-4 text-sm text-[var(--accent)]">{revokeNotice}</p> : null}
         {members.length === 0 ? (
           <div className="panel p-8">
             <p className="eyebrow">{totalCount > 0 ? "NO MEMBERS ON THIS PAGE" : "NO MEMBERS YET"}</p>
@@ -224,10 +228,38 @@ export function MemberManager({
                   </div>
                 </div>
                 {member.alphaPlusStatus === "ACTIVE" ? (
-                  <button type="button" disabled={pending} onClick={() => void revoke(member.id)}
-                    className="w-fit rounded-full border border-red-400/40 px-4 py-2 text-xs text-red-300 disabled:opacity-60">
-                    REVOKE VIP
-                  </button>
+                  <details className="member-revoke-confirmation">
+                    <summary
+                      className="member-revoke-confirmation__trigger w-fit cursor-pointer rounded-full border border-red-400/40 px-4 py-2 text-xs text-red-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                    >
+                      REVOKE VIP
+                    </summary>
+                    <div className="member-revoke-confirmation__panel mt-3 max-w-sm rounded-xl border border-red-400/30 bg-[var(--surface-raised)] p-4"
+                      role="group"
+                      aria-labelledby={`member-revoke-confirm-title-${member.id}`}
+                    >
+                      <p id={`member-revoke-confirm-title-${member.id}`} className="text-sm font-semibold">
+                        Revoke Alpha Plus for {member.displayName}?
+                      </p>
+                      <p className="muted mt-2 text-xs leading-6">
+                        This removes Alpha Plus access immediately and records the change in the audit log.
+                      </p>
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        <button type="button" disabled={pending} onClick={() => void revoke(member.id)}
+                          className="min-h-10 rounded-full bg-red-500/15 px-4 text-xs font-bold text-red-200 disabled:opacity-60">
+                          CONFIRM REVOKE
+                        </button>
+                        <button type="button" disabled={pending}
+                          onClick={(event) => {
+                            const details = event.currentTarget.closest("details");
+                            if (details) details.open = false;
+                          }}
+                          className="min-h-10 rounded-full border border-[var(--line-strong)] px-4 text-xs font-semibold disabled:opacity-60">
+                          KEEP ACCESS
+                        </button>
+                      </div>
+                    </div>
+                  </details>
                 ) : null}
               </article>
             ))}

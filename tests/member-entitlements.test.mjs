@@ -213,4 +213,12 @@ test("Member Directory screenshots verify filtered active and revoked rows at de
   assert.match(smoke, /extraHTTPHeaders: \{[\s\S]*Cookie: cookieHeader,[\s\S]*"X-Forwarded-Host": host,[\s\S]*"X-Forwarded-Proto": "https"/);
   assert.doesNotMatch(smoke.slice(smoke.indexOf("async function captureAdminMemberDirectoryScreenshots"), smoke.indexOf("async function capturePublicScreenshots")), /requestHeaders\(/);
   assert.match(manager, /statusLabel/);
+  assert.match(manager, /<details className="member-revoke-confirmation">/);
+  assert.match(manager, /CONFIRM REVOKE/);
+  assert.match(manager, /KEEP ACCESS/);
+  assert.match(manager, /revokeError/);
+  assert.match(manager, /role="alert"/);
+  assert.match(manager, /revokeNotice/);
+  assert.match(smoke, /keyboard activation must open the revoke confirmation/);
+  assert.match(smoke, /cancelling the confirmation must not send a revoke request/);
 });

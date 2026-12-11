@@ -2625,3 +2625,17 @@ html[data-theme="light"] .admin-header__account .muted{
 @media(max-width:600px){
   .admin-performance__detail-grid{grid-template-columns:minmax(0,1fr);}
 }
+
+
+/* Member entitlement revocation uses native details/summary for keyboard-accessible confirmation. */
+.member-revoke-confirmation__trigger {
+  list-style: none;
+}
+
+.member-revoke-confirmation__trigger::-webkit-details-marker {
+  display: none;
+}
+
+.member-revoke-confirmation__trigger::marker {
+  content: "";
+}
