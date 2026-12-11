@@ -3,7 +3,7 @@
 > **Single source of truth** for ChatGPT, AI coding agents, developers, and future implementation sessions.
 > Read this file before changing the repository. Follow it as an executable project brief, not as optional background reading. Keep it current after every meaningful implementation batch.
 
-**Last verified:** 2026-12-10  
+**Last verified:** 2026-12-11  
 **Repository:** https://github.com/MehdiGhouryani/Memeland_website  
 **Default branch:** main  
 **Product:** MemeLand — a brand-first DEX research and opportunity-intelligence website, supported by a secure internal content and evidence workspace.
@@ -651,17 +651,17 @@ For trust-boundary changes, add negative tests for unauthorized roles, wrong own
 
 For visual changes, use the actual browser at desktop, tablet, and narrow/mobile widths. Capture both Persian RTL and English LTR where the surface is localized. Inspect image loading/cropping, focus states, validation, long values, responsive tables, and no-content states. Build success is not visual QA.
 
-## 11. MVP delivery roadmap — the authoritative implementation sequence
+## 11. Product completion and Launch Readiness — authoritative sequence
 
-The public website is a brand-first MVP. UX improvements ship alongside product-scope changes; every page must have a clear purpose, useful hierarchy, responsive behavior and honest content states.
+The product scope is frozen around the brand-first MVP. The objective is a reliable, coherent release of the existing product, not a larger product. **Do not add new routes, workflows, dashboards, settings screens, member capabilities or market-data integrations** unless a verified launch blocker cannot be solved without them and the owner explicitly approves the scope change.
 
-1. **Brand-first public UX.** Refine Home, About, shared navigation, footer, mobile navigation, responsive behavior, content hierarchy and empty states. Keep Persian RTL and English LTR parity, Light/Dark theme parity, accessible focus and touch targets. One primary visitor action per page; no invented claims.
-2. **Track Record — methodology and evidence.** Approve the reporting policy; reconcile the record model with actual execution, paper-signal and price-movement evidence; implement validated ingestion, calculation, review, correction/revocation and a public read boundary. Keep all figures unpublished until this gate passes.
-3. **Focused Admin workspace.** Preserve the existing role-aware dashboard, queues, team governance, source provenance and audit capabilities. Simplify navigation and prioritize brand content, editorial review and Track Record operations. Defer unused Market/member workflows rather than deleting their data or security controls.
-4. **Editorial proof of work.** Keep Research focused on well-structured, source-backed Articles and Opportunity profiles. Improve authoring, previews, localization and publication feedback only where they materially improve publishing quality.
-5. **Public route and content policy.** Keep Home/About indexable; index Research only when substantive published content exists; keep Contact and Track Record noindex until their content and evidence gates are satisfied. Preserve stable URLs and locale-specific canonicals.
-6. **Accessible, responsive quality.** Extend browser coverage for desktop, tablet, 320px mobile, Persian RTL and English LTR in both themes. Include keyboard operation, focus order, text spacing, zoom/reflow, accessible names and empty/error states. Automated checks do not replace manual assistive-technology review.
-7. **Separate launch gates.** Production domain/hosting, mail delivery, persistent SQLite, encrypted off-instance backups, security/CSP, screen-reader review and legal/editorial approval remain separate. Do not confuse green CI with production deployment.
+1. **Scope freeze and defect triage.** Preserve the approved public brand journey and existing internal workflows. Fix reproducible defects, broken links, misleading states, incomplete flows, security gaps and operational failures. Remove or defer clutter only after reference and regression analysis; do not delete working data contracts or access controls.
+2. **UX completion.** Verify Home, About, Research, Track Record, language switching, navigation, empty/error states, Member sign-in and the existing Admin tasks in Persian RTL and English LTR, Light and Dark themes, desktop/tablet/mobile. Improve only demonstrated friction; no ornamental redesign or speculative controls.
+3. **Security hardening.** Verify authentication, authorization, ownership boundaries, CSRF/origin protection, rate limits, secure cookies, sensitive-data isolation, security headers and the production CSP. Preserve Better Auth protections and server-side authorization. Do not claim OWASP ASVS compliance from automated tests alone.
+4. **Operational resilience.** Verify the production Node version, validated environment, a persistent absolute SQLite path, one application instance, migration/rollback procedure, encrypted backups stored off-instance, and a successful restore drill. Verify real member email delivery to a monitored inbox.
+5. **Production environment and release.** Select the host and canonical domain; complete DNS, HTTPS, canonical redirects, production APP_URL and secret configuration. Run a pre-production deployment rehearsal, smoke the real domain, verify health/readiness and logs/alerts, and document rollback/recovery.
+6. **Content, legal and accessibility acceptance.** Publish only owner-approved brand copy, contact/disclosure details and genuinely published research. Complete manual keyboard/focus, screen-reader, 200%/400% zoom/reflow and contrast checks. Automated screenshots and CI are evidence, not a substitute for these reviews.
+7. **Track Record remains evidence-gated.** The brand site may launch with a clear explanation and no numerical results. Keep Track Record noindex and figures unpublished until reporting populations, methodology, evidence, independent review, correction history and legal/editorial approval are complete.
 ## 12. Current repository status and immediate next task
 
 ### Third pre-implementation audit — SEO/GEO/AEO verified 2026-12-09
@@ -717,17 +717,17 @@ The public website is a brand-first MVP. UX improvements ship alongside product-
 - Preserve immutable revision history, Call issue semantics, source provenance, independent approval, Member/Admin identity separation, and Alpha Plus access control.
 - The planning audit does not make production claims and does not replace manual screenshot/usability review after implementation.
 
-### Current implementation state — verified implementation progress 2026-12-10
+### Current implementation state — verified 2026-12-11
 
-**Latest verified code commit on `main`:** `9a23d699f9464aa8fad2a7a5c61d881447652a77`. Push CI run [48651272195](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48651272195) completed successfully on this exact code SHA: 223 tests passed (0 failed), DB validation/migrations/drift, TypeScript, ESLint, production build, Playwright Chromium Admin/Auth browser smoke, and screenshot artifact upload all succeeded. This verified code baseline includes the brand-first public navigation hierarchy, database-level immutability for captured PerformanceObservation evidence, and a private read-only evidence detail view that exposes provenance metadata without selecting raw observation payloads, revision snapshots or financial results. CI success is not a production deployment claim.
+**Latest verified code commit on `main`:** `c0bbad24f070aa3a5376c8fccc46eda65a875de1`. Push CI run [48780809185](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48780809185) completed successfully on this exact SHA: 224 tests passed (0 failed), npm audit, Prisma validation/generation/deploy/drift, TypeScript, ESLint, production build, Chromium Admin/Auth/Member browser smoke and screenshot upload all passed. The browser smoke now renders the Member Directory in a Europe/Berlin browser timezone while the CI server uses UTC; expiry labels disclose UTC and no hydration errors were observed. It also exercises seeded Performance evidence records and role-based privacy boundaries. CI success is not a production deployment claim.
 
-**Current brand-first MVP and UX implementation — verified 2026-12-10**
+**Current brand-first MVP and UX implementation — verified 2026-12-11**
 
 - Home, About and Track Record now follow the brand-first public direction in Persian RTL and English LTR. Home prioritizes the research approach, verified published work and the reporting standard; empty update content is not rendered. Public Track Record remains `noindex` and shows no numerical results.
 - Shared public navigation has route-aware active states and a deliberate brand-first hierarchy: About, Research and Track Record are the primary desktop/mobile-menu destinations, while Market and Member sign-in remain available as visually separated secondary utilities. The mobile bottom navigation stays limited to Home/About/Track Record/Research; the footer remains simplified. Admin navigation is grouped into Content and OWNER Administration, while preserving role-aware route visibility.
 - Admin Dashboard now prioritizes actual review/publication queues and draft actions. Recent activity is excluded from Next Actions; the empty-queue state is shown when no actionable items remain. Single active queues use the full content measure, and the narrow Admin header separates the account row from the brand/menu row.
 - `/admin/performance` is a private, read-only metadata inventory. Access is permission-checked in both the page and server service; OWNER sees workspace records and ANALYST sees only records they created. The query selects metadata and evidence counts only, not entry/exit or return fields, and performs no financial calculation. Each record links to a private read-only detail route that displays approved source-reference metadata, observation provenance/hash/timestamps, and revision metadata while excluding raw observation payloads and revision snapshots from its query/UI. The detail service repeats permission and author-scope checks; EDITOR remains denied; both inventory and detail page are noindex. SQLite preserves captured PerformanceObservation evidence fields as immutable snapshots and rejects observation deletion; only its nullable record association can change. No ingestion/write workflow or public performance reporting is enabled.
-- The latest Admin/public browser screenshots are retained in CI artifact `memeland-main-ui-screenshots` from run [48651272195](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48651272195) (artifact [16458322081](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48651272195/artifacts/16458322081)).
+- The latest Admin/public browser screenshots are retained in CI artifact `memeland-main-ui-screenshots` from run [48780809185](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48780809185) (artifact [16520147048](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48780809185/artifacts/16520147048)).
 
 **Merged implementation milestones**
 
@@ -791,21 +791,25 @@ The public website is a brand-first MVP. UX improvements ship alongside product-
 - CI run [48605693694](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48605693694) completed successfully on the exact final PR head, including dependency audit, Prisma validation/generation/deploy/drift, TypeScript, ESLint, all 216 tests, production build, Chromium browser smoke and screenshot artifact upload.
 - Review of representative desktop and mobile Light screenshots found no obvious clipping, horizontal overflow or broken theme surfaces across the reviewed public, Member and Admin screens. This closes the cross-route visual/browser-smoke milestone; it is not a full WCAG conformance claim or a manual screen-reader audit.
 
-**Member Access Management and Alpha Plus safety — CI #913 and #915 verified**
+**Member Access Management and Alpha Plus safety — CI #913, #915 and latest #916 verified**
 
-- The OWNER-only Member Directory now has bounded server-side name/email search, account-status and Alpha Plus filters, stable pagination, total/result counts, and explicit empty/out-of-range states.
-- The CI smoke provisions one invitation-only member, grants expiry-aware Alpha Plus access, and captures the populated Directory filtered to the active entitlement at desktop (1440px), tablet (820px), and mobile (390px).
-- After the entitlement is revoked, the same six-view capture is repeated for the revoked row. The screenshots verify the status label, expiry visibility, search/filter values, no horizontal overflow, and that the Revoke action is absent after revocation.
-- Revoke is now a two-step, native `details/summary` interaction. Enter opens the confirmation; Keep Access closes it without sending a request; only Confirm Revoke calls the existing protected API. Revoke errors and success feedback are surfaced next to the Directory instead of in the grant form.
+- The OWNER-only Member Directory has bounded server-side name/email search, account-status and Alpha Plus filters, stable pagination, total/result counts, and explicit empty/out-of-range states.
+- The CI smoke provisions an invitation-only member, grants expiry-aware Alpha Plus access, and captures active and revoked Directory filters at desktop (1440px), tablet (820px), and mobile (390px).
+- Revoke uses a two-step native `details/summary` interaction. Enter opens confirmation; Keep Access closes it without sending a request; only Confirm Revoke calls the existing protected API. Errors and success feedback appear beside the Directory.
+- The timezone-stability check runs this browser context in `Europe/Berlin` against the UTC CI server. Expiry is rendered in explicit UTC on server and browser, and hydration-error assertions pass.
 - CI #913 passed on `ec479c2c43793cb0520fda271749970384bafee0`; artifact `16520028148` contains the six active/revoked Directory screenshots.
-- CI #915 passed on `061e42ce0ca993d8f32a28911036c659a6a2e6a7`: 224 tests passed, zero failed; TypeScript, ESLint, Prisma validation/deploy/drift, production build and Chromium Auth/Admin/Member smoke passed. Artifact `16521350441` contains the verified screenshots.
+- CI #915 passed on `061e42ce0ca993d8f32a28911036c659a6a2e6a7`: 224 tests passed, zero failed; artifact `16521350441` contains the verified screenshots.
+- Latest CI run [48780809185](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48780809185) passed on `c0bbad24f070aa3a5376c8fccc46eda65a875de1`: 224/224 tests and all browser, build, type, lint and database checks passed. Latest screenshot artifact is `16520147048`.
 - No Prisma schema migration, runtime dependency, member-session policy, OWNER authorization rule or audit-event contract was changed by this UI work.
 
-**Next QA task — manual assistive-technology and zoom review.** The targeted browser checks in PRs #43 and #44 are complete, but they are not a full WCAG 2.2 AA conformance assessment. The brand-first public navigation now separates editorial destinations from secondary Market/Member utilities and is exercised in Persian RTL and English LTR browser checks, both themes, desktop and narrow/mobile widths. The latest Performance evidence-detail route has passed TypeScript, lint, test and production build checks; the general Admin/Auth browser smoke is green, but the new detail view still needs a dedicated seeded-record visual/interaction pass. Preserve server-side author scoping, noindex and evidence-only boundaries. Manual screen-reader, focus-order and 200%/400% zoom/reflow review remain explicit accessibility tasks. Contact and Track Record remain noindex under their current product/content policies.
-- Decide and implement the safe non-secret Settings surface only after its owner-approved scope is defined. Credentials, secrets, database paths and host configuration must stay outside website Settings.
-- Complete approved public social-preview/structured-data work and search/GEO measurement only with verified organization/author facts and after production hosting is live. Search Console/Bing ownership, sitemap submission, event-based IndexNow and field Core Web Vitals baselines are not verified.
-- No production deployment is verified. `MemeLandPro.com` is purchased but not connected to hosting; DNS, canonical apex-versus-www choice, HTTPS, production `APP_URL`, SQLite persistent storage, single-instance hosting, off-instance backup/restore drill and verified member email sending remain separate launch gates.
-- No live market-data provider is connected. Performance methodology/evidence, public performance reporting and corresponding legal/editorial approval remain separate gates.
+**Remaining Launch-readiness checks — no feature expansion**
+
+- **CSP/security headers:** `next.config.ts` currently sets `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options` and `Permissions-Policy`, but no Content Security Policy is configured. Design and test a production CSP against the actual Next.js/React output, scripts, JSON-LD and inline style usage before enforcing it. Do not weaken script policy merely to silence violations. Add HSTS only after the canonical public domain is served over verified HTTPS, preferably at the TLS edge.
+- **Authentication and trust boundaries:** retain Better Auth trusted-origin/CSRF checks, secure HttpOnly/SameSite cookies, rate limits, role/ownership checks and no public registration. Test direct unauthorized requests against trusted services and APIs, not just UI visibility.
+- **Production operations:** no production host, DNS, canonical apex/www policy, TLS or production `APP_URL` is verified. Confirm a persistent absolute SQLite volume on one application instance, migration/recovery procedure, encrypted backup stored off-instance and a successful restore drill. Verify actual Resend delivery to a real controlled inbox.
+- **Accessibility:** manual screen-reader, full keyboard/focus sequence, 200%/400% zoom/reflow and contrast checks on gradient/translucent surfaces remain open. Automated CI is not a WCAG 2.2 AA conformance claim.
+- **Content and measurement:** Contact/legal/disclosure details require owner verification. No live market data provider is connected; public Track Record remains noindex and has no numerical results. That is deliberate and does not block a brand-only launch. Do not add a Settings UI or other admin/member utility for launch.
+- Search Console/Bing ownership, sitemap submission and field Core Web Vitals can be completed once production hosting and canonical domain are live.
 
 **Security and data guarantees preserved**
 
@@ -817,13 +821,15 @@ The public website is a brand-first MVP. UX improvements ship alongside product-
 
 ### Immediate next task
 
-Complete the Track Record owner-decision and evidence gate before adding calculations or public output:
+Complete the **Production Security and Operations Readiness** pass without expanding product scope:
 
-1. Approve separate reporting populations: observed market-price movement, rule-based paper-signal outcomes, and actual execution/account returns. Do not mix or aggregate these populations.
-2. Approve the methodology details: inclusion/exclusion rules, timestamps and price source, benchmark/reference price, capital basis, fees/slippage, partial fills, open/expired/cancelled records, corrections/revocations, and reproducible calculation rules.
-3. Define explicit internal review and public publication states, reviewer independence, evidence requirements, and correction history. Until these decisions and their implementation/tests are approved, keep the current private inventory read-only and the public Track Record noindex with no figures.
+1. Assess and implement a CSP compatible with the current App Router, nonce requirements, JSON-LD, scripts and style attributes; add CSP tests and review browser violations. Keep existing Better Auth origin/CSRF defenses enabled. Next.js Proxy can modify request and response headers; nonce policies must be unique per response and must not be reused across cached HTML. Nonce CSP also affects rendering/caching behavior, so verify the app's current dynamic-rendering assumptions before enforcing it.
+2. Confirm the production host, canonical domain and HTTPS path; then configure the exact production `APP_URL`, secrets and TLS-edge HSTS. Do not enable HSTS for an unverified production hostname.
+3. Rehearse a production-shaped deployment with one application instance and persistent absolute SQLite storage. Apply migrations with the documented deploy command, create an encrypted off-instance backup, restore it to a new file, run integrity/foreign-key checks, and document recovery steps.
+4. Verify real member OTP email delivery with a controlled inbox and confirm useful operational logs/alerts without logging secrets, OTPs or private content.
+5. Complete manual screen-reader, keyboard/focus order, 200%/400% zoom/reflow and complex-background contrast checks. Obtain owner approval for legal/contact/disclosure copy before public release.
 
-In parallel, complete manual screen-reader, keyboard focus-order, 200%/400% zoom/reflow, and gradient/translucent contrast review. Automated CI/browser smoke is not a full WCAG conformance claim.
+Track Record population definitions, methodology, evidence and independent publication review remain mandatory **only before publishing performance figures**. Until then keep it noindex and figure-free; this does not prevent launch of the brand-first website.
 ---
 
 ---
