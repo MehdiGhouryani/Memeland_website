@@ -1,4 +1,6 @@
+import { randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { env } from "./lib/env";
 import {
   DEFAULT_LOCALE,
   LOCALE_HEADER_NAME,
@@ -6,6 +8,40 @@ import {
   stripLocalePrefix,
 } from "./lib/i18n/locales";
 import { readTrustedLocale, signLocale } from "./lib/i18n/trusted-locale";
+
+function createContentSecurityPolicy(nonce: string): string {
+  const isDevelopment = env.NODE_ENV === "development";
+  const scriptSources = ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'"];
+  const styleSources = ["'self'", `'nonce-${nonce}'`];
+  const connectSources = ["'self'"];
+
+  if (isDevelopment) {
+    scriptSources.push("'unsafe-eval'");
+    styleSources.push("'unsafe-inline'");
+    connectSources.push("ws:", "wss:");
+  }
+
+  return [
+    "default-src 'self'",
+    `script-src ${scriptSources.join(" ")}`,
+    "script-src-attr 'none'",
+    `style-src ${styleSources.join(" ")}`,
+    // Next/Image uses presentation-only style attributes for intrinsic image sizing.
+    // Keep this separate from nonce-protected style elements and block inline handlers.
+    "style-src-attr 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    `connect-src ${connectSources.join(" ")}`,
+    "media-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-src 'none'",
+    "frame-ancestors 'none'",
+    "worker-src 'self' blob:",
+    "manifest-src 'self'",
+  ].join("; ");
+}
 
 export function proxy(request: NextRequest) {
   const pathname = new URL(request.url).pathname;
@@ -25,17 +61,26 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(canonicalUrl, 308);
   }
 
+  // Generate a fresh nonce per HTML response; the request HTML must never be cached with a reused nonce.
+  const nonce = randomBytes(16).toString("base64");
+  const contentSecurityPolicy = createContentSecurityPolicy(nonce);
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(LOCALE_HEADER_NAME, locale);
   requestHeaders.set(LOCALE_SIGNATURE_HEADER_NAME, signLocale(locale));
+  requestHeaders.set("x-nonce", nonce);
+  // Next.js reads the request CSP header and attaches the nonce to its own inline scripts/styles.
+  requestHeaders.set("Content-Security-Policy", contentSecurityPolicy);
 
-  if (isEnglishPath) {
-    const rewrittenUrl = request.nextUrl.clone();
-    rewrittenUrl.pathname = stripLocalePrefix(pathname);
-    return NextResponse.rewrite(rewrittenUrl, { request: { headers: requestHeaders } });
-  }
+  const response = isEnglishPath
+    ? (() => {
+        const rewrittenUrl = request.nextUrl.clone();
+        rewrittenUrl.pathname = stripLocalePrefix(pathname);
+        return NextResponse.rewrite(rewrittenUrl, { request: { headers: requestHeaders } });
+      })()
+    : NextResponse.next({ request: { headers: requestHeaders } });
 
-  return NextResponse.next({ request: { headers: requestHeaders } });
+  response.headers.set("Content-Security-Policy", contentSecurityPolicy);
+  return response;
 }
 
 export const config = {

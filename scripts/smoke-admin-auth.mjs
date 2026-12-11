@@ -61,6 +61,81 @@ function requestHeaders(extra = {}) {
   };
 }
 
+function collectCspViolations(page) {
+  const violations = [];
+  const pattern = /content security policy|violates the following directive|refused to (execute|load|apply)|blocked by content security policy/i;
+  page.on("console", (message) => {
+    if (message.type() === "error" && pattern.test(message.text())) {
+      violations.push(message.text());
+    }
+  });
+  page.on("requestfailed", (request) => {
+    const failure = request.failure()?.errorText ?? "";
+    if (/BLOCKED_BY_CSP/i.test(failure)) violations.push(request.url() + " " + failure);
+  });
+  return violations;
+}
+
+function assertNoCspViolations(violations, contextLabel) {
+  const observed = violations.splice(0);
+  assert.deepEqual(observed, [], contextLabel + ": browser reported CSP violations " + JSON.stringify(observed));
+}
+
+async function assertNonceCsp(page, response, contextLabel, seenNonces) {
+  const policy = response?.headers()["content-security-policy"] ?? "";
+  assert.ok(policy, contextLabel + ": HTML response must include Content-Security-Policy");
+
+  const directive = (name) => {
+    const entry = policy.split(";").map((part) => part.trim())
+      .find((part) => part.startsWith(name + " "));
+    return entry ? entry.split(/\\s+/).slice(1) : [];
+  };
+
+  const scriptSources = directive("script-src");
+  const styleSources = directive("style-src");
+  const styleAttributeSources = directive("style-src-attr");
+  const nonceToken = scriptSources.find((source) => /^'nonce-[A-Za-z0-9+/=]+'$/.test(source));
+  assert.ok(nonceToken, contextLabel + ": script-src must contain a per-response nonce");
+  const nonce = nonceToken.slice("'nonce-".length, -1);
+
+  assert.ok(scriptSources.includes("'strict-dynamic'"), contextLabel + ": scripts must use strict-dynamic");
+  assert.ok(!scriptSources.includes("'unsafe-inline'"), contextLabel + ": inline scripts must not be allowed");
+  assert.ok(!scriptSources.includes("'unsafe-eval'"), contextLabel + ": eval must not be allowed in production");
+  assert.ok(styleSources.includes("'self'"), contextLabel + ": styles must be same-origin");
+  assert.ok(styleSources.includes("'nonce-" + nonce + "'"), contextLabel + ": style elements must use the same nonce");
+  assert.ok(!styleSources.includes("'unsafe-inline'"), contextLabel + ": inline style blocks must not be allowed");
+  assert.ok(styleAttributeSources.includes("'unsafe-inline'"),
+    contextLabel + ": style attributes are an explicit Next/Image presentation-only exception");
+  assert.ok(directive("script-src-attr").includes("'none'"), contextLabel + ": inline event handlers must be blocked");
+  assert.ok(directive("object-src").includes("'none'"), contextLabel + ": plugin objects must be blocked");
+  assert.ok(directive("frame-ancestors").includes("'none'"), contextLabel + ": framing must be blocked");
+  assert.ok(directive("base-uri").includes("'self'"), contextLabel + ": base URL changes must be blocked");
+
+  if (seenNonces) {
+    assert.equal(seenNonces.has(nonce), false, contextLabel + ": CSP nonce must not be reused across document responses");
+    seenNonces.add(nonce);
+  }
+
+  const rendered = await page.evaluate(() => ({
+    scripts: Array.from(document.querySelectorAll("script")).map((script) => script.nonce),
+    jsonLdScripts: Array.from(document.querySelectorAll('script[type="application/ld+json"]')).map((script) => script.nonce),
+    styleElements: Array.from(document.querySelectorAll("style")).map((style) => style.nonce),
+    inlineEventHandlers: Array.from(document.querySelectorAll("*")).reduce((count, element) =>
+      count + Array.from(element.attributes).filter((attribute) => /^on/i.test(attribute.name)).length, 0),
+  }));
+
+  assert.ok(rendered.jsonLdScripts.length > 0, contextLabel + ": structured data script must be present");
+  assert.ok(rendered.jsonLdScripts.every((value) => value === nonce),
+    contextLabel + ": JSON-LD script must carry the response nonce");
+  assert.ok(rendered.scripts.length > 0, contextLabel + ": Next.js inline bootstrap scripts must be present");
+  assert.ok(rendered.scripts.every((value) => value === nonce),
+    contextLabel + ": every script element must carry the response nonce");
+  assert.ok(rendered.styleElements.every((value) => value === nonce),
+    contextLabel + ": every style element must carry the response nonce");
+  assert.equal(rendered.inlineEventHandlers, 0, contextLabel + ": HTML must not contain inline event handlers");
+  return nonce;
+}
+
 async function waitForServer(child, output) {
   for (let attempt = 0; attempt < 60; attempt += 1) {
     if (child.exitCode !== null) {
@@ -491,6 +566,8 @@ async function captureAdminMemberDirectoryScreenshots({
     },
   });
   const page = await context.newPage();
+  const cspViolations = collectCspViolations(page);
+  const seenCspNonces = new Set();
   const hydrationErrors = [];
   page.on("console", (message) => {
     if (message.type() === "error" && /hydration|text content did not match|server rendered html/i.test(message.text())) {
@@ -514,6 +591,7 @@ async function captureAdminMemberDirectoryScreenshots({
       });
       assert.ok(response?.ok(),
         `OWNER Member Directory ${screenshotState} returned ${response?.status() ?? "no response"}`);
+      await assertNonceCsp(page, response, "OWNER Member Directory " + viewport.name + "/" + screenshotState, seenCspNonces);
       assert.equal(await page.locator("h1").innerText(), "Members & Alpha Plus");
       assert.equal(await page.locator("html").getAttribute("lang"), "en");
       assert.equal(await page.locator("html").getAttribute("dir"), "ltr");
@@ -570,6 +648,7 @@ async function captureAdminMemberDirectoryScreenshots({
         `filtered Member Directory overflows at ${viewport.name}/${screenshotState}`);
 
       await page.evaluate(() => document.fonts.ready);
+      assertNoCspViolations(cspViolations, "OWNER Member Directory " + viewport.name + "/" + screenshotState);
       await page.screenshot({
         path: resolve(outputDirectory, `${viewport.name}-admin-members-${screenshotState}.png`),
         fullPage: true,
@@ -949,6 +1028,8 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         isMobile: viewport.isMobile,
       });
       const page = await context.newPage();
+      const cspViolations = collectCspViolations(page);
+      const seenCspNonces = new Set();
 
       for (const target of targets) {
         const mobileTargets = [
@@ -968,6 +1049,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           response?.ok(),
           `Screenshot target ${target.path} returned ${response?.status() ?? "no response"}`,
         );
+        await assertNonceCsp(page, response, "Public route " + target.path + "/" + viewport.name, seenCspNonces);
         const documentState = await page.evaluate(() => ({
           lang: document.documentElement.lang,
           direction: document.documentElement.dir,
@@ -1530,6 +1612,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           assert.ok(typography.latinFont.toLowerCase().includes("inter"), `Latin role must use Inter on ${target.path}: ${typography.latinFont}`);
           assert.ok(typography.latinFontLoaded, `Inter did not load for Latin data on ${target.path}`);
         }
+        assertNoCspViolations(cspViolations, "Public route " + target.path + "/" + viewport.name);
         await page.screenshot({
           path: resolve(outputDirectory, `${viewport.name}-${target.name}.png`),
           // Phone and tablet layouts show a fixed bottom navigation; capture their actual viewport.
@@ -1570,12 +1653,16 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       },
     });
     const adminPage = await adminContext.newPage();
+    const adminCspViolations = collectCspViolations(adminPage);
+    const seenAdminCspNonces = new Set();
     const adminResponse = await adminPage.goto(localOrigin + "/admin", {
       waitUntil: "domcontentloaded",
       timeout: 60000,
     });
     if (adminResponse?.ok()) {
+      await assertNonceCsp(adminPage, adminResponse, "Admin dashboard initial load", seenAdminCspNonces);
       await adminPage.evaluate(() => document.fonts.ready);
+      assertNoCspViolations(adminCspViolations, "Admin dashboard initial load");
       await adminPage.screenshot({
         path: resolve(outputDirectory, "desktop-admin.png"),
         fullPage: true,
@@ -1653,6 +1740,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           timeout: 60000,
         });
         assert.ok(response?.ok(), `OWNER must be able to open ${target.name}`);
+        await assertNonceCsp(adminPage, response, "OWNER Admin " + target.name + "/" + viewport.name, seenAdminCspNonces);
         const state = await adminPage.evaluate(() => ({
           lang: document.documentElement.lang,
           direction: document.documentElement.dir,
@@ -1822,6 +1910,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         }
 
         await adminPage.evaluate(() => document.fonts.ready);
+        assertNoCspViolations(adminCspViolations, "OWNER Admin " + target.name + "/" + viewport.name);
         await adminPage.screenshot({
           path: resolve(outputDirectory, `${viewport.name}-${target.name}.png`),
           fullPage: true,
