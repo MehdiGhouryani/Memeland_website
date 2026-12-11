@@ -7,6 +7,7 @@ import { resolve } from "node:path";
 import { assertThemeRegressions } from "./lib/theme-regression-smoke.mjs";
 import { assertControlStates, assertPublicControlThemes } from "./lib/control-theme-smoke.mjs";
 import { assertMemberSignOut } from "./lib/member-signout-smoke.mjs";
+import { assertArticleValidation } from "./lib/article-validation-smoke.mjs";
 
 const appUrl = process.env.APP_URL ?? "https://memeland.test";
 const host = new URL(appUrl).host;
@@ -2082,6 +2083,8 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         });
       }
     }
+
+    await assertArticleValidation(adminContext, localOrigin, outputDirectory);
 
     // Exercise field-level Zod feedback through the authenticated Opportunity author form.
     await adminPage.setViewportSize({ width: 1440, height: 1000 });
