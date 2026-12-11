@@ -17,6 +17,7 @@ export function MemberLoginForm({ copy }: {
     code: string;
     verifyCode: string;
     sent: string;
+    sentTo: string;
     resend: string;
     back: string;
     genericError: string;
@@ -116,7 +117,10 @@ export function MemberLoginForm({ copy }: {
         </form>
       ) : (
         <form onSubmit={verifyCode} className="space-y-5">
-          <p className="muted text-sm leading-6">{copy.sent}</p>
+          <p className="muted text-sm leading-6">
+            {copy.sentTo}{" "}
+            <bdi dir="ltr" className="member-login__email-target font-numeric">{email.trim().toLowerCase()}</bdi>
+          </p>
           <label className="block">
             <span className="eyebrow">{copy.code}</span>
             <input required type="text" inputMode="numeric" autoComplete="one-time-code"

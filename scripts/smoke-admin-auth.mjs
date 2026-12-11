@@ -679,6 +679,104 @@ async function captureAdminMemberDirectoryScreenshots({
 }
 
 
+
+async function captureMemberOtpStepScreenshots({ memberEmail }) {
+  if (process.env.PLAYWRIGHT_MODULE_PATH) {
+    const { chromium } = await import(process.env.PLAYWRIGHT_MODULE_PATH);
+    const browser = await chromium.launch({ headless: true });
+    const outputDirectory = resolve("artifacts/screenshots");
+    await mkdir(outputDirectory, { recursive: true });
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 1000 },
+      deviceScaleFactor: 1,
+      extraHTTPHeaders: {
+        Origin: appUrl,
+        "X-Forwarded-Host": host,
+        "X-Forwarded-Proto": "https",
+      },
+    });
+    const page = await context.newPage();
+    const cspViolations = collectCspViolations(page);
+    const seenNonces = new Set();
+
+    try {
+      const response = await page.goto(localOrigin + "/member/login", {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      assert.ok(response?.ok(), "Member login must open before the OTP UI test");
+      await assertNonceCsp(page, response, "Member OTP sign-in", seenNonces);
+      assert.equal(await page.locator("html").getAttribute("lang"), "fa");
+      assert.equal(await page.locator("html").getAttribute("dir"), "rtl");
+      assert.equal(await page.locator("html").getAttribute("data-theme"), "dark",
+        "the Member OTP UI test must begin with the default Dark theme");
+
+      await page.locator('input[type="email"]').fill(memberEmail);
+      const sendResponsePromise = page.waitForResponse((candidate) =>
+        candidate.request().method() === "POST"
+        && new URL(candidate.url()).pathname === "/api/member-auth/email-otp/send-verification-otp",
+      );
+      await page.getByRole("button", { name: "ارسال کد ورود" }).click();
+      const sendResponse = await sendResponsePromise;
+      assert.equal(sendResponse.status(), 200,
+        "member OTP send from the real sign-in form must use the existing invitation-only API");
+
+      const otpInput = page.locator('input[autocomplete="one-time-code"]');
+      await otpInput.waitFor({ state: "visible", timeout: 10000 });
+      const displayedEmail = page.locator(".member-login__email-target");
+      assert.equal(await displayedEmail.count(), 1,
+        "Member OTP step must show one explicit email destination");
+      assert.equal((await displayedEmail.innerText()).trim(), memberEmail,
+        "member OTP step must keep the entered email visible");
+      assert.equal(await displayedEmail.getAttribute("dir"), "ltr",
+        "the email destination must remain isolated LTR inside the Persian RTL form");
+      assert.equal(await page.locator(".panel [role='status']").count(), 1,
+        "the generic non-enumerating send message must appear once, not be duplicated");
+      const genericStatus = await page.locator(".panel [role='status']").innerText();
+      assert.ok(genericStatus.includes("اگر این ایمیل متعلق به یک حساب فعال باشد"),
+        "OTP status must retain the generic response for unknown and provisioned emails");
+      assert.equal(await page.locator(".panel [role='alert']").count(), 0,
+        "a successful OTP request must not show an error");
+      await page.evaluate(() => document.fonts.ready);
+      assertNoCspViolations(cspViolations, "Member OTP Dark UI");
+      await page.screenshot({
+        path: resolve(outputDirectory, "desktop-member-otp-fa-dark.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+
+      await page.locator(".site-nav__links .theme-toggle").click();
+      await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+      assert.equal((await displayedEmail.innerText()).trim(), memberEmail,
+        "changing theme must not reset or hide the OTP email");
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({
+        path: resolve(outputDirectory, "desktop-member-otp-fa-light.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+
+      await page.setViewportSize({ width: 390, height: 844 });
+      const mobileLayout = await page.evaluate(() => ({
+        viewportWidth: document.documentElement.clientWidth,
+        documentWidth: document.documentElement.scrollWidth,
+      }));
+      assert.ok(mobileLayout.documentWidth <= mobileLayout.viewportWidth + 2,
+        "Light Member OTP screen must not overflow on a 390px mobile viewport");
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({
+        path: resolve(outputDirectory, "mobile-member-otp-fa-light.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
+      assertNoCspViolations(cspViolations, "Member OTP mobile Light UI");
+    } finally {
+      await context.close();
+      await browser.close();
+    }
+  }
+}
+
 async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, callId, projectId, projectTranslationId, performanceRecordId, cookieHeader, reviewerCookieHeader, teamAdminId }) {
   if (process.env.CAPTURE_UI_SCREENSHOTS !== "1") return;
 
@@ -4552,13 +4650,16 @@ try {
   assert.equal(unknownOtpResponse.status, 200, "unknown member emails should receive a non-enumerating success response");
   await assert.rejects(readFile(memberOtpCaptureFile), { code: "ENOENT" }, "unknown addresses must not trigger an email");
 
-  const sendOtpResponse = await fetch(`${localOrigin}/api/member-auth/email-otp/send-verification-otp`, {
-    method: "POST",
-    headers: requestHeaders({ "Content-Type": "application/json" }),
-    body: JSON.stringify({ email: memberEmail, type: "sign-in" }),
-  });
-  const sendOtpText = await sendOtpResponse.text();
-  assert.equal(sendOtpResponse.status, 200, "approved member must be able to request an email OTP: " + sendOtpText.slice(0, 500));
+  await captureMemberOtpStepScreenshots({ memberEmail });
+  if (!process.env.PLAYWRIGHT_MODULE_PATH) {
+    const sendOtpResponse = await fetch(`${localOrigin}/api/member-auth/email-otp/send-verification-otp`, {
+      method: "POST",
+      headers: requestHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ email: memberEmail, type: "sign-in" }),
+    });
+    const sendOtpText = await sendOtpResponse.text();
+    assert.equal(sendOtpResponse.status, 200, "approved member must be able to request an email OTP: " + sendOtpText.slice(0, 500));
+  }
 
   const capturedOtp = JSON.parse(await readFile(memberOtpCaptureFile, "utf8"));
   assert.equal(capturedOtp.recipient, memberEmail);

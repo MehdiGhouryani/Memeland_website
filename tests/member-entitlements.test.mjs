@@ -135,6 +135,22 @@ test("VIP grants are only possible after a separate invitation-only member provi
 });
 
 
+test("Member OTP step keeps the entered email visible without changing the non-enumerating response", async () => {
+  const form = await read("src/modules/identity/member-login-form.tsx");
+  const messages = await read("src/lib/i18n/messages.ts");
+  const smoke = await read("scripts/smoke-admin-auth.mjs");
+
+  assert.match(form, /sentTo: string/);
+  assert.match(form, /copy\.sentTo/);
+  assert.match(form, /<bdi dir="ltr" className="member-login__email-target font-numeric">\{email\.trim\(\)\.toLowerCase\(\)\}<\/bdi>/);
+  assert.doesNotMatch(form, /<p className="muted text-sm leading-6">\{copy\.sent\}<\/p>/);
+  assert.match(form, /setNotice\(copy\.sent\)/);
+  assert.match(messages, /sentTo: "Enter the six-digit code sent to"/);
+  assert.match(messages, /sentTo: "کد شش‌رقمی را که به این نشانی فرستاده شده وارد کنید:"/);
+  assert.match(smoke, /captureMemberOtpStepScreenshots/);
+  assert.match(smoke, /member OTP step must keep the entered email visible/);
+});
+
 test("Member private pages localize metadata and preserve locale across unauthenticated/authenticated redirects", async () => {
   const account = await read("src/app/member/page.tsx");
   const login = await read("src/app/member/login/page.tsx");
