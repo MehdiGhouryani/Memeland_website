@@ -95,7 +95,14 @@ async function assertNonceCsp(page, response, contextLabel, seenNonces) {
   const styleSources = directive("style-src");
   const styleAttributeSources = directive("style-src-attr");
   const nonceToken = scriptSources.find((source) => /^'nonce-[A-Za-z0-9+/=]+'$/.test(source));
-  assert.ok(nonceToken, contextLabel + ": script-src must contain a per-response nonce");
+  assert.ok(
+    nonceToken,
+    contextLabel + ": script-src must contain a per-response nonce; status="
+      + (response?.status() ?? "none")
+      + "; responseUrl=" + (response?.url() ?? "none")
+      + "; scriptSources=" + JSON.stringify(scriptSources.map((source) =>
+        source.startsWith("'nonce-") ? "'nonce-[redacted]'" : source)),
+  );
   const nonce = nonceToken.slice("'nonce-".length, -1);
 
   assert.ok(scriptSources.includes("'strict-dynamic'"), contextLabel + ": scripts must use strict-dynamic");
