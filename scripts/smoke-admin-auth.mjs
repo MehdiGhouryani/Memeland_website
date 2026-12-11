@@ -82,7 +82,8 @@ function assertNoCspViolations(violations, contextLabel) {
 }
 
 async function assertNonceCsp(page, response, contextLabel, seenNonces) {
-  const policy = response?.headers()["content-security-policy"] ?? "";
+  const responseHeaders = response?.headers() ?? {};
+  const policy = responseHeaders["content-security-policy"] ?? "";
   assert.ok(policy, contextLabel + ": HTML response must include Content-Security-Policy");
 
   const directive = (name) => {
@@ -100,6 +101,8 @@ async function assertNonceCsp(page, response, contextLabel, seenNonces) {
     contextLabel + ": script-src must contain a per-response nonce; status="
       + (response?.status() ?? "none")
       + "; responseUrl=" + (response?.url() ?? "none")
+      + "; responseHeaderNames=" + Object.keys(responseHeaders).join(",")
+      + "; policy=" + policy.replace(/'nonce-[^']+'/g, "'nonce-[redacted]'")
       + "; scriptSources=" + JSON.stringify(scriptSources.map((source) =>
         source.startsWith("'nonce-") ? "'nonce-[redacted]'" : source)),
   );
