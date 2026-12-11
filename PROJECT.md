@@ -651,7 +651,7 @@ For trust-boundary changes, add negative tests for unauthorized roles, wrong own
 
 For visual changes, use the actual browser at desktop, tablet, and narrow/mobile widths. Capture both Persian RTL and English LTR where the surface is localized. Inspect image loading/cropping, focus states, validation, long values, responsive tables, and no-content states. Build success is not visual QA.
 
-## 11. Product completion and Launch Readiness — authoritative sequence
+## 11. MVP delivery roadmap — Product completion and Launch Readiness
 
 The product scope is frozen around the brand-first MVP. The objective is a reliable, coherent release of the existing product, not a larger product. **Do not add new routes, workflows, dashboards, settings screens, member capabilities or market-data integrations** unless a verified launch blocker cannot be solved without them and the owner explicitly approves the scope change.
 
