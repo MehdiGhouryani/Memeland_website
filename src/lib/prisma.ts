@@ -1,8 +1,9 @@
 import "server-only";
 
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
-import { PrismaClient } from "../generated/prisma/client";
+import { Prisma, PrismaClient } from "../generated/prisma/client";
 import { env } from "./env";
+import { assertDatabaseReady } from "./database-readiness";
 
 const globalForPrisma = globalThis as typeof globalThis & {
   memelandPrisma?: PrismaClient;
@@ -38,4 +39,13 @@ export async function prepareDatabase(): Promise<PrismaClient> {
 
   await globalForPrisma.memelandSqliteReady;
   return client;
+}
+
+export async function checkDatabaseReadiness(): Promise<void> {
+  const client = await prepareDatabase();
+  // RateLimit is the only model with a different physical table name (@@map).
+  const tables = Object.values(Prisma.ModelName).map((model) =>
+    model === "RateLimit" ? "rateLimit" : model,
+  );
+  await assertDatabaseReady(client, tables);
 }

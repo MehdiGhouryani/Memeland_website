@@ -1,4 +1,4 @@
-import { prepareDatabase } from "@/lib/prisma";
+import { checkDatabaseReadiness } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -10,7 +10,7 @@ const headers = {
 
 export async function GET(): Promise<Response> {
   try {
-    await prepareDatabase();
+    await checkDatabaseReadiness();
 
     return Response.json(
       { status: "ready", service: "memeland-website" },

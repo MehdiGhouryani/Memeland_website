@@ -557,11 +557,16 @@ The owner has authorized direct implementation on `main`. Scope is frozen: impro
 
 **Existing capabilities to preserve:** brand-first bilingual Public pages, cookie-persisted Dark/Light themes, separate invitation-only Member OTP and Admin authentication, role/ownership-scoped CMS and evidence workflows, immutable revisions/audit/issued Call terms, published-only Public reads and server-enforced Alpha Plus entitlement checks. Track Record remains noindex and figure-free. CSP with fresh document nonces is already implemented in src/proxy.ts; do not recreate it from the superseded audit.
 
-**Phase 0:** current instructions and phases reconciled; obsolete audit/milestone diary removed. No application behavior, data model or dependency change.
+**Phase 0 — complete:** current instructions and phases reconciled in main commit `178ebf91763bff2fdccf40abe944f67670dcb61d`; obsolete audit/milestone diary removed. Exact-head [CI 48822072136](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48822072136) passed. No application behavior, data model or dependency change in that phase.
 
-**Confirmed Phase 1 defects:**
+**Phase 1 — infrastructure implemented; UI completion next:**
 
-- `/api/health/ready` reported 200 ready on a new SQLite file with no migrations. Initialization is memoized and readiness currently does not independently verify the application schema.
+- Readiness now runs fresh checks on every request, requires the latest committed migration with no unresolved migration attempt, and verifies all generated-model tables (including the mapped rateLimit table). Connection setup remains memoized; health results do not. Errors retain the existing generic 503/no-store response and expose no schema details.
+- Four new SQLite regression tests pass for empty/migrated databases, pending/failed/rolled-back migration states, missing tables and failure after an earlier success. Real HTTP checks returned 503 for an unmigrated database and 200/503/200 as a required table was present, temporarily renamed and restored.
+- This is a bounded readiness check, not an integrity/drift audit or an automated migration runner. Production migration/drift and restore procedures remain required.
+
+**Remaining Phase 1 UI defects:**
+
 - Shared BrandEmptyState keeps a hard-coded dark gradient while its text follows Light tokens.
 - Primary-button Light hover renders white text over #dcefe3 (approximately 1.19:1 contrast).
 - Global error fallback replaces the document without restoring the theme and has a dark-only standalone stylesheet.
@@ -572,6 +577,6 @@ The owner has authorized direct implementation on `main`. Scope is frozen: impro
 
 ### Immediate next task
 
-Implement Phase 1 critical defects in independently verifiable infrastructure and UI commits. Prove readiness rejects an unmigrated/failed database and returns ready only after the deployed schema is usable; preserve all publication/access boundaries. Verify empty states, primary hover and standalone error fallback in both themes and supported locales/viewports. Update this status with actual results before proceeding to Phase 2.
+Complete the remaining Phase 1 UI defects: verify empty states, primary hover and standalone error fallback in both themes and supported locales/viewports. Preserve all publication/access boundaries, inspect exact-head CI, and update this status with actual results before proceeding to Phase 2.
 
 **Maintenance rule:** update this file in place, replace stale facts, keep one immediate next task, and do not append a chronological diary or create a competing roadmap.
