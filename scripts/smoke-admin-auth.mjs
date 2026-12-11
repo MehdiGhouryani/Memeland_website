@@ -376,8 +376,8 @@ async function assertAccessiblePage(page, contextLabel) {
       contextLabel + ": desktop primary navigation must stay brand-first");
     assert.deepEqual(findings.publicNavigation.desktopUtilities, expectedUtilities,
       contextLabel + ": Market and Member sign-in must remain secondary desktop destinations");
-    assert.deepEqual(findings.publicNavigation.mobilePrimary, expectedPrimary,
-      contextLabel + ": mobile menu primary navigation must stay brand-first");
+    assert.deepEqual(findings.publicNavigation.mobilePrimary, [],
+      contextLabel + ": mobile menu must not duplicate bottom navigation destinations");
     assert.deepEqual(findings.publicNavigation.mobileUtilities, expectedUtilities,
       contextLabel + ": Market and Member sign-in must remain secondary mobile destinations");
   }
@@ -1075,6 +1075,19 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         }));
         assert.equal(documentState.lang, target.locale, `wrong document language at ${target.path}`);
         assert.equal(documentState.direction, target.locale === "fa" ? "rtl" : "ltr", `wrong text direction at ${target.path}`);
+        if (target.name === "admin-login") {
+          const standaloneToggle = page.locator("main .theme-toggle");
+          assert.equal(await standaloneToggle.count(), 1, "standalone Admin login must expose one theme control");
+          const toggleState = await standaloneToggle.evaluate((button) => ({
+            theme: document.documentElement.dataset.theme,
+            pressed: button.getAttribute("aria-pressed"),
+            label: button.getAttribute("aria-label"),
+          }));
+          assert.equal(toggleState.pressed, toggleState.theme === "light" ? "true" : "false",
+            "standalone Admin login control must match the server-rendered theme");
+          assert.equal(toggleState.label, toggleState.theme === "light" ? "Dark theme" : "Light theme",
+            "standalone Admin login control label must match the server-rendered theme");
+        }
         const aboutScene = page.locator('[data-testid="memeland-emblem-scene"]');
         if (target.name === "about-fa" || target.name === "about-en") {
           assert.equal(await aboutScene.count(), 1, "the geometric MemeLand emblem must render only on About");

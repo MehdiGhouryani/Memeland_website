@@ -8,14 +8,25 @@ async function source(path) {
   return readFile(join(root, path), "utf8");
 }
 
-test("root document reads only the allow-listed persisted theme preference", async () => {
+test("root document and shared shells read one allow-listed server theme preference", async () => {
   const layout = await source("src/app/layout.tsx");
+  const helper = await source("src/lib/theme.ts");
+  const siteHeader = await source("src/components/site-header.tsx");
+  const adminLayout = await source("src/app/admin/layout.tsx");
+
+  assert.match(layout, /getThemePreference\(\)/);
+  assert.match(layout, /data-theme=\{theme\}/);
+  assert.match(helper, /cookieStore\.get\("memeland_theme"\)\?\.value === "light" \? "light" : "dark"/);
+  assert.match(siteHeader, /export async function SiteHeader/);
+  assert.match(siteHeader, /const initialTheme = await getThemePreference\(\)/);
+  assert.match(adminLayout, /initialTheme=\{initialTheme\}/);
+});
+
+test("theme toggle hydrates from the server preference and remains synchronized", async () => {
   const toggle = await source("src/components/theme-toggle.tsx");
 
-  assert.match(layout, /import \{ cookies \} from "next\/headers"/);
-  assert.match(layout, /cookieStore\.get\("memeland_theme"\)\?\.value === "light" \? "light" : "dark"/);
-  assert.match(layout, /data-theme=\{theme\}/);
-  assert.match(toggle, /type Theme = "dark" \| "light"/);
+  assert.match(toggle, /initialTheme: Theme/);
+  assert.match(toggle, /useState<Theme>\(initialTheme\)/);
   assert.match(toggle, /document\.documentElement\.dataset\.theme = nextTheme/);
   assert.match(toggle, /addEventListener\("memeland-theme-change"/);
   assert.match(toggle, /dispatchEvent\(new Event\("memeland-theme-change"\)\)/);
@@ -25,19 +36,30 @@ test("root document reads only the allow-listed persisted theme preference", asy
   assert.match(toggle, /locale === "fa"/);
 });
 
-test("public and Admin navigation expose the same persistent theme control", async () => {
+test("public, authenticated Admin and standalone Admin login expose the shared theme control", async () => {
   const siteHeader = await source("src/components/site-header.tsx");
   const adminHeader = await source("src/components/admin-header.tsx");
+  const adminLogin = await source("src/app/admin/login/page.tsx");
   const toggle = await source("src/components/theme-toggle.tsx");
 
-  assert.match(siteHeader, /<ThemeToggle locale=\{locale\} \/>/);
-  assert.match(siteHeader, /<ThemeToggle locale=\{locale\} \/>[\s\S]*site-mobile-menu/);
-  assert.match(adminHeader, /<ThemeToggle locale="en" \/>/);
+  assert.match(siteHeader, /<ThemeToggle locale=\{locale\} initialTheme=\{initialTheme\} \/>/);
+  assert.match(adminHeader, /<ThemeToggle locale="en" initialTheme=\{initialTheme\} \/>/);
+  assert.match(adminLogin, /<ThemeToggle locale="en" initialTheme=\{initialTheme\} \/>/);
   assert.match(toggle, /className="theme-toggle"/);
   assert.match(toggle, /theme-toggle__icon/);
 });
 
-test("light theme has semantic token values for surfaces, text, borders, fields and focus", async () => {
+test("mobile primary destinations are not duplicated in the secondary menu", async () => {
+  const siteHeader = await source("src/components/site-header.tsx");
+  const smoke = await source("scripts/smoke-admin-auth.mjs");
+
+  assert.match(siteHeader, /<MobileBottomNav locale=\{locale\} \/>/);
+  assert.doesNotMatch(siteHeader, /site-mobile-menu__primary/);
+  assert.match(siteHeader, /site-mobile-menu__utility/);
+  assert.match(smoke, /mobile menu must not duplicate bottom navigation destinations/);
+});
+
+test("both themes define semantic surface, text, status and focus tokens", async () => {
   const css = await source("src/app/globals.css");
 
   assert.match(css, /html\[data-theme="light"\]\s*\{[\s\S]*--bg:/);
@@ -50,11 +72,17 @@ test("light theme has semantic token values for surfaces, text, borders, fields 
     "--muted:",
     "--accent:",
     "--danger:",
+    "--success:",
+    "--warning:",
+    "--info:",
+    "--focus:",
     "--field-background:",
     "--mobile-bottom-background:",
   ]) {
     assert.ok(css.includes(token), token);
   }
+  assert.doesNotMatch(css, /--mobile-bottom-background:\s*var\(--mobile-bottom-background\)/);
+  assert.match(css, /:focus-visible\{ outline: 2px solid var\(--focus\)/);
   assert.match(css, /html\[data-theme="light"\] :is\(input, textarea, select\)/);
   assert.match(css, /html\[data-theme="light"\] \.site-mobile-menu__panel/);
   assert.match(css, /\.theme-toggle:hover/);

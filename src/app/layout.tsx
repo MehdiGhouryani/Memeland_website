@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { cookies } from "next/headers";
 import { JsonLd } from "@/components/json-ld";
 import { env } from "@/lib/env";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { LOCALE_CONFIG } from "@/lib/i18n/locales";
+import { getThemePreference } from "@/lib/theme";
 import "./globals.css";
 
 const estedad = localFont({
@@ -65,8 +65,7 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getRequestLocale();
   const localeConfig = LOCALE_CONFIG[locale];
-  const cookieStore = await cookies();
-  const theme = cookieStore.get("memeland_theme")?.value === "light" ? "light" : "dark";
+  const theme = await getThemePreference();
 
   const structuredData = {
     "@context": "https://schema.org",

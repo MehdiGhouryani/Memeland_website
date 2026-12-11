@@ -14,6 +14,10 @@
   --gold: #d7bd83;
   --violet: #a78bfa;
   --danger: #f28d8d;
+  --focus: #75c5a3;
+  --success: #75c5a3;
+  --warning: #d7bd83;
+  --info: #8dbcf5;
   --accent-foreground: #0b1713;
   --accent-hover: #c9efdc;
   --body-glow: rgba(52, 112, 88, .11);
@@ -29,7 +33,7 @@
   --surface-overlay: rgba(16, 23, 32, .82);
   --surface-overlay-soft: rgba(16, 23, 32, .62);
   --surface-inset: rgba(9, 13, 18, .38);
-  --mobile-bottom-background: var(--mobile-bottom-background);
+  --mobile-bottom-background: rgba(9, 13, 18, .97);
 }
 
 html[data-theme="light"] {
@@ -46,6 +50,10 @@ html[data-theme="light"] {
   --gold: #89642e;
   --violet: #7054ac;
   --danger: #b33232;
+  --focus: #1c5a3f;
+  --success: #176b44;
+  --warning: #855719;
+  --info: #1d5792;
   --accent-foreground: #ffffff;
   --accent-hover: #dcefe3;
   --body-glow: rgba(77, 144, 104, .12);
@@ -79,7 +87,7 @@ body{
 a{ color: inherit; text-decoration: none; }
 button,  input,  textarea,  select{ font: inherit; }
 ::selection{ background: var(--selection-background); color: var(--text); }
-:focus-visible{ outline: 2px solid var(--accent); outline-offset: 4px; }
+:focus-visible{ outline: 2px solid var(--focus); outline-offset: 4px; }
 
 .container{ width: min(1180px, calc(100% - 48px)); margin-inline: auto; }
 .eyebrow{
@@ -2344,9 +2352,8 @@ html[data-theme="light"] [class~="text-[#0b1713]"]{
 html[data-theme="light"] [class~="text-white"]{
   color: var(--text) !important;
 }
-html[data-theme="light"] .text-red-300,
-html[data-theme="light"] .text-red-400{
-  color: #a52727 !important;
+html[data-theme="light"] :is(.text-red-200, .text-red-300, .text-red-400){
+  color: var(--danger) !important;
 }
 html[data-theme="light"] .site-footer__disclaimer{
   color: var(--footer-muted);
@@ -2583,9 +2590,6 @@ html[data-theme="light"] .admin-header__account .muted{
 }
 .site-nav__link--member:hover{
   border-color: var(--accent-strong);
-}
-.site-mobile-menu__primary{
-  display: grid;
 }
 .site-mobile-menu__utility{
   display: grid;

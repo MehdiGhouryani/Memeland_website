@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 
 type Theme = "dark" | "light";
 
-export function ThemeToggle({ locale }: { locale: "en" | "fa" }) {
-  const [theme, setTheme] = useState<Theme>("dark");
+export function ThemeToggle({ locale, initialTheme }: { locale: "en" | "fa"; initialTheme: Theme }) {
+  const [theme, setTheme] = useState<Theme>(initialTheme);
 
   useEffect(() => {
     const syncTheme = () => {
@@ -14,7 +14,7 @@ export function ThemeToggle({ locale }: { locale: "en" | "fa" }) {
     syncTheme();
     window.addEventListener("memeland-theme-change", syncTheme);
     return () => window.removeEventListener("memeland-theme-change", syncTheme);
-  }, []);
+  }, [initialTheme]);
 
   function toggleTheme() {
     const nextTheme: Theme = theme === "light" ? "dark" : "light";

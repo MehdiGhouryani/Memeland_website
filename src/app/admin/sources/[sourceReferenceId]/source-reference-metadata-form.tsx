@@ -116,7 +116,7 @@ export function SourceReferenceMetadataForm({ source }: { source: SourceMetadata
           {pending ? "SAVING…" : "SAVE SOURCE METADATA"}
         </button>
         {error ? <p role="alert" className="text-sm text-red-300">{error}</p> : null}
-        {success ? <p role="status" className="text-sm text-emerald-300">{success}</p> : null}
+        {success ? <p role="status" className="text-sm text-[var(--success)]">{success}</p> : null}
       </div>
     </form>
   );

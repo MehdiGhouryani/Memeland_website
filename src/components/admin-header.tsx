@@ -10,7 +10,7 @@ import { hasAdminPermission } from "@/modules/identity/permissions";
 type NavigationItem = { href: string; label: string };
 type NavigationGroup = { key: string; label: string; items: NavigationItem[] };
 
-export function AdminHeader({ displayName, role }: { displayName: string; role: string }) {
+export function AdminHeader({ displayName, role, initialTheme }: { displayName: string; role: string; initialTheme: "dark" | "light" }) {
   const pathname = usePathname() ?? "/admin";
 
   const dashboardItem: NavigationItem = { href: "/admin", label: "Dashboard" };
@@ -102,7 +102,7 @@ export function AdminHeader({ displayName, role }: { displayName: string; role: 
 
         <div className="admin-header__account">
           <span className="muted hidden text-xs sm:inline">{displayName} · {role}</span>
-          <ThemeToggle locale="en" />
+          <ThemeToggle locale="en" initialTheme={initialTheme} />
           <AdminSignOutButton />
         </div>
       </nav>

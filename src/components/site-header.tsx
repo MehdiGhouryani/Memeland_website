@@ -5,9 +5,11 @@ import { MobileBottomNav } from "./mobile-bottom-nav";
 import { BrandMark, BrandWordmark } from "./brand-mark";
 import { ThemeToggle } from "./theme-toggle";
 import { SiteNavLink } from "./site-nav-link";
+import { getThemePreference } from "@/lib/theme";
 
-export function SiteHeader({ locale, languageSwitchLinks }: { locale: SupportedLocale; languageSwitchLinks?: LanguageSwitchLinks }) {
+export async function SiteHeader({ locale, languageSwitchLinks }: { locale: SupportedLocale; languageSwitchLinks?: LanguageSwitchLinks }) {
   const messages = getMessages(locale);
+  const initialTheme = await getThemePreference();
   return (
     <>
       <header className="site-header">
@@ -25,23 +27,18 @@ export function SiteHeader({ locale, languageSwitchLinks }: { locale: SupportedL
               <SiteNavLink locale={locale} path="/market" className="site-nav__link site-nav__link--utility">{messages.navigation.market}</SiteNavLink>
               <SiteNavLink locale={locale} path="/member/login" className="site-nav__link site-nav__link--utility site-nav__link--member">{messages.navigation.memberLogin}</SiteNavLink>
               <LanguageSwitcher locale={locale} links={languageSwitchLinks} />
-              <ThemeToggle locale={locale} />
+              <ThemeToggle locale={locale} initialTheme={initialTheme} />
             </div>
           </div>
           <details className="site-mobile-menu">
             <summary className="site-mobile-menu__toggle"><span aria-hidden="true" /><span aria-hidden="true" /><span aria-hidden="true" /><span className="sr-only">{messages.navigation.menu}</span></summary>
             <div className="site-mobile-menu__panel">
-              <div className="site-mobile-menu__primary">
-                <SiteNavLink locale={locale} path="/about" className="site-mobile-menu__link">{messages.navigation.about}</SiteNavLink>
-                <SiteNavLink locale={locale} path="/research" className="site-mobile-menu__link">{messages.navigation.research}</SiteNavLink>
-                <SiteNavLink locale={locale} path="/track-record" className="site-mobile-menu__link">{messages.navigation.trackRecord}</SiteNavLink>
-              </div>
               <div className="site-mobile-menu__utility">
                 <SiteNavLink locale={locale} path="/market" className="site-mobile-menu__link">{messages.navigation.market}</SiteNavLink>
                 <SiteNavLink locale={locale} path="/member/login" className="site-mobile-menu__link site-mobile-menu__link--action">{messages.navigation.memberLogin}</SiteNavLink>
               </div>
               <LanguageSwitcher locale={locale} className="site-mobile-menu__link" links={languageSwitchLinks} />
-              <ThemeToggle locale={locale} />
+              <ThemeToggle locale={locale} initialTheme={initialTheme} />
             </div>
           </details>
         </nav>

@@ -64,7 +64,7 @@ export default async function AdminProjectUpdatePage({ params }: PageProps) {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-3 text-xs text-amber-300">No update-specific sources attached. This update cannot be submitted, approved or published until evidence is added.</p>
+                <p className="mt-3 text-xs text-[var(--warning)]">No update-specific sources attached. This update cannot be submitted, approved or published until evidence is added.</p>
               )}
             </section>
             <section className="mt-10 border-t border-[var(--line)] pt-6">
