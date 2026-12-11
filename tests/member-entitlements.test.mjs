@@ -20,11 +20,13 @@ test("member authentication is separate, invitation-only, OTP-only and rate limi
 
 test("member auth accepts loopback origins only in the explicitly enabled CI browser-smoke step", async () => {
   const auth = await read("src/lib/member-auth.ts");
+  const env = await read("src/lib/env.ts");
   const workflow = await read(".github/workflows/ci.yml");
 
   assert.match(auth, /trustedOrigins: async \(request\) =>/);
   assert.match(auth, /const origins = \[env\.APP_URL\]/);
-  assert.match(auth, /MEMELAND_CI_TRUST_LOOPBACK_ORIGIN !== "1" \|\| !request/);
+  assert.match(env, /MEMELAND_CI_TRUST_LOOPBACK_ORIGIN: z\.enum\(\["1"\]\)\.optional\(\)/);
+  assert.match(auth, /env\.MEMELAND_CI_TRUST_LOOPBACK_ORIGIN !== "1" \|\| !request/);
   assert.match(auth, /parsedOrigin\.protocol === "http:"/);
   assert.match(auth, /\["localhost", "127\.0\.0\.1", "\[::1\]"\]/);
   assert.match(auth, /parsedOrigin\.port\.length > 0/);

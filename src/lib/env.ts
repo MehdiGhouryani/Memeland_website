@@ -9,6 +9,7 @@ const schema = z
       .regex(/^file:.+$/, "DATABASE_URL must be a SQLite file URL.")
       .default("file:./prisma/memeland.db"),
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    MEMELAND_CI_TRUST_LOOPBACK_ORIGIN: z.enum(["1"]).optional(),
     MEMBER_AUTH_SECRET: z.preprocess(
       (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
       z.string().min(32).optional(),

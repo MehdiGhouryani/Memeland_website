@@ -17,7 +17,7 @@ export const memberAuth = betterAuth({
   secret: env.MEMBER_AUTH_SECRET ?? "memeland-member-local-secret-never-use-in-production",
   trustedOrigins: async (request) => {
     const origins = [env.APP_URL];
-    if (process.env.MEMELAND_CI_TRUST_LOOPBACK_ORIGIN !== "1" || !request) return origins;
+    if (env.MEMELAND_CI_TRUST_LOOPBACK_ORIGIN !== "1" || !request) return origins;
 
     const origin = request.headers.get("origin");
     if (!origin || !URL.canParse(origin)) return origins;
