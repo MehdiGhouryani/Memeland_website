@@ -1,15 +1,38 @@
-:root { color-scheme: dark; }
-body { margin: 0; background: #090d12; color: #f3f5f6; font-family: Arial, Tahoma, sans-serif; }
-.runtime-error { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #090d12; color: #f3f5f6; }
-.runtime-error__panel { width: min(100%, 660px); padding: 28px; border: 1px solid rgba(190,208,222,.16); border-radius: 20px; background: linear-gradient(145deg,#151f2a,#0d131b); }
-.runtime-error__brand { display: flex; align-items: center; gap: 11px; margin-bottom: 30px; color: #f3f5f6; font-size: 12px; font-weight: 800; letter-spacing: .16em; }
+:root {
+  color-scheme: dark;
+  --runtime-error-bg: #090d12;
+  --runtime-error-text: #f3f5f6;
+  --runtime-error-muted: #9aa8b5;
+  --runtime-error-line: rgba(190,208,222,.22);
+  --runtime-error-panel: linear-gradient(145deg,#151f2a,#0d131b);
+  --runtime-error-accent: #b7e3cf;
+  --runtime-error-on-accent: #0b1713;
+  --runtime-error-focus: #75c5a3;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --runtime-error-bg: #f5f8f6;
+  --runtime-error-text: #1b2a22;
+  --runtime-error-muted: #586a60;
+  --runtime-error-line: rgba(33,58,45,.24);
+  --runtime-error-panel: linear-gradient(145deg,#ffffff,#eef4ef);
+  --runtime-error-accent: #286f50;
+  --runtime-error-on-accent: #ffffff;
+  --runtime-error-focus: #1c5a3f;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--runtime-error-bg); color: var(--runtime-error-text); font-family: Arial, Tahoma, sans-serif; }
+:focus-visible { outline: 2px solid var(--runtime-error-focus); outline-offset: 4px; }
+.runtime-error { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--runtime-error-bg); color: var(--runtime-error-text); }
+.runtime-error__panel { width: min(100%, 660px); padding: 28px; border: 1px solid var(--runtime-error-line); border-radius: 20px; background: var(--runtime-error-panel); }
+.runtime-error__brand { display: flex; align-items: center; gap: 11px; margin-bottom: 30px; color: var(--runtime-error-text); font-size: 12px; font-weight: 800; letter-spacing: .16em; }
 .brand-mark { display: inline-grid; width: 36px; height: 36px; place-items: center; }
 .brand-mark img { width: 100%; height: 100%; object-fit: contain; }
-.eyebrow { color: #b7e3cf; font-size: 11px; font-weight: 700; }
+.eyebrow { color: var(--runtime-error-accent); font-size: 11px; font-weight: 700; }
 .runtime-error__title { margin-top: 12px; font-size: clamp(25px,4.5vw,36px); line-height: 1.4; }
-.runtime-error__description { margin-top: 14px; color: #9aa8b5; font-size: 14px; line-height: 1.9; }
+.runtime-error__description { margin-top: 14px; color: var(--runtime-error-muted); font-size: 14px; line-height: 1.9; }
 .runtime-error__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .runtime-error__actions button,.runtime-error__actions a { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; padding: 0 18px; border-radius: 999px; font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; }
-.runtime-error__actions button { border: 0; background: #b7e3cf; color: #0b1713; }
-.runtime-error__actions a { border: 1px solid rgba(190,208,222,.22); color: #f3f5f6; }
+.runtime-error__actions button { border: 0; background: var(--runtime-error-accent); color: var(--runtime-error-on-accent); }
+.runtime-error__actions a { border: 1px solid var(--runtime-error-line); color: var(--runtime-error-text); }
 @media (max-width: 600px) { .runtime-error__panel { padding: 22px; } .runtime-error__actions { flex-direction: column; align-items: stretch; } }

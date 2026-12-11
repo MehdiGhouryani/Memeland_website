@@ -4,6 +4,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { mkdir, readFile, rm } from "node:fs/promises";
 import Database from "better-sqlite3";
 import { resolve } from "node:path";
+import { assertThemeRegressions } from "./lib/theme-regression-smoke.mjs";
 
 const appUrl = process.env.APP_URL ?? "https://memeland.test";
 const host = new URL(appUrl).host;
@@ -814,6 +815,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
   ];
 
   try {
+    await assertThemeRegressions(browser, localOrigin, outputDirectory);
     const themeContext = await browser.newContext({
       viewport: { width: 1440, height: 1000 },
       deviceScaleFactor: 1,

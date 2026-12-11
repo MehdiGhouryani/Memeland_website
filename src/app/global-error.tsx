@@ -23,6 +23,11 @@ export default function GlobalError({
 
   useEffect(() => {
     console.error("MemeLand global error", error);
+    // This boundary replaces RootLayout, so its document must restore the
+    // explicit preference without depending on server cookies or a provider.
+    const lightTheme = document.cookie.split(";")
+      .some((cookie) => cookie.trim() === "memeland_theme=light");
+    document.documentElement.dataset.theme = lightTheme ? "light" : "dark";
   }, [error]);
 
   return (

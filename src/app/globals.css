@@ -22,6 +22,8 @@
   --accent-hover: #c9efdc;
   --body-glow: rgba(52, 112, 88, .11);
   --panel-background: linear-gradient(145deg, rgba(21, 31, 42, .94), rgba(13, 19, 27, .96));
+  --empty-state-background: radial-gradient(circle at 88% 50%, rgba(117, 197, 163, .12), transparent 13rem), linear-gradient(120deg, rgba(21, 31, 42, .84), rgba(13, 19, 27, .94));
+  --error-panel-background: linear-gradient(145deg, #151f2a, #0d131b);
   --header-background: rgba(9, 13, 18, .78);
   --mobile-menu-background: #101720;
   --field-background: #090d12;
@@ -55,9 +57,10 @@ html[data-theme="light"] {
   --warning: #855719;
   --info: #1d5792;
   --accent-foreground: #ffffff;
-  --accent-hover: #dcefe3;
+  --accent-hover: #1c5a3f;
   --body-glow: rgba(77, 144, 104, .12);
   --panel-background: linear-gradient(145deg, #ffffff, #f0f5f1);
+  --empty-state-background: radial-gradient(circle at 88% 50%, rgba(40, 111, 80, .06), transparent 13rem), linear-gradient(120deg, #ffffff, #edf3ef);
   --header-background: rgba(249, 251, 249, .9);
   --mobile-menu-background: #ffffff;
   --field-background: #ffffff;
@@ -1627,9 +1630,7 @@ html[dir="rtl"] .research-article__body blockquote{
   padding: clamp(20px, 3vw, 30px);
   border: 1px solid var(--line);
   border-radius: 18px;
-  background:
-    radial-gradient(circle at 88% 50%, rgba(117, 197, 163, .12), transparent 13rem),
-    linear-gradient(120deg, rgba(21, 31, 42, .84), rgba(13, 19, 27, .94));
+  background: var(--empty-state-background);
 }
 .brand-empty-state__copy{
   display: grid;

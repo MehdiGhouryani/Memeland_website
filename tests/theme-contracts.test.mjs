@@ -88,3 +88,27 @@ test("both themes define semantic surface, text, status and focus tokens", async
   assert.match(css, /\.theme-toggle:hover/);
   assert.match(css, /\.panel\{\s*background: var\(--panel-background\)/);
 });
+
+test("empty surfaces and hover states have targeted bilingual browser contrast coverage", async () => {
+  const css = await source("src/app/globals.css");
+  const regression = await source("scripts/lib/theme-regression-smoke.mjs");
+  const smoke = await source("scripts/smoke-admin-auth.mjs");
+  assert.match(css, /\.brand-empty-state\s*\{[^}]*background:\s*var\(--empty-state-background\)/);
+  assert.match(smoke, /await assertThemeRegressions\(browser, localOrigin, outputDirectory\)/);
+  assert.match(regression, /primary\.hover\(\)/);
+  assert.match(regression, /ratio >= 4\.5/);
+  assert.match(regression, /\["fa", "en"\]/);
+  assert.match(regression, /\[1440, 390\]/);
+});
+
+test("global error restores only the explicit allow-listed theme and has standalone Light tokens", async () => {
+  const globalError = await source("src/app/global-error.tsx");
+  const fallback = await source("public/runtime-error-fallback.css");
+  assert.match(globalError, /document\.cookie\.split\(";"\)/);
+  assert.match(globalError, /cookie\.trim\(\) === "memeland_theme=light"/);
+  assert.match(globalError, /document\.documentElement\.dataset\.theme = lightTheme \? "light" : "dark"/);
+  assert.match(fallback, /html\[data-theme="light"\]/);
+  assert.match(fallback, /color-scheme: light/);
+  assert.match(fallback, /:focus-visible\s*\{[^}]*outline:/);
+  assert.doesNotMatch(fallback, /@import/);
+});

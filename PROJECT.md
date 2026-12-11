@@ -559,24 +559,24 @@ The owner has authorized direct implementation on `main`. Scope is frozen: impro
 
 **Phase 0 — complete:** current instructions and phases reconciled in main commit `178ebf91763bff2fdccf40abe944f67670dcb61d`; obsolete audit/milestone diary removed. Exact-head [CI 48822072136](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48822072136) passed. No application behavior, data model or dependency change in that phase.
 
-**Phase 1 — infrastructure implemented; UI completion next:**
+**Phase 1 — critical defects implemented and locally verified:**
 
 - Readiness now runs fresh checks on every request, requires the latest committed migration with no unresolved migration attempt, and verifies all generated-model tables (including the mapped rateLimit table). Connection setup remains memoized; health results do not. Errors retain the existing generic 503/no-store response and expose no schema details.
-- Four new SQLite regression tests pass for empty/migrated databases, pending/failed/rolled-back migration states, missing tables and failure after an earlier success. Real HTTP checks returned 503 for an unmigrated database and 200/503/200 as a required table was present, temporarily renamed and restored.
+- Infrastructure commit `8313e97c9837aeedea4ac033db10ff648192a8ff` passed exact-head [CI 48824199961](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48824199961), including the stock Chromium Admin/Auth/Member smoke. Four new SQLite regression tests pass for empty/migrated databases, pending/failed/rolled-back migration states, missing tables and failure after an earlier success. Real HTTP checks returned 503 for an unmigrated database and 200/503/200 as a required table was present, temporarily renamed and restored.
 - This is a bounded readiness check, not an integrity/drift audit or an automated migration runner. Production migration/drift and restore procedures remain required.
 
-**Remaining Phase 1 UI defects:**
-
-- Shared BrandEmptyState keeps a hard-coded dark gradient while its text follows Light tokens.
-- Primary-button Light hover renders white text over #dcefe3 (approximately 1.19:1 contrast).
-- Global error fallback replaces the document without restoring the theme and has a dark-only standalone stylesheet.
+- Shared BrandEmptyState now uses a theme-specific background token. The established Dark gradient is preserved; Light uses a light surface with readable text. Primary Light hover now uses #1c5a3f with white text instead of the former approximately 1.19:1 combination. The missing default Dark route-error panel token is also defined.
+- Global error recovery restores only the explicit memeland_theme=light preference after client mount; missing/invalid values remain Dark. The standalone stylesheet supplies both palettes and keyboard focus without depending on root-layout styles or a new theme provider.
+- Targeted visual checks live in scripts/lib/theme-regression-smoke.mjs and are called by the existing Chromium smoke. They exercise normal/hover button contrast and the empty-state gradient bounds in both themes, Persian/English and 1440/390px views. No gradient is silently excluded from these checks. Representative screenshots were inspected.
+- Local verification: 240 tests passed; TypeScript, production build, Prisma validation/generation, 12 migrations and drift checks passed. Lint has zero errors and the two pre-existing warnings. Real root-layout failure fixtures passed Dark/Light/invalid-cookie recovery, Persian/English locale/direction, focus, no overflow and no CSP violation checks; temporary fixture code was removed and the production build rerun.
+- Readiness validation is isolated in src/lib/database-readiness.ts; new visual checks are isolated from the large workflow script. No runtime package, environment setting, Prisma model/migration, public URL or authorization policy was added or changed. Exact-head GitHub CI remains the acceptance gate for the published commits.
 
 **Later-phase findings:** Persian OTP digits are stripped; OTP-step focus remains on BODY; Escape does not close the mobile menu; login titles repeat the site name; field-validation and unsaved-input behavior are inconsistent across editors. Small functional text and page/header spacing need targeted visual review. Do not treat these as authorization for additional features.
 
-**Validation limitations and release dependencies:** full local auth smoke failed at the reviewer sign-in fetch during the audit, while exact-head GitHub CI passed. Real email delivery, production host/DNS/TLS, persistent disk, backup scheduling/off-instance storage and restore drill remain unverified. Complete manual screen-reader, keyboard/focus, zoom and complex-background contrast review; obtain owner-verified contact/legal copy before public release.
+**Validation limitations and release dependencies:** the audit local smoke failed at reviewer sign-in fetch. With fresh loopback transport it progressed through the role/workflow and screenshot checks, then rejected the browser OTP POST with 403 under this runner's Origin/HTTPS forwarding. No origin/CSRF protection was relaxed. Stock GitHub CI passed on the infrastructure commit; inspect exact-head UI CI independently. Real email delivery, production host/DNS/TLS, persistent disk, backup scheduling/off-instance storage and restore drill remain unverified. Complete manual screen-reader, keyboard/focus, zoom and complex-background contrast review; obtain owner-verified contact/legal copy before public release.
 
 ### Immediate next task
 
-Complete the remaining Phase 1 UI defects: verify empty states, primary hover and standalone error fallback in both themes and supported locales/viewports. Preserve all publication/access boundaries, inspect exact-head CI, and update this status with actual results before proceeding to Phase 2.
+After Phase 1 exact-head CI passes, start Phase 2: inspect remaining hard-coded/override-dependent control states and incrementally align semantic surfaces, borders, focus, disabled and failure states across existing Public/Member/Admin components. Preserve the Dark baseline and all trust boundaries; keep changes focused and visually verified. Do not start a broad CSS rewrite or add features.
 
 **Maintenance rule:** update this file in place, replace stale facts, keep one immediate next task, and do not append a chronological diary or create a competing roadmap.
