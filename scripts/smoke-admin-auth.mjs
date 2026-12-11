@@ -689,10 +689,6 @@ async function captureMemberOtpStepScreenshots({ memberEmail }) {
     const context = await browser.newContext({
       viewport: { width: 1440, height: 1000 },
       deviceScaleFactor: 1,
-      extraHTTPHeaders: {
-        "X-Forwarded-Host": host,
-        "X-Forwarded-Proto": "https",
-      },
     });
     const page = await context.newPage();
     const cspViolations = collectCspViolations(page);
