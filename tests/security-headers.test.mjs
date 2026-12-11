@@ -62,4 +62,7 @@ test("Chromium smoke enforces nonce-bearing scripts, strict event handlers and n
   assert.match(smoke, /every script element must carry the response nonce/);
   assert.match(smoke, /every style element must carry the response nonce/);
   assert.match(smoke, /assertNoCspViolations/);
+  assert.match(smoke, /page\.evaluateHandle/);
+  assert.match(smoke, /style\.nonce = nonce/);
+  assert.doesNotMatch(smoke, /page\.addStyleTag/);
 });

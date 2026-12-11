@@ -419,12 +419,19 @@ async function assertReflowAndTextSpacing(page, contextLabel) {
   assert.ok(initialLayout.documentWidth <= initialLayout.viewportWidth + 2,
     `${contextLabel}: 320px reflow has horizontal page overflow (${initialLayout.documentWidth}px / ${initialLayout.viewportWidth}px)`);
 
-  const spacingOverride = await page.addStyleTag({
-    content: [
-      "html body *:not(#memeland-a11y-spacing-probe) { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }",
-      "html body p:not(#memeland-a11y-spacing-probe) { margin-block-end: 2em !important; }",
-    ].join("\n"),
-  });
+  const spacingOverride = await page.evaluateHandle((content) => {
+    // Reuse the document nonce so the test stylesheet exercises the same CSP as application styles.
+    const nonce = document.querySelector('script[type="application/ld+json"]')?.nonce;
+    if (!nonce) throw new Error("Cannot apply text-spacing test CSS without the current document nonce.");
+    const style = document.createElement("style");
+    style.nonce = nonce;
+    style.textContent = content;
+    document.head.append(style);
+    return style;
+  }, [
+    "html body *:not(#memeland-a11y-spacing-probe) { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }",
+    "html body p:not(#memeland-a11y-spacing-probe) { margin-block-end: 2em !important; }",
+  ].join("\n"));
 
   try {
     const findings = await page.evaluate(() => {
