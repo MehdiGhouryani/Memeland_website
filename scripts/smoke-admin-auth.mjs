@@ -467,6 +467,85 @@ async function assertReflowAndTextSpacing(page, contextLabel) {
   }
 }
 
+async function captureAdminMemberDirectoryScreenshots({
+  cookieHeader,
+  memberEmail,
+  expectedAlphaPlus,
+  screenshotState,
+}) {
+  if (process.env.CAPTURE_UI_SCREENSHOTS !== "1") return;
+
+  const playwrightModule = process.env.PLAYWRIGHT_MODULE_PATH ?? "playwright";
+  const { chromium } = await import(playwrightModule);
+  const outputDirectory = resolve("artifacts/screenshots");
+  await mkdir(outputDirectory, { recursive: true });
+  const browser = await chromium.launch({ headless: true });
+  const statusLabel = expectedAlphaPlus === "ACTIVE" ? "VIP active" : "VIP revoked";
+  const filterPath = "/admin/members?q=" + encodeURIComponent(memberEmail)
+    + "&status=ACTIVE&alphaPlus=" + expectedAlphaPlus + "&page=1";
+
+  try {
+    for (const viewport of [
+      { name: "desktop", width: 1440, height: 1000, isMobile: false },
+      { name: "tablet", width: 820, height: 1180, isMobile: false },
+      { name: "mobile", width: 390, height: 844, isMobile: true },
+    ]) {
+      const context = await browser.newContext({
+        viewport: { width: viewport.width, height: viewport.height },
+        deviceScaleFactor: 1,
+        isMobile: viewport.isMobile,
+        extraHTTPHeaders: requestHeaders({ Cookie: cookieHeader }),
+      });
+
+      try {
+        const page = await context.newPage();
+        const response = await page.goto(localOrigin + filterPath, {
+          waitUntil: "domcontentloaded",
+          timeout: 60000,
+        });
+        assert.ok(response?.ok(),
+          `OWNER Member Directory ${screenshotState} returned ${response?.status() ?? "no response"}`);
+        assert.equal(await page.locator("h1").innerText(), "Members & Alpha Plus");
+        assert.equal(await page.locator("html").getAttribute("lang"), "en");
+        assert.equal(await page.locator("html").getAttribute("dir"), "ltr");
+        const filters = page.locator('form[aria-label="Member directory filters"]');
+        assert.equal(await filters.locator('input[name="q"]').inputValue(), memberEmail);
+        assert.equal(await filters.locator('select[name="status"]').inputValue(), "ACTIVE");
+        assert.equal(await filters.locator('select[name="alphaPlus"]').inputValue(), expectedAlphaPlus);
+
+        const matchingMember = page.locator("article").filter({ hasText: memberEmail });
+        assert.equal(await matchingMember.count(), 1,
+          "filtered Member Directory must isolate the CI member account");
+        assert.ok((await matchingMember.innerText()).includes(statusLabel),
+          "Member Directory must show the expected entitlement lifecycle state");
+        assert.ok((await matchingMember.innerText()).includes(memberEmail),
+          "Member Directory must show the invited member email");
+        assert.equal(await matchingMember.getByRole("button", { name: "REVOKE VIP" }).count(),
+          expectedAlphaPlus === "ACTIVE" ? 1 : 0,
+          "Revoke action must only be available while Alpha Plus is active");
+
+        const layout = await page.evaluate(() => ({
+          viewportWidth: document.documentElement.clientWidth,
+          documentWidth: document.documentElement.scrollWidth,
+        }));
+        assert.ok(layout.documentWidth <= layout.viewportWidth + 2,
+          `filtered Member Directory overflows at ${viewport.name}/${screenshotState}`);
+
+        await page.evaluate(() => document.fonts.ready);
+        await page.screenshot({
+          path: resolve(outputDirectory, `${viewport.name}-admin-members-${screenshotState}.png`),
+          fullPage: true,
+          animations: "disabled",
+        });
+      } finally {
+        await context.close();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
 async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, callId, projectId, projectTranslationId, performanceRecordId, cookieHeader, reviewerCookieHeader, teamAdminId }) {
   if (process.env.CAPTURE_UI_SCREENSHOTS !== "1") return;
 
@@ -4272,6 +4351,13 @@ try {
   assert.equal(provisionedMember.alphaPlusStatus, "ACTIVE");
   assert.equal(provisionedMember.alphaPlusExpiresAt, memberExpiry);
 
+  await captureAdminMemberDirectoryScreenshots({
+    cookieHeader,
+    memberEmail,
+    expectedAlphaPlus: "ACTIVE",
+    screenshotState: "alpha-plus-active",
+  });
+
   const filteredMemberDirectoryResponse = await fetch(
     `${localOrigin}/api/admin/members?q=${encodeURIComponent(memberEmail)}&status=ACTIVE&alphaPlus=ACTIVE&page=1&pageSize=5`,
     { headers: requestHeaders({ Cookie: cookieHeader }) },
@@ -4408,6 +4494,13 @@ try {
   assert.equal(revokeMemberResponse.status, 200, "OWNER must revoke Alpha Plus access");
   const revokedMember = JSON.parse(await revokeMemberResponse.text());
   assert.equal(revokedMember.memberId, provisionedMember.id);
+
+  await captureAdminMemberDirectoryScreenshots({
+    cookieHeader,
+    memberEmail,
+    expectedAlphaPlus: "INACTIVE",
+    screenshotState: "alpha-plus-revoked",
+  });
 
   const profileAfterRevoke = await fetch(`${localOrigin}/member`, {
     headers: requestHeaders({ Cookie: memberCookieHeader }),

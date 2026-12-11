@@ -197,3 +197,18 @@ test("OWNER member directory supports bounded server-side search, lifecycle filt
   assert.match(route, /url\.searchParams\.get\("alphaPlus"\)/);
   assert.match(route, /url\.searchParams\.get\("status"\)/);
 });
+
+
+test("Member Directory screenshots verify filtered active and revoked rows at desktop, tablet and mobile widths", async () => {
+  const smoke = await read("scripts/smoke-admin-auth.mjs");
+  const manager = await read("src/modules/identity/member-manager.tsx");
+  assert.match(smoke, /captureAdminMemberDirectoryScreenshots/);
+  assert.match(smoke, /expectedAlphaPlus: "ACTIVE"/);
+  assert.match(smoke, /expectedAlphaPlus: "INACTIVE"/);
+  assert.match(smoke, /alpha-plus-active/);
+  assert.match(smoke, /alpha-plus-revoked/);
+  assert.match(smoke, /VIP active/);
+  assert.match(smoke, /VIP revoked/);
+  assert.match(smoke, /getByRole\("button", \{ name: "REVOKE VIP" \}\)/);
+  assert.match(manager, /statusLabel/);
+});
