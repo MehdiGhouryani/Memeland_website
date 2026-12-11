@@ -209,7 +209,10 @@ test("Member Directory screenshots verify filtered active and revoked rows at de
   assert.match(smoke, /alpha-plus-revoked/);
   assert.match(smoke, /VIP active/);
   assert.match(smoke, /VIP revoked/);
-  assert.match(smoke, /getByRole\("button", \{ name: "REVOKE VIP" \}\)/);
+  assert.match(smoke, /details\.member-revoke-confirmation/);
+  assert.match(smoke, /revokeDetails\.locator\("summary"\)\.press\("Enter"\)/);
+  assert.match(smoke, /CONFIRM REVOKE/);
+  assert.match(smoke, /KEEP ACCESS/);
   assert.match(smoke, /extraHTTPHeaders: \{[\s\S]*Cookie: cookieHeader,[\s\S]*"X-Forwarded-Host": host,[\s\S]*"X-Forwarded-Proto": "https"/);
   assert.doesNotMatch(smoke.slice(smoke.indexOf("async function captureAdminMemberDirectoryScreenshots"), smoke.indexOf("async function capturePublicScreenshots")), /requestHeaders\(/);
   assert.match(manager, /statusLabel/);
