@@ -697,13 +697,6 @@ async function captureMemberOtpStepScreenshots({ memberEmail }) {
     const page = await context.newPage();
     const cspViolations = collectCspViolations(page);
     const seenNonces = new Set();
-    // Better Auth needs the trusted production Origin, but that header must only be
-    // overridden for the OTP API call; applying it globally breaks local Next.js RSC URLs.
-    await page.route("**/api/member-auth/email-otp/send-verification-otp", async (route) => {
-      const headers = { ...route.request().headers(), origin: appUrl };
-      await route.continue({ headers });
-    });
-
     try {
       const response = await page.goto(localOrigin + "/member/login", {
         waitUntil: "domcontentloaded",
@@ -722,8 +715,16 @@ async function captureMemberOtpStepScreenshots({ memberEmail }) {
         candidate.request().method() === "POST"
         && new URL(candidate.url()).pathname === "/api/member-auth/email-otp/send-verification-otp",
       );
-      await page.getByRole("button", { name: "ارسال کد ورود" }).click();
-      const sendResponse = await sendResponsePromise;
+      // Override Origin only while the same-origin form sends its OTP POST. Playwright's
+      // route.continue does not reliably override this forbidden browser header.
+      await page.setExtraHTTPHeaders({ Origin: appUrl });
+      let sendResponse;
+      try {
+        await page.getByRole("button", { name: "ارسال کد ورود" }).click();
+        sendResponse = await sendResponsePromise;
+      } finally {
+        await page.setExtraHTTPHeaders({});
+      }
       assert.equal(sendResponse.status(), 200,
         "member OTP send from the real sign-in form must use the existing invitation-only API");
 
