@@ -711,16 +711,8 @@ async function captureMemberOtpStepScreenshots({ memberEmail }) {
         candidate.request().method() === "POST"
         && new URL(candidate.url()).pathname === "/api/member-auth/email-otp/send-verification-otp",
       );
-      // Override Origin only while the same-origin form sends its OTP POST. Playwright's
-      // route.continue does not reliably override this forbidden browser header.
-      await page.setExtraHTTPHeaders({ Origin: appUrl });
-      let sendResponse;
-      try {
-        await page.getByRole("button", { name: "ارسال کد ورود" }).click();
-        sendResponse = await sendResponsePromise;
-      } finally {
-        await page.setExtraHTTPHeaders({});
-      }
+      await page.getByRole("button", { name: "ارسال کد ورود" }).click();
+      const sendResponse = await sendResponsePromise;
       assert.equal(sendResponse.status(), 200,
         "member OTP send from the real sign-in form must use the existing invitation-only API");
 

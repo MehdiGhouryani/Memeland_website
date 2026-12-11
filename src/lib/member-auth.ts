@@ -15,7 +15,26 @@ export const memberAuth = betterAuth({
   baseURL: env.APP_URL,
   basePath: "/api/member-auth",
   secret: env.MEMBER_AUTH_SECRET ?? "memeland-member-local-secret-never-use-in-production",
-  trustedOrigins: [env.APP_URL],
+  trustedOrigins: async (request) => {
+    const origins = [env.APP_URL];
+    if (process.env.MEMELAND_CI_TRUST_LOOPBACK_ORIGIN !== "1" || !request) return origins;
+
+    const origin = request.headers.get("origin");
+    if (!origin || !URL.canParse(origin)) return origins;
+    const parsedOrigin = new URL(origin);
+    const loopbackHosts = ["localhost", "127.0.0.1", "[::1]"];
+    if (
+      parsedOrigin.protocol === "http:" &&
+      loopbackHosts.includes(parsedOrigin.hostname) &&
+      parsedOrigin.port.length > 0 &&
+      parsedOrigin.origin === origin &&
+      !parsedOrigin.username &&
+      !parsedOrigin.password
+    ) {
+      origins.push(parsedOrigin.origin);
+    }
+    return origins;
+  },
   database: prismaAdapter(prisma, { provider: "sqlite" }),
   user: {
     modelName: "MemberUser",

@@ -72,6 +72,7 @@ jobs:
         env:
           CAPTURE_UI_SCREENSHOTS: "1"
           PLAYWRIGHT_MODULE_PATH: ${{ runner.temp }}/memeland-playwright/node_modules/playwright/index.mjs
+          MEMELAND_CI_TRUST_LOOPBACK_ORIGIN: "1"
       - name: Upload real browser screenshots
         if: always()
         uses: actions/upload-artifact@v4
