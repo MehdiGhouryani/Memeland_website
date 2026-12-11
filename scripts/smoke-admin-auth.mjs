@@ -1135,6 +1135,10 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
             lightRouteState.documentWidth <= lightRouteState.viewportWidth + 2,
             `Light theme horizontal overflow at ${target.path} / ${viewport.name}: ${lightRouteState.documentWidth}px in ${lightRouteState.viewportWidth}px`,
           );
+          if (["member-login-fa", "member-login-en", "admin-login"].includes(target.name)) {
+            const title = await themePage.title();
+            assert.equal((title.match(/MemeLand/g) ?? []).length, 1, `${target.path}: page title must name MemeLand once`);
+          }
           await assertAccessiblePage(themePage, "Light " + viewport.name + " " + target.path);
           if (viewport.name === "mobile" && ["home-fa", "market-fa", "market-en", "calls-detail-fa", "member-login-fa"].includes(target.name)) {
             await assertReflowAndTextSpacing(themePage, "Light public " + target.name);
@@ -1689,6 +1693,13 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           const languageLink = menuState.links.find((link) => link.lang === expectedLanguage);
           assert.ok(languageLink?.visible && languageLink.accessibleName, "language switcher must be visible and named on mobile");
           assert.equal(languageLink.href, expectedLanguageHref, "mobile language switch must preserve the current route");
+          await page.keyboard.press("Tab");
+          await page.keyboard.press("Escape");
+          assert.equal(await page.locator(".site-mobile-menu").evaluate((details) => details.open), false,
+            "Escape must close the mobile menu from its contents");
+          assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("site-mobile-menu__toggle")), true,
+            "Escape must return focus to the mobile menu toggle");
+          await page.keyboard.press("Enter");
           await page.keyboard.press("Enter");
           assert.equal(
             await page.locator(".site-mobile-menu").evaluate((details) => details.open),

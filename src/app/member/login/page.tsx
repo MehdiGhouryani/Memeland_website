@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
   const copy = getMessages(locale).member;
   return {
-    title: copy.title + " | MemeLand",
+    title: { absolute: copy.title },
     description: copy.description,
     robots: { index: false, follow: false },
   };

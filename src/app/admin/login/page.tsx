@@ -9,7 +9,7 @@ import { getThemePreference } from "@/lib/theme";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Admin sign in | MemeLand",
+  title: "Admin sign in",
   robots: { index: false, follow: false },
 };
 

@@ -2,6 +2,7 @@ import { getMessages } from "@/lib/i18n/messages";
 import { type LanguageSwitchLinks, type SupportedLocale } from "@/lib/i18n/locales";
 import { LanguageSwitcher } from "./language-switcher";
 import { MobileBottomNav } from "./mobile-bottom-nav";
+import { MobileMenu } from "./mobile-menu";
 import { BrandMark, BrandWordmark } from "./brand-mark";
 import { ThemeToggle } from "./theme-toggle";
 import { SiteNavLink } from "./site-nav-link";
@@ -30,8 +31,7 @@ export async function SiteHeader({ locale, languageSwitchLinks }: { locale: Supp
               <ThemeToggle locale={locale} initialTheme={initialTheme} />
             </div>
           </div>
-          <details className="site-mobile-menu">
-            <summary className="site-mobile-menu__toggle"><span aria-hidden="true" /><span aria-hidden="true" /><span aria-hidden="true" /><span className="sr-only">{messages.navigation.menu}</span></summary>
+          <MobileMenu label={messages.navigation.menu}>
             <div className="site-mobile-menu__panel">
               <div className="site-mobile-menu__utility">
                 <SiteNavLink locale={locale} path="/market" className="site-mobile-menu__link">{messages.navigation.market}</SiteNavLink>
@@ -40,7 +40,7 @@ export async function SiteHeader({ locale, languageSwitchLinks }: { locale: Supp
               <LanguageSwitcher locale={locale} className="site-mobile-menu__link" links={languageSwitchLinks} />
               <ThemeToggle locale={locale} initialTheme={initialTheme} />
             </div>
-          </details>
+          </MobileMenu>
         </nav>
       </header>
       <MobileBottomNav locale={locale} />

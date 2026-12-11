@@ -72,12 +72,14 @@ test("editorial workflow actions announce pending work through a polite live reg
 
 test("public and admin mobile menus use native disclosure controls with named summaries", async () => {
   const publicHeader = await source("src/components/site-header.tsx");
+  const menu = await source("src/components/mobile-menu.tsx");
   const adminHeader = await source("src/components/admin-header.tsx");
   const smoke = await source("scripts/smoke-admin-auth.mjs");
 
-  assert.match(publicHeader, /<details className="site-mobile-menu">/);
-  assert.match(publicHeader, /<summary className="site-mobile-menu__toggle">/);
-  assert.match(publicHeader, /<span className="sr-only">\{messages\.navigation\.menu\}<\/span>/);
+  assert.match(publicHeader, /<MobileMenu label=\{messages\.navigation\.menu\}>/);
+  assert.match(menu, /<details ref=\{menu\} className="site-mobile-menu">/);
+  assert.match(menu, /<summary ref=\{toggle\} className="site-mobile-menu__toggle">/);
+  assert.match(menu, /<span className="sr-only">\{label\}<\/span>/);
   assert.match(adminHeader, /<details className="admin-header__mobile-menu">/);
   assert.match(adminHeader, /<summary>ADMIN MENU<\/summary>/);
   assert.match(adminHeader, /aria-current=\{active \? "page" : undefined\}/);

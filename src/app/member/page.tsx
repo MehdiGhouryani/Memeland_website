@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
   const copy = getMessages(locale).member;
   return {
-    title: copy.accountTitle + " | MemeLand",
+    title: { absolute: copy.accountTitle },
     description: copy.accountDescription,
     robots: { index: false, follow: false },
   };
