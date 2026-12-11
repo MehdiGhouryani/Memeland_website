@@ -49,7 +49,7 @@ export default async function MemberAccountPage() {
           )}
         </div>
         <div className="mt-8 flex flex-wrap items-center gap-3">
-          <MemberSignOutButton label={copy.signOut} />
+          <MemberSignOutButton locale={locale} label={copy.signOut} pendingLabel={copy.signingOut} errorLabel={copy.signOutError} />
           <Link href={localizePathname("/research", locale)} className="text-xs text-[var(--accent)]">{copy.backToResearch} ↗</Link>
         </div>
       </section>

@@ -6,6 +6,7 @@ import Database from "better-sqlite3";
 import { resolve } from "node:path";
 import { assertThemeRegressions } from "./lib/theme-regression-smoke.mjs";
 import { assertControlStates, assertPublicControlThemes } from "./lib/control-theme-smoke.mjs";
+import { assertMemberSignOut } from "./lib/member-signout-smoke.mjs";
 
 const appUrl = process.env.APP_URL ?? "https://memeland.test";
 const host = new URL(appUrl).host;
@@ -4838,6 +4839,20 @@ try {
   }
 
 
+
+  if (process.env.PLAYWRIGHT_MODULE_PATH) {
+    const { chromium } = await import(process.env.PLAYWRIGHT_MODULE_PATH);
+    const browser = await chromium.launch({ headless: true });
+    try {
+      await assertMemberSignOut(browser, localOrigin, memberCookieHeader, host, resolve("artifacts/screenshots"));
+    } finally {
+      await browser.close();
+    }
+    const signedOutMember = await fetch(`${localOrigin}/member`, {
+      headers: requestHeaders({ Cookie: memberCookieHeader }), redirect: "manual",
+    });
+    assert.equal(signedOutMember.status, 307, "real Member sign-out must revoke the server session");
+  }
 
   const reviewerSignOutResponse = await fetch(`${localOrigin}/api/auth/sign-out`, {
     method: "POST",

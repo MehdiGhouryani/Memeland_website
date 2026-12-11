@@ -3,28 +3,45 @@
 import { createAuthClient } from "better-auth/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { localizePathname, type SupportedLocale } from "@/lib/i18n/locales";
 
 const memberAuthClient = createAuthClient({ basePath: "/api/member-auth" });
 
-export function MemberSignOutButton({ label }: { label: string }) {
+export function MemberSignOutButton({ locale, label, pendingLabel, errorLabel }: {
+  locale: SupportedLocale;
+  label: string;
+  pendingLabel: string;
+  errorLabel: string;
+}) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
+  const [error, setError] = useState(false);
 
   async function signOut() {
     setPending(true);
+    setError(false);
     try {
-      await memberAuthClient.signOut();
-      router.replace("/");
+      const result = await memberAuthClient.signOut();
+      if (result.error) {
+        setError(true);
+        return;
+      }
+      router.replace(localizePathname("/", locale));
       router.refresh();
+    } catch {
+      setError(true);
     } finally {
       setPending(false);
     }
   }
 
   return (
-    <button type="button" onClick={() => void signOut()} disabled={pending}
-      className="rounded-full border border-[var(--line)] px-5 py-2.5 text-xs disabled:opacity-60">
-      {pending ? "…" : label}
-    </button>
+    <div className="flex flex-wrap items-center gap-3">
+      <button type="button" onClick={() => void signOut()} disabled={pending}
+        className="rounded-full border border-[var(--line)] px-5 py-2.5 text-xs disabled:opacity-60">
+        {pending ? pendingLabel : label}
+      </button>
+      {error ? <p role="alert" className="text-xs text-[var(--danger)]">{errorLabel}</p> : null}
+    </div>
   );
 }

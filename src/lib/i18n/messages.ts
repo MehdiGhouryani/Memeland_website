@@ -142,7 +142,7 @@ const messageCatalog = {
       signedInAs: "SIGNED IN AS", alphaPlusActive: "ALPHA PLUS ACCESS ACTIVE",
       alphaPlusInactive: "NO ACTIVE ALPHA PLUS ACCESS", expires: "Access expires",
       noExpiry: "No expiry date", contactOwner: "Alpha Plus access is assigned or revoked by the MemeLand team.",
-      signOut: "SIGN OUT", backToResearch: "BACK TO RESEARCH",
+      signOut: "SIGN OUT", signingOut: "SIGNING OUT…", signOutError: "Sign out could not be completed. Please try again.", backToResearch: "BACK TO RESEARCH",
     },
     research: {
       eyebrow: "RESEARCH",
@@ -435,7 +435,7 @@ const messageCatalog = {
       signedInAs: "حساب واردشده", alphaPlusActive: "دسترسی آلفا پلاس فعال است",
       alphaPlusInactive: "دسترسی آلفا پلاس فعال ندارید", expires: "تاریخ انقضا",
       noExpiry: "بدون تاریخ انقضا", contactOwner: "دسترسی آلفا پلاس فقط توسط تیم MemeLand اعطا یا لغو می‌شود.",
-      signOut: "خروج از حساب", backToResearch: "بازگشت به پژوهش‌ها",
+      signOut: "خروج از حساب", signingOut: "در حال خروج…", signOutError: "خروج از حساب انجام نشد. لطفاً دوباره تلاش کنید.", backToResearch: "بازگشت به پژوهش‌ها",
     },
     research: {
       eyebrow: "پژوهش",
