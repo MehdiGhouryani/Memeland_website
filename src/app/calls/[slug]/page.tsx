@@ -113,7 +113,7 @@ export default async function PublicCallDetailPage({ params }: PageProps) {
               <h2 className="text-3xl font-semibold tracking-tight" dir="ltr">{call.opportunity.symbol}</h2>
               <span className="muted text-xs">{copy.opportunity} · {copy.setup} #{call.setupNumber}</span>
             </div>
-            <code dir="ltr" className="mt-3 block break-all rounded-lg border border-[var(--line)] bg-[#090d12] p-3 text-xs">{call.opportunity.contractAddress}</code>
+            <code dir="ltr" className="mt-3 block break-all rounded-lg border border-[var(--line)] bg-[var(--code-background)] p-3 text-xs">{call.opportunity.contractAddress}</code>
             {call.opportunity.slug ? (
               <Link href={localizePathname("/projects/" + call.opportunity.slug, locale)} className="text-link mt-5 inline-flex">
                 {copy.viewOpportunity} ↗

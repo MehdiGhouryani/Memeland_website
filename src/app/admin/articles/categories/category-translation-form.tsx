@@ -55,22 +55,22 @@ export function ArticleCategoryTranslationForm({
     <form onSubmit={submit} className="mt-4 grid gap-3 rounded-xl border border-[var(--line)] p-4 md:grid-cols-[120px_minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end">
       <div>
         <label htmlFor={`category-locale-${categoryId}`} className="eyebrow block">LANGUAGE</label>
-        <select id={`category-locale-${categoryId}`} value={locale} onChange={(event) => setLocale(event.target.value)} disabled={pending} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-3 py-3 text-xs">
+        <select id={`category-locale-${categoryId}`} value={locale} onChange={(event) => setLocale(event.target.value)} disabled={pending} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-3 py-3 text-xs">
           {availableLocales.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
       </div>
       <div>
         <label htmlFor={`category-label-${categoryId}`} className="eyebrow block">TRANSLATED NAME</label>
-        <input id={`category-label-${categoryId}`} required minLength={2} maxLength={80} value={label} onChange={(event) => updateLabel(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-3 py-3 text-xs" />
+        <input id={`category-label-${categoryId}`} required minLength={2} maxLength={80} value={label} onChange={(event) => updateLabel(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-3 py-3 text-xs" />
       </div>
       <div>
         <label htmlFor={`category-slug-${categoryId}`} className="eyebrow block">LOCALE URL SLUG</label>
-        <input id={`category-slug-${categoryId}`} required maxLength={180} value={slug} onChange={(event) => setSlug(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-3 py-3 text-xs" />
+        <input id={`category-slug-${categoryId}`} required maxLength={180} value={slug} onChange={(event) => setSlug(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-3 py-3 text-xs" />
       </div>
-      <button type="submit" disabled={pending || !locale} className="rounded-full bg-[var(--accent)] px-5 py-3 text-[10px] font-bold tracking-wider text-[#0b1713] disabled:opacity-50">
+      <button type="submit" disabled={pending || !locale} className="rounded-full action-primary px-5 py-3 text-[10px] font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-50">
         {pending ? "SAVING…" : "ADD LANGUAGE"}
       </button>
-      {error ? <p role="alert" className="text-xs text-red-300 md:col-span-4">{error}</p> : null}
+      {error ? <p role="alert" className="text-xs text-[var(--danger)] md:col-span-4">{error}</p> : null}
     </form>
   );
 }

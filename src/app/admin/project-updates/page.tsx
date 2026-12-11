@@ -90,13 +90,13 @@ export default async function AdminProjectUpdatesPage({ searchParams }: PageProp
                   ? "Open an opportunity and create an update there. This keeps every change connected to its project history."
                   : "Return to the previous page or choose an opportunity to continue."}
             </p>
-            <Link href={filterActive ? "/admin/project-updates" : page === 1 ? "/admin/projects" : "/admin/project-updates?page=" + (page - 1)} className="mt-7 inline-flex rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713]">
+            <Link href={filterActive ? "/admin/project-updates" : page === 1 ? "/admin/projects" : "/admin/project-updates?page=" + (page - 1)} className="mt-7 inline-flex rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)]">
               {filterActive ? "CLEAR FILTERS" : page === 1 ? "VIEW OPPORTUNITIES" : "PREVIOUS PAGE"}
             </Link>
           </div>
         ) : (
           <div className="overflow-hidden rounded-2xl border border-[var(--line)]">
-            <div className="hidden grid-cols-[minmax(0,1.8fr)_130px_160px_120px] gap-4 border-b border-[var(--line)] bg-[#101720] px-6 py-4 text-[10px] tracking-wider text-[var(--muted)] md:grid">
+            <div className="hidden grid-cols-[minmax(0,1.8fr)_130px_160px_120px] gap-4 border-b border-[var(--line)] bg-[var(--surface)] px-6 py-4 text-[10px] tracking-wider text-[var(--muted)] md:grid">
               <span>UPDATE</span><span>STATUS</span><span>AUTHOR</span><span>UPDATED</span>
             </div>
             <div className="divide-y divide-[var(--line)]">
@@ -104,7 +104,7 @@ export default async function AdminProjectUpdatesPage({ searchParams }: PageProp
                 <Link
                   key={update.id}
                   href={`/admin/project-updates/${update.id}`}
-                  className="grid gap-3 px-5 py-5 transition-colors hover:bg-white/[.025] md:grid-cols-[minmax(0,1.8fr)_130px_160px_120px] md:items-center md:gap-4 md:px-6"
+                  className="grid gap-3 px-5 py-5 transition-colors admin-directory-row md:grid-cols-[minmax(0,1.8fr)_130px_160px_120px] md:items-center md:gap-4 md:px-6"
                 >
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{update.title}</p>

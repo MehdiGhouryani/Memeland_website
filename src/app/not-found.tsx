@@ -35,7 +35,7 @@ export default async function NotFound() {
         <p className="muted mt-5 max-w-md leading-7">{messages.notFound.description}</p>
         <Link
           href={localizePathname("/", locale)}
-          className="mt-8 rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713]"
+          className="mt-8 rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)]"
         >
           {messages.notFound.backHome} ↗
         </Link>

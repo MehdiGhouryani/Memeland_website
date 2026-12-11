@@ -45,7 +45,7 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
           <div className="flex flex-wrap gap-3">
             {project.status === "DRAFT" ? <Link href={`/admin/projects/${project.id}/preview`} className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">PREVIEW PUBLIC PAGE</Link> : null}
             {project.status === "PUBLISHED" && project.opportunity.opportunityType === "TOKEN" && project.projectStatus !== "ARCHIVED" ? (
-              <Link href={`/admin/calls/new?opportunityId=${encodeURIComponent(project.projectId)}`} className="rounded-full bg-[var(--accent)] px-5 py-3 text-xs font-bold text-[#0b1713]">CREATE CALL / SETUP</Link>
+              <Link href={`/admin/calls/new?opportunityId=${encodeURIComponent(project.projectId)}`} className="rounded-full action-primary px-5 py-3 text-xs font-bold text-[var(--accent-foreground)]">CREATE CALL / SETUP</Link>
             ) : null}
             {project.status !== "ARCHIVED" && project.projectStatus !== "ARCHIVED" ? (
               <Link href={`/admin/projects/${project.id}/updates/new`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">NEW UPDATE</Link>

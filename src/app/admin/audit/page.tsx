@@ -93,12 +93,12 @@ export default async function AdminAuditPage({ searchParams }: PageProps) {
                 maxLength={100}
                 defaultValue={result.filters.q}
                 placeholder="Action, target ID, correlation ID or admin"
-                className="min-h-11 w-full rounded-xl border border-[var(--line-strong)] bg-[#0b1118] px-3 text-sm text-[var(--text)]"
+                className="min-h-11 w-full rounded-xl border border-[var(--line-strong)] form-control px-3 text-sm text-[var(--text)]"
               />
             </label>
             <label className="grid gap-2 text-xs">
               <span className="muted">Action</span>
-              <select name="action" defaultValue={result.filters.action} className="min-h-11 rounded-xl border border-[var(--line-strong)] bg-[#0b1118] px-3 text-sm text-[var(--text)]">
+              <select name="action" defaultValue={result.filters.action} className="min-h-11 rounded-xl border border-[var(--line-strong)] form-control px-3 text-sm text-[var(--text)]">
                 <option value="">All actions</option>
                 {result.options.actions.map((action) => (
                   <option key={action} value={action}>{humanize(action)}</option>
@@ -107,7 +107,7 @@ export default async function AdminAuditPage({ searchParams }: PageProps) {
             </label>
             <label className="grid gap-2 text-xs">
               <span className="muted">Administrator</span>
-              <select name="actorId" defaultValue={result.filters.actorId} className="min-h-11 rounded-xl border border-[var(--line-strong)] bg-[#0b1118] px-3 text-sm text-[var(--text)]">
+              <select name="actorId" defaultValue={result.filters.actorId} className="min-h-11 rounded-xl border border-[var(--line-strong)] form-control px-3 text-sm text-[var(--text)]">
                 <option value="">All administrators</option>
                 {result.options.actors.map((actor) => (
                   <option key={actor.id} value={actor.id}>{actor.displayName}</option>
@@ -116,7 +116,7 @@ export default async function AdminAuditPage({ searchParams }: PageProps) {
             </label>
             <label className="grid gap-2 text-xs">
               <span className="muted">Target type</span>
-              <select name="targetType" defaultValue={result.filters.targetType} className="min-h-11 rounded-xl border border-[var(--line-strong)] bg-[#0b1118] px-3 text-sm text-[var(--text)]">
+              <select name="targetType" defaultValue={result.filters.targetType} className="min-h-11 rounded-xl border border-[var(--line-strong)] form-control px-3 text-sm text-[var(--text)]">
                 <option value="">All targets</option>
                 {result.options.targetTypes.map((targetType) => (
                   <option key={targetType} value={targetType}>{humanize(targetType)}</option>
@@ -124,7 +124,7 @@ export default async function AdminAuditPage({ searchParams }: PageProps) {
               </select>
             </label>
             <div className="flex items-center gap-3 md:col-span-2 xl:col-span-1">
-              <button type="submit" className="min-h-11 flex-1 rounded-full bg-[var(--accent)] px-5 text-xs font-bold text-[#0b1713]">
+              <button type="submit" className="min-h-11 flex-1 rounded-full action-primary px-5 text-xs font-bold text-[var(--accent-foreground)]">
                 Apply filters
               </button>
               <Link href="/admin/audit" className="text-xs text-[var(--muted)] hover:text-[var(--text)]">
@@ -204,7 +204,7 @@ export default async function AdminAuditPage({ searchParams }: PageProps) {
                 </Link>
               ) : null}
               {result.hasMore ? (
-                <Link href={pageHref(result.page + 1)} rel="next" className="rounded-full bg-[var(--accent)] px-5 py-3 text-xs font-bold text-[#0b1713]">
+                <Link href={pageHref(result.page + 1)} rel="next" className="rounded-full action-primary px-5 py-3 text-xs font-bold text-[var(--accent-foreground)]">
                   Next
                 </Link>
               ) : null}

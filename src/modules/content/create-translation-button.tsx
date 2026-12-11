@@ -66,7 +66,7 @@ export function CreateContentTranslationButton({
               value={targetLocale}
               onChange={(event) => setTargetLocale(event.target.value)}
               disabled={pending}
-              className="mt-2 rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-xs"
+              className="mt-2 rounded-lg border border-[var(--line)] form-control px-4 py-3 text-xs"
             >
               {options.map((locale) => <option key={locale.value} value={locale.value}>{locale.label}</option>)}
             </select>
@@ -75,7 +75,7 @@ export function CreateContentTranslationButton({
             type="button"
             onClick={() => void createTranslation()}
             disabled={!targetLocale || pending}
-            className="rounded-full bg-[var(--accent)] px-5 py-3 text-[10px] font-bold tracking-wider text-[#0b1713] disabled:opacity-50"
+            className="rounded-full action-primary px-5 py-3 text-[10px] font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-50"
           >
             {pending ? "CREATING…" : "CREATE DRAFT"}
           </button>
@@ -83,7 +83,7 @@ export function CreateContentTranslationButton({
       ) : (
         <p className="muted text-xs">Every supported language already has a translation record.</p>
       )}
-      {error ? <p role="alert" className="w-full text-xs text-red-300">{error}</p> : null}
+      {error ? <p role="alert" className="w-full text-xs text-[var(--danger)]">{error}</p> : null}
     </div>
   );
 }

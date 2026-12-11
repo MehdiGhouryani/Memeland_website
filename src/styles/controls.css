@@ -1,0 +1,46 @@
+/* Shared control colors and states; component layouts retain their own sizing. */
+.form-control{
+  background-color: var(--field-background);
+  border-color: var(--field-border);
+  color: var(--text);
+}
+.form-control::placeholder{
+  color: var(--muted);
+  opacity: 1;
+}
+.form-control:hover:where(:not(:disabled):not([readonly])){
+  border-color: var(--field-hover-border);
+}
+.form-control:focus-visible{
+  border-color: var(--focus);
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.form-control[aria-invalid="true"]{
+  border-color: var(--danger);
+}
+.form-control:disabled,
+.form-control[readonly]{
+  background-color: var(--surface-raised);
+  color: var(--muted);
+}
+.form-control:disabled{ cursor: not-allowed; }
+.action-primary{
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+  cursor: pointer;
+}
+.action-primary:hover:where(:not(:disabled)){
+  background-color: var(--accent-hover);
+}
+.button-primary{ cursor: pointer; }
+.action-primary:disabled,
+.button-primary:disabled{ cursor: not-allowed; }
+.action-secondary{
+  min-height: 24px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.action-secondary:hover:where(:not(:disabled)){ color: var(--text); }
+.action-secondary:disabled{ cursor: not-allowed; }
+.admin-directory-row:hover{ background-color: var(--row-hover-background); }

@@ -139,12 +139,12 @@ export default async function MarketPage({ searchParams }: PageProps) {
             <input type="hidden" name="channel" value={channel} />
             <label>
               <span>{copy.tokenSymbol}</span>
-              <input type="text" name="symbol" inputMode="text" autoCapitalize="characters"
+              <input className="form-control" type="text" name="symbol" inputMode="text" autoCapitalize="characters"
                 placeholder={copy.symbolPlaceholder} defaultValue={query.symbol ?? ""} maxLength={24} dir="ltr" />
             </label>
             <label>
               <span>{copy.timeHorizon}</span>
-              <select name="horizon" defaultValue={query.horizon ?? ""}>
+              <select className="form-control" name="horizon" defaultValue={query.horizon ?? ""}>
                 <option value="">{copy.allHorizons}</option>
                 <option value="SHORT_TERM">{copy.shortTerm}</option>
                 <option value="MID_TERM">{copy.midTerm}</option>
@@ -152,7 +152,7 @@ export default async function MarketPage({ searchParams }: PageProps) {
             </label>
             <label>
               <span>{copy.riskLevel}</span>
-              <select name="riskLevel" defaultValue={query.riskLevel ?? ""}>
+              <select className="form-control" name="riskLevel" defaultValue={query.riskLevel ?? ""}>
                 <option value="">{copy.allRiskLevels}</option>
                 <option value="LOW">{copy.low}</option>
                 <option value="MEDIUM">{copy.medium}</option>

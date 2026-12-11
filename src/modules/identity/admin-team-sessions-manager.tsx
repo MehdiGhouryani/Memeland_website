@@ -85,12 +85,12 @@ export function AdminTeamSessionsManager({
         </div>
         <button type="button" disabled={pending || isSelf || admin.sessions.length === 0}
           onClick={() => void revoke("revoke-all")}
-          className="rounded-full border border-red-500/40 px-5 py-3 text-xs font-semibold text-red-300 disabled:opacity-40">
+          className="rounded-full border border-red-500/40 px-5 py-3 text-xs font-semibold text-[var(--danger)] disabled:opacity-40">
           REVOKE ALL SESSIONS
         </button>
       </div>
       {isSelf ? <p className="muted text-xs">Session revocation for your own account is disabled here to prevent accidental lockout.</p> : null}
-      {error ? <p role="alert" className="rounded-xl border border-red-500/40 p-4 text-sm text-red-300">{error}</p> : null}
+      {error ? <p role="alert" className="rounded-xl border border-red-500/40 p-4 text-sm text-[var(--danger)]">{error}</p> : null}
       {notice ? <p role="status" aria-live="polite" className="rounded-xl border border-[var(--line)] p-4 text-sm">{notice}</p> : null}
 
       {admin.sessions.length === 0 ? (
@@ -111,7 +111,7 @@ export function AdminTeamSessionsManager({
               </div>
               <button type="button" disabled={pending || isSelf}
                 onClick={() => void revoke("revoke", session.id)}
-                className="rounded-full border border-red-500/40 px-5 py-3 text-xs font-semibold text-red-300 disabled:opacity-40">
+                className="rounded-full border border-red-500/40 px-5 py-3 text-xs font-semibold text-[var(--danger)] disabled:opacity-40">
                 REVOKE SESSION
               </button>
             </article>

@@ -60,7 +60,7 @@ export default async function AdminArticlePreviewPage({ params }: PageProps) {
             <div className="rounded-xl border border-[var(--line)] p-4">
               <p className="eyebrow">SEO TITLE · {seoTitle.length}/70</p>
               <p className="mt-2 text-sm">{seoTitle}</p>
-              <p className={seoTitle.length > 70 ? "mt-2 text-[10px] text-red-300" : "muted mt-2 text-[10px]"}>
+              <p className={seoTitle.length > 70 ? "mt-2 text-[10px] text-[var(--danger)]" : "muted mt-2 text-[10px]"}>
                 {seoTitle.length > 70 ? "Title exceeds the editorial target." : "Within the 70-character editorial target."}
               </p>
             </div>
@@ -68,7 +68,7 @@ export default async function AdminArticlePreviewPage({ params }: PageProps) {
           <div className="rounded-xl border border-[var(--line)] p-4">
             <p className="eyebrow">SEARCH DESCRIPTION · {seoDescription.length}/160</p>
             <p className="muted mt-2 text-sm leading-6">{seoDescription}</p>
-            <p className={seoDescription.length > 160 ? "mt-2 text-[10px] text-red-300" : "muted mt-2 text-[10px]"}>
+            <p className={seoDescription.length > 160 ? "mt-2 text-[10px] text-[var(--danger)]" : "muted mt-2 text-[10px]"}>
               {seoDescription.length > 160 ? "Description exceeds the editorial target." : "Within the 160-character editorial target."}
             </p>
           </div>

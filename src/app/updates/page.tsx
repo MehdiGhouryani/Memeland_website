@@ -86,7 +86,7 @@ export default async function UpdatesPage({ searchParams }: PageProps) {
         <form action={localizePathname("/updates", locale)} method="get" className="updates-search__form">
           <label htmlFor="updates-search-query">{copy.queryLabel}</label>
           <div className="updates-search__controls">
-            <input id="updates-search-query" type="search" name="q" minLength={2} maxLength={80}
+            <input className="form-control" id="updates-search-query" type="search" name="q" minLength={2} maxLength={80}
               placeholder={copy.queryPlaceholder} defaultValue={query.search ?? ""} />
             <button type="submit" className="button-primary">{copy.search}</button>
             {hasSearch ? <Link href={localizePathname("/updates", locale)} className="updates-search__clear">{copy.clear}</Link> : null}

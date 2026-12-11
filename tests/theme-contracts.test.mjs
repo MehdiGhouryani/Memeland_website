@@ -83,7 +83,8 @@ test("both themes define semantic surface, text, status and focus tokens", async
   }
   assert.doesNotMatch(css, /--mobile-bottom-background:\s*var\(--mobile-bottom-background\)/);
   assert.match(css, /:focus-visible\{ outline: 2px solid var\(--focus\)/);
-  assert.match(css, /html\[data-theme="light"\] :is\(input, textarea, select\)/);
+  assert.match(css, /@import "\.\.\/styles\/controls\.css"/);
+  assert.doesNotMatch(css, /html\[data-theme="light"\] :is\(input, textarea, select\)/);
   assert.match(css, /html\[data-theme="light"\] \.site-mobile-menu__panel/);
   assert.match(css, /\.theme-toggle:hover/);
   assert.match(css, /\.panel\{\s*background: var\(--panel-background\)/);

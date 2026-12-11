@@ -108,7 +108,7 @@ function InlineContentEditor({
                   maxLength={10_000}
                   value={node.text}
                   onChange={(event) => updateNode(index, { ...node, text: event.target.value })}
-                  className="mt-2 w-full rounded-lg border border-[var(--line-strong)] bg-[#090d12] px-3 py-3 text-sm leading-6"
+                  className="mt-2 w-full rounded-lg border border-[var(--line-strong)] form-control px-3 py-3 text-sm leading-6"
                 />
               </label>
               <div className="mt-3 flex flex-wrap gap-3">
@@ -144,7 +144,7 @@ function InlineContentEditor({
                   maxLength={2_000}
                   value={node.text}
                   onChange={(event) => updateNode(index, { ...node, text: event.target.value })}
-                  className="mt-2 min-h-11 w-full rounded-lg border border-[var(--line-strong)] bg-[#090d12] px-3 text-sm"
+                  className="mt-2 min-h-11 w-full rounded-lg border border-[var(--line-strong)] form-control px-3 text-sm"
                 />
               </label>
               <label className="block text-xs">
@@ -154,13 +154,13 @@ function InlineContentEditor({
                   value={node.href}
                   onChange={(event) => updateNode(index, { ...node, href: event.target.value })}
                   placeholder="https:// or /internal-path"
-                  className="mt-2 min-h-11 w-full rounded-lg border border-[var(--line-strong)] bg-[#090d12] px-3 text-sm"
+                  className="mt-2 min-h-11 w-full rounded-lg border border-[var(--line-strong)] form-control px-3 text-sm"
                 />
               </label>
             </div>
           )}
           {content.length > 1 ? (
-            <button type="button" onClick={() => removeNode(index)} className="mt-3 text-xs text-red-300 hover:underline">
+            <button type="button" onClick={() => removeNode(index)} className="mt-3 text-xs text-[var(--danger)] hover:underline">
               Remove segment
             </button>
           ) : null}
@@ -289,7 +289,7 @@ export function RichTextBlockEditor({
                   aria-label={"Block type " + (index + 1)}
                   value={block.type}
                   onChange={(event) => updateBlock(index, createBlock(event.target.value as BlockType, blockText(block)))}
-                  className="min-h-9 rounded-lg border border-[var(--line-strong)] bg-[#090d12] px-3 text-xs"
+                  className="min-h-9 rounded-lg border border-[var(--line-strong)] form-control px-3 text-xs"
                 >
                   {BLOCK_TYPES.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}
                 </select>
@@ -298,7 +298,7 @@ export function RichTextBlockEditor({
                     aria-label={"Heading level " + (index + 1)}
                     value={block.level}
                     onChange={(event) => updateBlock(index, { ...block, level: Number(event.target.value) as 2 | 3 })}
-                    className="min-h-9 rounded-lg border border-[var(--line-strong)] bg-[#090d12] px-3 text-xs"
+                    className="min-h-9 rounded-lg border border-[var(--line-strong)] form-control px-3 text-xs"
                   >
                     <option value={2}>H2</option>
                     <option value={3}>H3</option>
@@ -308,7 +308,7 @@ export function RichTextBlockEditor({
               <div className="flex items-center gap-2">
                 <button type="button" disabled={index === 0} onClick={() => moveBlock(index, -1)} className="rounded-lg border border-[var(--line)] px-3 py-2 text-xs disabled:opacity-30" aria-label={"Move block " + (index + 1) + " up"}>↑</button>
                 <button type="button" disabled={index === blocks.length - 1} onClick={() => moveBlock(index, 1)} className="rounded-lg border border-[var(--line)] px-3 py-2 text-xs disabled:opacity-30" aria-label={"Move block " + (index + 1) + " down"}>↓</button>
-                <button type="button" onClick={() => removeBlock(index)} className="rounded-lg border border-red-400/40 px-3 py-2 text-xs text-red-300">Remove</button>
+                <button type="button" onClick={() => removeBlock(index)} className="rounded-lg border border-red-400/40 px-3 py-2 text-xs text-[var(--danger)]">Remove</button>
               </div>
             </div>
 
@@ -327,7 +327,7 @@ export function RichTextBlockEditor({
                     <div className="mb-2 flex items-center justify-between gap-3">
                       <span className="muted text-xs">ITEM {itemIndex + 1}</span>
                       {block.items.length > 1 ? (
-                        <button type="button" onClick={() => removeListItem(index, itemIndex)} className="text-xs text-red-300 hover:underline">Remove item</button>
+                        <button type="button" onClick={() => removeListItem(index, itemIndex)} className="text-xs text-[var(--danger)] hover:underline">Remove item</button>
                       ) : null}
                     </div>
                     <InlineContentEditor
@@ -350,14 +350,14 @@ export function RichTextBlockEditor({
                   <select
                     value={block.language ?? "text"}
                     onChange={(event) => updateBlock(index, { ...block, language: event.target.value as "text" | "json" | "javascript" | "typescript" | "bash" | "sql" })}
-                    className="min-h-10 rounded-lg border border-[var(--line-strong)] bg-[#090d12] px-3 text-xs"
+                    className="min-h-10 rounded-lg border border-[var(--line-strong)] form-control px-3 text-xs"
                   >
                     {["text", "json", "javascript", "typescript", "bash", "sql"].map((language) => <option key={language} value={language}>{language}</option>)}
                   </select>
                 </label>
                 <label className="grid gap-2 text-xs">
                   <span className="muted">Code</span>
-                  <textarea rows={8} maxLength={10_000} value={block.text} onChange={(event) => updateBlock(index, { ...block, text: event.target.value })} spellCheck={false} className="w-full rounded-lg border border-[var(--line-strong)] bg-[#090d12] px-3 py-3 font-mono text-xs leading-6" />
+                  <textarea rows={8} maxLength={10_000} value={block.text} onChange={(event) => updateBlock(index, { ...block, text: event.target.value })} spellCheck={false} className="w-full rounded-lg border border-[var(--line-strong)] form-control px-3 py-3 font-mono text-xs leading-6" />
                 </label>
               </div>
             ) : null}

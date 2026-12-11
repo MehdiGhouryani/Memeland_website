@@ -60,7 +60,7 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
             {adminUser.role === "OWNER" ? (
               <Link href="/admin/articles/categories" className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">MANAGE CATEGORIES</Link>
             ) : null}
-            <Link href="/admin/articles/new" className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713]">NEW ARTICLE</Link>
+            <Link href="/admin/articles/new" className="rounded-full action-primary px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)]">NEW ARTICLE</Link>
           </div>
         </div>
         <AdminListFilters
@@ -80,11 +80,11 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
             <p className="eyebrow">{filterActive ? "NO MATCHING ARTICLES" : "NO ARTICLES YET"}</p>
             <h2 className="mt-5 text-2xl">{filterActive ? "No articles match these filters." : "Start with a research draft."}</h2>
             <p className="muted mt-3 max-w-xl text-sm leading-7">{filterActive ? "Adjust the selected filters or clear them to see the full article list." : "Create a private draft, add evidence, and submit it for an independent review before publication."}</p>
-            {filterActive ? <Link href="/admin/articles" className="mt-7 inline-flex rounded-full border border-[var(--line-strong)] px-6 py-3 text-xs font-semibold">CLEAR FILTERS</Link> : <Link href="/admin/articles/new" className="mt-7 inline-flex rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713]">CREATE FIRST DRAFT</Link>}
+            {filterActive ? <Link href="/admin/articles" className="mt-7 inline-flex rounded-full border border-[var(--line-strong)] px-6 py-3 text-xs font-semibold">CLEAR FILTERS</Link> : <Link href="/admin/articles/new" className="mt-7 inline-flex rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)]">CREATE FIRST DRAFT</Link>}
           </div>
         ) : (
           <div className="overflow-hidden rounded-2xl border border-[var(--line)]">
-            <div className="hidden grid-cols-[minmax(0,1.8fr)_130px_160px_120px] gap-4 border-b border-[var(--line)] bg-[#101720] px-6 py-4 text-[10px] tracking-wider text-[var(--muted)] md:grid">
+            <div className="hidden grid-cols-[minmax(0,1.8fr)_130px_160px_120px] gap-4 border-b border-[var(--line)] bg-[var(--surface)] px-6 py-4 text-[10px] tracking-wider text-[var(--muted)] md:grid">
               <span>ARTICLE</span><span>STATUS</span><span>AUTHOR</span><span>UPDATED</span>
             </div>
             <div className="divide-y divide-[var(--line)]">
@@ -92,7 +92,7 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
                 <Link
                   key={article.id}
                   href={`/admin/articles/${article.id}`}
-                  className="grid gap-3 px-5 py-5 transition-colors hover:bg-white/[.025] md:grid-cols-[minmax(0,1.8fr)_130px_160px_120px] md:items-center md:gap-4 md:px-6"
+                  className="grid gap-3 px-5 py-5 transition-colors admin-directory-row md:grid-cols-[minmax(0,1.8fr)_130px_160px_120px] md:items-center md:gap-4 md:px-6"
                 >
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{article.title}</p>

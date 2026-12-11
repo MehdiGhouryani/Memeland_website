@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../styles/controls.css";
 
 :root {
   color-scheme: dark;
@@ -27,6 +28,9 @@
   --header-background: rgba(9, 13, 18, .78);
   --mobile-menu-background: #101720;
   --field-background: #090d12;
+  --field-border: #607181;
+  --field-hover-border: #75c5a3;
+  --row-hover-background: rgba(255, 255, 255, .025);
   --footer-muted: #788692;
   --grid-line: rgba(190, 208, 222, .045);
   --code-background: #0a1016;
@@ -64,6 +68,9 @@ html[data-theme="light"] {
   --header-background: rgba(249, 251, 249, .9);
   --mobile-menu-background: #ffffff;
   --field-background: #ffffff;
+  --field-border: #71877a;
+  --field-hover-border: #286f50;
+  --row-hover-background: rgba(40, 111, 80, .06);
   --footer-muted: #617268;
   --grid-line: rgba(33, 58, 45, .07);
   --code-background: #edf2ef;
@@ -318,7 +325,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   transition: transform .18s ease, border-color .18s ease, background .18s ease;
 }
 .button-primary{ background: var(--accent); color: var(--accent-foreground); }
-.button-primary:hover{ transform: translateY(-2px); background: var(--accent-hover); }
+.button-primary:hover:where(:not(:disabled)){ transform: translateY(-2px); background: var(--accent-hover); }
 .button-secondary{ border: 1px solid var(--line-strong); color: var(--text); }
 .button-secondary:hover{ transform: translateY(-2px); border-color: var(--accent-strong); }
 
@@ -909,7 +916,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   min-width: 0;
   min-height: 40px;
   padding: 0 11px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--field-border);
   border-radius: 9px;
   background: var(--field-background);
   color: var(--text);
@@ -925,7 +932,6 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
 .call-filter__actions .button-primary{
   min-height: 40px;
   padding-inline: 16px;
-  cursor: pointer;
 }
 .call-filter__clear{ color: var(--muted); font-size: 11px; }
 .call-filter__clear:hover{ color: var(--accent); }
@@ -946,7 +952,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
 .call-filter select:focus-visible, 
 .call-filter button:focus-visible, 
 .call-pagination a:focus-visible{
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 @media (max-width: 650px) {
@@ -1016,9 +1022,9 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   min-width: 0;
   min-height: 40px;
   padding: 0 11px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--field-border);
   border-radius: 9px;
-  background: #0b1118;
+  background: var(--field-background);
   color: var(--text);
   font-size: 11px;
 }
@@ -1032,7 +1038,6 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
 .opportunity-filter__actions .button-primary{
   min-height: 40px;
   padding-inline: 16px;
-  cursor: pointer;
 }
 .opportunity-filter__clear{ color: var(--muted); font-size: 11px; }
 .opportunity-filter__clear:hover{ color: var(--accent); }
@@ -1125,7 +1130,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
 .opportunity-filter button:focus-visible, 
 .opportunity-pagination a:focus-visible, 
 .opportunity-card a:focus-visible{
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 @media (max-width: 850px) { .opportunity-card-grid{ grid-template-columns: minmax(0, 1fr); } }
@@ -1530,16 +1535,15 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   min-width: 0;
   min-height: 40px;
   padding: 0 11px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--field-border);
   border-radius: 9px;
-  background: #0b1118;
+  background: var(--field-background);
   color: var(--text);
   font-size: 11px;
 }
 .updates-search__controls .button-primary{
   min-height: 40px;
   padding-inline: 15px;
-  cursor: pointer;
 }
 .updates-search__clear{ color: var(--muted); font-size: 11px; }
 .updates-search__clear:hover{ color: var(--accent); }
@@ -1547,7 +1551,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
 .updates-search input:focus-visible, 
 .updates-search button:focus-visible, 
 .updates-search a:focus-visible{
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 @media (max-width: 650px) {
@@ -2329,32 +2333,6 @@ html[data-theme="light"] .site-mobile-menu__link:hover{
 html[data-theme="light"] .site-mobile-menu__link--action{
   background: rgba(40, 111, 80, .1);
   color: var(--accent-strong);
-}
-html[data-theme="light"] :is(input, textarea, select){
-  color: var(--text);
-  background-color: var(--field-background) !important;
-  border-color: var(--line-strong) !important;
-}
-html[data-theme="light"] input::placeholder,
-html[data-theme="light"] textarea::placeholder{
-  color: var(--muted);
-  opacity: .85;
-}
-html[data-theme="light"] [class~="bg-[#090d12]"],
-html[data-theme="light"] [class~="bg-[#0b1118]"]{
-  background-color: var(--field-background) !important;
-}
-html[data-theme="light"] [class~="bg-[#101720]"]{
-  background-color: var(--surface) !important;
-}
-html[data-theme="light"] [class~="text-[#0b1713]"]{
-  color: var(--accent-foreground) !important;
-}
-html[data-theme="light"] [class~="text-white"]{
-  color: var(--text) !important;
-}
-html[data-theme="light"] :is(.text-red-200, .text-red-300, .text-red-400){
-  color: var(--danger) !important;
 }
 html[data-theme="light"] .site-footer__disclaimer{
   color: var(--footer-muted);

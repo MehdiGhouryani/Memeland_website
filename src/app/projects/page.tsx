@@ -80,7 +80,7 @@ export default async function ProjectsPage({ searchParams }: PageProps) {
           <form action={path} method="get" className="opportunity-filter__form">
             <label>
               <span>{copy.type}</span>
-              <select name="type" defaultValue={query.opportunityType ?? ""}>
+              <select className="form-control" name="type" defaultValue={query.opportunityType ?? ""}>
                 <option value="">{copy.allTypes}</option>
                 <option value="TOKEN">{copy.token}</option>
                 <option value="PROTOCOL">{copy.protocol}</option>
@@ -91,7 +91,7 @@ export default async function ProjectsPage({ searchParams }: PageProps) {
             </label>
             <label>
               <span>{copy.symbol}</span>
-              <input type="text" name="symbol" inputMode="text" autoCapitalize="characters"
+              <input className="form-control" type="text" name="symbol" inputMode="text" autoCapitalize="characters"
                 placeholder={copy.symbolPlaceholder} defaultValue={query.symbol ?? ""} maxLength={24} dir="ltr" />
             </label>
             <div className="opportunity-filter__actions">

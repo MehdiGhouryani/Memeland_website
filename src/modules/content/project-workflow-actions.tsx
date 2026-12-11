@@ -57,7 +57,7 @@ export function ProjectWorkflowActions({
       {status === "DRAFT" ? (
         <div>
           <p className="muted mb-4 text-sm">Private draft. It is not visible on public pages.</p>
-          <button type="button" disabled={pending} onClick={() => run("submit")} className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713] disabled:opacity-50">
+          <button type="button" disabled={pending} onClick={() => run("submit")} className="rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:opacity-50">
             {pending ? "SUBMITTING…" : "SUBMIT FOR REVIEW"}
           </button>
         </div>
@@ -65,7 +65,7 @@ export function ProjectWorkflowActions({
       {status === "IN_REVIEW" ? (
         <div className="space-y-4">
           {isOwner && actorId !== authorId ? (
-            <button type="button" disabled={pending} onClick={() => run("approve")} className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713] disabled:opacity-50">
+            <button type="button" disabled={pending} onClick={() => run("approve")} className="rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:opacity-50">
               {pending ? "PROCESSING…" : "APPROVE"}
             </button>
           ) : (
@@ -74,7 +74,7 @@ export function ProjectWorkflowActions({
           {isOwner ? (
             <div>
               <label htmlFor="project-review-reason" className="eyebrow block">REQUEST CHANGES</label>
-              <textarea id="project-review-reason" rows={3} minLength={10} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm leading-6" placeholder="Explain the correction needed…" />
+              <textarea id="project-review-reason" rows={3} minLength={10} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm leading-6" placeholder="Explain the correction needed…" />
               <button type="button" disabled={pending || reason.trim().length < 10} onClick={() => run("request-changes", { reason })} className="mt-3 rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold disabled:opacity-40">
                 RETURN TO AUTHOR
               </button>
@@ -85,7 +85,7 @@ export function ProjectWorkflowActions({
       {status === "APPROVED" && isOwner ? (
         <div>
           <p className="muted mb-4 text-sm">Independent review passed. Publishing makes this {label} public.</p>
-          <button type="button" disabled={pending} onClick={() => run("publish")} className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713] disabled:opacity-50">
+          <button type="button" disabled={pending} onClick={() => run("publish")} className="rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:opacity-50">
             {pending ? "PUBLISHING…" : `PUBLISH ${contentType === "project" ? "PROJECT" : "UPDATE"}`}
           </button>
         </div>
@@ -100,7 +100,7 @@ export function ProjectWorkflowActions({
       ) : null}
       {status === "ARCHIVED" ? <p className="muted text-sm">Archived and no longer public.</p> : null}
       {pending ? <p role="status" aria-live="polite" className="muted text-xs">Applying workflow action…</p> : null}
-      {error ? <p role="alert" className="text-sm text-red-300">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
     </div>
   );
 }

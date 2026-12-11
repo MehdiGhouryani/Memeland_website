@@ -35,7 +35,7 @@ export function AdminListFilters({
             maxLength={100}
             defaultValue={search.value ?? ""}
             placeholder={search.placeholder ?? "Search"}
-            className="min-h-11 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--field-background)] px-3 text-sm text-[var(--text)]"
+            className="min-h-11 w-full rounded-xl border border-[var(--line-strong)] form-control px-3 text-sm text-[var(--text)]"
           />
         </label>
       ) : null}
@@ -45,7 +45,7 @@ export function AdminListFilters({
           <select
             name={field.name}
             defaultValue={field.value ?? ""}
-            className="min-h-11 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--field-background)] px-3 text-sm text-[var(--text)]"
+            className="min-h-11 w-full rounded-xl border border-[var(--line-strong)] form-control px-3 text-sm text-[var(--text)]"
           >
             <option value="">All</option>
             {field.options.map((option) => (
@@ -57,7 +57,7 @@ export function AdminListFilters({
       <div className="flex items-center gap-3 lg:justify-end">
         <button
           type="submit"
-          className="min-h-11 flex-1 rounded-full bg-[var(--accent)] px-5 text-xs font-bold text-[var(--accent-foreground)]"
+          className="min-h-11 flex-1 rounded-full action-primary px-5 text-xs font-bold text-[var(--accent-foreground)]"
         >
           Apply filters
         </button>

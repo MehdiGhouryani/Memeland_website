@@ -48,23 +48,23 @@ export function SourceReferenceForm() {
     <form onSubmit={submit} className="panel grid gap-4 p-6 md:grid-cols-2">
       <div className="md:col-span-2">
         <label htmlFor="source-url" className="eyebrow block">CANONICAL URL</label>
-        <input id="source-url" type="url" required maxLength={2048} value={canonicalUrl} onChange={(event) => setCanonicalUrl(event.target.value)} placeholder="https://…" className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
+        <input id="source-url" type="url" required maxLength={2048} value={canonicalUrl} onChange={(event) => setCanonicalUrl(event.target.value)} placeholder="https://…" className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
       </div>
       <div>
         <label htmlFor="source-title" className="eyebrow block">SOURCE TITLE</label>
-        <input id="source-title" required minLength={2} maxLength={180} value={title} onChange={(event) => setTitle(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
+        <input id="source-title" required minLength={2} maxLength={180} value={title} onChange={(event) => setTitle(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
       </div>
       <div>
         <label htmlFor="source-publisher" className="eyebrow block">PUBLISHER</label>
-        <input id="source-publisher" maxLength={120} value={publisher} onChange={(event) => setPublisher(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
+        <input id="source-publisher" maxLength={120} value={publisher} onChange={(event) => setPublisher(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
       </div>
       <div>
         <label htmlFor="source-date" className="eyebrow block">PUBLICATION DATE</label>
-        <input id="source-date" type="date" value={publishedAt} onChange={(event) => setPublishedAt(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
+        <input id="source-date" type="date" value={publishedAt} onChange={(event) => setPublishedAt(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
       </div>
-      {error ? <p role="alert" className="text-sm text-red-300 md:col-span-2">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm text-[var(--danger)] md:col-span-2">{error}</p> : null}
       <div className="md:col-span-2">
-        <button type="submit" disabled={pending} className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713] disabled:opacity-50">{pending ? "SAVING…" : "ADD SOURCE"}</button>
+        <button type="submit" disabled={pending} className="rounded-full action-primary px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-50">{pending ? "SAVING…" : "ADD SOURCE"}</button>
       </div>
     </form>
   );

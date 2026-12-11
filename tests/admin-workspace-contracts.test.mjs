@@ -419,7 +419,9 @@ test("Opportunity and Call filters are server-backed and cannot expose private p
 
 test("Admin list filter controls use semantic Light and Dark theme tokens", async () => {
   const filters = await source("src/components/admin-list-filters.tsx");
-  assert.match(filters, /bg-\[var\(--field-background\)\]/);
+  const controls = await source("src/styles/controls.css");
+  assert.match(filters, /form-control/);
+  assert.match(controls, /background-color: var\(--field-background\)/);
   assert.match(filters, /text-\[var\(--accent-foreground\)\]/);
 });
 

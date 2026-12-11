@@ -52,7 +52,7 @@ export function AdminLoginForm() {
           maxLength={254}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm text-white outline-none focus:border-[var(--accent)]"
+          className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm text-[var(--text)]"
         />
       </div>
       <div>
@@ -67,16 +67,16 @@ export function AdminLoginForm() {
           maxLength={128}
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm text-white outline-none focus:border-[var(--accent)]"
+          className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm text-[var(--text)]"
         />
       </div>
       {error ? (
-        <p role="alert" className="text-sm text-red-300">{error}</p>
+        <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>
       ) : null}
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713] disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-full action-primary px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {submitting ? "SIGNING IN…" : "SIGN IN"}
       </button>

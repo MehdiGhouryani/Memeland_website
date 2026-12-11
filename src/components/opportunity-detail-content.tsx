@@ -73,7 +73,7 @@ export function OpportunityDetailContent({
                   <span className="muted text-xs">{copy.contractAddress}</span>
                 </div>
                 {project.opportunity.contractAddress ? (
-                  <code dir="ltr" className="mt-3 block break-all rounded-lg border border-[var(--line)] bg-[#090d12] p-3 text-xs">{project.opportunity.contractAddress}</code>
+                  <code dir="ltr" className="mt-3 block break-all rounded-lg border border-[var(--line)] bg-[var(--code-background)] p-3 text-xs">{project.opportunity.contractAddress}</code>
                 ) : null}
                 <div className="mt-5 flex flex-wrap gap-5 text-xs" dir="auto">
                   {project.opportunity.websiteUrl ? <a href={project.opportunity.websiteUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">{copy.officialWebsite} ↗</a> : null}

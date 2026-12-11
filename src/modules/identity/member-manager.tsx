@@ -149,12 +149,12 @@ export function MemberManager({
         <label className="block">
           <span className="eyebrow">DISPLAY NAME</span>
           <input required maxLength={80} value={inviteName} onChange={(event) => setInviteName(event.target.value)}
-            className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
+            className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         </label>
         <label className="block">
           <span className="eyebrow">EMAIL</span>
           <input required type="email" maxLength={254} autoComplete="email" value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)}
-            className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
+            className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         </label>
         <div className="md:col-span-2">
           <button type="submit" disabled={pending}
@@ -162,7 +162,7 @@ export function MemberManager({
             {pending ? "SAVING…" : "CREATE INVITED MEMBER"}
           </button>
         </div>
-        {inviteError ? <p role="alert" className="text-sm text-red-300 md:col-span-2">{inviteError}</p> : null}
+        {inviteError ? <p role="alert" className="text-sm text-[var(--danger)] md:col-span-2">{inviteError}</p> : null}
         {inviteNotice ? <p role="status" className="text-sm text-[var(--accent)] md:col-span-2">{inviteNotice}</p> : null}
       </form>
 
@@ -177,18 +177,18 @@ export function MemberManager({
         <label className="block md:col-span-2">
           <span className="eyebrow">INVITED MEMBER EMAIL</span>
           <input required type="email" maxLength={254} autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)}
-            className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
+            className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         </label>
         <label className="block md:col-span-2">
           <span className="eyebrow">VIP EXPIRY (OPTIONAL)</span>
           <input type="datetime-local" value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)}
-            className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm sm:max-w-sm" />
+            className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm sm:max-w-sm" />
         </label>
-        {error ? <p role="alert" className="text-sm text-red-300 md:col-span-2">{error}</p> : null}
+        {error ? <p role="alert" className="text-sm text-[var(--danger)] md:col-span-2">{error}</p> : null}
         {notice ? <p role="status" className="text-sm text-[var(--accent)] md:col-span-2">{notice}</p> : null}
         <div className="md:col-span-2">
           <button type="submit" disabled={pending}
-            className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713] disabled:opacity-60">
+            className="rounded-full action-primary px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-60">
             {pending ? "SAVING…" : "GRANT VIP TO INVITED MEMBER"}
           </button>
         </div>
@@ -203,7 +203,7 @@ export function MemberManager({
           <span className="muted text-xs">{totalCount.toLocaleString("en-US")} total · {members.length} on this page</span>
         </div>
         {directoryFilters}
-        {revokeError ? <p role="alert" className="mb-4 text-sm text-red-300">{revokeError}</p> : null}
+        {revokeError ? <p role="alert" className="mb-4 text-sm text-[var(--danger)]">{revokeError}</p> : null}
         {revokeNotice ? <p role="status" aria-live="polite" className="mb-4 text-sm text-[var(--accent)]">{revokeNotice}</p> : null}
         {members.length === 0 ? (
           <div className="panel p-8">
@@ -232,13 +232,13 @@ export function MemberManager({
                     ) : member.alphaPlusStatus === "ACTIVE" ? (
                       <span className="muted">No expiry</span>
                     ) : null}
-                    {!member.isActive ? <span className="text-red-300">Account disabled</span> : null}
+                    {!member.isActive ? <span className="text-[var(--danger)]">Account disabled</span> : null}
                   </div>
                 </div>
                 {member.alphaPlusStatus === "ACTIVE" ? (
                   <details className="member-revoke-confirmation">
                     <summary
-                      className="member-revoke-confirmation__trigger w-fit cursor-pointer rounded-full border border-red-400/40 px-4 py-2 text-xs text-red-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                      className="member-revoke-confirmation__trigger w-fit cursor-pointer rounded-full border border-red-400/40 px-4 py-2 text-xs text-[var(--danger)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                     >
                       REVOKE VIP
                     </summary>
@@ -254,7 +254,7 @@ export function MemberManager({
                       </p>
                       <div className="mt-4 flex flex-wrap gap-2">
                         <button type="button" disabled={pending} onClick={() => void revoke(member.id)}
-                          className="min-h-10 rounded-full bg-red-500/15 px-4 text-xs font-bold text-red-200 disabled:opacity-60">
+                          className="min-h-10 rounded-full bg-red-500/15 px-4 text-xs font-bold text-[var(--danger)] disabled:opacity-60">
                           CONFIRM REVOKE
                         </button>
                         <button type="button" disabled={pending}

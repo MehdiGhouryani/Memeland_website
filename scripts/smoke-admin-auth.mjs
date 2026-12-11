@@ -5,6 +5,7 @@ import { mkdir, readFile, rm } from "node:fs/promises";
 import Database from "better-sqlite3";
 import { resolve } from "node:path";
 import { assertThemeRegressions } from "./lib/theme-regression-smoke.mjs";
+import { assertControlStates, assertPublicControlThemes } from "./lib/control-theme-smoke.mjs";
 
 const appUrl = process.env.APP_URL ?? "https://memeland.test";
 const host = new URL(appUrl).host;
@@ -816,6 +817,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
 
   try {
     await assertThemeRegressions(browser, localOrigin, outputDirectory);
+    await assertPublicControlThemes(browser, localOrigin, outputDirectory);
     const themeContext = await browser.newContext({
       viewport: { width: 1440, height: 1000 },
       deviceScaleFactor: 1,
@@ -1899,6 +1901,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
 
         if (viewport.name === "desktop" || viewport.name === "mobile") {
           await assertAccessiblePage(adminPage, "Dark OWNER " + viewport.name + " " + target.name);
+          await assertControlStates(adminPage, "dark-" + viewport.name + "-" + target.name, outputDirectory);
         }
         if (viewport.name === "mobile" && target.name === "admin-call-detail") {
           await assertReflowAndTextSpacing(adminPage, "Dark OWNER admin Call detail");
@@ -2545,9 +2548,12 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       const lightAdminTargets = [
         { name: "dashboard", path: "/admin" },
         { name: "research", path: "/admin/articles" },
+        { name: "article-editor", path: "/admin/articles/new" },
         { name: "categories", path: "/admin/articles/categories" },
         { name: "opportunities", path: "/admin/projects" },
+        { name: "opportunity-editor", path: "/admin/projects/new" },
         { name: "calls", path: "/admin/calls" },
+        { name: "call-editor", path: "/admin/calls/new?opportunityId=" + encodeURIComponent(projectId) },
         { name: "sources", path: "/admin/sources" },
         { name: "performance", path: "/admin/performance" },
         { name: "sources-page-two", path: "/admin/sources?page=2" },
@@ -2587,6 +2593,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
             `Admin Light theme horizontal overflow at ${target.path} / ${viewport.name}: ${routeState.documentWidth}px in ${routeState.viewportWidth}px`,
           );
           await assertAccessiblePage(lightAdminPage, "Light OWNER " + viewport.name + " " + target.name);
+          await assertControlStates(lightAdminPage, "light-" + viewport.name + "-" + target.name, outputDirectory);
           if (viewport.name === "mobile" && target.name === "call-detail") {
             await assertReflowAndTextSpacing(lightAdminPage, "Light OWNER admin Call detail");
           }

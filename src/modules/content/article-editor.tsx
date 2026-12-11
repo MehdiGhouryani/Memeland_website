@@ -141,7 +141,7 @@ export function ArticleEditor({
           required
           value={categoryId}
           onChange={(event) => { setCategoryId(event.target.value); setDirty(true); }}
-          className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm"
+          className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm"
         >
           <option value="" disabled>Select a category</option>
           {categories.map((category) => (
@@ -159,7 +159,7 @@ export function ArticleEditor({
           maxLength={180}
           value={title}
           onChange={(event) => updateTitle(event.target.value)}
-          className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm"
+          className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm"
         />
       </div>
 
@@ -171,7 +171,7 @@ export function ArticleEditor({
           maxLength={180}
           value={slug}
           onChange={(event) => { setSlug(event.target.value); setDirty(true); }}
-          className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm"
+          className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm"
         />
         <p className="muted mt-2 text-xs">/research/{slug || "article-slug"}</p>
       </div>
@@ -186,7 +186,7 @@ export function ArticleEditor({
           rows={3}
           value={excerpt}
           onChange={(event) => { setExcerpt(event.target.value); setDirty(true); }}
-          className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm leading-6"
+          className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm leading-6"
         />
       </div>
 
@@ -255,7 +255,7 @@ export function ArticleEditor({
             maxLength={70}
             value={seoTitle}
             onChange={(event) => { setSeoTitle(event.target.value); setDirty(true); }}
-            className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm"
+            className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm"
           />
         </div>
         <div>
@@ -266,18 +266,18 @@ export function ArticleEditor({
             maxLength={160}
             value={seoDescription}
             onChange={(event) => { setSeoDescription(event.target.value); setDirty(true); }}
-            className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm leading-6"
+            className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm leading-6"
           />
         </div>
       </div>
 
       {dirty ? <p role="status" className="muted text-xs">Unsaved changes. Your edits are not saved until you choose Save draft.</p> : null}
-      {error ? <p role="alert" className="text-sm text-red-300">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
       <div className="flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-6">
         <button
           type="submit"
           disabled={pending || !categoryId}
-          className="rounded-full bg-[var(--accent)] px-7 py-3 text-xs font-bold tracking-wider text-[#0b1713] disabled:opacity-50"
+          className="rounded-full action-primary px-7 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-50"
         >
           {pending ? "SAVING…" : initial ? "SAVE DRAFT" : "CREATE DRAFT"}
         </button>

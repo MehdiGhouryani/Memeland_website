@@ -108,10 +108,10 @@ export function MemberLoginForm({ copy }: {
             <span className="eyebrow">{copy.email}</span>
             <input required type="email" autoComplete="email" maxLength={254} value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
+              className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
           </label>
           <button type="submit" disabled={pending}
-            className="w-full rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713] disabled:opacity-60">
+            className="w-full rounded-full action-primary px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-60">
             {pending ? copy.sending : copy.sendCode}
           </button>
         </form>
@@ -126,19 +126,19 @@ export function MemberLoginForm({ copy }: {
             <input required type="text" inputMode="numeric" autoComplete="one-time-code"
               pattern="[0-9]{6}" minLength={6} maxLength={6} value={otp}
               onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))}
-              className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-center font-mono text-lg tracking-[.4em]" dir="ltr" />
+              className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-center font-mono text-lg tracking-[.4em]" dir="ltr" />
           </label>
           <button type="submit" disabled={pending || otp.length !== 6}
-            className="w-full rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713] disabled:opacity-60">
+            className="w-full rounded-full action-primary px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-60">
             {pending ? copy.verifying : copy.verifyCode}
           </button>
           <div className="flex flex-wrap justify-between gap-3 text-xs">
-            <button type="button" onClick={() => { setCodeSent(false); setOtp(""); setNotice(null); }} className="muted hover:text-white">{copy.back}</button>
+            <button type="button" onClick={() => { setCodeSent(false); setOtp(""); setNotice(null); }} className="action-secondary">{copy.back}</button>
             <button type="button" disabled={pending} onClick={() => void resendCode()} className="text-[var(--accent)] disabled:opacity-60">{pending ? copy.sending : copy.resend}</button>
           </div>
         </form>
       )}
-      {error ? <p role="alert" className="text-sm text-red-300">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
       {notice ? <p role="status" className="text-sm text-[var(--accent)]">{notice}</p> : null}
     </div>
   );

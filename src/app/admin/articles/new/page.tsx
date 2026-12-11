@@ -31,7 +31,7 @@ export default async function NewArticlePage() {
             <h2 className="text-lg">A category is needed first.</h2>
             <p className="muted mt-2 text-sm leading-6">Ask an OWNER to create an English category before drafting the first article.</p>
             {adminUser.role === "OWNER" ? (
-              <Link href="/admin/articles/categories" className="mt-5 inline-flex rounded-full bg-[var(--accent)] px-5 py-3 text-xs font-bold text-[#0b1713]">CREATE CATEGORY</Link>
+              <Link href="/admin/articles/categories" className="mt-5 inline-flex rounded-full action-primary px-5 py-3 text-xs font-bold text-[var(--accent-foreground)]">CREATE CATEGORY</Link>
             ) : null}
           </div>
         ) : (

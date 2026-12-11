@@ -46,18 +46,18 @@ export function CallWorkflowActions({
     <div className="panel space-y-4 p-5" aria-busy={pending}>
       <p className="eyebrow">CALL WORKFLOW</p>
       {status === "DRAFT" && canEdit ? (
-        <button type="button" disabled={pending} onClick={() => run("submit")} className="w-full rounded-full bg-[var(--accent)] px-5 py-3 text-xs font-bold text-[#0b1713] disabled:opacity-50">
+        <button type="button" disabled={pending} onClick={() => run("submit")} className="w-full rounded-full action-primary px-5 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:opacity-50">
           SUBMIT FOR OWNER REVIEW
         </button>
       ) : null}
       {status === "IN_REVIEW" && isOwner ? (
         <>
-          <button type="button" disabled={pending} onClick={() => run("approve")} className="w-full rounded-full bg-[var(--accent)] px-5 py-3 text-xs font-bold text-[#0b1713] disabled:opacity-50">
+          <button type="button" disabled={pending} onClick={() => run("approve")} className="w-full rounded-full action-primary px-5 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:opacity-50">
             APPROVE CALL
           </button>
           <div className="space-y-2 border-t border-[var(--line)] pt-4">
             <label htmlFor="call-request-changes" className="eyebrow block">REQUEST CHANGES · REQUIRED REASON</label>
-            <textarea id="call-request-changes" rows={3} minLength={10} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} className="w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-3 py-2 text-xs leading-5" />
+            <textarea id="call-request-changes" rows={3} minLength={10} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} className="w-full rounded-lg border border-[var(--line)] form-control px-3 py-2 text-xs leading-5" />
             <button type="button" disabled={pending || reason.trim().length < 10} onClick={() => run("request-changes", { reason })} className="w-full rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold disabled:opacity-50">
               REQUEST CHANGES
             </button>
@@ -65,7 +65,7 @@ export function CallWorkflowActions({
         </>
       ) : null}
       {status === "APPROVED" && isOwner ? (
-        <button type="button" disabled={pending} onClick={() => run("publish")} className="w-full rounded-full bg-[var(--accent)] px-5 py-3 text-xs font-bold text-[#0b1713] disabled:opacity-50">
+        <button type="button" disabled={pending} onClick={() => run("publish")} className="w-full rounded-full action-primary px-5 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:opacity-50">
           ISSUE / PUBLISH CALL
         </button>
       ) : null}
@@ -78,7 +78,7 @@ export function CallWorkflowActions({
         Issued setup terms are immutable. Later market commentary and changes must be appended to the live event timeline.
       </p>
       {pending ? <p role="status" aria-live="polite" className="muted text-xs">Applying workflow action…</p> : null}
-      {error ? <p role="alert" className="text-xs text-red-300">{error}</p> : null}
+      {error ? <p role="alert" className="text-xs text-[var(--danger)]">{error}</p> : null}
     </div>
   );
 }

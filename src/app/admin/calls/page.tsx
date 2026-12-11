@@ -64,7 +64,7 @@ export default async function AdminCallsPage({ searchParams }: PageProps) {
             <h1 className="section-title">Calls & Setups</h1>
             <p className="muted mt-3 text-sm">Each setup is a separate, timestamped trading record linked to a token opportunity.</p>
           </div>
-          <Link href="/admin/calls/new" className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713]">NEW CALL / SETUP</Link>
+          <Link href="/admin/calls/new" className="rounded-full action-primary px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)]">NEW CALL / SETUP</Link>
         </div>
         <AdminListFilters
           action="/admin/calls"
@@ -95,12 +95,12 @@ export default async function AdminCallsPage({ searchParams }: PageProps) {
           </div>
         ) : (
           <div className="overflow-hidden rounded-2xl border border-[var(--line)]">
-            <div className="hidden grid-cols-[minmax(0,1.8fr)_100px_130px_120px_100px] gap-4 border-b border-[var(--line)] bg-[#101720] px-6 py-4 text-[10px] tracking-wider text-[var(--muted)] md:grid">
+            <div className="hidden grid-cols-[minmax(0,1.8fr)_100px_130px_120px_100px] gap-4 border-b border-[var(--line)] bg-[var(--surface)] px-6 py-4 text-[10px] tracking-wider text-[var(--muted)] md:grid">
               <span>CALL / OPPORTUNITY</span><span>SETUP</span><span>STATUS</span><span>VISIBILITY</span><span>UPDATED</span>
             </div>
             <div className="divide-y divide-[var(--line)]">
               {result.items.map((call) => (
-                <Link key={call.id} href={`/admin/calls/${call.id}`} className="grid gap-3 px-5 py-5 transition-colors hover:bg-white/[.025] md:grid-cols-[minmax(0,1.8fr)_100px_130px_120px_100px] md:items-center md:gap-4 md:px-6">
+                <Link key={call.id} href={`/admin/calls/${call.id}`} className="grid gap-3 px-5 py-5 transition-colors admin-directory-row md:grid-cols-[minmax(0,1.8fr)_100px_130px_120px_100px] md:items-center md:gap-4 md:px-6">
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{call.title}</p>
                     <p className="muted mt-1 truncate text-xs">{call.opportunity.symbol ?? call.opportunity.name} · {call.opportunity.chainId ?? "Chain pending"} · {call.deliveryType.replaceAll("_", " ")} · quote: {call.quoteSymbol}</p>

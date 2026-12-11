@@ -182,34 +182,34 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
         <label className="grid gap-2 text-xs">
           <span className="eyebrow">DISPLAY NAME</span>
           <input required minLength={1} maxLength={80} value={displayName} onChange={(event) => setDisplayName(event.target.value)}
-            autoComplete="name" className="min-h-11 rounded-xl border border-[var(--line)] bg-[#090d12] px-4 text-sm" />
+            autoComplete="name" className="min-h-11 rounded-xl border border-[var(--line)] form-control px-4 text-sm" />
         </label>
         <label className="grid gap-2 text-xs">
           <span className="eyebrow">EMAIL</span>
           <input required type="email" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)}
-            autoComplete="email" className="min-h-11 rounded-xl border border-[var(--line)] bg-[#090d12] px-4 text-sm" />
+            autoComplete="email" className="min-h-11 rounded-xl border border-[var(--line)] form-control px-4 text-sm" />
         </label>
         <label className="grid gap-2 text-xs">
           <span className="eyebrow">TEMPORARY PASSWORD</span>
           <input required type="password" minLength={12} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)}
-            autoComplete="new-password" className="min-h-11 rounded-xl border border-[var(--line)] bg-[#090d12] px-4 text-sm" />
+            autoComplete="new-password" className="min-h-11 rounded-xl border border-[var(--line)] form-control px-4 text-sm" />
         </label>
         <label className="grid gap-2 text-xs">
           <span className="eyebrow">ROLE</span>
           <select value={role} onChange={(event) => setRole(event.target.value as (typeof ADMIN_ROLES)[number])}
-            className="min-h-11 rounded-xl border border-[var(--line)] bg-[#090d12] px-4 text-sm">
+            className="min-h-11 rounded-xl border border-[var(--line)] form-control px-4 text-sm">
             {roleOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </label>
         <div className="flex flex-wrap items-center gap-3 md:col-span-2">
-          <button type="submit" disabled={pending} className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713] disabled:opacity-50">
+          <button type="submit" disabled={pending} className="rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:opacity-50">
             CREATE ADMIN ACCOUNT
           </button>
           <span className="muted text-xs">Minimum password length: 12 characters.</span>
         </div>
       </form>
 
-      {error ? <p role="alert" className="rounded-xl border border-red-500/40 p-4 text-sm text-red-300">{error}</p> : null}
+      {error ? <p role="alert" className="rounded-xl border border-red-500/40 p-4 text-sm text-[var(--danger)]">{error}</p> : null}
       {notice ? <p role="status" aria-live="polite" className="rounded-xl border border-[var(--line)] p-4 text-sm">{notice}</p> : null}
 
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -245,7 +245,7 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
                   <label className="sr-only" htmlFor={"admin-role-" + admin.id}>Role for {admin.email}</label>
                   <select id={"admin-role-" + admin.id} disabled={pending || isSelf} defaultValue={admin.role}
                     onChange={(event) => void changeRole(admin, event.target.value)}
-                    className="min-h-10 rounded-lg border border-[var(--line)] bg-[#090d12] px-3 text-xs">
+                    className="min-h-10 rounded-lg border border-[var(--line)] form-control px-3 text-xs">
                     {roleOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                   </select>
                   <Link href={"/admin/team/" + admin.id + "/sessions"} className="rounded-full border border-[var(--line)] px-4 py-2.5 text-xs font-semibold">
@@ -253,7 +253,7 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
                   </Link>
                   {!isSelf && admin.isActive ? (
                     <button type="button" disabled={pending} onClick={() => void deactivate(admin)}
-                      className="rounded-full border border-red-500/40 px-4 py-2.5 text-xs font-semibold text-red-300 disabled:opacity-50">
+                      className="rounded-full border border-red-500/40 px-4 py-2.5 text-xs font-semibold text-[var(--danger)] disabled:opacity-50">
                       DEACTIVATE
                     </button>
                   ) : !isSelf ? (

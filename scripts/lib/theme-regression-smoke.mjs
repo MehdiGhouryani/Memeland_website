@@ -72,6 +72,7 @@ async function assertPaintContrast(locator, label, backgroundSelector) {
       // zero/full opacity. Never silently skip a gradient as the broad audit does.
       if (stops.length !== 4) throw new Error("Review the empty-state gradient contrast sampler: " + image);
       const probe = document.createElement("span");
+      probe.style.setProperty("transition", "none", "important");
       probe.style.color = "var(--bg)";
       document.body.append(probe);
       const root = parse(getComputedStyle(probe).color);

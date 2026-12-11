@@ -48,12 +48,12 @@ export function ProjectRevisionRestoreButton({
         type="button"
         disabled={!canRestore || pending}
         onClick={() => void restore()}
-        className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713] disabled:cursor-not-allowed disabled:opacity-40"
+        className="rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:cursor-not-allowed disabled:opacity-40"
       >
         {pending ? "RESTORING…" : `RESTORE REVISION ${revisionNumber}`}
       </button>
       {!canRestore ? <p className="muted text-xs">Restore is available only while this Opportunity is a draft. Published and in-review content must use the editorial workflow.</p> : null}
-      {error ? <p role="alert" className="text-sm text-red-300">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
     </div>
   );
 }

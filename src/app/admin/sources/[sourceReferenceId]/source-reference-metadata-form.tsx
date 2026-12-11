@@ -72,7 +72,7 @@ export function SourceReferenceMetadataForm({ source }: { source: SourceMetadata
           maxLength={2048}
           value={canonicalUrl}
           onChange={(event) => setCanonicalUrl(event.target.value)}
-          className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm"
+          className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm"
         />
       </div>
       <div>
@@ -84,7 +84,7 @@ export function SourceReferenceMetadataForm({ source }: { source: SourceMetadata
           maxLength={180}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
-          className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm"
+          className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm"
         />
       </div>
       <div>
@@ -94,7 +94,7 @@ export function SourceReferenceMetadataForm({ source }: { source: SourceMetadata
           maxLength={120}
           value={publisher}
           onChange={(event) => setPublisher(event.target.value)}
-          className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm"
+          className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm"
         />
       </div>
       <div>
@@ -104,18 +104,18 @@ export function SourceReferenceMetadataForm({ source }: { source: SourceMetadata
           type="date"
           value={publishedAt}
           onChange={(event) => setPublishedAt(event.target.value)}
-          className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm"
+          className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm"
         />
       </div>
       <div className="flex flex-col items-start justify-end gap-3">
         <button
           type="submit"
           disabled={pending}
-          className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713] disabled:opacity-50"
+          className="rounded-full action-primary px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-50"
         >
           {pending ? "SAVING…" : "SAVE SOURCE METADATA"}
         </button>
-        {error ? <p role="alert" className="text-sm text-red-300">{error}</p> : null}
+        {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
         {success ? <p role="status" className="text-sm text-[var(--success)]">{success}</p> : null}
       </div>
     </form>

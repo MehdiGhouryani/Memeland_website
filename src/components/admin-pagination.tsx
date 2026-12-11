@@ -36,7 +36,7 @@ export function AdminPagination({ page, hasMore, basePath, label, query = "" }: 
           <Link
             href={pageHref(page + 1)}
             rel="next"
-            className="rounded-full bg-[var(--accent)] px-5 py-3 text-xs font-bold text-[#0b1713]"
+            className="rounded-full action-primary px-5 py-3 text-xs font-bold text-[var(--accent-foreground)]"
           >
             Next
           </Link>

@@ -48,19 +48,19 @@ export function ArticleCategoryForm() {
     <form onSubmit={submit} className="panel grid gap-4 p-6 md:grid-cols-2">
       <div>
         <label htmlFor="category-key" className="eyebrow block">STABLE KEY</label>
-        <input id="category-key" required minLength={2} maxLength={60} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={key} onChange={(event) => setKey(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" placeholder="market-research" />
+        <input id="category-key" required minLength={2} maxLength={60} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={key} onChange={(event) => setKey(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" placeholder="market-research" />
       </div>
       <div>
         <label htmlFor="category-label" className="eyebrow block">DISPLAY NAME</label>
-        <input id="category-label" required minLength={2} maxLength={80} value={label} onChange={(event) => updateLabel(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
+        <input id="category-label" required minLength={2} maxLength={80} value={label} onChange={(event) => updateLabel(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
       </div>
       <div>
         <label htmlFor="category-slug" className="eyebrow block">URL SLUG</label>
-        <input id="category-slug" required maxLength={180} value={slug} onChange={(event) => setSlug(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[#090d12] px-4 py-3 text-sm" />
+        <input id="category-slug" required maxLength={180} value={slug} onChange={(event) => setSlug(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
       </div>
-      {error ? <p role="alert" className="text-sm text-red-300 md:col-span-2">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm text-[var(--danger)] md:col-span-2">{error}</p> : null}
       <div className="md:col-span-2">
-        <button type="submit" disabled={pending} className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713] disabled:opacity-50">
+        <button type="submit" disabled={pending} className="rounded-full action-primary px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-50">
           {pending ? "CREATING…" : "CREATE CATEGORY"}
         </button>
       </div>

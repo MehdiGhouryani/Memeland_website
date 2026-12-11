@@ -62,7 +62,7 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
             <h1 className="section-title">Opportunities</h1>
             <p className="muted mt-3 text-sm">Manage opportunity profiles, supporting research, independent review and approved coverage.</p>
           </div>
-          <Link href="/admin/projects/new" className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[#0b1713]">NEW OPPORTUNITY</Link>
+          <Link href="/admin/projects/new" className="rounded-full action-primary px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)]">NEW OPPORTUNITY</Link>
         </div>
         <AdminListFilters
           action="/admin/projects"
@@ -85,7 +85,7 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
               <p className="eyebrow">NO OPPORTUNITIES YET</p>
               <h2 className="mt-5 text-2xl">Start with an opportunity draft.</h2>
               <p className="muted mt-3 max-w-xl text-sm leading-7">Create an opportunity profile and research thesis, document material risks, attach source evidence, and submit it for independent OWNER review.</p>
-              <Link href="/admin/projects/new" className="mt-7 inline-flex rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-bold text-[#0b1713]">CREATE FIRST OPPORTUNITY</Link>
+              <Link href="/admin/projects/new" className="mt-7 inline-flex rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)]">CREATE FIRST OPPORTUNITY</Link>
             </div>
           ) : (
             <div className="panel p-7">
@@ -95,12 +95,12 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
           )
         )) : (
           <div className="overflow-hidden rounded-2xl border border-[var(--line)]">
-            <div className="hidden grid-cols-[minmax(0,1.8fr)_130px_160px_120px] gap-4 border-b border-[var(--line)] bg-[#101720] px-6 py-4 text-[10px] tracking-wider text-[var(--muted)] md:grid">
+            <div className="hidden grid-cols-[minmax(0,1.8fr)_130px_160px_120px] gap-4 border-b border-[var(--line)] bg-[var(--surface)] px-6 py-4 text-[10px] tracking-wider text-[var(--muted)] md:grid">
               <span>OPPORTUNITY</span><span>STATUS</span><span>AUTHOR</span><span>UPDATED</span>
             </div>
             <div className="divide-y divide-[var(--line)]">
               {result.items.map((project) => (
-                <Link key={project.id} href={`/admin/projects/${project.id}`} className="grid gap-3 px-5 py-5 transition-colors hover:bg-white/[.025] md:grid-cols-[minmax(0,1.8fr)_130px_160px_120px] md:items-center md:gap-4 md:px-6">
+                <Link key={project.id} href={`/admin/projects/${project.id}`} className="grid gap-3 px-5 py-5 transition-colors admin-directory-row md:grid-cols-[minmax(0,1.8fr)_130px_160px_120px] md:items-center md:gap-4 md:px-6">
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{project.name}</p>
                     <p className="muted mt-1 truncate text-xs">/projects/{project.slug} · {project.locale.toUpperCase()}</p>
@@ -122,7 +122,7 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
                 <Link href={projectPageHref(page - 1)} rel="prev" className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold hover:border-[var(--accent)]">PREVIOUS</Link>
               ) : null}
               {result.hasMore ? (
-                <Link href={projectPageHref(page + 1)} rel="next" className="rounded-full bg-[var(--accent)] px-5 py-3 text-xs font-bold text-[#0b1713]">NEXT</Link>
+                <Link href={projectPageHref(page + 1)} rel="next" className="rounded-full action-primary px-5 py-3 text-xs font-bold text-[var(--accent-foreground)]">NEXT</Link>
               ) : null}
             </div>
           </nav>
