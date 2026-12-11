@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createAuthClient } from "better-auth/react";
 import { emailOTPClient } from "better-auth/client/plugins";
 import { usePathname, useRouter } from "next/navigation";
@@ -33,6 +33,18 @@ export function MemberLoginForm({ copy }: {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const emailInput = useRef<HTMLInputElement>(null);
+  const otpInput = useRef<HTMLInputElement>(null);
+  const returningToEmail = useRef(false);
+
+  useEffect(() => {
+    if (codeSent) {
+      otpInput.current?.focus();
+    } else if (returningToEmail.current) {
+      emailInput.current?.focus();
+      returningToEmail.current = false;
+    }
+  }, [codeSent]);
 
   async function sendCode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -106,7 +118,8 @@ export function MemberLoginForm({ copy }: {
         <form onSubmit={sendCode} className="space-y-5">
           <label className="block">
             <span className="eyebrow">{copy.email}</span>
-            <input required type="email" autoComplete="email" maxLength={254} value={email}
+            <input ref={emailInput} required type="email" autoComplete="email" maxLength={254} value={email}
+              aria-describedby={error ? "member-login-error" : undefined}
               onChange={(event) => setEmail(event.target.value)}
               className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
           </label>
@@ -123,9 +136,12 @@ export function MemberLoginForm({ copy }: {
           </p>
           <label className="block">
             <span className="eyebrow">{copy.code}</span>
-            <input required type="text" inputMode="numeric" autoComplete="one-time-code"
+            <input ref={otpInput} required type="text" inputMode="numeric" autoComplete="one-time-code"
+              aria-describedby={error ? "member-login-error" : undefined}
               pattern="[0-9]{6}" minLength={6} maxLength={6} value={otp}
-              onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))}
+              onChange={(event) => setOtp(event.target.value
+                .replace(/[۰-۹٠-٩]/g, (digit) => String(digit.charCodeAt(0) - (digit <= "٩" ? 0x660 : 0x6f0)))
+                .replace(/[^0-9]/g, "").slice(0, 6))}
               className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-center font-mono text-lg tracking-[.4em]" dir="ltr" />
           </label>
           <button type="submit" disabled={pending || otp.length !== 6}
@@ -133,12 +149,12 @@ export function MemberLoginForm({ copy }: {
             {pending ? copy.verifying : copy.verifyCode}
           </button>
           <div className="flex flex-wrap justify-between gap-3 text-xs">
-            <button type="button" onClick={() => { setCodeSent(false); setOtp(""); setNotice(null); }} className="action-secondary">{copy.back}</button>
+            <button type="button" disabled={pending} onClick={() => { returningToEmail.current = true; setCodeSent(false); setOtp(""); setError(null); setNotice(null); }} className="action-secondary">{copy.back}</button>
             <button type="button" disabled={pending} onClick={() => void resendCode()} className="text-[var(--accent)] disabled:opacity-60">{pending ? copy.sending : copy.resend}</button>
           </div>
         </form>
       )}
-      {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
+      {error ? <p id="member-login-error" role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
       {notice ? <p role="status" className="text-sm text-[var(--accent)]">{notice}</p> : null}
     </div>
   );

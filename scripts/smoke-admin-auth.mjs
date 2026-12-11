@@ -720,6 +720,12 @@ async function captureMemberOtpStepScreenshots({ memberEmail }) {
 
       const otpInput = page.locator('input[autocomplete="one-time-code"]');
       await otpInput.waitFor({ state: "visible", timeout: 10000 });
+      await page.waitForFunction(() => document.activeElement?.getAttribute("autocomplete") === "one-time-code");
+      for (const digits of ["۱۲۳۴۵۶", "١٢٣٤٥٦", "123456"]) {
+        await otpInput.fill(digits);
+        assert.equal(await otpInput.inputValue(), "123456", "OTP digits must normalize for Persian, Arabic and Latin input");
+      }
+      await otpInput.fill("");
       const displayedEmail = page.locator(".member-login__email-target");
       assert.equal(await displayedEmail.count(), 1,
         "Member OTP step must show one explicit email destination");
@@ -767,6 +773,24 @@ async function captureMemberOtpStepScreenshots({ memberEmail }) {
         animations: "disabled",
       });
       assertNoCspViolations(cspViolations, "Member OTP mobile Light UI");
+      // Exercise recovery using an isolated failure response; the real OTP API
+      // remains covered by the separate authentication checks below.
+      const verifyUrl = "**/api/member-auth/sign-in/email-otp";
+      await page.route(verifyUrl, (route) => route.fulfill({
+        status: 400, contentType: "application/json", body: JSON.stringify({ code: "INVALID_OTP", message: "Invalid code" }),
+      }));
+      await otpInput.fill("۱۲۳۴۵۶");
+      await page.locator('button[type="submit"]').click();
+      await page.locator("#member-login-error").waitFor({ state: "visible" });
+      assert.equal(await otpInput.getAttribute("aria-describedby"), "member-login-error", "OTP error must be associated with its field");
+      assert.equal(await otpInput.inputValue(), "123456", "failed verification must preserve the entered code");
+      await page.unroute(verifyUrl);
+      await page.getByRole("button", { name: "تغییر ایمیل" }).click();
+      const emailInput = page.locator('input[type="email"]');
+      await emailInput.waitFor({ state: "visible" });
+      await page.waitForFunction(() => document.activeElement?.getAttribute("type") === "email");
+      assert.equal(await emailInput.inputValue(), memberEmail, "returning must preserve the email");
+      assert.equal(await page.locator("#member-login-error").count(), 0, "returning must clear the prior error");
     } finally {
       await context.close();
       await browser.close();
