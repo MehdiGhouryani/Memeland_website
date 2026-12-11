@@ -368,7 +368,7 @@ export function RichTextBlockEditor({
       </div>
 
       <details className="panel p-4">
-        <summary className="cursor-pointer text-sm font-semibold">Preview {contentLabel.toLowerCase()}</summary>
+        <summary className="min-h-6 cursor-pointer text-sm font-semibold">Preview {contentLabel.toLowerCase()}</summary>
         <div className="article-copy mt-5 space-y-6 text-sm leading-8">
           {previewTitle ? <h2 className="text-xl font-semibold">{previewTitle}</h2> : null}
           {previewSummary ? <p className="muted">{previewSummary}</p> : null}
