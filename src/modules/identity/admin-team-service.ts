@@ -6,7 +6,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { prepareDatabase } from "@/lib/prisma";
 import { requireAdminPermission } from "@/lib/admin-session";
-import { ADMIN_ROLES, type AdminRole } from "@/modules/identity/permissions";
+import { ADMIN_ROLES } from "@/modules/identity/permissions";
 
 export class AdminTeamManagementError extends Error {
   readonly statusCode: number;

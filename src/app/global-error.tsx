@@ -33,6 +33,8 @@ export default function GlobalError({
   return (
     <html lang={locale === "fa" ? "fa" : "en"} dir={locale === "fa" ? "rtl" : "ltr"}>
       <head>
+        {/* RootLayout is unavailable here. Keep the CSP-compatible fallback independent. */}
+        {/* eslint-disable-next-line @next/next/no-css-tags */}
         <link rel="stylesheet" href="/runtime-error-fallback.css" />
       </head>
       <body>

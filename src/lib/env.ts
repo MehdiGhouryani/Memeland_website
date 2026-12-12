@@ -8,6 +8,7 @@ const schema = z
       .string()
       .regex(/^file:.+$/, "DATABASE_URL must be a SQLite file URL.")
       .default("file:./prisma/memeland.db"),
+    CI: z.string().optional(),
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
     MEMELAND_CI_TRUST_LOOPBACK_ORIGIN: z.enum(["1"]).optional(),
     MEMBER_AUTH_SECRET: z.preprocess(
@@ -47,7 +48,22 @@ const schema = z
     ),
   })
   .superRefine((value, context) => {
+    if (value.MEMELAND_CI_TRUST_LOOPBACK_ORIGIN &&
+        (value.CI !== "true" || value.APP_URL !== "https://memeland.test")) {
+      context.addIssue({
+        code: "custom",
+        path: ["MEMELAND_CI_TRUST_LOOPBACK_ORIGIN"],
+        message: "Loopback is restricted to the isolated CI test origin.",
+      });
+    }
     if (value.NODE_ENV === "production") {
+      if (value.AUTH_SECRET && value.AUTH_SECRET === value.MEMBER_AUTH_SECRET) {
+        context.addIssue({
+          code: "custom",
+          path: ["MEMBER_AUTH_SECRET"],
+          message: "Member and admin authentication require distinct secrets.",
+        });
+      }
       if (!value.DATABASE_URL.startsWith("file:/")) {
         context.addIssue({
           code: "custom",
