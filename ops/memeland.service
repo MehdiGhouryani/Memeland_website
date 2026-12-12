@@ -1,0 +1,21 @@
+[Unit]
+Description=MemeLand Next.js
+After=network-online.target
+RequiresMountsFor=/var/lib/memeland
+
+[Service]
+User=memeland
+WorkingDirectory=/srv/memeland/current
+EnvironmentFile=/etc/memeland/web.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/env node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=45
+UMask=0077
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

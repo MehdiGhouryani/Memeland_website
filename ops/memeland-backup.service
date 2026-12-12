@@ -1,0 +1,16 @@
+[Unit]
+Description=MemeLand encrypted online SQLite snapshot
+After=network-online.target
+RequiresMountsFor=/mnt/memeland-backups
+
+[Service]
+Type=oneshot
+User=memeland
+WorkingDirectory=/srv/memeland/current
+EnvironmentFile=/etc/memeland/backup.env
+Environment=BACKUP_MOUNT=/mnt/memeland-backups
+ExecStart=/bin/sh ops/backup.sh
+UMask=0077
+TimeoutStartSec=15min
+PrivateTmp=true
+NoNewPrivileges=true

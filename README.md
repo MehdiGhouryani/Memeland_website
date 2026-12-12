@@ -148,7 +148,7 @@ npm run db:restore -- --input /secure/off-instance/memeland-2026-12-04.memeland.
 4. Point a controlled maintenance environment at the restored file and run `npm run db:deploy` plus the application readiness check. Review the migration output before restarting the public instance.
 5. Update the production `DATABASE_URL` to the verified restored file, restart one application instance, and verify public/admin health checks before reopening traffic. Keep the prior database untouched until recovery is accepted.
 
-This repository provides the encrypted backup and validated restore primitives, plus CI restore tests. It does **not** yet schedule backups, upload them to a storage provider, rotate keys automatically, or prove a production-host restore drill. Those depend on the hosting and storage provider decision. Backups must be off-instance, access-controlled, retained according to an approved policy, and periodically restored in a controlled environment.
+Backups and restores check the schema against the migration SQL shipped with the release. Keep the matching release to restore an older snapshot before upgrading it. See the [release and recovery procedure](ops/README.md) for systemd templates, off-host mount requirements, alerting, retention and rollback. Production scheduling and restore drills still require host configuration.
 
 ## SQLite MVP deployment constraints
 
