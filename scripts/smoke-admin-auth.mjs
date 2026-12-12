@@ -1614,7 +1614,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
             );
           }
 
-          const brandDirection = await page.locator(".brand-tagline").evaluate((element) => {
+          const brandDirection = await page.locator(".brand-tagline").evaluate(async (element) => {
             const style = getComputedStyle(element);
             const mark = document.querySelector(".brand-mark");
             const markStyle = mark instanceof HTMLElement ? getComputedStyle(mark) : null;
