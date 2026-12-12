@@ -1800,6 +1800,11 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
             `Space Grotesk did not load for Persian brand accents on ${target.path}`);
         }
         assertNoCspViolations(cspViolations, "Public route " + target.path + "/" + viewport.name);
+        // Keep the keyboard-focus assertions above, but do not bake the final
+        // test's focused control into otherwise neutral UI reference screenshots.
+        await page.evaluate(() => {
+          if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        });
         await page.screenshot({
           path: resolve(outputDirectory, `${viewport.name}-${target.name}.png`),
           // Phone and tablet layouts show a fixed bottom navigation; capture their actual viewport.
