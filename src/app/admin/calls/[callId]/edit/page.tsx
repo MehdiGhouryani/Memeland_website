@@ -26,8 +26,12 @@ export default async function EditCallPage({ params }: PageProps) {
   }
   if (call.status !== "DRAFT") redirect(`/admin/calls/${callId}`);
   const sources = await listAdminSourceReferences({ page: 1, pageSize: 50 });
-  const availableSources = new Map(sources.items.map((source) => [source.id, source] as const));
-  for (const source of call.sources) availableSources.set(source.id, source);
+  const availableSources = new Map<string, { id: string; title: string; publisher: string | null }>(
+    sources.items.map((source) => [source.id, { id: source.id, title: source.title, publisher: source.publisher }] as const),
+  );
+  for (const source of call.sources) {
+    availableSources.set(source.id, { id: source.id, title: source.title, publisher: source.publisher });
+  }
   const opportunities = [{
     projectId: call.projectId,
     name: call.opportunity.name,

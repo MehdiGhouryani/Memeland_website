@@ -32,8 +32,12 @@ export default async function EditArticlePage({ params }: PageProps) {
     listArticleCategories(article.locale),
     listAdminSourceReferences({ page: 1, pageSize: 50 }),
   ]);
-  const availableSources = new Map(sourcePage.items.map((source) => [source.id, source] as const));
-  for (const source of article.sources) availableSources.set(source.id, source);
+  const availableSources = new Map<string, { id: string; title: string; publisher: string | null }>(
+    sourcePage.items.map((source) => [source.id, { id: source.id, title: source.title, publisher: source.publisher }] as const),
+  );
+  for (const source of article.sources) {
+    availableSources.set(source.id, { id: source.id, title: source.title, publisher: source.publisher });
+  }
 
   return (
     <main className="min-h-screen">
