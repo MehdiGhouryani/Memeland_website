@@ -395,6 +395,7 @@ test("admin Opportunity directory paginates beyond the first batch and handles i
 test("Opportunity editors map API validation issues to fields and paginate evidence references", async () => {
   const editor = await readFile(join(root, "src/modules/content/project-editor.tsx"), "utf8");
   const sourcePicker = await readFile(join(root, "src/modules/content/source-reference-list.tsx"), "utf8");
+  const smoke = await readFile(join(root, "scripts/smoke-admin-auth.mjs"), "utf8");
   assert.ok(editor.includes("mapApiValidationIssues"));
   assert.ok(editor.includes("aria-describedby"));
   assert.ok(editor.includes("replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)"));
