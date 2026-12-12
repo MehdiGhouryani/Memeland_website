@@ -178,7 +178,7 @@ export async function captureBrowserPerformanceBaseline({
                       tagName: element?.tagName?.toLowerCase() ?? null,
                       id: element?.getAttribute("id") || null,
                       className: element?.getAttribute("class")?.slice(0, 160) || null,
-                      text: element?.textContent?.trim().replace(/\\s+/g, " ").slice(0, 100) || null,
+                      text: element?.textContent?.trim().replace(/\s+/g, " ").slice(0, 100) || null,
                       parentTagName: parent?.tagName?.toLowerCase() ?? null,
                       parentClassName: parent?.getAttribute("class")?.slice(0, 120) || null,
                       previousRect: rect(source.previousRect),
@@ -293,7 +293,7 @@ export async function captureBrowserPerformanceBaseline({
                   className: typeof element.className === "string" ? element.className.slice(0, 140) : null,
                   dir: element.getAttribute("dir"),
                   lang: element.getAttribute("lang"),
-                  text: element.textContent?.trim().replace(/\\s+/g, " ").slice(0, 90) || null,
+                  text: element.textContent?.trim().replace(/\s+/g, " ").slice(0, 90) || null,
                   fontSize: style.fontSize,
                   fontWeight: style.fontWeight,
                 };
