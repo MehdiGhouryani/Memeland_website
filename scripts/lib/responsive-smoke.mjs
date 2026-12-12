@@ -119,8 +119,8 @@ async function checkDirectoryForms(page, path) {
     assert.equal(await role.inputValue(), original, "Cancelled selection must show the saved role");
   }
   if (path !== "/admin/members") return;
-  const invite = page.locator("form").filter({ hasText: "Create a member account" });
-  const grant = page.locator("form").filter({ hasText: "Grant VIP access" });
+  const invite = page.locator("form").filter({ has: page.getByRole("heading", { name: "Create a member account", exact: true }) });
+  const grant = page.locator("form").filter({ has: page.getByRole("heading", { name: "Grant VIP access", exact: true }) });
   await invite.locator("input").first().fill("Example Member");
   for (const [form, other, url] of [
     [invite, grant, "**/api/admin/members/invite"],
