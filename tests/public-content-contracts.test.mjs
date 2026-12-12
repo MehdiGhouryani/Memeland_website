@@ -487,8 +487,9 @@ test("Persian, Latin UI and MemeLand brand typography use separate licensed font
   assert.ok(layout.includes("Inter-Variable.woff2"));
   assert.ok(layout.includes('weight: "100 900"'));
   assert.ok(layout.includes("preload: false"));
-  assert.match(css, /font-family: var\(--font-inter\), Arial, Helvetica, sans-serif/);
-  assert.match(css, /font-family: var\(--font-estedad\), Tahoma/);
+  assert.match(css, /html\[dir="rtl"\]\s*\{\s*--font-body:\s*var\(--font-estedad\), Tahoma, "Segoe UI", Arial, sans-serif;/s);
+  assert.match(css, /html\[dir="ltr"\]\s*\{\s*--font-body:\s*var\(--font-inter\), Arial, Helvetica, sans-serif;/s);
+  assert.match(css, /body\s*\{[^}]*font-family:\s*var\(--font-body\);/s);
   assert.match(css, /font-variant-numeric: tabular-nums lining-nums/);
   assert.match(css, /html\[dir="rtl"\] :is\(\.display, \.section-title, \.home-hero__title/);
   assert.match(css, /\.site-mobile-bottom__link[\s\S]*font-size: 11px/);
