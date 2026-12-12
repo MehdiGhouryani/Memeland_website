@@ -1746,19 +1746,33 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         const typography = await page.evaluate(() => {
           const direction = document.documentElement.dir;
           const bodyFont = getComputedStyle(document.body).fontFamily;
-          const latinSample = Array.from(document.querySelectorAll(".brand-tagline, .home-hero__signature-caption, .call-card__asset"))
-            .find((element) => getComputedStyle(element).display !== "none") ?? null;
+          const isVisible = (element) => {
+            const style = getComputedStyle(element);
+            return style.display !== "none" && style.visibility !== "hidden" && element.getClientRects().length > 0;
+          };
+          const latinSample = Array.from(document.querySelectorAll('[dir="ltr"], [lang^="en"], code, pre, .call-card__asset'))
+            .find((element) =>
+              element !== document.documentElement &&
+              element !== document.body &&
+              !element.matches(".brand-wordmark, .brand-tagline, .home-hero__signature-caption, .site-nav__link--language") &&
+              isVisible(element),
+            ) ?? null;
           const brandSample = document.querySelector(".brand-wordmark");
+          const brandAccentSample = Array.from(document.querySelectorAll(".brand-tagline, .home-hero__signature-caption, .site-nav__link--language"))
+            .find(isVisible) ?? null;
           const latinFont = latinSample ? getComputedStyle(latinSample).fontFamily : null;
           const brandFont = brandSample ? getComputedStyle(brandSample).fontFamily : null;
+          const brandAccentFont = brandAccentSample ? getComputedStyle(brandAccentSample).fontFamily : null;
           const firstFamily = (family) => family.split(",")[0].trim();
           return {
             bodyFont,
             latinFont,
             brandFont,
+            brandAccentFont,
             bodyFontLoaded: document.fonts.check("400 16px " + firstFamily(bodyFont)),
             latinFontLoaded: latinFont ? document.fonts.check("400 16px " + firstFamily(latinFont)) : null,
             brandFontLoaded: brandFont ? document.fonts.check("700 16px " + firstFamily(brandFont)) : null,
+            brandAccentFontLoaded: brandAccentFont ? document.fonts.check("700 16px " + firstFamily(brandAccentFont)) : null,
             primaryFont: direction === "rtl" ? "estedad" : "inter",
           };
         });
@@ -1776,8 +1790,14 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           assert.ok(typography.brandFontLoaded, `Space Grotesk did not load for the brand wordmark on ${target.path}`);
         }
         if (target.locale === "fa" && hasLatinSample) {
-          assert.ok(typography.latinFont.toLowerCase().includes("inter"), `Latin role must use Inter on ${target.path}: ${typography.latinFont}`);
+          assert.ok(typography.latinFont.toLowerCase().includes("inter"), `Latin data must use Inter on ${target.path}: ${typography.latinFont}`);
           assert.ok(typography.latinFontLoaded, `Inter did not load for Latin data on ${target.path}`);
+        }
+        if (target.locale === "fa" && typography.brandAccentFont) {
+          assert.ok(typography.brandAccentFont.toLowerCase().replace(/[_-]/g, "").includes("spacegrotesk"),
+            `Persian brand accents must reuse Space Grotesk on ${target.path}: ${typography.brandAccentFont}`);
+          assert.ok(typography.brandAccentFontLoaded,
+            `Space Grotesk did not load for Persian brand accents on ${target.path}`);
         }
         assertNoCspViolations(cspViolations, "Public route " + target.path + "/" + viewport.name);
         await page.screenshot({
