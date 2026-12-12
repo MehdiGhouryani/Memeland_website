@@ -46,6 +46,10 @@ async function checkLoginRecovery(page, locale, theme) {
   assert.equal(await page.locator(".member-login__email-target").innerText(), recipient);
   const resend = page.locator("form button[type=button]").last();
   const resendLabel = await resend.innerText();
+  await otp.focus();
+  await page.keyboard.insertText("۰١٢- ۳۴۵");
+  assert.equal(await otp.inputValue(), "012345");
+  assert.ok(await submit.isEnabled());
   await otp.fill("۱۲۳۴۵۶");
   await whilePending(page, verify, submit, async () => {
     assert.equal(await otp.isEditable(), false);
@@ -67,6 +71,11 @@ async function checkLoginRecovery(page, locale, theme) {
     assert.equal(await otp.inputValue(), status === 500 ? "12345" : "");
   }
   assert.ok(await otp.evaluate((field) => field === document.activeElement));
+  await page.locator("form button[type=button]").first().click();
+  await input.waitFor();
+  assert.equal(await input.inputValue(), recipient);
+  assert.ok(await input.evaluate((field) => field === document.activeElement));
+  assert.equal(await page.locator("#member-login-error, form + [role=status]").count(), 0);
 }
 
 export async function auditPublic(browser, origin, targets) {

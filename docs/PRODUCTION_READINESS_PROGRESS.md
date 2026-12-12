@@ -20,10 +20,15 @@
 | PERF02 P2 | Replay an empty report, omit mobile or replace a route with a duplicate | Medians alone missed incomplete reports and individual regressions. Require both profiles and each named fixture with per-route limits. | VERIFIED · previous CI JSON passed, negative fixtures rejected | 38cb5b1 |
 | A11Y01 P2 | Compare visible menu, count, brand and language text to accessible names | Explicit names omitted displayed content. Derive names from rendered text and retain contextual labels for screen readers. | VERIFIED locally · 128 authenticated workspace scans, both themes, 320 and 1440px | 193f90b |
 | UX02 P2 | Edit email while OTP send is delayed, then retry after failure | The displayed address could differ from the request. Freeze pending input, clear outdated feedback, retain code on failed resend and refocus after success. | VERIFIED locally · delayed responses and recovery in both languages and themes | f58388d |
+| UX03 P2 | Cancel a role change in Team | An uncontrolled selection could retain the attempted role. Bind it to the persisted value. | Implemented · browser cancellation check | See file history |
+| UX04 P2 | Submit a member invitation while editing the directory forms | Shared progress labels and editable in-flight fields could mislead operators or discard edits. Lock submitted fields, identify the active form and clear stale feedback. Protect Team creation fields as well. | Implemented · delayed validation checks on invitation and grant | See file history |
+| UX05 P2 | Paste a grouped six-digit code | Native maxlength truncated input before normalization. Apply the length limit after digit conversion and separator removal. | Implemented · mixed digits, leading zero and focus recovery | See file history |
 
-Fourteen tracked findings across five P1, seven P2 and two P3 items. Host activation remains blocked. No database schema change or product feature added.
+Seventeen tracked findings across five P1, ten P2 and two P3 items. Host activation remains blocked. No database schema change or product feature added.
 
 ## Follow-up evidence
+
+- [Run 49039038156](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49039038156) passed 51 steps and 261 tests at 26d5812. Five archives passed integrity checks. Both 128-scan matrices contained zero reported violations. The other archives held 441 screenshots, 19 route measurements and 42 bundle files. This predates UX03–UX05.
 
 - Local tests passed 261/261 with the public matrix contract. The new CI gate requires 32 public and member scenarios in two themes at 320 and 1440px. The OTP UI checks simulate send and verification responses. The account views use the signed-in test member. Missing or duplicate samples and reported violations fail the gate.
 - [Run 49012298029](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49012298029) tested 9de31e9. All 49 steps and 260 tests passed. Its four archives included 441 screenshots, 19 lab samples, client bundles and 128 authenticated Admin scans with no selected-rule violations. This run predates the public scan gate.

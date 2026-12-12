@@ -46,7 +46,8 @@ export function MemberManager({
   const [inviteName, setInviteName] = useState("");
   const [email, setEmail] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
-  const [pending, setPending] = useState(false);
+  const [action, setAction] = useState<"invite" | "grant" | "revoke" | null>(null);
+  const pending = action !== null;
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [inviteError, setInviteError] = useState<string | null>(null);
@@ -56,7 +57,8 @@ export function MemberManager({
 
   async function invite(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setPending(true);
+    if (pending) return;
+    setAction("invite");
     setInviteError(null);
     setInviteNotice(null);
 
@@ -81,13 +83,14 @@ export function MemberManager({
     } catch {
       setInviteError("Network error. Please try again.");
     } finally {
-      setPending(false);
+      setAction(null);
     }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setPending(true);
+    if (pending) return;
+    setAction("grant");
     setError(null);
     setNotice(null);
 
@@ -112,12 +115,13 @@ export function MemberManager({
     } catch {
       setError("Network error. Please try again.");
     } finally {
-      setPending(false);
+      setAction(null);
     }
   }
 
   async function revoke(memberId: string) {
-    setPending(true);
+    if (pending) return;
+    setAction("revoke");
     setRevokeError(null);
     setRevokeNotice(null);
     try {
@@ -132,13 +136,13 @@ export function MemberManager({
     } catch {
       setRevokeError("Network error. Please try again.");
     } finally {
-      setPending(false);
+      setAction(null);
     }
   }
 
   return (
     <div className="space-y-10">
-      <form onSubmit={invite} className="panel grid gap-4 p-6 md:grid-cols-2 md:p-8">
+      <form onSubmit={invite} aria-busy={action === "invite"} onChange={() => { setInviteError(null); setInviteNotice(null); }} className="panel grid gap-4 p-6 md:grid-cols-2 md:p-8">
         <div className="md:col-span-2">
           <p className="eyebrow">INVITATION-ONLY MEMBER</p>
           <h2 className="mt-2 text-xl font-semibold">Create a member account</h2>
@@ -148,25 +152,25 @@ export function MemberManager({
         </div>
         <label className="block">
           <span className="eyebrow">DISPLAY NAME</span>
-          <input required maxLength={80} value={inviteName} onChange={(event) => setInviteName(event.target.value)}
+          <input required maxLength={80} readOnly={action === "invite"} value={inviteName} onChange={(event) => setInviteName(event.target.value)}
             className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         </label>
         <label className="block">
           <span className="eyebrow">EMAIL</span>
-          <input required type="email" maxLength={254} autoComplete="email" value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)}
+          <input required type="email" maxLength={254} autoComplete="email" readOnly={action === "invite"} value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)}
             className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         </label>
         <div className="md:col-span-2">
           <button type="submit" disabled={pending}
             className="rounded-full border border-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent)] disabled:opacity-60">
-            {pending ? "SAVING…" : "CREATE INVITED MEMBER"}
+            {action === "invite" ? "SAVING…" : "CREATE INVITED MEMBER"}
           </button>
         </div>
         {inviteError ? <p role="alert" className="text-sm text-[var(--danger)] md:col-span-2">{inviteError}</p> : null}
         {inviteNotice ? <p role="status" className="text-sm text-[var(--accent)] md:col-span-2">{inviteNotice}</p> : null}
       </form>
 
-      <form onSubmit={submit} className="panel grid gap-4 p-6 md:grid-cols-2 md:p-8">
+      <form onSubmit={submit} aria-busy={action === "grant"} onChange={() => { setError(null); setNotice(null); }} className="panel grid gap-4 p-6 md:grid-cols-2 md:p-8">
         <div className="md:col-span-2">
           <p className="eyebrow">ALPHA PLUS ENTITLEMENT</p>
           <h2 className="mt-2 text-xl font-semibold">Grant VIP access</h2>
@@ -176,12 +180,12 @@ export function MemberManager({
         </div>
         <label className="block md:col-span-2">
           <span className="eyebrow">INVITED MEMBER EMAIL</span>
-          <input required type="email" maxLength={254} autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)}
+          <input required type="email" maxLength={254} autoComplete="email" readOnly={action === "grant"} value={email} onChange={(event) => setEmail(event.target.value)}
             className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         </label>
         <label className="block md:col-span-2">
           <span className="eyebrow">VIP EXPIRY (OPTIONAL)</span>
-          <input type="datetime-local" value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)}
+          <input type="datetime-local" readOnly={action === "grant"} value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)}
             className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm sm:max-w-sm" />
         </label>
         {error ? <p role="alert" className="text-sm text-[var(--danger)] md:col-span-2">{error}</p> : null}
@@ -189,7 +193,7 @@ export function MemberManager({
         <div className="md:col-span-2">
           <button type="submit" disabled={pending}
             className="rounded-full action-primary px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-60">
-            {pending ? "SAVING…" : "GRANT VIP TO INVITED MEMBER"}
+            {action === "grant" ? "SAVING…" : "GRANT VIP TO INVITED MEMBER"}
           </button>
         </div>
       </form>

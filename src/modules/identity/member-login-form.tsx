@@ -128,9 +128,10 @@ export function MemberLoginForm({ copy }: {
             <span className="eyebrow">{copy.code}</span>
             <input ref={otpInput} readOnly={pending} required type="text" inputMode="numeric" autoComplete="one-time-code"
               aria-describedby={error ? "member-login-error" : undefined}
-              pattern="[0-9]{6}" minLength={6} maxLength={6} value={otp}
+              pattern="[0-9]{6}" minLength={6} value={otp}
               onChange={(event) => {
                 setError(null);
+                // Normalize pasted separators before applying the six-digit limit.
                 setOtp(event.target.value
                   .replace(/[۰-۹٠-٩]/g, (digit) => String(digit.charCodeAt(0) - (digit <= "٩" ? 0x660 : 0x6f0)))
                   .replace(/[^0-9]/g, "").slice(0, 6));

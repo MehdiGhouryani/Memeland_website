@@ -51,6 +51,7 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
 
   async function createAdmin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
     setPending(true);
     setError(null);
     setNotice(null);
@@ -86,7 +87,6 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
   async function changeRole(admin: AdminTeamRow, nextRole: string) {
     if (nextRole === admin.role) return;
     if (!window.confirm("Change " + admin.email + " from " + admin.role + " to " + nextRole + "? Their existing sessions will be revoked.")) {
-      router.refresh();
       return;
     }
     setPending(true);
@@ -181,22 +181,22 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
         </div>
         <label className="grid gap-2 text-xs">
           <span className="eyebrow">DISPLAY NAME</span>
-          <input required minLength={1} maxLength={80} value={displayName} onChange={(event) => setDisplayName(event.target.value)}
+          <input readOnly={pending} required minLength={1} maxLength={80} value={displayName} onChange={(event) => setDisplayName(event.target.value)}
             autoComplete="name" className="min-h-11 rounded-xl border border-[var(--line)] form-control px-4 text-sm" />
         </label>
         <label className="grid gap-2 text-xs">
           <span className="eyebrow">EMAIL</span>
-          <input required type="email" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)}
+          <input readOnly={pending} required type="email" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)}
             autoComplete="email" className="min-h-11 rounded-xl border border-[var(--line)] form-control px-4 text-sm" />
         </label>
         <label className="grid gap-2 text-xs">
           <span className="eyebrow">TEMPORARY PASSWORD</span>
-          <input required type="password" minLength={12} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)}
+          <input readOnly={pending} required type="password" minLength={12} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)}
             autoComplete="new-password" className="min-h-11 rounded-xl border border-[var(--line)] form-control px-4 text-sm" />
         </label>
         <label className="grid gap-2 text-xs">
           <span className="eyebrow">ROLE</span>
-          <select value={role} onChange={(event) => setRole(event.target.value as (typeof ADMIN_ROLES)[number])}
+          <select disabled={pending} value={role} onChange={(event) => setRole(event.target.value as (typeof ADMIN_ROLES)[number])}
             className="min-h-11 rounded-xl border border-[var(--line)] form-control px-4 text-sm">
             {roleOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
@@ -243,7 +243,7 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <label className="sr-only" htmlFor={"admin-role-" + admin.id}>Role for {admin.email}</label>
-                  <select id={"admin-role-" + admin.id} disabled={pending || isSelf} defaultValue={admin.role}
+                  <select id={"admin-role-" + admin.id} disabled={pending || isSelf} value={admin.role}
                     onChange={(event) => void changeRole(admin, event.target.value)}
                     className="min-h-10 rounded-lg border border-[var(--line)] form-control px-3 text-xs">
                     {roleOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}

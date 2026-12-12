@@ -64,6 +64,7 @@ export async function checkWorkspace(origin, host, cookie, paths) {
         await page.locator("main").first().waitFor({ timeout: 5000 });
         await checkWidths(page, theme + " " + path);
         await auditPage(page, theme, path);
+        await checkDirectoryForms(page, path);
       }
       await page.close();
     }
@@ -101,4 +102,52 @@ export function verifyWorkspaceMatrix(samples, routes) {
   }
   assert.ok(routes.length > 0, "No workspace routes discovered");
   assert.equal(failures.length, 0, failures.join("\n"));
+}
+
+// Exercise only synthetic forms, after the unmodified page has been scanned.
+async function checkDirectoryForms(page, path) {
+  if (path === "/admin/team") {
+    const role = page.locator('select[id^="admin-role-"]:enabled').first();
+    const original = await role.inputValue();
+    let cancelled = false;
+    page.once("dialog", async (dialog) => {
+      cancelled = dialog.type() === "confirm";
+      await dialog.dismiss();
+    });
+    await role.selectOption(original === "EDITOR" ? "ANALYST" : "EDITOR");
+    assert.ok(cancelled);
+    assert.equal(await role.inputValue(), original, "Cancelled selection must show the saved role");
+  }
+  if (path !== "/admin/members") return;
+  const invite = page.locator("form").filter({ hasText: "Create a member account" });
+  const grant = page.locator("form").filter({ hasText: "Grant VIP access" });
+  await invite.locator("input").first().fill("Example Member");
+  for (const [form, other, url] of [
+    [invite, grant, "**/api/admin/members/invite"],
+    [grant, invite, "**/api/admin/members"],
+  ]) {
+    const email = form.locator('input[type="email"]');
+    await email.fill("example@memeland.test");
+    const otherButton = other.locator('button[type="submit"]');
+    const label = await otherButton.innerText();
+    const gate = Promise.withResolvers();
+    await page.route(url, async (route) => {
+      await gate.promise;
+      await route.fulfill({ status: 422, json: { message: "Example validation error" } });
+    }, { times: 1 });
+    try {
+      await Promise.all([page.waitForRequest(url), form.locator('button[type="submit"]').click()]);
+      assert.equal(await form.getAttribute("aria-busy"), "true");
+      assert.equal(await email.isEditable(), false);
+      assert.equal(await otherButton.innerText(), label);
+      assert.ok(await otherButton.isDisabled());
+    } finally {
+      gate.resolve();
+    }
+    const alert = form.getByRole("alert");
+    await alert.waitFor();
+    assert.equal(await email.inputValue(), "example@memeland.test");
+    await email.fill("corrected@memeland.test");
+    await alert.waitFor({ state: "detached" });
+  }
 }
