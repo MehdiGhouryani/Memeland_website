@@ -256,6 +256,34 @@ export async function captureBrowserPerformanceBaseline({
             lcpMs: null, lcpResourceUrl: null, lcpElement: null, cls: null, clsEntries: [],
           };
           const firstContentfulPaint = paint.find((entry) => entry.name === "first-contentful-paint");
+          const interUsage = Array.from(document.querySelectorAll("body *"))
+            .filter((element) => {
+              const style = getComputedStyle(element);
+              const rect = element.getBoundingClientRect();
+              const firstFamily = style.fontFamily.split(",")[0].trim().replace(/^["']|["']$/g, "").toLowerCase();
+              return firstFamily === "inter" &&
+                style.display !== "none" &&
+                style.visibility !== "hidden" &&
+                rect.width > 0 &&
+                rect.height > 0;
+            })
+            .map((element) => {
+              const style = getComputedStyle(element);
+              const parent = element.parentElement;
+              return {
+                tagName: element.tagName.toLowerCase(),
+                className: typeof element.className === "string" ? element.className.slice(0, 160) : null,
+                id: element.id || null,
+                dir: element.getAttribute("dir"),
+                lang: element.getAttribute("lang"),
+                fontFamily: style.fontFamily,
+                fontSize: style.fontSize,
+                fontWeight: style.fontWeight,
+                text: element.textContent?.trim().replace(/\s+/g, " ").slice(0, 100) || null,
+                parentTagName: parent?.tagName.toLowerCase() ?? null,
+                parentClassName: parent && typeof parent.className === "string" ? parent.className.slice(0, 140) : null,
+              };
+            });
 
           return {
             timings: {
@@ -274,30 +302,8 @@ export async function captureBrowserPerformanceBaseline({
             loadedFonts: Array.from(document.fonts)
               .filter((font) => font.status === "loaded")
               .map((font) => ({ family: font.family, weight: font.weight, style: font.style })),
-            fontUsage: Array.from(document.querySelectorAll("body *"))
-              .filter((element) => {
-                const style = getComputedStyle(element);
-                const rect = element.getBoundingClientRect();
-                const firstFamily = style.fontFamily.split(",")[0].trim().replace(/^["']|["']$/g, "").toLowerCase();
-                return firstFamily === "inter" &&
-                  style.display !== "none" &&
-                  style.visibility !== "hidden" &&
-                  rect.width > 0 &&
-                  rect.height > 0;
-              })
-              .slice(0, 16)
-              .map((element) => {
-                const style = getComputedStyle(element);
-                return {
-                  tagName: element.tagName.toLowerCase(),
-                  className: typeof element.className === "string" ? element.className.slice(0, 140) : null,
-                  dir: element.getAttribute("dir"),
-                  lang: element.getAttribute("lang"),
-                  text: element.textContent?.trim().replace(/\s+/g, " ").slice(0, 90) || null,
-                  fontSize: style.fontSize,
-                  fontWeight: style.fontWeight,
-                };
-              }),
+            fontUsageCount: interUsage.length,
+            fontUsage: interUsage.slice(0, 24),
             assets,
           };
         });
@@ -315,6 +321,8 @@ export async function captureBrowserPerformanceBaseline({
           status: response.status(),
           timings: measurement.timings,
           loadedFonts: measurement.loadedFonts,
+          fontUsageCount: measurement.fontUsageCount,
+          fontUsage: measurement.fontUsage,
           assetCount: measurement.assets.length,
           jsAssetCount: jsAssets.length,
           cssAssetCount: cssAssets.length,
@@ -347,7 +355,7 @@ export async function captureBrowserPerformanceBaseline({
   const sharedAssets = summarizeSharedAssets(routeReports);
 
   const report = {
-    schemaVersion: 4,
+    schemaVersion: 5,
     measurement: "First-view production-build browser lab run with desktop and throttled mobile profiles",
     generatedAt: new Date().toISOString(),
     environment: {
