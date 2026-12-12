@@ -38,10 +38,15 @@ export function OpportunityUpdateEntry({
   return (
     <article className="updates-entry" lang={update.locale} dir={update.locale === "fa" ? "rtl" : "ltr"}>
       <div className="updates-entry__meta">
-        <span className="updates-entry__project-type">{getOpportunityTypeLabel(update.project.opportunityType, locale)}</span>
-        <span>{copy.by} {update.author.displayName}</span>
+        <span className="updates-entry__project-type" lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}>
+          {getOpportunityTypeLabel(update.project.opportunityType, locale)}
+        </span>
+        <span>
+          <span lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}>{copy.by}</span>{" "}
+          <bdi>{update.author.displayName}</bdi>
+        </span>
         {update.publishedAt
-          ? <time dateTime={update.publishedAt}>{formatDate(locale, update.publishedAt)}</time>
+          ? <time dateTime={update.publishedAt} lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}>{formatDate(locale, update.publishedAt)}</time>
           : null}
       </div>
       {update.locale !== locale ? (
@@ -58,7 +63,7 @@ export function OpportunityUpdateEntry({
       <RichTextRenderer document={update.body} className="updates-entry__body article-copy" />
       {update.sources.length > 0 ? (
         <details className="updates-entry__sources">
-          <summary>{copy.sources} ({update.sources.length})</summary>
+          <summary lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}>{copy.sources} ({update.sources.length})</summary>
           <ol>
             {update.sources.map((source) => (
               <li key={source.canonicalUrl}>
@@ -68,8 +73,8 @@ export function OpportunityUpdateEntry({
             ))}
           </ol>
         </details>
-      ) : <p className="updates-entry__no-sources">{copy.noSources}</p>}
-      <div className="updates-entry__footer">
+      ) : <p className="updates-entry__no-sources" lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}>{copy.noSources}</p>}
+      <div className="updates-entry__footer" lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}>
         <Link href={projectHref + "#project-updates-" + update.id}>
           {copy.projectContext} <span aria-hidden="true">↗</span>
         </Link>

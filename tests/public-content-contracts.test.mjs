@@ -503,6 +503,9 @@ test("Persian, Latin UI and MemeLand brand typography use separate licensed font
 test("Persian brand accents reuse Space Grotesk without forcing Inter", async () => {
   const css = await readFile(join(root, "src/app/globals.css"), "utf8");
   const header = await readFile(join(root, "src/components/site-header.tsx"), "utf8");
+  const scene = await readFile(join(root, "src/components/brand/memeland-emblem-scene.module.css"), "utf8");
+  const home = await readFile(join(root, "src/app/page.tsx"), "utf8");
+  const updateEntry = await readFile(join(root, "src/components/opportunity-update-entry.tsx"), "utf8");
 
   assert.match(css, /html\[dir="rtl"\] :is\(\[dir="ltr"\], \[lang\^="en"\], code, pre, \.call-card__asset\)\s*\{\s*font-family: var\(--font-latin-data\);/s);
   assert.match(css, /html\[dir="rtl"\] :is\(\[dir="rtl"\], \[lang\^="fa"\]\)\s*\{\s*font-family: var\(--font-body\);/s);
@@ -513,6 +516,9 @@ test("Persian brand accents reuse Space Grotesk without forcing Inter", async ()
   assert.match(css, /html\[dir="rtl"\] \.brand-wordmark\s*\{\s*font-family:\s*var\(--font-space-grotesk\), sans-serif;/s);
   assert.match(header, /<LanguageSwitcher locale=\{locale\} className="site-nav__link site-nav__link--language"/);
   assert.match(header, /className="site-mobile-menu__link site-nav__link--language"/);
+  assert.ok(home.includes('lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}'));
+  assert.ok(updateEntry.includes('lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}'));
+  assert.match(updateEntry, /<bdi>\{update\.author\.displayName\}<\/bdi>/);
 });
 
 test("market price values use tabular locale-appropriate Latin numerals in signal and opportunity details", async () => {

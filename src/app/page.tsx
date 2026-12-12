@@ -61,8 +61,15 @@ export default async function Home() {
             {latestUpdates.items.map((update) => (
               <Link key={update.id} href={localizePathname("/projects/" + update.project.slug, locale) + "#project-updates-" + update.id}
                 className="home-update-row" lang={update.locale} dir={update.locale === "fa" ? "rtl" : "ltr"}>
-                <div className="home-update-row__meta"><span>{update.project.name}</span><time dateTime={update.publishedAt}>{formatDate(locale, update.publishedAt)}</time></div>
-                {update.locale !== locale ? <span className="muted text-[10px]">{update.locale === "en" ? messages.language.contentEnglish : messages.language.contentPersian}</span> : null}
+                <div className="home-update-row__meta">
+                  <span lang={update.locale} dir={update.locale === "fa" ? "rtl" : "ltr"}>{update.project.name}</span>
+                  <time dateTime={update.publishedAt} lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}>{formatDate(locale, update.publishedAt)}</time>
+                </div>
+                {update.locale !== locale ? (
+                  <span className="muted text-[10px]" lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}>
+                    {update.locale === "en" ? messages.language.contentEnglish : messages.language.contentPersian}
+                  </span>
+                ) : null}
                 <h3>{update.title}</h3><span className="home-update-row__arrow" aria-hidden="true">↗</span>
               </Link>
             ))}
