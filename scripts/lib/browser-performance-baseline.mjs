@@ -1,18 +1,14 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 
-function rounded(value, digits = 1) {
-  return Number.isFinite(value) ? Number(value.toFixed(digits)) : null;
-}
-
 export function classifyAssetPath(pathname, search = "") {
   const imageSource = new URLSearchParams(search).get("url");
   const path = (imageSource ?? pathname).split("?")[0].toLowerCase();
 
-  if (/\\.m?js$/.test(path)) return "js";
-  if (/\\.css$/.test(path)) return "css";
-  if (/\\.(?:woff2?|ttf|otf|eot)$/.test(path)) return "font";
-  if (/\\.(?:avif|gif|jpe?g|png|svg|webp|ico)$/.test(path)) return "image";
+  if (/\.m?js$/.test(path)) return "js";
+  if (/\.css$/.test(path)) return "css";
+  if (/\.(?:woff2?|ttf|otf|eot)$/.test(path)) return "font";
+  if (/\.(?:avif|gif|jpe?g|png|svg|webp|ico)$/.test(path)) return "image";
   if (pathname === "/_next/image" && imageSource) return "image";
   return null;
 }
@@ -200,13 +196,13 @@ export async function captureBrowserPerformanceBaseline({
             const search = url.search;
             const imageSource = new URLSearchParams(search).get("url");
             const candidatePath = (imageSource ?? path).split("?")[0].toLowerCase();
-            const type = /\\.m?js$/.test(candidatePath)
+            const type = /\.m?js$/.test(candidatePath)
               ? "js"
-              : /\\.css$/.test(candidatePath)
+              : /\.css$/.test(candidatePath)
                 ? "css"
-                : /\\.(?:woff2?|ttf|otf|eot)$/.test(candidatePath)
+                : /\.(?:woff2?|ttf|otf|eot)$/.test(candidatePath)
                   ? "font"
-                  : /\\.(?:avif|gif|jpe?g|png|svg|webp|ico)$/.test(candidatePath)
+                  : /\.(?:avif|gif|jpe?g|png|svg|webp|ico)$/.test(candidatePath)
                     ? "image"
                     : path === "/_next/image" && imageSource
                       ? "image"
