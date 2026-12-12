@@ -137,13 +137,12 @@ html[dir="rtl"] :is([dir="ltr"], [lang^="en"], code, pre, .brand-tagline, .home-
   font-family: var(--font-inter), var(--font-estedad), Arial, sans-serif;
 }
 
-.font-numeric, 
+.font-numeric,
 html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   font-family: var(--font-inter), var(--font-estedad), Arial, sans-serif;
   font-variant-numeric: tabular-nums lining-nums;
   font-feature-settings: "tnum" 1;
 }
-
 
 .theme-toggle{
   min-height: 36px;
@@ -329,46 +328,6 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
 .button-secondary{ border: 1px solid var(--line-strong); color: var(--text); }
 .button-secondary:hover{ transform: translateY(-2px); border-color: var(--accent-strong); }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 .text-link{ color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .06em; }
 .text-link:hover{ text-decoration: underline; text-underline-offset: 4px; }
 
@@ -492,10 +451,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
 
   .site-nav__links{ display: none; }
   .home-hero{ grid-template-columns: 1fr; gap: 42px; padding-block: 72px; }
-  
-  
-  
-  
+
 }
 @media (max-width: 600px) {
   .admin-header__nav{ width: min(100% - 32px, 1180px); }
@@ -508,14 +464,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   .home-hero{ min-height: unset; padding-block: 60px; }
   .home-hero__title{ font-size: clamp(46px, 13vw, 64px); }
   .home-hero__description{ font-size: 13px; }
-  
-  
-  
-  
-  
-  
-  
-  
+
   .site-footer__top,  .site-footer__bottom{ align-items: start; flex-direction: column; }
   .site-footer__links{ gap: 14px 18px; }
 }
@@ -528,9 +477,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   }
 }
 
-
 /* Current MemeLand UX rebuild overrides */
-
 
 /* UX rebuild — preserve MemeLand identity while improving hierarchy and navigation. */
 .site-header{
@@ -541,7 +488,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
 }
 .site-nav{ min-height: 76px; }
 .site-nav__link{ padding-block: 10px; }
-.site-nav__link:focus-visible, 
+.site-nav__link:focus-visible,
 .site-mobile-bottom__link:focus-visible{
   outline-color: var(--accent);
   outline-offset: 4px;
@@ -598,21 +545,6 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   text-shadow: 0 2px 12px rgba(0, 0, 0, .7);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* Small-screen navigation follows the real public route structure. */
 .site-mobile-bottom{ display: none; }
 @media (max-width: 1020px) {
@@ -620,7 +552,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
     grid-template-columns: minmax(0, 1fr) minmax(220px, .65fr);
     gap: 28px;
   }
-  
+
 }
 @media (max-width: 850px) {
   body{ padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
@@ -667,9 +599,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
     padding-block: 64px 44px;
   }
   .home-hero__signature{ width: min(64vw, 270px); }
-  
-  
-  
+
 }
 @media (max-width: 600px) {
   .home-updates-empty{ gap: 12px; padding: 14px; font-size: 13px; }
@@ -680,16 +610,12 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   .home-hero--focused .home-hero__description{ font-size: 13px; }
   .home-hero__signature{ width: min(48vw, 184px); }
   .home-hero__signature-caption{ font-size: 8px; }
-  
-  
-  
-  
+
 }
 @media (prefers-reduced-motion: reduce) {
-  
+
   .site-mobile-bottom__link{ transition: none !important; }
 }
-
 
 /* Calls directory — compact cards and audience switch, without exposing member content. */
 .call-directory{ display: grid; gap: 26px; }
@@ -729,7 +655,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   justify-content: center;
   gap: 12px;
 }
-.call-day-divider::before, 
+.call-day-divider::before,
 .call-day-divider::after{
   content: "";
   height: 1px;
@@ -761,7 +687,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   transition: border-color .18s ease, transform .18s ease;
 }
 .call-card:hover{ border-color: rgba(117, 197, 163, .36); transform: translateY(-1px); }
-.call-card__topline, 
+.call-card__topline,
 .call-card__footer{
   display: flex;
   align-items: center;
@@ -769,7 +695,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   gap: 12px;
 }
 .call-card__asset{ color: var(--accent); font-size: 11px; font-weight: 750; letter-spacing: .04em; }
-.call-card__setup, 
+.call-card__setup,
 .call-card__footer time{ color: var(--muted); font-size: 11px; }
 .call-card__opportunity{ margin-top: 11px; color: var(--muted); font-size: 11px; }
 .call-card__title{ margin-top: 10px; font-size: 17px; font-weight: 650; line-height: 1.45; }
@@ -809,7 +735,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
 .call-card__risk{ text-transform: capitalize; }
 .call-card__risk--low{ color: var(--accent); }
 .call-card__risk--medium{ color: var(--gold); }
-.call-card__risk--high, 
+.call-card__risk--high,
 .call-card__risk--extreme{ color: var(--danger); }
 .call-card__footer{ margin-top: 22px; padding-top: 15px; border-top: 1px solid var(--line); }
 .call-card__action{ color: var(--accent); font-size: 11px; font-weight: 700; }
@@ -846,10 +772,9 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   .call-locked-panel__lock{ display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .call-card, 
+  .call-card,
   .call-audience-switch__tab{ transition: none !important; }
 }
-
 
 /* Collapsed, server-backed Call filters and query-preserving pagination. */
 .market-controls{ display: grid; justify-items: start; gap: 12px; }
@@ -910,7 +835,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   font-size: 11px;
   font-weight: 650;
 }
-.call-filter__form input, 
+.call-filter__form input,
 .call-filter__form select{
   width: 100%;
   min-width: 0;
@@ -947,10 +872,10 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   font-size: 11px;
 }
 .call-pagination a{ color: var(--accent); font-weight: 650; }
-.call-filter summary:focus-visible, 
-.call-filter input:focus-visible, 
-.call-filter select:focus-visible, 
-.call-filter button:focus-visible, 
+.call-filter summary:focus-visible,
+.call-filter input:focus-visible,
+.call-filter select:focus-visible,
+.call-filter button:focus-visible,
 .call-pagination a:focus-visible{
   outline: 2px solid var(--focus);
   outline-offset: 3px;
@@ -964,7 +889,6 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
 @media (prefers-reduced-motion: reduce) {
   .call-filter__chevron{ transition: none !important; }
 }
-
 
 /* Opportunities — compact public cards with real persisted-field filters. */
 .opportunity-tools{ display: flex; align-items: center; justify-content: flex-start; }
@@ -1016,7 +940,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   font-size: 11px;
   font-weight: 650;
 }
-.opportunity-filter__form input, 
+.opportunity-filter__form input,
 .opportunity-filter__form select{
   width: 100%;
   min-width: 0;
@@ -1124,11 +1048,11 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   font-size: 11px;
 }
 .opportunity-pagination a{ color: var(--accent); font-weight: 650; }
-.opportunity-filter summary:focus-visible, 
-.opportunity-filter input:focus-visible, 
-.opportunity-filter select:focus-visible, 
-.opportunity-filter button:focus-visible, 
-.opportunity-pagination a:focus-visible, 
+.opportunity-filter summary:focus-visible,
+.opportunity-filter input:focus-visible,
+.opportunity-filter select:focus-visible,
+.opportunity-filter button:focus-visible,
+.opportunity-pagination a:focus-visible,
 .opportunity-card a:focus-visible{
   outline: 2px solid var(--focus);
   outline-offset: 3px;
@@ -1142,10 +1066,9 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   .opportunity-pagination{ font-size: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .opportunity-card, 
+  .opportunity-card,
   .opportunity-filter__chevron{ transition: none !important; }
 }
-
 
 /* Client-approved information architecture: two primary destinations, one Research sub-navigation. */
 .site-nav__links{ gap: clamp(24px, 4vw, 46px); }
@@ -1268,7 +1191,6 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   .research-section-nav__link,  .home-research-card{ transition: none !important; }
 }
 
-
 /* Long-form Research reading experience: narrow measure, quiet metadata and clear provenance. */
 .page-frame--article .page-intro__heading{ max-width: 780px; }
 .page-frame--article .page-intro__content{ margin-top: 40px; }
@@ -1294,7 +1216,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   letter-spacing: .08em;
   text-transform: uppercase;
 }
-.research-article__meta-item time, 
+.research-article__meta-item time,
 .research-article__meta-item > span:last-child{
   color: var(--text);
   font-size: 11px;
@@ -1323,7 +1245,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   line-height: 1.45;
 }
 .research-article__body p{ color: var(--text); }
-.research-article__body ul, 
+.research-article__body ul,
 .research-article__body ol{ padding-inline-start: 1.5em; }
 .research-article__body li{ padding-inline-start: .25em; }
 .research-article__body li + li{ margin-top: .55em; }
@@ -1425,7 +1347,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   border-top: 1px solid var(--line);
 }
 .research-article__back a{ color: var(--accent); font-size: 11px; font-weight: 700; }
-.research-article__back a:focus-visible, 
+.research-article__back a:focus-visible,
 .research-article__sources a:focus-visible{
   outline: 2px solid var(--accent);
   outline-offset: 4px;
@@ -1439,15 +1361,14 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   .research-article__disclaimer{ margin-top: 32px; padding: 15px; }
 }
 
-
 /* Update-level citations stay available without increasing the default card density. */
-.updates-entry__sources, 
+.updates-entry__sources,
 .project-update__sources{
   margin-top: 14px;
   padding-top: 11px;
   border-top: 1px solid var(--line);
 }
-.updates-entry__sources > summary, 
+.updates-entry__sources > summary,
 .project-update__sources > summary{
   min-height: 24px;
   display: inline-flex;
@@ -1459,23 +1380,23 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   font-weight: 700;
   list-style: none;
 }
-.updates-entry__sources > summary::-webkit-details-marker, 
+.updates-entry__sources > summary::-webkit-details-marker,
 .project-update__sources > summary::-webkit-details-marker{ display: none; }
-.updates-entry__sources > summary::before, 
+.updates-entry__sources > summary::before,
 .project-update__sources > summary::before{
   content: "+";
   color: var(--muted);
   font-size: 13px;
 }
-.updates-entry__sources[open] > summary::before, 
+.updates-entry__sources[open] > summary::before,
 .project-update__sources[open] > summary::before{ content: "−"; }
-.updates-entry__sources ol, 
+.updates-entry__sources ol,
 .project-update__sources ul{
   display: grid;
   gap: 8px;
   margin-top: 10px;
 }
-.updates-entry__sources li, 
+.updates-entry__sources li,
 .project-update__sources li{
   display: flex;
   flex-wrap: wrap;
@@ -1483,17 +1404,16 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   color: var(--muted);
   font-size: 11px;
 }
-.updates-entry__sources a, 
+.updates-entry__sources a,
 .project-update__sources a{ color: var(--accent); overflow-wrap: anywhere; }
-.updates-entry__sources a:hover, 
+.updates-entry__sources a:hover,
 .project-update__sources a:hover{ text-decoration: underline; text-underline-offset: 3px; }
-.updates-entry__no-sources, 
+.updates-entry__no-sources,
 .project-update__no-sources{
   margin-top: 12px;
   color: var(--muted);
   font-size: 10px;
 }
-
 
 /* One collapsed lookup for the high-volume Updates archive. */
 .updates-search{
@@ -1547,9 +1467,9 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
 }
 .updates-search__clear{ color: var(--muted); font-size: 11px; }
 .updates-search__clear:hover{ color: var(--accent); }
-.updates-search summary:focus-visible, 
-.updates-search input:focus-visible, 
-.updates-search button:focus-visible, 
+.updates-search summary:focus-visible,
+.updates-search input:focus-visible,
+.updates-search button:focus-visible,
 .updates-search a:focus-visible{
   outline: 2px solid var(--focus);
   outline-offset: 3px;
@@ -1558,7 +1478,6 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   .updates-search{ width: 100%; }
   .updates-search__controls .button-primary{ flex: 1 1 100%; }
 }
-
 
 /* Locale-ready RTL foundation. Activated by the document-level dir attribute. */
 html[dir="rtl"]{
@@ -1572,9 +1491,9 @@ html[dir="rtl"] body{
   line-height: 1.85;
 }
 
-html[dir="rtl"] .eyebrow, 
-html[dir="rtl"] .site-nav__link, 
-html[dir="rtl"] .brand-tagline, 
+html[dir="rtl"] .eyebrow,
+html[dir="rtl"] .site-nav__link,
+html[dir="rtl"] .brand-tagline,
 html[dir="rtl"] .research-article__meta-label{
   letter-spacing: normal;
 }
@@ -1587,8 +1506,8 @@ html[dir="rtl"] :is(.display, .home-hero__title){ line-height: 1.22; }
 html[dir="rtl"] .section-title{ line-height: 1.3; }
 html[dir="rtl"] .page-intro--compact .display{ line-height: 1.25; }
 
-html[dir="rtl"] .home-hero__signature-caption, 
-html[dir="rtl"] pre, 
+html[dir="rtl"] .home-hero__signature-caption,
+html[dir="rtl"] pre,
 html[dir="rtl"] code{
   direction: ltr;
   unicode-bidi: isolate;
@@ -1597,7 +1516,6 @@ html[dir="rtl"] code{
 html[dir="rtl"] .research-article__body blockquote{
   padding-inline: 18px 0;
 }
-
 
 /* Market is a task-first workspace: keep its introductory header compact so the
    audience switch and content enter the first viewport sooner. */
@@ -1808,7 +1726,6 @@ html[dir="rtl"] .research-article__body blockquote{
   }
 }
 
-
 /* MemeLand design system v1 — measured layout, readable type and consistent rhythm. */
 :root{
   --content-max: 1200px;
@@ -1847,7 +1764,6 @@ html{
 }
 
 .brand-lockup{ gap: 10px; }
-
 
 .site-nav__links{ gap: clamp(16px, 2.4vw, 30px); }
 .site-nav__link{
@@ -1919,7 +1835,7 @@ html{
   padding: clamp(18px, 2vw, 24px);
   border-radius: var(--radius-card);
 }
-.home-research-card__eyebrow, 
+.home-research-card__eyebrow,
 .home-research-card__action{ font-size: 11px; }
 .home-research-card__title{ margin-top: 16px; font-size: 18px; line-height: 1.45; }
 .home-research-card__description{ font-size: 13px; }
@@ -2016,27 +1932,26 @@ html{
   .site-footer__links{ font-size: 12px; }
 }
 
-html[dir="rtl"] .home-hero--focused .home-hero__title, 
+html[dir="rtl"] .home-hero--focused .home-hero__title,
 html[dir="rtl"] .page-intro--compact .display{
   letter-spacing: normal;
   line-height: 1.3;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-hero__actions *, 
-  .home-research-card, 
-  .home-update-row, 
-  .site-nav__link, 
+  .home-hero__actions *,
+  .home-research-card,
+  .home-update-row,
+  .site-nav__link,
   .site-mobile-bottom__link{
     transition: none !important;
     transform: none !important;
   }
 }
 
-
 /* Market uses a centered working measure rather than a narrow column pinned
    to one edge of the wide public container. The same geometry serves RTL/LTR. */
-.page-intro--market > .page-intro__heading, 
+.page-intro--market > .page-intro__heading,
 .page-intro--market > .page-intro__content{
   width: min(100%, 960px);
   margin-inline: auto;
@@ -2044,17 +1959,16 @@ html[dir="rtl"] .page-intro--compact .display{
 .page-intro--market .market-controls{
   justify-items: center;
 }
-.page-intro--market .brand-empty-state, 
+.page-intro--market .brand-empty-state,
 .page-intro--market .call-locked-panel{
   margin-inline: auto;
 }
-
 
 /* Published Call detail: keep exact decimal strings and long editorial text inside the reading measure. */
 .call-detail{ width: 100%; min-width: 0; }
 .call-detail__meta > *{ min-width: 0; overflow-wrap: anywhere; }
 .call-detail :is(p, li, a, code){ overflow-wrap: anywhere; }
-.call-detail__prose, 
+.call-detail__prose,
 .call-detail__event-body{ min-width: 0; overflow-wrap: anywhere; }
 .call-detail__numeric{
   max-width: 100%;
@@ -2078,11 +1992,10 @@ html[dir="rtl"] .page-intro--compact .display{
   .call-detail__target-price{ max-width: 62%; }
 }
 
-
 /* Authenticated Call workbench: keep long decimal and editorial values inside the content grid. */
 .admin-call-detail{ min-width: 0; }
 .admin-call-detail :is(p, li, a, code, time, span){ overflow-wrap: anywhere; }
-.admin-call-detail__title, 
+.admin-call-detail__title,
 .admin-call-detail__prose{ min-width: 0; overflow-wrap: anywhere; }
 .admin-call-detail__numeric{
   max-width: 100%;
@@ -2105,7 +2018,6 @@ html[dir="rtl"] .page-intro--compact .display{
   .admin-call-detail__target-row{ gap: 10px; }
   .admin-call-detail__target-price{ max-width: 62%; }
 }
-
 
 /* About page identity scene — semantic surfaces adapt without filtering the artwork. */
 .about-meme-culture{
@@ -2184,7 +2096,6 @@ html[dir="rtl"] .brand-wordmark{
   .brand-wordmark{ font-size: 16px; letter-spacing: -.05em; }
 }
 
-
 /* Responsive Home Hero repair — keep copy readable before artwork on compact screens. */
 @media (max-width: 850px) {
   .home-hero--client {
@@ -2192,7 +2103,6 @@ html[dir="rtl"] .brand-wordmark{
     min-height: 0;
   }
 }
-
 
 /* Market card refinement — center a lone setup and keep functional metadata readable. */
 .call-card-grid--single {
@@ -2216,7 +2126,6 @@ html[dir="rtl"] .brand-wordmark{
   font-size: 12px;
 }
 
-
 /* Opportunity directory refinement — compact editorial header and balanced single-result layout. */
 .opportunity-card-grid--single {
   grid-template-columns: minmax(0, 1fr);
@@ -2237,7 +2146,6 @@ html[dir="rtl"] .brand-wordmark{
 .opportunity-card__footer {
   font-size: 12px;
 }
-
 
 /* Updates directory refinement — compact archive heading and readable source metadata. */
 .updates-entry__meta {
@@ -2260,7 +2168,6 @@ html[dir="rtl"] .brand-wordmark{
   font-size: 12px;
 }
 
-
 /* Research directory refinement — compact article hierarchy and centered single-article result. */
 .research-card-grid--single {
   grid-template-columns: minmax(0, 1fr);
@@ -2282,7 +2189,6 @@ html[dir="rtl"] .brand-wordmark{
   font-size: 12px;
 }
 
-
 /* Opportunity detail refinement — readable record metadata and restrained taxonomy labels. */
 .project-detail__meta {
   font-size: 12px;
@@ -2293,13 +2199,11 @@ html[dir="rtl"] .brand-wordmark{
   line-height: 1.6;
 }
 
-
 /* Issued Call detail refinement — compact responsive title and legible record metadata. */
 .call-detail__meta {
   font-size: 12px;
   line-height: 1.8;
 }
-
 
 /* Research article detail refinement — readable publication record metadata. */
 .research-article__meta {
@@ -2312,7 +2216,6 @@ html[dir="rtl"] .brand-wordmark{
 .research-article__meta-item > span:last-child {
   font-size: 12px;
 }
-
 
 /* Light theme semantic surface overrides. */
 
@@ -2367,7 +2270,6 @@ html[data-theme="light"] .admin-header__account .muted{
     justify-content: flex-end;
   }
 }
-
 
 /* Brand-first public navigation and content hierarchy. */
 .site-nav__link[aria-current="page"]{color:var(--text);}
@@ -2427,7 +2329,6 @@ html[data-theme="light"] .admin-header__account .muted{
   .site-mobile-bottom__link svg{width:18px;height:18px;}
   .track-record-method__grid{gap:20px;}
 }
-
 
 /* Admin workspace: prioritize actions, hide redundant chrome and keep the overview compact. */
 .admin-header__desktop-links{display:flex;flex:1 1 auto;align-items:center;justify-content:flex-start;gap:8px;min-width:0;}
@@ -2508,7 +2409,6 @@ html[data-theme="light"] .admin-header__account .muted{
   .admin-workspace-status{flex:1 1 98px;justify-content:space-between;}
 }
 
-
 /* Private metadata-only Performance inventory; no numerical outcome presentation. */
 .admin-performance__intro{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin-bottom:28px;}
 .admin-performance__notice{max-width:440px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:11px;line-height:1.8;}
@@ -2522,7 +2422,6 @@ html[data-theme="light"] .admin-header__account .muted{
 .admin-performance__evidence{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;}
 .admin-performance__evidence span{padding:5px 8px;border:1px solid var(--line);border-radius:7px;color:var(--muted);font-size:10px;}
 @media(max-width:850px){.admin-performance__intro{align-items:flex-start;flex-direction:column;}}
-
 
 /* A single active queue uses the full dashboard measure instead of leaving an empty column. */
 .admin-dashboard__queue-grid--single{grid-template-columns:minmax(0,1fr);}
@@ -2606,7 +2505,6 @@ html[data-theme="light"] .admin-header__account .muted{
 @media(max-width:600px){
   .admin-performance__detail-grid{grid-template-columns:minmax(0,1fr);}
 }
-
 
 /* Member entitlement revocation uses native details/summary for keyboard-accessible confirmation. */
 .member-revoke-confirmation__trigger {
