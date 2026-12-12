@@ -266,7 +266,7 @@ test("Article revision comparison is private and restore appends a new draft rev
   const service = await source("src/modules/content/article-service.ts");
   const restoreRoute = await source("src/app/api/admin/articles/[translationId]/restore/route.ts");
   const comparePage = await source("src/app/admin/articles/[translationId]/revisions/[revisionNumber]/page.tsx");
-  const restoreButton = await source("src/modules/content/article-revision-restore-button.tsx");
+  const restoreButton = await source("src/modules/content/revision-restore-button.tsx");
   const detail = await source("src/app/admin/articles/[translationId]/page.tsx");
 
   assert.match(service, /getAdminArticleRevision[\s\S]*requireAdminPermission\("articles", "readPrivate"\)/);
@@ -289,7 +289,7 @@ test("Opportunity Update revision comparison is private and restore appends a ne
   const service = await source("src/modules/content/project-service.ts");
   const restoreRoute = await source("src/app/api/admin/project-updates/[translationId]/restore/route.ts");
   const comparePage = await source("src/app/admin/project-updates/[translationId]/revisions/[revisionNumber]/page.tsx");
-  const restoreButton = await source("src/modules/content/project-update-revision-restore-button.tsx");
+  const restoreButton = await source("src/modules/content/revision-restore-button.tsx");
   const detail = await source("src/app/admin/project-updates/[translationId]/page.tsx");
 
   assert.match(service, /getAdminProjectUpdateRevision[\s\S]*requireAdminPermission\("projects", "readPrivate"\)/);
@@ -452,4 +452,14 @@ test("Performance ledger is offered only through the private read-permission bou
   assert.match(dashboard, /canReadPerformance/);
   assert.match(route, /notFound\(\)/);
   assert.match(route, /index: false, follow: false, noarchive: true/);
+});
+
+test("all revision pages bind the matching resource and translation to restore", async () => {
+  for (const [resource, record] of [["articles", "article"], ["projects", "project"], ["project-updates", "update"]]) {
+    const page = await source(`src/app/admin/${resource}/[translationId]/revisions/[revisionNumber]/page.tsx`);
+    assert.ok(page.includes(`resource="${resource}"`));
+    assert.ok(page.includes(`translationId={${record}.id}`));
+    assert.ok(page.includes(`canRestore={${record}.status === "DRAFT"`));
+    if (record === "update") assert.ok(page.includes("&& Boolean(update.project)"));
+  }
 });

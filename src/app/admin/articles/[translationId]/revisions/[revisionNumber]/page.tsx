@@ -5,7 +5,7 @@ import { getCurrentAdmin } from "@/lib/admin-session";
 import { getAdminArticle, getAdminArticleRevision } from "@/modules/content/article-service";
 import { RichTextRenderer } from "@/modules/content/rich-text-renderer";
 import { richTextDocumentSchema } from "@/modules/content/contracts";
-import { ArticleRevisionRestoreButton } from "@/modules/content/article-revision-restore-button";
+import { RevisionRestoreButton } from "@/modules/content/revision-restore-button";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -79,8 +79,9 @@ export default async function ArticleRevisionComparisonPage({ params }: PageProp
               Restoring a historical version never edits or deletes an existing revision. It creates a new revision from the selected snapshot and is available only while this article is a draft.
             </p>
           </div>
-          <ArticleRevisionRestoreButton
-            articleId={article.id}
+          <RevisionRestoreButton
+            resource="articles"
+            translationId={article.id}
             revisionNumber={revision.revisionNumber}
             canRestore={article.status === "DRAFT"}
           />

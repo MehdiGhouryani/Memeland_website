@@ -11,6 +11,12 @@ MemeLand is a brand-first DEX research and opportunity-intelligence website. Its
 The website is independent from the existing Telegram bot and its operational database. Read PROJECT.md before making changes. No Telegram synchronization, wallet connection, order execution, exchange account connection, subscription billing or self-service upgrade should be assumed.
 
 
+## System design
+
+[![MemeLand system architecture and theme palettes](docs/system-design.svg)](PROJECT.md#system-design-v1)
+
+[Module ownership, data model and editorial flow](PROJECT.md#system-design-v1) · [Automated design checks](tests/system-design.test.mjs)
+
 ## Member sign-in and Alpha Plus access
 
 Member identity is separate from the restricted admin identity. The member sign-in page is `/member/login`; a signed-in member can view account status at `/member`. Public self-registration is disabled. A member must first be provisioned by an OWNER from `/admin/members`; the member then receives a six-digit email one-time code to sign in.

@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="920" viewBox="0 0 1120 920" role="img" aria-labelledby="title desc">
+<title id="title">MemeLand · System design v1</title>
+<desc id="desc">Public, member and editorial requests enter a single Next.js app. Server modules use Prisma with one SQLite database. Member sign-ins use Resend for email codes. Backup storage is an operational requirement.</desc>
+<defs>
+<marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#75c5a3" d="M0 0 L7 3.5 L0 7Z"/></marker>
+</defs>
+<rect width="1120" height="920" rx="22" fill="#090d12"/>
+<g font-family="Inter,DejaVu Sans,Arial,sans-serif" fill="#f3f5f6">
+<text x="44" y="49" font-size="15" font-weight="700" fill="#b7e3cf">MEMELAND    /    ENGINEERING</text>
+<text x="44" y="94" font-size="36" font-weight="700" fill="#f3f5f6">System architecture</text>
+<text x="828" y="48" font-size="15" font-weight="700" fill="#d7bd83">V1.0    •    SINGLE INSTANCE</text>
+<text x="828" y="89" font-size="15" font-weight="400" fill="#9aa8b5">Next.js  /  React  /  TypeScript</text>
+<rect x="24" y="240" width="1072" height="319" rx="13" fill="#101720" stroke="#375448"/>
+<rect x="44" y="125" width="332" height="80" rx="13" fill="#151f2a" stroke="#314250"/>
+<text x="64" y="158" font-size="22" font-weight="700" fill="#b7e3cf">Public</text>
+<text x="64" y="184" font-size="16" font-weight="400" fill="#f3f5f6">Research · Market · Updates</text>
+<path d="M210 205v53" stroke="#75c5a3" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="44" y="382" width="332" height="112" rx="13" fill="#151f2a" stroke="#314250"/>
+<text x="64" y="416" font-size="20" font-weight="700" fill="#b7e3cf">Content reads</text>
+<text x="64" y="448" font-size="16" font-weight="400" fill="#f3f5f6">Published DTOs · localized views</text>
+<text x="64" y="474" font-size="15" font-weight="400" fill="#9aa8b5">Public DAL · Call directory</text>
+<path d="M210 344v34" stroke="#75c5a3" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="394" y="125" width="332" height="80" rx="13" fill="#151f2a" stroke="#314250"/>
+<text x="414" y="158" font-size="22" font-weight="700" fill="#b7e3cf">Member</text>
+<text x="414" y="184" font-size="16" font-weight="400" fill="#f3f5f6">Account · Alpha Plus</text>
+<path d="M560 205v53" stroke="#75c5a3" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="394" y="382" width="332" height="112" rx="13" fill="#151f2a" stroke="#314250"/>
+<text x="414" y="416" font-size="20" font-weight="700" fill="#b7e3cf">Member identity</text>
+<text x="414" y="448" font-size="16" font-weight="400" fill="#f3f5f6">Email OTP · Entitlements</text>
+<text x="414" y="474" font-size="15" font-weight="400" fill="#9aa8b5">Member session · Private views</text>
+<path d="M560 344v34" stroke="#75c5a3" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="744" y="125" width="332" height="80" rx="13" fill="#151f2a" stroke="#314250"/>
+<text x="764" y="158" font-size="22" font-weight="700" fill="#b7e3cf">Admin</text>
+<text x="764" y="184" font-size="16" font-weight="400" fill="#f3f5f6">Editorial · Team · Audit</text>
+<path d="M910 205v53" stroke="#75c5a3" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="744" y="382" width="332" height="112" rx="13" fill="#151f2a" stroke="#314250"/>
+<text x="764" y="416" font-size="20" font-weight="700" fill="#b7e3cf">Editorial workflows</text>
+<text x="764" y="448" font-size="16" font-weight="400" fill="#f3f5f6">Drafts · Review · Revisions</text>
+<text x="764" y="474" font-size="15" font-weight="400" fill="#9aa8b5">Services · Audit events</text>
+<path d="M910 344v34" stroke="#75c5a3" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="44" y="262" width="1032" height="82" rx="13" fill="#1a332f" stroke="#44795f"/>
+<text x="64" y="297" font-size="22" font-weight="700" fill="#b7e3cf">Next.js App Router</text>
+<text x="64" y="324" font-size="17" font-weight="400" fill="#f3f5f6">Locale routing   /   Server components   /   Route handlers   /   Shared UI</text>
+<text x="901" y="297" font-size="17" font-weight="700" fill="#b7e3cf">FA  ·  EN</text>
+<text x="901" y="323" font-size="15" font-weight="400" fill="#f3f5f6">RTL  ·  LTR</text>
+<text x="65" y="535" font-size="17" font-weight="400" fill="#9aa8b5">One application     •     src/app     /     src/components     /     src/modules     /     src/lib</text>
+<path d="M210 559v35" stroke="#75c5a3" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="44" y="598" width="332" height="109" rx="13" fill="#101720" stroke="#314250"/>
+<text x="64" y="632" font-size="20" font-weight="700" fill="#d7bd83">Prisma → SQLite</text>
+<text x="64" y="663" font-size="16" font-weight="400" fill="#f3f5f6">One writer host · WAL</text>
+<text x="64" y="687" font-size="15" font-weight="400" fill="#9aa8b5">Persistent application disk</text>
+<path d="M560 559v35" stroke="#75c5a3" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="394" y="598" width="332" height="109" rx="13" fill="#101720" stroke="#314250"/>
+<text x="414" y="632" font-size="20" font-weight="700" fill="#d7bd83">Resend</text>
+<text x="414" y="663" font-size="16" font-weight="400" fill="#f3f5f6">Member login codes</text>
+<text x="414" y="687" font-size="15" font-weight="400" fill="#9aa8b5">Live delivery pending</text>
+<path d="M910 559v35" stroke="#75c5a3" stroke-width="2" stroke-dasharray="6 6" fill="none" marker-end="url(#arrow)"/>
+<rect x="744" y="598" width="332" height="109" rx="13" fill="#101720" stroke="#314250"/>
+<text x="764" y="632" font-size="20" font-weight="700" fill="#d7bd83">Recovery target</text>
+<text x="764" y="663" font-size="16" font-weight="400" fill="#f3f5f6">Encrypted snapshots</text>
+<text x="764" y="687" font-size="15" font-weight="400" fill="#9aa8b5">Off-host setup pending</text>
+<text x="44" y="755" font-size="15" font-weight="700" fill="#b7e3cf">INTERFACE    /    SEMANTIC COLORS</text>
+<text x="648" y="755" font-size="16" font-weight="400" fill="#9aa8b5">Estedad  ·  Inter  ·  Space Grotesk for brand</text>
+<rect x="44" y="775" width="508" height="115" rx="13" fill="#151f2a" stroke="#314250"/>
+<text x="62" y="805" font-size="16" font-weight="700" fill="#b7e3cf">Dark</text>
+<rect id="dark-bg" x="62" y="819" width="69" height="28" rx="6" stroke="#586a60" fill="#090d12"/>
+<text x="62" y="871" font-size="14" font-weight="400" fill="#f3f5f6">bg</text>
+<rect id="dark-surface" x="142" y="819" width="69" height="28" rx="6" stroke="#586a60" fill="#101720"/>
+<text x="142" y="871" font-size="14" font-weight="400" fill="#f3f5f6">surface</text>
+<rect id="dark-text" x="222" y="819" width="69" height="28" rx="6" stroke="#586a60" fill="#f3f5f6"/>
+<text x="222" y="871" font-size="14" font-weight="400" fill="#f3f5f6">text</text>
+<rect id="dark-muted" x="302" y="819" width="69" height="28" rx="6" stroke="#586a60" fill="#9aa8b5"/>
+<text x="302" y="871" font-size="14" font-weight="400" fill="#f3f5f6">muted</text>
+<rect id="dark-accent" x="382" y="819" width="69" height="28" rx="6" stroke="#586a60" fill="#b7e3cf"/>
+<text x="382" y="871" font-size="14" font-weight="400" fill="#f3f5f6">accent</text>
+<rect id="dark-danger" x="462" y="819" width="69" height="28" rx="6" stroke="#586a60" fill="#f28d8d"/>
+<text x="462" y="871" font-size="14" font-weight="400" fill="#f3f5f6">danger</text>
+<rect x="568" y="775" width="508" height="115" rx="13" fill="#151f2a" stroke="#314250"/>
+<text x="586" y="805" font-size="16" font-weight="700" fill="#b7e3cf">Light</text>
+<rect id="light-bg" x="586" y="819" width="69" height="28" rx="6" stroke="#586a60" fill="#f5f8f6"/>
+<text x="586" y="871" font-size="14" font-weight="400" fill="#f3f5f6">bg</text>
+<rect id="light-surface" x="666" y="819" width="69" height="28" rx="6" stroke="#586a60" fill="#ffffff"/>
+<text x="666" y="871" font-size="14" font-weight="400" fill="#f3f5f6">surface</text>
+<rect id="light-text" x="746" y="819" width="69" height="28" rx="6" stroke="#586a60" fill="#1b2a22"/>
+<text x="746" y="871" font-size="14" font-weight="400" fill="#f3f5f6">text</text>
+<rect id="light-muted" x="826" y="819" width="69" height="28" rx="6" stroke="#586a60" fill="#586a60"/>
+<text x="826" y="871" font-size="14" font-weight="400" fill="#f3f5f6">muted</text>
+<rect id="light-accent" x="906" y="819" width="69" height="28" rx="6" stroke="#586a60" fill="#286f50"/>
+<text x="906" y="871" font-size="14" font-weight="400" fill="#f3f5f6">accent</text>
+<rect id="light-danger" x="986" y="819" width="69" height="28" rx="6" stroke="#586a60" fill="#b33232"/>
+<text x="986" y="871" font-size="14" font-weight="400" fill="#f3f5f6">danger</text>
+</g></svg>

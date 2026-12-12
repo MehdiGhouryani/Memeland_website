@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { getAdminProject, getAdminProjectRevision } from "@/modules/content/project-service";
-import { ProjectRevisionRestoreButton } from "@/modules/content/project-revision-restore-button";
+import { RevisionRestoreButton } from "@/modules/content/revision-restore-button";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -90,8 +90,9 @@ export default async function ProjectRevisionComparisonPage({ params }: PageProp
               Restoring a historical version never edits or deletes an existing revision. It creates a new revision from the selected snapshot and is available only while this Opportunity is a draft. Token identity remains locked when any translation has already been published.
             </p>
           </div>
-          <ProjectRevisionRestoreButton
-            projectId={project.id}
+          <RevisionRestoreButton
+            resource="projects"
+            translationId={project.id}
             revisionNumber={revision.revisionNumber}
             canRestore={project.status === "DRAFT"}
           />

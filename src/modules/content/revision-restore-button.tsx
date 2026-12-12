@@ -3,16 +3,25 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export function ProjectRevisionRestoreButton({
-  projectId,
+const unavailable = {
+  "articles": "Restore is available only while this article is a draft. Published and in-review content must use the editorial workflow.",
+  "projects": "Restore is available only while this Opportunity is a draft. Published and in-review content must use the editorial workflow.",
+  "project-updates": "Restore is available only while this Update is a draft and its parent Opportunity remains accessible.",
+} as const;
+
+export function RevisionRestoreButton({
+  resource,
+  translationId,
   revisionNumber,
   canRestore,
 }: {
-  projectId: string;
+  resource: keyof typeof unavailable;
+  translationId: string;
   revisionNumber: number;
   canRestore: boolean;
 }) {
   const router = useRouter();
+  const path = `/admin/${resource}/${encodeURIComponent(translationId)}`;
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -23,7 +32,7 @@ export function ProjectRevisionRestoreButton({
     setPending(true);
     setError(null);
     try {
-      const response = await fetch(`/api/admin/projects/${projectId}/restore`, {
+      const response = await fetch(`/api${path}/restore`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ revisionNumber }),
@@ -33,7 +42,7 @@ export function ProjectRevisionRestoreButton({
         setError(result?.message ?? "The revision could not be restored.");
         return;
       }
-      router.replace(`/admin/projects/${projectId}`);
+      router.replace(path);
       router.refresh();
     } catch {
       setError("Network error. Please try again.");
@@ -52,7 +61,7 @@ export function ProjectRevisionRestoreButton({
       >
         {pending ? "RESTORING…" : `RESTORE REVISION ${revisionNumber}`}
       </button>
-      {!canRestore ? <p className="muted text-xs">Restore is available only while this Opportunity is a draft. Published and in-review content must use the editorial workflow.</p> : null}
+      {!canRestore ? <p className="muted text-xs">{unavailable[resource]}</p> : null}
       {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
     </div>
   );

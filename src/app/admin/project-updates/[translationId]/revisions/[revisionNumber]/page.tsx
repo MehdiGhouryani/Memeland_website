@@ -5,7 +5,7 @@ import { getCurrentAdmin } from "@/lib/admin-session";
 import { getAdminProjectUpdate, getAdminProjectUpdateRevision } from "@/modules/content/project-service";
 import { RichTextRenderer } from "@/modules/content/rich-text-renderer";
 import { richTextDocumentSchema } from "@/modules/content/contracts";
-import { ProjectUpdateRevisionRestoreButton } from "@/modules/content/project-update-revision-restore-button";
+import { RevisionRestoreButton } from "@/modules/content/revision-restore-button";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -75,8 +75,9 @@ export default async function ProjectUpdateRevisionComparisonPage({ params }: Pa
               Restoring a historical version never edits or deletes an existing revision. It creates a new revision from the selected snapshot and is available only while this Update is a draft and its parent Opportunity is accessible.
             </p>
           </div>
-          <ProjectUpdateRevisionRestoreButton
-            updateId={update.id}
+          <RevisionRestoreButton
+            resource="project-updates"
+            translationId={update.id}
             revisionNumber={revision.revisionNumber}
             canRestore={update.status === "DRAFT" && Boolean(update.project)}
           />

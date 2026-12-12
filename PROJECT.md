@@ -3,7 +3,7 @@
 > **Single source of truth** for ChatGPT, AI coding agents, developers, and future implementation sessions.
 > Read this file before changing the repository. Follow it as an executable project brief, not as optional background reading. Keep it current after every meaningful implementation batch.
 
-**Last verified:** 2026-12-12  
+**Last verified:** 2026-12-13<br>
 **Repository:** https://github.com/MehdiGhouryani/Memeland_website  
 **Default branch:** main  
 **Product:** MemeLand — a brand-first DEX research and opportunity-intelligence website, supported by a secure internal content and evidence workspace.
@@ -128,6 +128,72 @@ MemeLand is presented publicly through a focused brand-introduction website. It 
 - Do not introduce a second mutable store for review feedback when the existing audit/revision history already provides the authoritative record.
 
 ## 4. Architecture and implementation rules
+
+### System design v1
+
+![Runtime architecture and semantic palettes](docs/system-design.svg)
+
+**Baseline v1.0 · 2026-12-13.** Solid arrows show request flow or runtime dependencies. The dashed arrow marks the off-host recovery requirement. The three capability columns run in one process. The English and Persian sites share the same content model and visual components.
+
+| Location | Responsibility | Placement rule |
+| --- | --- | --- |
+| `src/app`, `src/proxy.ts` | Route composition, locale routing and HTTP adapters | Delegate reads to the DAL and decisions to services. |
+| `src/modules/content` | Articles, projects, updates, calls and performance | Keep each workflow and its contracts together. Share revision UI here. |
+| `src/modules/calls` | Call directory presentation | Consume summaries from content. Call persistence belongs to content. |
+| `src/modules/identity` | Admin and member workflows, permissions and audit | Keep identity-specific controls beside their services. |
+| `src/components` | Shared views, brand and navigation | Pass view data as props. Keep route imports out. |
+| `src/lib` | Locale, theme, sessions, email and persistence adapters | Keep shared infrastructure independent of page files. |
+| `src/app/globals.css`, `src/styles` | Semantic palettes and control states | Define paired theme tokens and reuse them across views. |
+| `prisma`, `ops`, `scripts`, `tests` | Schema, host operations, tooling and regression checks | Generate the client from Prisma. Never edit generated files by hand. |
+
+#### Data ownership
+
+Selected relationships only. Each translation owns its revision history. Performance observations may exist before assignment to a record. The full model and constraints live in [schema.prisma](prisma/schema.prisma).
+
+```mermaid
+erDiagram
+  Article ||--o{ ArticleTranslation : localizes
+  ArticleTranslation ||--o{ ArticleTranslationRevision : versions
+  Project ||--o{ ProjectTranslation : localizes
+  ProjectTranslation ||--o{ ProjectTranslationRevision : versions
+  Project ||--o{ ProjectUpdate : tracks
+  ProjectUpdate ||--o{ ProjectUpdateTranslation : localizes
+  ProjectUpdateTranslation ||--o{ ProjectUpdateTranslationRevision : versions
+  Project ||--o{ OpportunityCall : contextualizes
+  OpportunityCall ||--o{ OpportunityCallEvent : records
+  PerformanceRecord |o--o{ PerformanceObservation : documents
+  MemberUser ||--o{ MemberEntitlement : receives
+  AdminUser ||--o{ MemberEntitlement : grants
+```
+
+#### Editorial flow
+
+```mermaid
+sequenceDiagram
+  actor Editor
+  participant UI as Revision comparison
+  participant API as Restore handler
+  participant S as Content service
+  participant DB as SQLite via Prisma
+  Editor->>UI: Select a revision and confirm
+  UI->>API: POST revision number
+  API->>S: Restore requested translation
+  S->>DB: Read current draft and snapshot
+  alt Eligible draft and valid snapshot
+    S->>DB: Append revision and record audit event
+    S-->>API: Success
+    API-->>UI: Refresh editor
+  else Ineligible or invalid
+    S-->>API: Reject change
+    API-->>UI: Show error on comparison page
+  end
+```
+
+#### Change control
+
+Run `node --test tests/system-design.test.mjs` for fast feedback. The normal CI test step runs it again. It checks module names, SQLite selection, direct route and database imports, server-only service and DAL markers, theme token parity and the twelve SVG swatches. The two authentication handlers and the readiness endpoint are explicit database adapter exceptions. Computed imports, indirect dependencies, query semantics and deployment topology still need review.
+
+For a boundary change, describe the reason, affected callers, migration and rollback in the commit. Update this section, diagram and corresponding tests together. Increment the major version for a new ownership or deployment model and the minor version for compatible extensions. Keep changes to implementation details inside the existing boundary.
 
 ### Stack and topology
 
