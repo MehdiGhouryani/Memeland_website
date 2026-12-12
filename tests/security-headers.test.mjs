@@ -41,6 +41,7 @@ test("global runtime error fallback loads local CSS instead of an inline style b
   assert.doesNotMatch(globalError, /<style>/);
   assert.match(fallbackCss, /\.runtime-error\s*\{/);
   assert.match(fallbackCss, /\.runtime-error__panel\s*\{/);
+  assert.match(fallbackCss, /\.brand-mark\s*\{[^}]*background-image:\s*url\("\/brand\/memeland-emblem\.webp"\);[^}]*background-size:\s*contain;/s);
 });
 
 test("base security headers remain enabled alongside the document CSP", async () => {
