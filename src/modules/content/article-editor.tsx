@@ -71,10 +71,12 @@ function ArticleFieldError({ field, errors }: { field: ArticleField; errors: Art
 export function ArticleEditor({
   categories,
   sources,
+  sourcesHasMore = false,
   initial,
 }: {
   categories: Category[];
   sources: SourceReference[];
+  sourcesHasMore?: boolean;
   initial?: InitialArticle;
 }) {
   const router = useRouter();
@@ -266,6 +268,7 @@ export function ArticleEditor({
         ) : (
           <SourceReferenceList
             sources={sources}
+            hasMore={sourcesHasMore}
             selectedIds={sourceReferenceIds}
             onChange={(ids) => {
               setSourceReferenceIds(ids);

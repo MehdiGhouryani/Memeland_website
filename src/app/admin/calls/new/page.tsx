@@ -40,6 +40,7 @@ export default async function NewCallPage({ searchParams }: PageProps) {
           <CallEditor
             opportunities={opportunities}
             sources={sources.items}
+            sourcesHasMore={sources.hasMore}
             allowAlphaPlus={adminUser.role === "OWNER"}
             initialProjectId={params.opportunityId}
           />

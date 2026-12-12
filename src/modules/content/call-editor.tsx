@@ -105,12 +105,14 @@ function CallFieldError({ field, errors }: { field: CallField; errors: CallField
 export function CallEditor({
   opportunities,
   sources,
+  sourcesHasMore = false,
   initial,
   allowAlphaPlus,
   initialProjectId,
 }: {
   opportunities: AvailableOpportunity[];
   sources: SourceReference[];
+  sourcesHasMore?: boolean;
   initial?: InitialCall;
   allowAlphaPlus: boolean;
   initialProjectId?: string;
@@ -346,6 +348,7 @@ export function CallEditor({
         ) : (
           <SourceReferenceList
             sources={sources}
+            hasMore={sourcesHasMore}
             selectedIds={sourceReferenceIds}
             onChange={(ids) => updateField("sourceReferenceIds", setSourceReferenceIds, ids)}
           />

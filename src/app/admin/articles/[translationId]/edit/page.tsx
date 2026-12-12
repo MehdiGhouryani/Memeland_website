@@ -32,6 +32,8 @@ export default async function EditArticlePage({ params }: PageProps) {
     listArticleCategories(article.locale),
     listAdminSourceReferences({ page: 1, pageSize: 50 }),
   ]);
+  const availableSources = new Map(sourcePage.items.map((source) => [source.id, source] as const));
+  for (const source of article.sources) availableSources.set(source.id, source);
 
   return (
     <main className="min-h-screen">
@@ -41,7 +43,8 @@ export default async function EditArticlePage({ params }: PageProps) {
         <h1 className="section-title mb-8">Edit draft</h1>
         <ArticleEditor
           categories={categories}
-          sources={sourcePage.items}
+          sources={[...availableSources.values()]}
+          sourcesHasMore={sourcePage.hasMore}
           initial={{
             id: article.id,
             locale: article.locale as "en" | "fa",

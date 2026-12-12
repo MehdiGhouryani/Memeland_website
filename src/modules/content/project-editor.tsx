@@ -79,13 +79,6 @@ function FieldError({ field, errors }: { field: string; errors: FieldErrors }) {
   return <p id={fieldErrorId(field)} className="mt-1 text-xs leading-5 text-[var(--danger)]">{messages.join(" ")}</p>;
 }
 
-function isSourceReference(value: unknown): value is SourceReference {
-  if (!value || typeof value !== "object") return false;
-  const source = value as Partial<SourceReference>;
-  return typeof source.id === "string" && typeof source.title === "string" &&
-    (source.publisher === null || typeof source.publisher === "string");
-}
-
 function SourceReferencePicker({
   sources,
   hasMore,
@@ -101,54 +94,21 @@ function SourceReferencePicker({
   heading: string;
   description: string;
 }) {
-  const [availableSources, setAvailableSources] = useState(sources);
-  const [page, setPage] = useState(1);
-  const [hasMoreSources, setHasMoreSources] = useState(hasMore);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
-
-  async function loadMore() {
-    if (loadingMore || !hasMoreSources) return;
-    setLoadingMore(true);
-    setLoadError(null);
-    const nextPage = page + 1;
-    try {
-      const response = await fetch(`/api/admin/sources?page=${nextPage}&pageSize=50`);
-      const result = await response.json().catch(() => null);
-      if (!response.ok || !result || !Array.isArray(result.items)) {
-        throw new Error(result?.message ?? "Additional source references could not be loaded.");
-      }
-      const nextSources = (result.items as unknown[]).filter(isSourceReference);
-      setAvailableSources((current) => {
-        const knownIds = new Set(current.map((source) => source.id));
-        return [...current, ...nextSources.filter((source) => !knownIds.has(source.id))];
-      });
-      setPage(typeof result.page === "number" && Number.isSafeInteger(result.page) ? result.page : nextPage);
-      setHasMoreSources(result.hasMore === true);
-    } catch (error) {
-      setLoadError(error instanceof Error ? error.message : "Additional source references could not be loaded.");
-    } finally {
-      setLoadingMore(false);
-    }
-  }
-
   return (
     <section className="rounded-xl border border-[var(--line)] p-5 md:p-6">
       <p className="eyebrow">EVIDENCE</p>
       <h2 className="mt-2 text-base font-semibold">{heading}</h2>
       <p className="muted mt-2 text-xs leading-6">{description}</p>
-      {availableSources.length === 0 ? (
+      {sources.length === 0 && !hasMore ? (
         <p className="muted mt-3 text-xs">No references registered yet. You can save the draft and manage sources separately.</p>
       ) : (
-        <SourceReferenceList sources={availableSources} selectedIds={selectedIds} onChange={onChange} />
+        <SourceReferenceList
+          sources={sources}
+          selectedIds={selectedIds}
+          onChange={onChange}
+          hasMore={hasMore}
+        />
       )}
-      {hasMoreSources ? (
-        <button type="button" disabled={loadingMore} onClick={() => void loadMore()}
-          className="mt-4 rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold disabled:opacity-50">
-          {loadingMore ? "LOADING SOURCES…" : "LOAD MORE SOURCES"}
-        </button>
-      ) : null}
-      {loadError ? <p role="alert" className="mt-3 text-xs text-[var(--danger)]">{loadError}</p> : null}
     </section>
   );
 }

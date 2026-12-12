@@ -26,6 +26,8 @@ export default async function EditCallPage({ params }: PageProps) {
   }
   if (call.status !== "DRAFT") redirect(`/admin/calls/${callId}`);
   const sources = await listAdminSourceReferences({ page: 1, pageSize: 50 });
+  const availableSources = new Map(sources.items.map((source) => [source.id, source] as const));
+  for (const source of call.sources) availableSources.set(source.id, source);
   const opportunities = [{
     projectId: call.projectId,
     name: call.opportunity.name,
@@ -42,7 +44,8 @@ export default async function EditCallPage({ params }: PageProps) {
         <h1 className="section-title mb-8">Edit call draft</h1>
         <CallEditor
           opportunities={opportunities}
-          sources={sources.items}
+          sources={[...availableSources.values()]}
+          sourcesHasMore={sources.hasMore}
           allowAlphaPlus={adminUser.role === "OWNER"}
           initial={{
             id: call.id,

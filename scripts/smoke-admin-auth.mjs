@@ -1970,15 +1970,36 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           }
           assert.equal(await adminPage.getByRole("button", { name: "CREATE DRAFT", exact: true }).count(), 1);
           const initialSourceOptionCount = await adminPage.locator('input[type="checkbox"]').count();
-          assert.equal(initialSourceOptionCount, 50, "the first evidence batch must contain exactly 50 sources");
+          assert.equal(initialSourceOptionCount, 8, "the compact evidence picker must initially show eight sources");
+          assert.equal(await adminPage.locator('input[type="search"]').count(), 1,
+            "the first source batch must expose full-library search");
+          assert.equal(await adminPage.getByRole("button", { name: "SHOW ALL 50 SOURCES", exact: true }).count(), 1,
+            "the first 50-source batch must be expandable");
+          await adminPage.getByRole("button", { name: "SHOW ALL 50 SOURCES", exact: true }).click();
+          await adminPage.waitForFunction(() => document.querySelectorAll('input[type="checkbox"]').length === 50,
+            null, { timeout: 15000 });
           assert.equal(await adminPage.getByRole("button", { name: "LOAD MORE SOURCES", exact: true }).count(), 1,
             "the Opportunity evidence picker must offer another source page");
           await adminPage.getByRole("button", { name: "LOAD MORE SOURCES", exact: true }).click();
-          await adminPage.waitForFunction((initialCount) =>
-            document.querySelectorAll('input[type="checkbox"]').length > initialCount,
-          initialSourceOptionCount, { timeout: 15000 });
+          await adminPage.waitForFunction(() => document.querySelectorAll('input[type="checkbox"]').length > 50,
+            null, { timeout: 15000 });
           assert.ok(await adminPage.locator('input[type="checkbox"]').count() > 50,
             "Load More must append source references from the next API page");
+          const firstSourceTitle = (await adminPage.locator('input[type="checkbox"]').first()
+            .evaluate((element) => element.parentElement?.innerText ?? "")).split("\n")[0].trim();
+          const sourceSearch = adminPage.locator('input[type="search"]');
+          const searchResponse = adminPage.waitForResponse((response) =>
+            response.url().includes("/api/admin/sources?") && response.url().includes("q="),
+          );
+          await sourceSearch.fill(firstSourceTitle);
+          await adminPage.getByRole("button", { name: "SEARCH", exact: true }).click();
+          assert.equal((await searchResponse).status(), 200, "full-library source search must return successfully");
+          await adminPage.getByText(firstSourceTitle, { exact: true }).waitFor({ timeout: 15000 });
+          assert.ok(await adminPage.locator('input[type="checkbox"]').count() >= 1,
+            "server-side source search must render matching references");
+          await adminPage.getByRole("button", { name: "CLEAR", exact: true }).click();
+          assert.equal(await adminPage.locator('input[type="checkbox"]').count(), 8,
+            "clearing source search must restore the compact source list");
         } else if (target.name === "admin-sources") {
           assert.equal(await adminPage.locator("#source-url").count(), 1);
           assert.equal(await adminPage.locator("#source-title").count(), 1);

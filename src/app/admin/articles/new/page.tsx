@@ -35,7 +35,7 @@ export default async function NewArticlePage() {
             ) : null}
           </div>
         ) : (
-          <ArticleEditor categories={categories} sources={sourcePage.items} />
+          <ArticleEditor categories={categories} sources={sourcePage.items} sourcesHasMore={sourcePage.hasMore} />
         )}
       </section>
     </main>
