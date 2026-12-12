@@ -1,5 +1,6 @@
 import Database from "better-sqlite3";
 import {
+  createHash,
   createCipheriv,
   createDecipheriv,
   randomBytes,
@@ -33,13 +34,36 @@ function expectedSchema() {
     const root = new URL("../../prisma/migrations/", import.meta.url);
     const migrations = readdirSync(root).filter((name) => /^\d+_/.test(name)).sort();
     if (!migrations.length) throw new Error("Missing release migrations.");
+    const checksums = new Map();
     for (const name of migrations) {
-      reference.exec(readFileSync(new URL(name + "/migration.sql", root), "utf8"));
+      const sql = readFileSync(new URL(name + "/migration.sql", root), "utf8");
+      // Prisma accepts LF and CRLF checkouts of the same migration.
+      const lf = sql.replaceAll("\r\n", "\n");
+      checksums.set(name, new Set([lf, lf.replaceAll("\n", "\r\n")].map(
+        (text) => createHash("sha256").update(text).digest("hex"),
+      )));
+      reference.exec(sql);
     }
-    return reference.prepare("SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL").all();
+    const objects = reference.prepare("SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL").all();
+    return { objects, checksums };
   } finally {
     reference.close();
   }
+}
+
+function verifyMigrationHistory(db, checksums) {
+  // A rolled-back attempt can coexist with a subsequent successful deployment.
+  const rows = db.prepare(`SELECT migration_name, checksum, finished_at
+    FROM "_prisma_migrations" WHERE rolled_back_at IS NULL`).all();
+  const applied = new Set();
+  for (const { migration_name: name, checksum, finished_at: finished } of rows) {
+    if (finished === null) throw new Error("Database has an unfinished migration.");
+    if (applied.has(name) || !checksums.get(name)?.has(checksum)) {
+      throw new Error("Migration history does not match the release.");
+    }
+    applied.add(name);
+  }
+  if (applied.size !== checksums.size) throw new Error("Incomplete migration history.");
 }
 
 export function decodeBackupKey(value) {
@@ -129,7 +153,8 @@ export function inspectSqliteDatabase(databasePath) {
       db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map((row) => row.name),
     );
     const definition = db.prepare("SELECT sql FROM sqlite_master WHERE type = ? AND name = ?");
-    for (const { type, name, sql } of expectedSchema()) {
+    const { objects, checksums } = expectedSchema();
+    for (const { type, name, sql } of objects) {
       if (type === "table" && !tables.has(name)) {
         throw new Error(`Database is missing required MEMELAND tables: ${name}.`);
       }
@@ -138,6 +163,8 @@ export function inspectSqliteDatabase(databasePath) {
       }
     }
 
+    if (!tables.has("_prisma_migrations")) throw new Error("Missing Prisma migration history.");
+    verifyMigrationHistory(db, checksums);
     return { integrity: "ok", tableCount: tables.size };
   } finally {
     db.close();

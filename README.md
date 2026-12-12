@@ -148,7 +148,7 @@ npm run db:restore -- --input /secure/off-instance/memeland-2026-12-04.memeland.
 4. Point a controlled maintenance environment at the restored file and run `npm run db:deploy` plus the application readiness check. Review the migration output before restarting the public instance.
 5. Update the production `DATABASE_URL` to the verified restored file, restart one application instance, and verify public/admin health checks before reopening traffic. Keep the prior database untouched until recovery is accepted.
 
-Backups and restores check the schema against the migration SQL shipped with the release. Keep the matching release to restore an older snapshot before upgrading it. See the [release and recovery procedure](ops/README.md) for systemd templates, off-host mount requirements, alerting, retention and rollback. Production scheduling and restore drills still require host configuration.
+Backups and restores verify both the SQLite schema and the Prisma migration history against the release. Missing, unfinished, duplicate, unexpected or checksum-mismatched active migrations block publication. Rolled-back attempts are ignored. Preserve the original database and investigate a rejected snapshot before retrying. Keep the matching release to restore an older snapshot before upgrading it. See the [release and recovery procedure](ops/README.md) for systemd templates, off-host mount requirements, alerting, retention and rollback. Production scheduling and restore drills still require host configuration.
 
 ## SQLite MVP deployment constraints
 

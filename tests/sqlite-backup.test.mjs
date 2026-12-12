@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import Database from "better-sqlite3";
-import { randomBytes, randomUUID } from "node:crypto";
-import { mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { createCipheriv, createHash, randomBytes, randomUUID } from "node:crypto";
+import { copyFile, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -21,9 +21,15 @@ async function createMigratedDatabase(directory, { keepOpen = false } = {}) {
     db.pragma("journal_mode = WAL");
     db.pragma("wal_autocheckpoint = 0");
     db.pragma("foreign_keys = ON");
+    db.exec(`CREATE TABLE "_prisma_migrations" (
+      migration_name TEXT, checksum TEXT, finished_at DATETIME, rolled_back_at DATETIME
+    )`);
     for (const dir of (await readdir(migrations)).sort()) {
       if (/^\d+_/.test(dir)) {
-        db.exec(await readFile(new URL(dir + "/migration.sql", migrations), "utf8"));
+        const sql = await readFile(new URL(dir + "/migration.sql", migrations), "utf8");
+        db.exec(sql);
+        db.prepare("INSERT INTO _prisma_migrations VALUES (?, ?, CURRENT_TIMESTAMP, NULL)")
+          .run(dir, createHash("sha256").update(sql).digest("hex"));
       }
     }
 
@@ -183,4 +189,68 @@ test("backup rejects incomplete release schema even when legacy tables exist", a
   } finally {
     db.close();
   }
+});
+
+test("migration history gates encrypted publication and permits a successful retry", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "memeland-history-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const { databasePath: clean } = await createMigratedDatabase(directory);
+  const databasePath = join(directory, "copy.db");
+  const outputPath = join(directory, "invalid.enc");
+  const key = randomBytes(32);
+  for (const [mutation, message] of [
+    ["DROP TABLE _prisma_migrations", /Missing Prisma/],
+    ["UPDATE _prisma_migrations SET finished_at=NULL WHERE rowid=1", /unfinished/],
+    ["DELETE FROM _prisma_migrations WHERE rowid=1", /Incomplete/],
+    ["UPDATE _prisma_migrations SET rolled_back_at=CURRENT_TIMESTAMP WHERE rowid=1", /Incomplete/],
+    ["UPDATE _prisma_migrations SET checksum='wrong' WHERE rowid=1", /does not match/],
+    ["INSERT INTO _prisma_migrations SELECT * FROM _prisma_migrations LIMIT 1", /does not match/],
+    ["INSERT INTO _prisma_migrations VALUES ('future','x',1,NULL)", /does not match/],
+  ]) {
+    await copyFile(clean, databasePath);
+    const db = new Database(databasePath);
+    try {
+      db.exec(mutation);
+    } finally {
+      db.close();
+    }
+    await assert.rejects(createEncryptedBackup({ databasePath, outputPath, key }), message);
+    await assert.rejects(stat(outputPath), { code: "ENOENT" });
+  }
+
+  const db = new Database(clean);
+  try {
+    db.exec(`INSERT INTO _prisma_migrations SELECT migration_name, checksum, NULL, CURRENT_TIMESTAMP
+      FROM _prisma_migrations LIMIT 1`);
+    assert.equal(inspectSqliteDatabase(clean).integrity, "ok");
+  } finally {
+    db.close();
+  }
+});
+
+test("restore refuses a validly encrypted legacy snapshot with an unfinished migration", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "memeland-legacy-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const { databasePath } = await createMigratedDatabase(directory);
+  const db = new Database(databasePath);
+  try {
+    db.exec("UPDATE _prisma_migrations SET finished_at=NULL WHERE rowid=1");
+  } finally {
+    db.close();
+  }
+
+  // Build a v1 archive independently of the stricter writer.
+  const inputPath = join(directory, "legacy.enc");
+  const outputPath = join(directory, "restore.db");
+  const key = randomBytes(32);
+  const nonce = randomBytes(12);
+  const header = Buffer.from("MEMELAND-SQLITE-BACKUP\0v1\0");
+  const cipher = createCipheriv("aes-256-gcm", key, nonce);
+  cipher.setAAD(header);
+  await writeFile(inputPath, Buffer.concat([
+    header, nonce, cipher.update(await readFile(databasePath)), cipher.final(), cipher.getAuthTag(),
+  ]));
+  await assert.rejects(restoreEncryptedBackup({ inputPath, outputPath, key }), /unfinished/);
+  await assert.rejects(stat(outputPath), { code: "ENOENT" });
+  assert.ok(!(await readdir(directory)).some((name) => name.endsWith(".partial")));
 });
