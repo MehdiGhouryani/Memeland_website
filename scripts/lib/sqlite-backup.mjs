@@ -5,7 +5,7 @@ import {
   randomBytes,
   randomUUID,
 } from "node:crypto";
-import { createReadStream, createWriteStream } from "node:fs";
+import { createReadStream, createWriteStream, readdirSync, readFileSync } from "node:fs";
 import {
   appendFile,
   chmod,
@@ -26,13 +26,21 @@ const FORMAT_MAGIC = Buffer.from("MEMELAND-SQLITE-BACKUP\0v1\0", "utf8");
 const NONCE_BYTES = 12;
 const AUTH_TAG_BYTES = 16;
 const HEADER_BYTES = FORMAT_MAGIC.length + NONCE_BYTES;
-const REQUIRED_TABLES = [
-  "AdminUser",
-  "ArticleTranslation",
-  "ProjectTranslation",
-  "PerformanceRecord",
-  "AuditEvent",
-];
+// Use the migrations shipped with this release, including custom SQL outside Prisma.
+function expectedSchema() {
+  const reference = new Database(":memory:");
+  try {
+    const root = new URL("../../prisma/migrations/", import.meta.url);
+    const migrations = readdirSync(root).filter((name) => /^\d+_/.test(name)).sort();
+    if (!migrations.length) throw new Error("Missing release migrations.");
+    for (const name of migrations) {
+      reference.exec(readFileSync(new URL(name + "/migration.sql", root), "utf8"));
+    }
+    return reference.prepare("SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL").all();
+  } finally {
+    reference.close();
+  }
+}
 
 export function decodeBackupKey(value) {
   if (typeof value !== "string" || value.length === 0) {
@@ -120,9 +128,14 @@ export function inspectSqliteDatabase(databasePath) {
     const tables = new Set(
       db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map((row) => row.name),
     );
-    const missingTables = REQUIRED_TABLES.filter((table) => !tables.has(table));
-    if (missingTables.length > 0) {
-      throw new Error(`Database is missing required MEMELAND tables: ${missingTables.join(", ")}.`);
+    const definition = db.prepare("SELECT sql FROM sqlite_master WHERE type = ? AND name = ?");
+    for (const { type, name, sql } of expectedSchema()) {
+      if (type === "table" && !tables.has(name)) {
+        throw new Error(`Database is missing required MEMELAND tables: ${name}.`);
+      }
+      if (definition.get(type, name)?.sql !== sql) {
+        throw new Error(`Release schema mismatch for ${type} ${name}.`);
+      }
     }
 
     return { integrity: "ok", tableCount: tables.size };

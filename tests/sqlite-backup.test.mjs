@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import Database from "better-sqlite3";
 import { randomBytes, randomUUID } from "node:crypto";
-import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -12,10 +12,7 @@ import {
   restoreEncryptedBackup,
 } from "../scripts/lib/sqlite-backup.mjs";
 
-const migrationPath = new URL(
-  "../prisma/migrations/20261203220000_sqlite_mvp/migration.sql",
-  import.meta.url,
-);
+const migrations = new URL("../prisma/migrations/", import.meta.url);
 
 async function createMigratedDatabase(directory, { keepOpen = false } = {}) {
   const databasePath = join(directory, "source.sqlite");
@@ -24,7 +21,11 @@ async function createMigratedDatabase(directory, { keepOpen = false } = {}) {
     db.pragma("journal_mode = WAL");
     db.pragma("wal_autocheckpoint = 0");
     db.pragma("foreign_keys = ON");
-    db.exec(await readFile(migrationPath, "utf8"));
+    for (const dir of (await readdir(migrations)).sort()) {
+      if (/^\d+_/.test(dir)) {
+        db.exec(await readFile(new URL(dir + "/migration.sql", migrations), "utf8"));
+      }
+    }
 
     const id = randomUUID().replaceAll("-", "");
     const now = new Date().toISOString();
@@ -167,5 +168,19 @@ test("encrypted backup utilities reject databases missing the MEMELAND schema", 
     assert.throws(() => inspectSqliteDatabase(emptyPath), /missing required MEMELAND tables/);
   } finally {
     await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("backup rejects incomplete release schema even when legacy tables exist", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "memeland-drift-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const { databasePath, liveConnection: db } = await createMigratedDatabase(directory, { keepOpen: true });
+  try {
+    db.exec("DROP TRIGGER PerformanceObservation_no_delete");
+    assert.throws(() => inspectSqliteDatabase(databasePath), /trigger PerformanceObservation_no_delete/);
+    db.exec("DROP TABLE MemberEntitlement");
+    assert.throws(() => inspectSqliteDatabase(databasePath), /MemberEntitlement/);
+  } finally {
+    db.close();
   }
 });
