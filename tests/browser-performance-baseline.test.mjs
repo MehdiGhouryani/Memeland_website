@@ -1,8 +1,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { summarizeSharedAssets } from "../scripts/lib/browser-performance-baseline.mjs";
+import {
+  classifyAssetPath,
+  summarizeSharedAssets,
+} from "../scripts/lib/browser-performance-baseline.mjs";
 
-test("browser performance baseline identifies the largest assets shared across routes", () => {
+test("browser performance baseline classifies JS, CSS, font and image assets", () => {
+  assert.equal(classifyAssetPath("/_next/static/chunks/app.js"), "js");
+  assert.equal(classifyAssetPath("/_next/static/chunks/site.css"), "css");
+  assert.equal(classifyAssetPath("/_next/static/media/estedad.woff2"), "font");
+  assert.equal(classifyAssetPath("/brand/memeland-hero.webp"), "image");
+  assert.equal(
+    classifyAssetPath("/_next/image", "?url=%2Fbrand%2Fmemeland-hero.webp&w=640&q=75"),
+    "image",
+  );
+  assert.equal(classifyAssetPath("/api/public/calls"), null);
+});
+
+test("browser performance baseline identifies the largest assets shared across routes and profiles", () => {
   const shared = {
     url: "/_next/static/chunks/shared.js",
     type: "js",
@@ -17,17 +32,19 @@ test("browser performance baseline identifies the largest assets shared across r
     encodedBodySizeBytes: 450,
     decodedBodySizeBytes: 1600,
   };
+  const sharedFont = {
+    url: "/_next/static/media/inter.woff2",
+    type: "font",
+    transferSizeBytes: 700,
+    encodedBodySizeBytes: 650,
+    decodedBodySizeBytes: 900,
+  };
 
   const result = summarizeSharedAssets([
+    { profile: "desktop", name: "home-fa", assets: [shared, sharedCss, sharedFont] },
+    { profile: "desktop", name: "home-en", assets: [shared, sharedCss, sharedFont] },
     {
-      name: "home-fa",
-      assets: [shared, sharedCss],
-    },
-    {
-      name: "home-en",
-      assets: [shared, sharedCss],
-    },
-    {
+      profile: "mobile",
       name: "article-en",
       assets: [
         shared,
@@ -42,11 +59,12 @@ test("browser performance baseline identifies the largest assets shared across r
     },
   ]);
 
-  assert.equal(result.length, 2);
+  assert.equal(result.length, 3);
   assert.equal(result[0].url, "/_next/static/chunks/shared.js");
   assert.equal(result[0].routeCount, 3);
-  assert.deepEqual(result[0].routes, ["article-en", "home-en", "home-fa"]);
+  assert.deepEqual(result[0].routes, ["desktop/home-en", "desktop/home-fa", "mobile/article-en"]);
   assert.equal(result[0].encodedBodySizeBytes, 1100);
   assert.equal(result[1].url, "/_next/static/css/site.css");
   assert.equal(result[1].routeCount, 2);
+  assert.equal(result[2].type, "font");
 });

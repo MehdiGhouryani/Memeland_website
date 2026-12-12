@@ -1,8 +1,20 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 
-function rounded(value) {
-  return Number.isFinite(value) ? Math.round(value * 10) / 10 : null;
+function rounded(value, digits = 1) {
+  return Number.isFinite(value) ? Number(value.toFixed(digits)) : null;
+}
+
+export function classifyAssetPath(pathname, search = "") {
+  const imageSource = new URLSearchParams(search).get("url");
+  const path = (imageSource ?? pathname).split("?")[0].toLowerCase();
+
+  if (/\\.m?js$/.test(path)) return "js";
+  if (/\\.css$/.test(path)) return "css";
+  if (/\\.(?:woff2?|ttf|otf|eot)$/.test(path)) return "font";
+  if (/\\.(?:avif|gif|jpe?g|png|svg|webp|ico)$/.test(path)) return "image";
+  if (pathname === "/_next/image" && imageSource) return "image";
+  return null;
 }
 
 export function summarizeSharedAssets(routeReports) {
@@ -12,7 +24,7 @@ export function summarizeSharedAssets(routeReports) {
     for (const asset of route.assets) {
       const current = assetsByPath.get(asset.url);
       if (current) {
-        current.routes.add(route.name);
+        current.routes.add(`${route.profile}/${route.name}`);
         current.transferSizeBytes = Math.max(current.transferSizeBytes, asset.transferSizeBytes);
         current.encodedBodySizeBytes = Math.max(current.encodedBodySizeBytes, asset.encodedBodySizeBytes);
         current.decodedBodySizeBytes = Math.max(current.decodedBodySizeBytes, asset.decodedBodySizeBytes);
@@ -23,7 +35,7 @@ export function summarizeSharedAssets(routeReports) {
           transferSizeBytes: asset.transferSizeBytes,
           encodedBodySizeBytes: asset.encodedBodySizeBytes,
           decodedBodySizeBytes: asset.decodedBodySizeBytes,
-          routes: new Set([route.name]),
+          routes: new Set([`${route.profile}/${route.name}`]),
         });
       }
     }
@@ -47,167 +59,8 @@ export function summarizeSharedAssets(routeReports) {
     );
 }
 
-export async function captureBrowserPerformanceBaseline({
-  browser,
-  origin,
-  routes,
-  outputPath,
-}) {
-  const baseOrigin = new URL(origin).origin;
-  const routeReports = [];
-
-  for (const route of routes) {
-    const target = new URL(route.path, baseOrigin);
-    if (target.origin !== baseOrigin) {
-      throw new Error(`Performance route must stay on the local origin: ${route.name}`);
-    }
-
-    const context = await browser.newContext({
-      viewport: { width: 1440, height: 900 },
-      deviceScaleFactor: 1,
-    });
-
-    try {
-      const page = await context.newPage();
-      await page.addInitScript(() => {
-        const metrics = { lcpMs: null, cls: 0 };
-        Object.defineProperty(window, "__memelandPerformanceMetrics", {
-          value: metrics,
-          configurable: false,
-        });
-
-        try {
-          new PerformanceObserver((list) => {
-            for (const entry of list.getEntries()) metrics.lcpMs = entry.startTime;
-          }).observe({ type: "largest-contentful-paint", buffered: true });
-        } catch {}
-
-        try {
-          new PerformanceObserver((list) => {
-            for (const entry of list.getEntries()) {
-              if (!entry.hadRecentInput) metrics.cls += entry.value;
-            }
-          }).observe({ type: "layout-shift", buffered: true });
-        } catch {}
-      });
-
-      const response = await page.goto(target.href, {
-        waitUntil: "domcontentloaded",
-        timeout: 60000,
-      });
-      if (!response?.ok()) {
-        throw new Error(
-          `Performance route ${route.name} returned ${response?.status() ?? "no response"}`,
-        );
-      }
-
-      await page.waitForLoadState("load", { timeout: 15000 }).catch(() => undefined);
-      await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(750);
-
-      const measurement = await page.evaluate(() => {
-        const navigation = performance.getEntriesByType("navigation")[0];
-        const paint = performance.getEntriesByType("paint");
-        const assets = performance.getEntriesByType("resource").flatMap((entry) => {
-          let url;
-          try {
-            url = new URL(entry.name);
-          } catch {
-            return [];
-          }
-          if (url.origin !== location.origin) return [];
-          const type = url.pathname.endsWith(".js")
-            ? "js"
-            : url.pathname.endsWith(".css") ? "css" : null;
-          if (!type) return [];
-
-          return [{
-            url: url.pathname,
-            type,
-            transferSizeBytes: entry.transferSize || 0,
-            encodedBodySizeBytes: entry.encodedBodySize || 0,
-            decodedBodySizeBytes: entry.decodedBodySize || 0,
-            durationMs: Number.isFinite(entry.duration) ? Math.round(entry.duration * 10) / 10 : null,
-            servedFromCache: entry.transferSize === 0 && entry.decodedBodySize > 0,
-          }];
-        });
-
-        const metrics = window.__memelandPerformanceMetrics ?? { lcpMs: null, cls: null };
-        const firstContentfulPaint = paint.find((entry) => entry.name === "first-contentful-paint");
-
-        return {
-          timings: {
-            ttfbMs: navigation ? Math.round(navigation.responseStart * 10) / 10 : null,
-            domContentLoadedMs: navigation ? Math.round(navigation.domContentLoadedEventEnd * 10) / 10 : null,
-            loadEventMs: navigation?.loadEventEnd ? Math.round(navigation.loadEventEnd * 10) / 10 : null,
-            fcpMs: firstContentfulPaint ? Math.round(firstContentfulPaint.startTime * 10) / 10 : null,
-            lcpMs: Number.isFinite(metrics.lcpMs) ? Math.round(metrics.lcpMs * 10) / 10 : null,
-            cls: Number.isFinite(metrics.cls) ? Math.round(metrics.cls * 1000) / 1000 : null,
-          },
-          assets,
-        };
-      });
-
-      const jsAssets = measurement.assets.filter((asset) => asset.type === "js");
-      const cssAssets = measurement.assets.filter((asset) => asset.type === "css");
-      const sum = (assets, key) => assets.reduce((total, asset) => total + asset[key], 0);
-
-      routeReports.push({
-        name: route.name,
-        path: route.path,
-        status: response.status(),
-        timings: measurement.timings,
-        assetCount: measurement.assets.length,
-        jsAssetCount: jsAssets.length,
-        cssAssetCount: cssAssets.length,
-        jsTransferBytes: sum(jsAssets, "transferSizeBytes"),
-        cssTransferBytes: sum(cssAssets, "transferSizeBytes"),
-        jsEncodedBodyBytes: sum(jsAssets, "encodedBodySizeBytes"),
-        cssEncodedBodyBytes: sum(cssAssets, "encodedBodySizeBytes"),
-        totalClientAssetTransferBytes: sum(measurement.assets, "transferSizeBytes"),
-        totalClientAssetEncodedBodyBytes: sum(measurement.assets, "encodedBodySizeBytes"),
-        assets: measurement.assets,
-      });
-    } finally {
-      await context.close();
-    }
-  }
-
-  const report = {
-    schemaVersion: 1,
-    measurement: "First-view browser lab run against the production Next.js server",
-    generatedAt: new Date().toISOString(),
-    environment: {
-      nodeVersion: process.version,
-      browserVersion: browser.version(),
-      viewport: "1440x900",
-      deviceScaleFactor: 1,
-      cachePolicy: "isolated fresh browser context per route",
-      networkAndCpuThrottling: "none",
-      origin: baseOrigin,
-      commit: process.env.GITHUB_SHA ?? null,
-      workflowRunId: process.env.GITHUB_RUN_ID ?? null,
-    },
-    caveats: [
-      "This is a repeatable CI lab baseline, not real-user field data.",
-      "Resource sizes include same-origin JavaScript and CSS only; image, font, and third-party transfers are excluded from the client-asset totals.",
-      "Transfer sizes are reported as observed by the browser Resource Timing API and can be zero for cache-served resources.",
-      "LCP and CLS are first-view samples from this CI machine without network or CPU throttling; INP and field Core Web Vitals are not measured.",
-      "Public detail routes use isolated synthetic CI fixtures and are not evidence of production editorial content.",
-    ],
-    summary: {
-      routeCount: routeReports.length,
-      medianJsTransferBytes: median(routeReports.map((route) => route.jsTransferBytes)),
-      medianCssTransferBytes: median(routeReports.map((route) => route.cssTransferBytes)),
-      medianClientAssetTransferBytes: median(routeReports.map((route) => route.totalClientAssetTransferBytes)),
-    },
-    sharedAssets: summarizeSharedAssets(routeReports),
-    routes: routeReports,
-  };
-
-  await mkdir(dirname(outputPath), { recursive: true });
-  await writeFile(outputPath, JSON.stringify(report, null, 2) + "\n", "utf8");
-  return report;
+function sum(assets, key) {
+  return assets.reduce((total, asset) => total + asset[key], 0);
 }
 
 function median(values) {
@@ -217,4 +70,265 @@ function median(values) {
   return sorted.length % 2
     ? sorted[middle]
     : Math.round((sorted[middle - 1] + sorted[middle]) / 2);
+}
+
+function summarizeProfile(routes) {
+  const bytes = (route, type, key = "encodedBodySizeBytes") =>
+    sum(route.assets.filter((asset) => asset.type === type), key);
+  const total = (route, key = "encodedBodySizeBytes") => sum(route.assets, key);
+
+  return {
+    routeCount: routes.length,
+    medianJsEncodedBodyBytes: median(routes.map((route) => bytes(route, "js"))),
+    medianCssEncodedBodyBytes: median(routes.map((route) => bytes(route, "css"))),
+    medianFontEncodedBodyBytes: median(routes.map((route) => bytes(route, "font"))),
+    medianImageEncodedBodyBytes: median(routes.map((route) => bytes(route, "image"))),
+    medianStaticAssetEncodedBodyBytes: median(routes.map((route) => total(route))),
+    medianStaticAssetTransferBytes: median(routes.map((route) => total(route, "transferSizeBytes"))),
+  };
+}
+
+export async function captureBrowserPerformanceBaseline({
+  browser,
+  origin,
+  profiles,
+  outputPath,
+}) {
+  const baseOrigin = new URL(origin).origin;
+  const routeReports = [];
+
+  for (const profile of profiles) {
+    for (const route of profile.routes) {
+      const target = new URL(route.path, baseOrigin);
+      if (target.origin !== baseOrigin) {
+        throw new Error(`Performance route must stay on the local origin: ${route.name}`);
+      }
+
+      const context = await browser.newContext({
+        viewport: profile.viewport,
+        deviceScaleFactor: 1,
+        isMobile: profile.isMobile ?? false,
+        hasTouch: profile.isMobile ?? false,
+      });
+
+      try {
+        const page = await context.newPage();
+        if (profile.throttling) {
+          const cdp = await context.newCDPSession(page);
+          await cdp.send("Network.enable");
+          await cdp.send("Network.emulateNetworkConditions", {
+            offline: false,
+            latency: profile.throttling.latencyMs,
+            downloadThroughput: profile.throttling.downloadBytesPerSecond,
+            uploadThroughput: profile.throttling.uploadBytesPerSecond,
+            connectionType: "cellular4g",
+          });
+          await cdp.send("Emulation.setCPUThrottlingRate", {
+            rate: profile.throttling.cpuSlowdownRate,
+          });
+        }
+
+        await page.addInitScript(() => {
+          const metrics = {
+            lcpMs: null,
+            lcpResourceUrl: null,
+            lcpElement: null,
+            cls: 0,
+          };
+          Object.defineProperty(window, "__memelandPerformanceMetrics", {
+            value: metrics,
+            configurable: false,
+          });
+
+          try {
+            new PerformanceObserver((list) => {
+              for (const entry of list.getEntries()) {
+                metrics.lcpMs = entry.startTime;
+                metrics.lcpResourceUrl = entry.url || null;
+                const element = entry.element;
+                metrics.lcpElement = element ? {
+                  tagName: element.tagName.toLowerCase(),
+                  id: element.id || null,
+                  className: typeof element.className === "string"
+                    ? element.className.slice(0, 160)
+                    : null,
+                } : null;
+              }
+            }).observe({ type: "largest-contentful-paint", buffered: true });
+          } catch {}
+
+          try {
+            new PerformanceObserver((list) => {
+              for (const entry of list.getEntries()) {
+                if (!entry.hadRecentInput) metrics.cls += entry.value;
+              }
+            }).observe({ type: "layout-shift", buffered: true });
+          } catch {}
+        });
+
+        const response = await page.goto(target.href, {
+          waitUntil: "domcontentloaded",
+          timeout: 60000,
+        });
+        if (!response?.ok()) {
+          throw new Error(
+            `Performance route ${route.name} returned ${response?.status() ?? "no response"} in ${profile.name}`,
+          );
+        }
+
+        await page.waitForLoadState("load", { timeout: 30000 }).catch(() => undefined);
+        await page.evaluate(async () => {
+          await Promise.race([
+            document.fonts.ready,
+            new Promise((resolve) => setTimeout(resolve, 5000)),
+          ]);
+        });
+        await page.waitForTimeout(profile.postLoadQuietWindowMs ?? 2500);
+
+        const measurement = await page.evaluate(() => {
+          const navigation = performance.getEntriesByType("navigation")[0];
+          const paint = performance.getEntriesByType("paint");
+          const assets = performance.getEntriesByType("resource").flatMap((entry) => {
+            let url;
+            try {
+              url = new URL(entry.name);
+            } catch {
+              return [];
+            }
+            if (url.origin !== location.origin) return [];
+            const path = url.pathname;
+            const search = url.search;
+            const imageSource = new URLSearchParams(search).get("url");
+            const candidatePath = (imageSource ?? path).split("?")[0].toLowerCase();
+            const type = /\\.m?js$/.test(candidatePath)
+              ? "js"
+              : /\\.css$/.test(candidatePath)
+                ? "css"
+                : /\\.(?:woff2?|ttf|otf|eot)$/.test(candidatePath)
+                  ? "font"
+                  : /\\.(?:avif|gif|jpe?g|png|svg|webp|ico)$/.test(candidatePath)
+                    ? "image"
+                    : path === "/_next/image" && imageSource
+                      ? "image"
+                      : null;
+            if (!type) return [];
+
+            return [{
+              url: path + search,
+              type,
+              initiatorType: entry.initiatorType,
+              transferSizeBytes: entry.transferSize || 0,
+              encodedBodySizeBytes: entry.encodedBodySize || 0,
+              decodedBodySizeBytes: entry.decodedBodySize || 0,
+              durationMs: Number.isFinite(entry.duration) ? Math.round(entry.duration * 10) / 10 : null,
+              servedFromCache: entry.transferSize === 0 && entry.decodedBodySize > 0,
+            }];
+          });
+
+          const metrics = window.__memelandPerformanceMetrics ?? {
+            lcpMs: null, lcpResourceUrl: null, lcpElement: null, cls: null,
+          };
+          const firstContentfulPaint = paint.find((entry) => entry.name === "first-contentful-paint");
+
+          return {
+            timings: {
+              ttfbMs: navigation
+                ? Math.round((navigation.responseStart - navigation.requestStart) * 10) / 10
+                : null,
+              domContentLoadedMs: navigation ? Math.round(navigation.domContentLoadedEventEnd * 10) / 10 : null,
+              loadEventMs: navigation?.loadEventEnd ? Math.round(navigation.loadEventEnd * 10) / 10 : null,
+              fcpMs: firstContentfulPaint ? Math.round(firstContentfulPaint.startTime * 10) / 10 : null,
+              lcpMs: Number.isFinite(metrics.lcpMs) ? Math.round(metrics.lcpMs * 10) / 10 : null,
+              lcpResourceUrl: metrics.lcpResourceUrl,
+              lcpElement: metrics.lcpElement,
+              cls: Number.isFinite(metrics.cls) ? Math.round(metrics.cls * 1000) / 1000 : null,
+            },
+            assets,
+          };
+        });
+
+        const jsAssets = measurement.assets.filter((asset) => asset.type === "js");
+        const cssAssets = measurement.assets.filter((asset) => asset.type === "css");
+        const fontAssets = measurement.assets.filter((asset) => asset.type === "font");
+        const imageAssets = measurement.assets.filter((asset) => asset.type === "image");
+
+        routeReports.push({
+          profile: profile.name,
+          name: route.name,
+          path: route.path,
+          viewport: `${profile.viewport.width}x${profile.viewport.height}`,
+          status: response.status(),
+          timings: measurement.timings,
+          assetCount: measurement.assets.length,
+          jsAssetCount: jsAssets.length,
+          cssAssetCount: cssAssets.length,
+          fontAssetCount: fontAssets.length,
+          imageAssetCount: imageAssets.length,
+          jsTransferBytes: sum(jsAssets, "transferSizeBytes"),
+          cssTransferBytes: sum(cssAssets, "transferSizeBytes"),
+          fontTransferBytes: sum(fontAssets, "transferSizeBytes"),
+          imageTransferBytes: sum(imageAssets, "transferSizeBytes"),
+          jsEncodedBodyBytes: sum(jsAssets, "encodedBodySizeBytes"),
+          cssEncodedBodyBytes: sum(cssAssets, "encodedBodySizeBytes"),
+          fontEncodedBodyBytes: sum(fontAssets, "encodedBodySizeBytes"),
+          imageEncodedBodyBytes: sum(imageAssets, "encodedBodySizeBytes"),
+          totalStaticAssetTransferBytes: sum(measurement.assets, "transferSizeBytes"),
+          totalStaticAssetEncodedBodyBytes: sum(measurement.assets, "encodedBodySizeBytes"),
+          assets: measurement.assets,
+        });
+      } finally {
+        await context.close();
+      }
+    }
+  }
+
+  const profileSummaries = Object.fromEntries(
+    profiles.map((profile) => [
+      profile.name,
+      summarizeProfile(routeReports.filter((route) => route.profile === profile.name)),
+    ]),
+  );
+  const sharedAssets = summarizeSharedAssets(routeReports);
+
+  const report = {
+    schemaVersion: 2,
+    measurement: "First-view production-build browser lab run with desktop and throttled mobile profiles",
+    generatedAt: new Date().toISOString(),
+    environment: {
+      nodeVersion: process.version,
+      browserVersion: browser.version(),
+      origin: baseOrigin,
+      commit: process.env.GITHUB_SHA ?? null,
+      workflowRunId: process.env.GITHUB_RUN_ID ?? null,
+      profiles: profiles.map((profile) => ({
+        name: profile.name,
+        viewport: profile.viewport,
+        isMobile: profile.isMobile ?? false,
+        throttling: profile.throttling ?? null,
+        postLoadQuietWindowMs: profile.postLoadQuietWindowMs ?? 2500,
+        cachePolicy: "isolated fresh browser context per route",
+      })),
+    },
+    caveats: [
+      "This is a repeatable CI lab baseline, not real-user field data.",
+      "Same-origin JavaScript, CSS, font and image resources observed during the first view are measured; lazy images below the fold may not have loaded.",
+      "Resource Timing transferSize includes response headers; encodedBodySize is the compressed response body and is the better payload comparison.",
+      "LCP and CLS are lab samples after a bounded post-load quiet window; INP and field Core Web Vitals are not measured.",
+      "Mobile network and CPU throttling approximate a repeatable lab profile and do not represent every user's device or connection.",
+      "Public detail routes use isolated synthetic CI fixtures and are not evidence of production editorial content.",
+    ],
+    summary: {
+      routeCount: routeReports.length,
+      profiles: profileSummaries,
+      largestSharedAssets: [...sharedAssets]
+        .sort((a, b) => b.encodedBodySizeBytes - a.encodedBodySizeBytes || b.routeCount - a.routeCount)
+        .slice(0, 20),
+    },
+    sharedAssets,
+    routes: routeReports,
+  };
+
+  await mkdir(dirname(outputPath), { recursive: true });
+  await writeFile(outputPath, JSON.stringify(report, null, 2) + "\n", "utf8");
+  return report;
 }

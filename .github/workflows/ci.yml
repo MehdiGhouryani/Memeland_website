@@ -89,3 +89,15 @@ jobs:
           path: artifacts/performance/browser-lab.json
           if-no-files-found: warn
           retention-days: 30
+      - name: Upload production client chunks for bundle attribution
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: memeland-client-bundle-diagnostics
+          path: |
+            .next/static/chunks/**/*.js
+            .next/static/chunks/**/*.css
+            .next/build-manifest.json
+            .next/server/app-build-manifest.json
+          if-no-files-found: warn
+          retention-days: 7

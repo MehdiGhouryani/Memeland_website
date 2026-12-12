@@ -2830,23 +2830,46 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
 
     await adminContext.close();
 
+    const performanceRoutes = [
+      { name: "home-fa", path: "/" },
+      { name: "home-en", path: "/en" },
+      { name: "research-fa", path: "/research" },
+      { name: "research-en", path: "/en/research" },
+      { name: "article-detail-en", path: "/en/research/" + articleSlug },
+      { name: "opportunities-fa", path: "/projects" },
+      { name: "opportunity-detail-fa", path: "/projects/" + projectSlug },
+      { name: "opportunity-detail-en", path: "/en/projects/" + projectSlug },
+      { name: "market-fa", path: "/market?channel=PUBLIC" },
+      { name: "market-en", path: "/en/market?channel=PUBLIC" },
+      { name: "call-detail-en", path: "/en/calls/" + callSlug },
+      { name: "updates-fa", path: "/updates" },
+    ];
     await captureBrowserPerformanceBaseline({
       browser,
       origin: localOrigin,
       outputPath: resolve("artifacts/performance/browser-lab.json"),
-      routes: [
-        { name: "home-fa", path: "/" },
-        { name: "home-en", path: "/en" },
-        { name: "research-fa", path: "/research" },
-        { name: "research-en", path: "/en/research" },
-        { name: "article-detail-en", path: "/en/research/" + articleSlug },
-        { name: "opportunities-fa", path: "/projects" },
-        { name: "opportunity-detail-fa", path: "/projects/" + projectSlug },
-        { name: "opportunity-detail-en", path: "/en/projects/" + projectSlug },
-        { name: "market-fa", path: "/market?channel=PUBLIC" },
-        { name: "market-en", path: "/en/market?channel=PUBLIC" },
-        { name: "call-detail-en", path: "/en/calls/" + callSlug },
-        { name: "updates-fa", path: "/updates" },
+      profiles: [
+        {
+          name: "desktop-unthrottled",
+          viewport: { width: 1440, height: 900 },
+          postLoadQuietWindowMs: 2500,
+          routes: performanceRoutes,
+        },
+        {
+          name: "mobile-4g-cpu4",
+          viewport: { width: 390, height: 844 },
+          isMobile: true,
+          throttling: {
+            latencyMs: 150,
+            downloadBytesPerSecond: 200_000,
+            uploadBytesPerSecond: 93_750,
+            cpuSlowdownRate: 4,
+          },
+          postLoadQuietWindowMs: 2500,
+          routes: performanceRoutes.filter((route) =>
+            ["home-fa", "home-en", "research-fa", "opportunity-detail-fa", "market-fa", "call-detail-en", "updates-fa"].includes(route.name),
+          ),
+        },
       ],
     });
   } finally {
