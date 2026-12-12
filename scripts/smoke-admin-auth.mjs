@@ -1618,8 +1618,13 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
             const style = getComputedStyle(element);
             const mark = document.querySelector(".brand-mark");
             const markStyle = mark instanceof HTMLElement ? getComputedStyle(mark) : null;
-            const emblemResource = performance.getEntriesByType("resource")
-              .find((entry) => entry.name.endsWith("/brand/memeland-emblem.webp"));
+            const emblemResponse = await fetch("/brand/memeland-emblem.webp", { cache: "force-cache" });
+            const emblemBlob = await emblemResponse.blob();
+            const emblemObjectUrl = URL.createObjectURL(emblemBlob);
+            const emblemImage = new Image();
+            emblemImage.src = emblemObjectUrl;
+            await emblemImage.decode();
+            URL.revokeObjectURL(emblemObjectUrl);
             const heroImage = document.querySelector(".home-hero__signature-image");
             return {
               direction: style.direction,
@@ -1630,7 +1635,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
               markWidth: markStyle?.width ?? null,
               markHeight: markStyle?.height ?? null,
               imageLoaded: Boolean(markStyle?.backgroundImage.includes("/brand/memeland-emblem.webp") &&
-                emblemResource && emblemResource.decodedBodySize > 0),
+                emblemResponse.ok && emblemImage.naturalWidth > 0 && emblemImage.naturalHeight > 0),
               heroImageLoaded: heroImage instanceof HTMLImageElement && heroImage.complete && heroImage.naturalWidth > 0 && heroImage.naturalHeight > 0,
             };
           });
