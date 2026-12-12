@@ -167,7 +167,7 @@ export function SourceReferenceList({
               placeholder="Title or publisher"
               autoComplete="off"
               disabled={disabled || loading}
-              className="min-w-0 flex-1 rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm"
+              className="min-w-[190px] flex-1 rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm"
             />
             <button
               type="button"

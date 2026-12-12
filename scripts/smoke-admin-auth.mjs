@@ -2124,8 +2124,14 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           assert.ok(resetResponse?.ok(), "Opportunity form must reload before its default-state screenshot");
           assert.equal(await adminPage.locator('input[type="checkbox"]').count(), 8,
             "Opportunity screenshot must show the compact default evidence list");
-          assert.equal(await adminPage.locator('input[type="search"]').getAttribute("placeholder"), "Title or publisher",
+          const sourceSearch = adminPage.locator('input[type="search"]');
+          assert.equal(await sourceSearch.getAttribute("placeholder"), "Title or publisher",
             "Opportunity screenshot must show the concise mobile-friendly source search label");
+          if (viewport.width <= 500) {
+            const searchBounds = await sourceSearch.boundingBox();
+            assert.ok(searchBounds && searchBounds.width >= 190,
+              "the mobile source search field must be wide enough to show its complete placeholder");
+          }
         }
         await adminPage.evaluate(() => document.fonts.ready);
         assertNoCspViolations(adminCspViolations, "OWNER Admin " + target.name + "/" + viewport.name);
