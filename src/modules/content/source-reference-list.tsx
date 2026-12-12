@@ -132,6 +132,10 @@ export function SourceReferenceList({
 
   function updateSelection(sourceId: string, checked: boolean) {
     if (checked) {
+      const selectedSource = (searchSources ?? []).find((source) => source.id === sourceId);
+      if (selectedSource) {
+        setAvailableSources((current) => mergeSources(current, [selectedSource]));
+      }
       if (!selectedIds.includes(sourceId)) onChange([...selectedIds, sourceId]);
       return;
     }

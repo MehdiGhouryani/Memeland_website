@@ -25,6 +25,7 @@ test("source evidence lists search and paginate the full library while retaining
   assert.ok(picker.includes("SHOW ALL {visibleOptions.length}"));
   assert.ok(picker.includes("No sources match this search"));
   assert.ok(picker.includes("selectedIds.includes(source.id)"));
+  assert.ok(picker.includes("setAvailableSources((current) => mergeSources(current, [selectedSource]))"));
   assert.ok(project.includes("hasMore={hasMore}"));
   assert.ok(article.includes("sourcesHasMore = false"));
   assert.ok(call.includes("sourcesHasMore = false"));
