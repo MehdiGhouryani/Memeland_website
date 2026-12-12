@@ -407,6 +407,15 @@ test("Opportunity editors map API validation issues to fields and paginate evide
   assert.ok(sourcePicker.includes('pageSize: "50"'));
   assert.ok(editor.includes("sourcesHasMore?: boolean"));
   assert.ok(editor.includes('clearUpdateFieldError("body")'));
+  assert.match(editor, /async function submit\(event: FormEvent<HTMLFormElement>\) \{\s*event\.preventDefault\(\);\s*if \(pending\) return;/);
+  assert.ok(editor.includes('role="group"'));
+  assert.ok(editor.includes('aria-label="Opportunity update content"'));
+  assert.ok(editor.includes('aria-label="Opportunity update source references"'));
+  assert.ok(editor.includes('aria-describedby={fieldErrors.body?.length ? fieldErrorId("body") : undefined}'));
+  assert.ok(editor.includes('aria-describedby={fieldErrors.sourceReferenceIds?.length ? fieldErrorId("sourceReferenceIds") : undefined}'));
+  assert.ok(editor.includes("delete next._form;"));
+  assert.ok(smoke.includes("the Project Update edit API must reject titles shorter than eight characters after trimming"));
+  assert.ok(smoke.includes("cancelling Project Update edit navigation must preserve the corrected title"));
 });
 
 test("Opportunity edit forms retain selected references outside the first page", async () => {

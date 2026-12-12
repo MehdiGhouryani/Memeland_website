@@ -2479,6 +2479,53 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
     );
     await adminPage.getByText("DRAFT", { exact: true }).waitFor({ state: "visible" });
 
+    // Exercise the same validation-recovery and unsaved-navigation behavior on the existing Draft edit route.
+    await adminPage.getByRole("link", { name: "EDIT DRAFT", exact: true }).click();
+    const editUpdateTitleField = adminPage.locator("#project-update-title");
+    await editUpdateTitleField.fill("short   ");
+    const invalidEditUpdateResponse = adminPage.waitForResponse((response) =>
+      response.request().method() === "PATCH" &&
+      new URL(response.url()).pathname === `/api/admin/project-updates/${browserUpdateId}`,
+    );
+    await adminPage.getByRole("button", { name: "SAVE DRAFT", exact: true }).click();
+    assert.equal((await invalidEditUpdateResponse).status(), 400,
+      "the Project Update edit API must reject titles shorter than eight characters after trimming");
+    const editUpdateTitleError = adminPage.locator("#project-field-error-title");
+    await editUpdateTitleError.waitFor();
+    assert.equal(await editUpdateTitleField.getAttribute("aria-invalid"), "true");
+    assert.equal(await editUpdateTitleField.getAttribute("aria-describedby"), "project-field-error-title");
+    assert.equal(await adminPage.locator("form [role='alert']").count(), 1);
+    assert.equal(await adminPage.getByLabel("Block 1 · text 1").inputValue(), browserUpdateBody,
+      "a rejected Project Update edit must preserve rich-text content");
+    assert.equal(await sourceOption.isChecked(), true,
+      "a rejected Project Update edit must preserve selected source evidence");
+
+    await editUpdateTitleField.fill(browserUpdateTitle);
+    assert.equal(await editUpdateTitleField.getAttribute("aria-invalid"), null);
+    assert.equal(await editUpdateTitleError.count(), 0);
+    assert.equal(await adminPage.locator("form [role='alert']").count(), 0,
+      "correcting an edited Project Update title must clear the stale form-level alert");
+
+    const editUpdateUrl = adminPage.url();
+    const updateDetailLink = adminPage.getByRole("link", { name: "← OPPORTUNITY UPDATE", exact: true });
+    adminPage.once("dialog", async (dialog) => {
+      assert.equal(dialog.type(), "confirm");
+      await dialog.dismiss();
+    });
+    await updateDetailLink.click();
+    assert.equal(adminPage.url(), editUpdateUrl,
+      "cancelling Project Update edit navigation must keep the editor open");
+    assert.equal(await editUpdateTitleField.inputValue(), browserUpdateTitle,
+      "cancelling Project Update edit navigation must preserve the corrected title");
+    assert.equal(await adminPage.getByLabel("Block 1 · text 1").inputValue(), browserUpdateBody);
+
+    adminPage.once("dialog", async (dialog) => {
+      assert.equal(dialog.type(), "confirm");
+      await dialog.accept();
+    });
+    await updateDetailLink.click();
+    await adminPage.waitForURL((url) => url.pathname === `/admin/project-updates/${browserUpdateId}`);
+
     const revisedUpdateTitle = browserUpdateTitle + " · revised snapshot";
     const updatePatchResponse = await fetch(`${localOrigin}/api/admin/project-updates/${browserUpdateId}`, {
       method: "PATCH",

@@ -379,15 +379,17 @@ export function ProjectUpdateEditor({
   function clearUpdateFieldError(field: string) {
     setError(null);
     setFieldErrors((current) => {
-      if (!current[field]) return current;
+      if (!current[field] && !current._form) return current;
       const next = { ...current };
       delete next[field];
+      delete next._form;
       return next;
     });
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
     setError(null);
     setFieldErrors({});
     const parsedBody = richTextDocumentSchema.safeParse({
@@ -438,7 +440,11 @@ export function ProjectUpdateEditor({
         <input id="project-update-title" required minLength={8} maxLength={180} value={title} onChange={(event) => { setTitle(event.target.value); clearUpdateFieldError("title"); setDirty(true); }} {...validationProps("title", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         <FieldError field="title" errors={fieldErrors} />
       </div>
-      <div>
+      <div
+        role="group"
+        aria-label="Opportunity update content"
+        aria-describedby={fieldErrors.body?.length ? fieldErrorId("body") : undefined}
+      >
         <RichTextBlockEditor
           blocks={blocks}
           onChange={(next) => {
@@ -453,15 +459,21 @@ export function ProjectUpdateEditor({
         />
         <FieldError field="body" errors={fieldErrors} />
       </div>
-      <SourceReferencePicker
-        sources={sources}
-        hasMore={sourcesHasMore}
-        selectedIds={sourceReferenceIds}
-        onChange={(ids) => { setSourceReferenceIds(ids); clearUpdateFieldError("sourceReferenceIds"); setDirty(true); }}
-        heading="Attach sources for this update"
-        description="Select references that directly support the facts and figures in this update. At least one source is required before review."
-      />
-      <FieldError field="sourceReferenceIds" errors={fieldErrors} />
+      <div
+        role="group"
+        aria-label="Opportunity update source references"
+        aria-describedby={fieldErrors.sourceReferenceIds?.length ? fieldErrorId("sourceReferenceIds") : undefined}
+      >
+        <SourceReferencePicker
+          sources={sources}
+          hasMore={sourcesHasMore}
+          selectedIds={sourceReferenceIds}
+          onChange={(ids) => { setSourceReferenceIds(ids); clearUpdateFieldError("sourceReferenceIds"); setDirty(true); }}
+          heading="Attach sources for this update"
+          description="Select references that directly support the facts and figures in this update. At least one source is required before review."
+        />
+        <FieldError field="sourceReferenceIds" errors={fieldErrors} />
+      </div>
       {dirty ? <p role="status" className="muted text-xs">Unsaved changes. Your edits are not saved until you choose Save draft.</p> : null}
       {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
       <FieldError field="_form" errors={fieldErrors} />

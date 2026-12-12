@@ -34,9 +34,10 @@ export function SourceReferenceMetadataForm({ source }: { source: SourceMetadata
     setError(null);
     setSuccess(null);
     setFieldErrors((current) => {
-      if (!current[field]) return current;
+      if (!current[field] && !current._form) return current;
       const next = { ...current };
       delete next[field];
+      delete next._form;
       return next;
     });
   }

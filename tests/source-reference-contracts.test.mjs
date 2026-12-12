@@ -36,4 +36,6 @@ test("Source create and owner-only metadata forms map validation and protect uns
   assert.match(smoke, /stale form-level validation alert/);
   assert.match(smoke, /cancelling Source navigation must preserve the corrected URL/);
   assert.match(smoke, /cancelling metadata navigation must preserve the corrected URL/);
+  assert.match(create, /delete next\._form/);
+  assert.match(edit, /delete next\._form/);
 });
