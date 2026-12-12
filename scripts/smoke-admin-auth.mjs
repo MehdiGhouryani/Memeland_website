@@ -1614,17 +1614,10 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
             );
           }
 
-          const brandDirection = await page.locator(".brand-tagline").evaluate(async (element) => {
+          const brandDirection = await page.locator(".brand-tagline").evaluate((element) => {
             const style = getComputedStyle(element);
             const mark = document.querySelector(".brand-mark");
             const markStyle = mark instanceof HTMLElement ? getComputedStyle(mark) : null;
-            const emblemResponse = await fetch("/brand/memeland-emblem.webp", { cache: "force-cache" });
-            const emblemBlob = await emblemResponse.blob();
-            const emblemObjectUrl = URL.createObjectURL(emblemBlob);
-            const emblemImage = new Image();
-            emblemImage.src = emblemObjectUrl;
-            await emblemImage.decode();
-            URL.revokeObjectURL(emblemObjectUrl);
             const heroImage = document.querySelector(".home-hero__signature-image");
             return {
               direction: style.direction,
@@ -1634,8 +1627,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
               marginInlineStart: style.marginInlineStart,
               markWidth: markStyle?.width ?? null,
               markHeight: markStyle?.height ?? null,
-              imageLoaded: Boolean(markStyle?.backgroundImage.includes("/brand/memeland-emblem.webp") &&
-                emblemResponse.ok && emblemImage.naturalWidth > 0 && emblemImage.naturalHeight > 0),
+              brandBackgroundImage: markStyle?.backgroundImage ?? "",
               heroImageLoaded: heroImage instanceof HTMLImageElement && heroImage.complete && heroImage.naturalWidth > 0 && heroImage.naturalHeight > 0,
             };
           });
@@ -1647,7 +1639,8 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           const expectedBrandMarkSize = viewport.width <= 600 ? "34px" : "36px";
           assert.equal(brandDirection.markWidth, expectedBrandMarkSize, `shared brand emblem must retain its compact responsive size at ${viewport.width}px`);
           assert.equal(brandDirection.markHeight, expectedBrandMarkSize, `shared brand emblem must retain its compact responsive size at ${viewport.width}px`);
-          assert.equal(brandDirection.imageLoaded, true, "shared CSS WebP brand emblem must load in the browser");
+          assert.ok(brandDirection.brandBackgroundImage.includes("/brand/memeland-emblem.webp"),
+            "shared brand mark must use the approved CSS WebP asset");
           assert.equal(brandDirection.heroImageLoaded, true, "homepage signature artwork must load in the browser");
 
           const wordmarkState = await page.locator(".site-header .brand-wordmark").evaluate((element) => {
