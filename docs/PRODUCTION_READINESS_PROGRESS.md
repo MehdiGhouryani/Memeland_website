@@ -19,10 +19,14 @@
 | DB02 P1 | Drop the migration ledger or mark an applied migration unfinished in an isolated copy | SQL objects alone could pass while readiness failed. Check the complete active migration set and checksums before publication. | VERIFIED locally · invalid backups and an encrypted legacy archive rejected. CI now uses the restored file for browser tests. | 0f43d2e, 193f90b |
 | PERF02 P2 | Replay an empty report, omit mobile or replace a route with a duplicate | Medians alone missed incomplete reports and individual regressions. Require both profiles and each named fixture with per-route limits. | VERIFIED · previous CI JSON passed, negative fixtures rejected | 38cb5b1 |
 | A11Y01 P2 | Compare visible menu, count, brand and language text to accessible names | Explicit names omitted displayed content. Derive names from rendered text and retain contextual labels for screen readers. | VERIFIED locally · 128 authenticated workspace scans, both themes, 320 and 1440px | 193f90b |
+| UX02 P2 | Edit email while OTP send is delayed, then retry after failure | The displayed address could differ from the request. Freeze pending input, clear outdated feedback, retain code on failed resend and refocus after success. | VERIFIED locally · delayed responses and recovery in both languages and themes | f58388d |
 
-Thirteen tracked findings across five P1, six P2 and two P3 items. Host activation remains blocked. No database schema change or product feature added.
+Fourteen tracked findings across five P1, seven P2 and two P3 items. Host activation remains blocked. No database schema change or product feature added.
 
 ## Follow-up evidence
+
+- Local tests passed 261/261 with the public matrix contract. The new CI gate requires 32 public and member scenarios in two themes at 320 and 1440px. The OTP UI checks simulate send and verification responses. The account views use the signed-in test member. Missing or duplicate samples and reported violations fail the gate.
+- [Run 49012298029](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49012298029) tested 9de31e9. All 49 steps and 260 tests passed. Its four archives included 441 screenshots, 19 lab samples, client bundles and 128 authenticated Admin scans with no selected-rule violations. This run predates the public scan gate.
 
 - [Run 49009619385](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49009619385) tested b582bdc. The log confirmed 256 passes, no skips, and 47 successful steps. The three downloaded archives contained 441 decodable PNGs, one performance report with 19 samples, and 42 client bundle files. This evidence predates the new gates.
 - Local follow-up tests passed 260/260, including migration rollback history, rejection of incomplete snapshots, missing performance fixtures and the accessibility matrix. The production build, TypeScript and zero-warning ESLint passed. The job now tests readiness and content workflows on the restored database.
@@ -86,9 +90,9 @@ The original Inter file remains available for 1,658 additional code points. Mixe
 | Gate | Status | Required evidence or action |
 | --- | --- | --- |
 | A · repository | PARTIAL | Route inventory and fixes published. No exhaustive module-by-module or independent security sign-off. Preserve unmerged branches. |
-| B · UI | PARTIAL | Run manual screen-reader checks in both languages, keyboard order, 200% zoom, high contrast and complex backgrounds on supported devices. Authenticated scans cover the OWNER workspace. Manual review across roles is pending. |
+| B · UI | PARTIAL | Run manual screen-reader checks in both languages, keyboard order, 200% zoom, high contrast and complex backgrounds on supported devices. Automated checks target the OWNER workspace, public pages, login recovery and member accounts. Manual review across roles is pending. |
 | C · workflows | TESTED | Local role, entitlement and content smoke passed. Complete human acceptance of workflows on staging including expired OTP, provider errors and unsaved form history transitions. |
-| D · engineering | BLOCKED | Require a green run on the exact release commit, review all four artifacts and obtain independent application security review before sign-off. |
+| D · engineering | BLOCKED | Require a green run on the exact release commit, review all five artifacts and obtain independent application security review before sign-off. |
 | E · operations | BLOCKED | Select a host, provision persistent disk and off-host storage. Exercise timed backup, independent restore, alert routing, rollback and traffic drain on the actual host. Agree recovery objectives and run representative load tests. |
 | F · release | BLOCKED | Configure domain, HTTPS and secrets outside Git, verify real email delivery and approve legal, contact and editorial copy. Recheck canonical and sitemap hosts. Do not publish performance claims until the owner approves evidence and methodology. |
 | Real-user performance | NOT APPLICABLE locally | Collect field INP and other Web Vitals only after authorized rollout and sufficient traffic. |

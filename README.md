@@ -46,6 +46,17 @@ Useful commands:
 
 To reset only the local development database, stop the application and remove `prisma/memeland.db` plus its `-wal` and `-shm` sidecar files, then re-run `npm run db:deploy`. This is destructive; take a backup first when the file contains useful work.
 
+## Browser release checks
+
+CI runs the browser smoke suite against an isolated restored database with test email delivery. With screenshots enabled and AXE_MODULE_PATH set to axe.min.js, the suite records two reports. Run both commands from the repository root after the smoke suite.
+
+```sh
+node scripts/check-workspace-accessibility.mjs
+node scripts/check-public-accessibility.mjs
+```
+
+Review the memeland-admin-accessibility and memeland-public-accessibility archives alongside screenshots, performance samples and bundle diagnostics. See [remaining release checks](docs/PRODUCTION_READINESS_PROGRESS.md) for manual coverage.
+
 ## Restricted admin access
 
 The administrative sign-in page is `/admin/login`; the protected workspace is `/admin`. Public email/password registration is disabled. Authentication uses Better Auth with the Prisma SQLite adapter, database-backed rate limiting, HttpOnly/SameSite cookies, an eight-hour session lifetime and no rolling session refresh.

@@ -84,6 +84,16 @@ jobs:
           MEMELAND_CI_TRUST_LOOPBACK_ORIGIN: "1"
       - name: Verify authenticated Admin accessibility coverage
         run: node scripts/check-workspace-accessibility.mjs
+      - name: Verify public and member accessibility coverage
+        run: node scripts/check-public-accessibility.mjs
+      - name: Upload public and member accessibility findings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: memeland-public-accessibility
+          path: artifacts/public-a11y.jsonl
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload Admin accessibility findings
         if: always()
         uses: actions/upload-artifact@v4

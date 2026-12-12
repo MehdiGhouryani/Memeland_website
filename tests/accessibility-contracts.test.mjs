@@ -100,3 +100,19 @@ test("workspace axe gate distinguishes static routes, missing scans, duplicates 
   samples[0].findings.push({ id: "label-content-name-mismatch", count: 1 });
   assert.throws(() => verifyWorkspaceMatrix(samples, routes), /label-content-name-mismatch/);
 });
+
+test("public gate requires both languages for OTP recovery and signed-in accounts", async () => {
+  const { publicScenarios } = await import("../scripts/lib/public-accessibility.mjs");
+  const { verifyWorkspaceMatrix } = await import("../scripts/lib/responsive-smoke.mjs");
+  assert.equal(new Set(publicScenarios).size, 32);
+  const samples = publicScenarios.flatMap((path) =>
+    ["light", "dark"].flatMap((theme) => [320, 1440].map((width) => ({ path, theme, width, findings: [] }))));
+  verifyWorkspaceMatrix(samples, publicScenarios);
+  for (const path of ["otp-error-fa", "otp-error-en", "member-account-fa", "member-account-en"]) {
+    assert.throws(() => verifyWorkspaceMatrix(samples.filter((s) => s.path !== path), publicScenarios), /Missing scan/);
+  }
+  for (const change of [{ width: 360 }, { theme: "auto" }, { findings: "" }]) {
+    assert.throws(() => verifyWorkspaceMatrix([...samples, { ...samples[0], ...change }], publicScenarios),
+      /Unexpected scan configuration|Invalid findings/);
+  }
+});

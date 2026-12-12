@@ -21,9 +21,12 @@ export async function checkWidths(page, contextLabel) {
 
 // Run in a separate page from the interaction tests so audit instrumentation
 // cannot interfere with keyboard, navigation or form state assertions.
-async function auditWorkspace(page, theme, path) {
+export async function auditPage(page, theme, path, report = "artifacts/workspace-a11y.jsonl") {
   if (!process.env.AXE_MODULE_PATH) return;
-  await page.evaluate(await readFile(process.env.AXE_MODULE_PATH, "utf8"));
+  assert.equal(await page.locator("html").getAttribute("data-theme"), theme);
+  if (!await page.evaluate(() => Boolean(window.axe?.run))) {
+    await page.evaluate(await readFile(process.env.AXE_MODULE_PATH, "utf8"));
+  }
   for (const width of [1440, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await page.evaluate(() => document.fonts.ready.then(() => true));
@@ -35,7 +38,7 @@ async function auditWorkspace(page, theme, path) {
         id, impact, count: nodes.length, targets: nodes.slice(0, 3).map((node) => node.target),
       }));
     });
-    await appendFile("artifacts/workspace-a11y.jsonl", JSON.stringify({ path, theme, width, findings }) + "\n");
+    await appendFile(report, JSON.stringify({ path, theme, width, findings }) + "\n");
   }
 }
 
@@ -60,7 +63,7 @@ export async function checkWorkspace(origin, host, cookie, paths) {
         assert.equal(await page.locator("html").getAttribute("data-theme"), theme);
         await page.locator("main").first().waitFor({ timeout: 5000 });
         await checkWidths(page, theme + " " + path);
-        await auditWorkspace(page, theme, path);
+        await auditPage(page, theme, path);
       }
       await page.close();
     }
@@ -74,6 +77,8 @@ export function verifyWorkspaceMatrix(samples, routes) {
   const seen = new Set();
   const failures = [];
   for (const { path, theme, width, findings } of samples) {
+    assert.ok(["dark", "light"].includes(theme) && [320, 1440].includes(width), "Unexpected scan configuration");
+    assert.ok(Array.isArray(findings), "Invalid findings");
     const segments = path.split("/");
     const route = routes.find((candidate) => candidate === path) ?? routes.find((candidate) => {
       const parts = candidate.split("/");

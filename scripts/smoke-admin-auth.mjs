@@ -1,3 +1,4 @@
+import { auditPublic } from "./lib/public-accessibility.mjs";
 import { checkWidths, checkWorkspace } from "./lib/responsive-smoke.mjs";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
@@ -847,6 +848,10 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
   ];
 
   try {
+    await auditPublic(browser, localOrigin, [
+      ...targets,
+      { name: "market-private-locked-en", path: "/en/market?channel=ALPHA_PLUS", locale: "en" },
+    ]);
     await assertThemeRegressions(browser, localOrigin, outputDirectory);
     await assertPublicControlThemes(browser, localOrigin, outputDirectory);
     const themeContext = await browser.newContext({
@@ -2919,6 +2924,7 @@ runAdminProvisioning(adminEmail, adminName, "OWNER", adminPassword);
 
 const memberOtpCaptureFile = resolve("artifacts/member-otp-capture.json");
 await mkdir(resolve("artifacts"), { recursive: true });
+await rm("artifacts/public-a11y.jsonl", { force: true });
 await rm("artifacts/workspace-a11y.jsonl", { force: true });
 await rm(memberOtpCaptureFile, { force: true });
 const memberOtpMockModule = resolve("scripts/mock-resend-fetch.mjs");

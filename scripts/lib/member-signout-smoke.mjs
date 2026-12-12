@@ -1,3 +1,4 @@
+import { auditMemberAccount } from "./public-accessibility.mjs";
 import { checkWidths } from "./responsive-smoke.mjs";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
@@ -15,6 +16,7 @@ export async function assertMemberSignOut(browser, origin, cookieHeader, host, o
   const page = await context.newPage();
   const signOutUrl = "**/api/member-auth/sign-out";
   try {
+    await auditMemberAccount(context, origin);
     for (const [path, label, errorText] of [
       ["/member", "خروج از حساب", "خروج از حساب انجام نشد. لطفاً دوباره تلاش کنید."],
       ["/en/member", "SIGN OUT", "Sign out could not be completed. Please try again."],

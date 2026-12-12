@@ -140,3 +140,7 @@ The 12 migration files create 34 application tables, 104 indexes including SQLit
 - `feat/source-metadata-audit`
 - `feat/source-usage-pagination`
 - `feature/project-editorial-workflow`
+
+## Member login follow-up
+
+During a delayed send the editable address could change before the code prompt appeared. The form now keeps the submitted address stable. Browser checks exercise delayed send, failed verification, Persian digits and resend recovery in English and Persian. Automated scans include the OTP error and authenticated account in both themes at 320 and 1440px. Provider delivery, assistive technology and human usability checks remain open.
