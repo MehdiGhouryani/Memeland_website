@@ -2,7 +2,7 @@
 
 ## Starting point
 
-Clean main at c083b607abae17e2c079a719f1223c5778237094. The GitHub connector returned no associated workflow run for this SHA. The older documented run 48977355784 has screenshot, performance and client bundle artifacts. Those belong to a different revision. Decisions here use fresh local runs. No live service was changed.
+Clean main at c083b607abae17e2c079a719f1223c5778237094. For later hosted evidence, [run 49009619385](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49009619385) on b582bdc passed all 47 steps. See the ledger for follow-up checks. The older documented run 48977355784 has screenshot, performance and client bundle artifacts. Those belong to a different revision. Decisions here use fresh local runs. No live service was changed.
 
 The application uses request-localized Next.js App Router routes, a single persistent SQLite database, Prisma 7.10.1, Next 16.5.0 and React 19.3.1 resolved from the lockfile. Installed 550 packages with Node 22.24.0. Baseline production build succeeded. The initial lint pass reported an unused type and the intentionally independent global error stylesheet. Next changed JSX mode during build. The first regression run included the new backup test. No untouched-source coverage percentage was collected.
 

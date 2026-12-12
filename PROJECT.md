@@ -555,7 +555,7 @@ The owner has authorized direct implementation on `main`. Scope is frozen: impro
 
 ## 12. Current repository status and immediate next task
 
-**Current release status: HOLD.** The [audit](docs/PRODUCTION_READINESS_AUDIT.md) inventories 47 pages and 51 explicit handlers. The [defect ledger and measured results](docs/PRODUCTION_READINESS_PROGRESS.md) record verified local evidence and outstanding gates. The older [CI #48977355784](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48977355784) is historical. No hosted workflow result was available for the current implementation. Local verification used Node 22.24.0, a production build, isolated migrated SQLite and mocked email. Use [the operating guide](ops/README.md) for restore compatibility, service templates, alerts and rollback.
+**Current release status: HOLD.** The [audit](docs/PRODUCTION_READINESS_AUDIT.md) inventories 47 pages and 51 explicit handlers. The [defect ledger and measured results](docs/PRODUCTION_READINESS_PROGRESS.md) record verified local evidence and outstanding gates. [CI #49009619385](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49009619385) passed on b582bdc. The follow-up adds Prisma migration history checks, per-fixture budgets and 128 axe scans across 32 authenticated Admin routes. Review all four artifacts for each release candidate. Local verification used Node 22.24.0, a production build, isolated migrated SQLite and mocked email. Use [the operating guide](ops/README.md) for restore compatibility, service templates, alerts and rollback.
 
 **Performance:** Space Grotesk is already an ASCII WOFF2 subset. Inter uses a Latin subset with full-script fallback. Cold English homepage fonts fell from 362,780 to 222,916 bytes. At 390px the Opportunity metadata now reserves a separate date row. Throttled mobile Persian Opportunity CLS fell from 0.170 to 0.002 in the local sample. Track actual user experience separately.
 
@@ -579,6 +579,6 @@ The owner has authorized direct implementation on `main`. Scope is frozen: impro
 
 ### Immediate next task
 
-Confirm a hosted CI run for the final main commit and inspect its artifacts. Then complete manual accessibility and host acceptance using the open gates in the release ledger. No host, DNS, real email or production deployment is approved by local test results.
+Check CI and artifacts for the selected release SHA. Complete manual accessibility and host acceptance using the open gates in the release ledger. No host, DNS, real email or production deployment is approved by local test results.
 
 **Maintenance rule:** update this file in place, replace stale facts, keep one immediate next task, and do not append a chronological diary or create a competing roadmap.

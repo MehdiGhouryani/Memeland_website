@@ -13,13 +13,25 @@
 | UX01 P2 | Delay web fonts at 390px on Opportunity and Call detail | Metadata wrap could add a 29.6px row. Give time its own line below 481px and permit long text wrapping. | VERIFIED · delayed-load metadata stayed 93px on both fixtures | 7523ea5 |
 | PERF01 P2 | Cold English routes transferred the entire Inter font | Deliver a variable Latin subset first, with extended script fallback and payload limits. | VERIFIED · nine English routes at 390px and font cmap validation | 7523ea5 |
 | QA01 P2 | Check existing smoke targets for narrow screens and draft-only views | Existing screenshot passes could miss narrow overflow or a redirect after publication. Check six widths and verify draft path before transition. | VERIFIED · expanded Playwright smoke with isolated fixtures | b6e3b1a |
-| CI01 P2 | Compare workflow checkout with event commit while main advances | Branch reference could drift. Pin checkout to event SHA and pin Playwright. Run restore and drift gate. | IMPLEMENTED · YAML parsed, restore commands executed locally. Hosted run BLOCKED | 19d830f |
+| CI01 P2 | Compare workflow checkout with event commit while main advances | Branch reference could drift. Pin checkout to event SHA and pin Playwright. Run restore and drift gate. | VERIFIED · run 49009619385 on b582bdc passed all 47 steps | 19d830f |
 | DEV01 P3 | Run production build and lint on the original checkout | JSX setting rewritten by Next, unused role type, intentional standalone error CSS. Align JSX mode, remove type and document the scoped lint exception. | VERIFIED · build and zero-warning ESLint | 1ae03e0 |
 | DEV02 P3 | Run browser tests then inspect git status | Local browser artifacts appeared as untracked files. Ignore the generated output directory. | VERIFIED · git status after smoke | 1ae03e0 |
+| DB02 P1 | Drop the migration ledger or mark an applied migration unfinished in an isolated copy | SQL objects alone could pass while readiness failed. Check the complete active migration set and checksums before publication. | VERIFIED locally · invalid backups and an encrypted legacy archive rejected. CI now uses the restored file for browser tests. | 0f43d2e, 193f90b |
+| PERF02 P2 | Replay an empty report, omit mobile or replace a route with a duplicate | Medians alone missed incomplete reports and individual regressions. Require both profiles and each named fixture with per-route limits. | VERIFIED · previous CI JSON passed, negative fixtures rejected | 38cb5b1 |
+| A11Y01 P2 | Compare visible menu, count, brand and language text to accessible names | Explicit names omitted displayed content. Derive names from rendered text and retain contextual labels for screen readers. | VERIFIED locally · 128 authenticated workspace scans, both themes, 320 and 1440px | 193f90b |
 
-Ten tracked findings. No P0 identified in this work. Four P1, four P2 and two P3 corrections implemented. Eight locally verified, two still require external execution. No schema change, product feature, branch deletion, file removal or topology change.
+Thirteen tracked findings across five P1, six P2 and two P3 items. Host activation remains blocked. No database schema change or product feature added.
 
-## Local verification
+## Follow-up evidence
+
+- [Run 49009619385](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49009619385) tested b582bdc. The log confirmed 256 passes, no skips, and 47 successful steps. The three downloaded archives contained 441 decodable PNGs, one performance report with 19 samples, and 42 client bundle files. This evidence predates the new gates.
+- Local follow-up tests passed 260/260, including migration rollback history, rejection of incomplete snapshots, missing performance fixtures and the accessibility matrix. The production build, TypeScript and zero-warning ESLint passed. The job now tests readiness and content workflows on the restored database.
+- The authenticated workspace scan found 220 repeated label mismatch instances in 66 of 128 samples before correction. After correction axe-core 4.14.1 reported zero violations in the selected WCAG A/AA rules across the matrix. An additional 28 local checks covered home, Market and login screens. These checks do not certify WCAG conformance or every role and interaction. The CI report is memeland-admin-accessibility.
+- Payload limits per named fixture are 200,000 JS bytes, 25,000 CSS bytes and 165,000 Persian or 255,000 English font bytes. The existing median limits also apply. Changing fixtures requires reviewing these thresholds.
+- A local rehearsal ran 96 successful public requests with four concurrent visitors against a restored synthetic database. Median duration was 45ms and p95 was 137ms on loopback. After stopping the candidate, a prior local build passed readiness and served /en on a separate restore. This small read-only workload does not establish production capacity or recovery time.
+
+## Original local verification
+
 
 - Node 22.24.0, npm ci, npm ls, npm audit (zero reported), Prisma validation, client generation, 12 migrations, no schema drift, TypeScript, ESLint with zero warnings, 256 passing tests without skips, production Next build. npm audit is dependency evidence only.
 - Browser runs used Playwright 1.66.0 with a locally supplied Chromium executable because the default browser download was unavailable. CI uses its own Chromium installation. Owner, editor and analyst checks, content workflows, source usage, revisions, member OTP, session changes, sign-out failure recovery and entitlement checks used synthetic data. Resend was mocked.
@@ -74,9 +86,9 @@ The original Inter file remains available for 1,658 additional code points. Mixe
 | Gate | Status | Required evidence or action |
 | --- | --- | --- |
 | A · repository | PARTIAL | Route inventory and fixes published. No exhaustive module-by-module or independent security sign-off. Preserve unmerged branches. |
-| B · UI | PARTIAL | Run manual screen-reader checks in both languages, keyboard order, 200% zoom, high contrast and complex backgrounds on supported devices. Automated axe scans covered public and login screens only. |
+| B · UI | PARTIAL | Run manual screen-reader checks in both languages, keyboard order, 200% zoom, high contrast and complex backgrounds on supported devices. Authenticated scans cover the OWNER workspace. Manual review across roles is pending. |
 | C · workflows | TESTED | Local role, entitlement and content smoke passed. Complete human acceptance of workflows on staging including expired OTP, provider errors and unsaved form history transitions. |
-| D · engineering | BLOCKED | GitHub reported no associated workflow for the checked revisions. Confirm Actions is enabled, run CI on final main, inspect the job and three artifact sets, and obtain independent application security review before sign-off. |
+| D · engineering | BLOCKED | Require a green run on the exact release commit, review all four artifacts and obtain independent application security review before sign-off. |
 | E · operations | BLOCKED | Select a host, provision persistent disk and off-host storage. Exercise timed backup, independent restore, alert routing, rollback and traffic drain on the actual host. Agree recovery objectives and run representative load tests. |
 | F · release | BLOCKED | Configure domain, HTTPS and secrets outside Git, verify real email delivery and approve legal, contact and editorial copy. Recheck canonical and sitemap hosts. Do not publish performance claims until the owner approves evidence and methodology. |
 | Real-user performance | NOT APPLICABLE locally | Collect field INP and other Web Vitals only after authorized rollout and sufficient traffic. |
