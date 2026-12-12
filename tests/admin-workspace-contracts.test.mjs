@@ -208,11 +208,13 @@ test("Admin content search is bounded, server-side and retained in query paginat
 
 test("ArticleEditor builds safe rich-text blocks with preview and unsaved-change protection", async () => {
   const editor = await source("src/modules/content/article-editor.tsx");
+  const unsavedChanges = await source("src/modules/content/use-unsaved-changes.ts");
   const blockEditor = await source("src/modules/content/rich-text-block-editor.tsx");
   const renderer = await source("src/modules/content/rich-text-renderer.tsx");
   assert.match(editor, /<RichTextBlockEditor/);
   assert.match(editor, /richTextDocumentSchema\.safeParse/);
-  assert.match(editor, /beforeunload/);
+  assert.match(editor, /useUnsavedChanges\(\)/);
+  assert.match(unsavedChanges, /beforeunload/);
   assert.doesNotMatch(editor, /JSON\.parse\(bodyText\)|RICH TEXT DOCUMENT · V1 JSON/);
   for (const blockType of ["paragraph", "heading", "bulletList", "orderedList", "blockquote", "codeBlock", "divider"]) {
     assert.ok(blockEditor.includes('value: "' + blockType + '"'), blockType);
@@ -227,12 +229,14 @@ test("ArticleEditor builds safe rich-text blocks with preview and unsaved-change
 test("Article and Opportunity Update use the same validated rich-text block composer", async () => {
   const articleEditor = await source("src/modules/content/article-editor.tsx");
   const projectEditor = await source("src/modules/content/project-editor.tsx");
+  const unsavedChanges = await source("src/modules/content/use-unsaved-changes.ts");
   const blockEditor = await source("src/modules/content/rich-text-block-editor.tsx");
   assert.match(articleEditor, /<RichTextBlockEditor/);
   assert.match(projectEditor, /<RichTextBlockEditor/);
   assert.match(projectEditor, /richTextDocumentSchema\.safeParse/);
   assert.doesNotMatch(projectEditor, /bodyText|id="project-update-body"/);
-  assert.match(projectEditor, /beforeunload/);
+  assert.match(projectEditor, /useUnsavedChanges\(\)/);
+  assert.match(unsavedChanges, /beforeunload/);
   for (const blockType of ["paragraph", "heading", "bulletList", "orderedList", "blockquote", "codeBlock", "divider"]) {
     assert.ok(blockEditor.includes('value: "' + blockType + '"'), blockType);
   }
