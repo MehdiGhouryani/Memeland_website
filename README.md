@@ -71,10 +71,10 @@ The admin article workbench is available after sign-in:
 - `/admin/articles/new` — create a validated V1 Rich Text draft.
 - `/admin/articles/:id` — preview content, inspect revisions and perform permitted workflow actions.
 - `/admin/articles/:id/edit` — edit a DRAFT and create a new immutable revision.
-- `/admin/articles/categories` — OWNER-only English category setup.
+- `/admin/articles/categories` — OWNER-only category management, including English category creation and locale-specific display-name/URL-slug translations.
 - `/admin/sources` — shared source-reference library for authorized team members.
 
-The initial CMS is intentionally focused on English article and project operations. Persian article/category workflows and tags remain follow-on work. Performance-record ingestion, calculation, and public reporting are not implemented. The exact-decimal TEXT storage migration is in place, but no performance records should be ingested or published until the methodology proposal in [docs/performance-methodology-v0.1.md](./docs/performance-methodology-v0.1.md) is approved and canonical decimal-string validation plus the evidence-backed workflow are implemented.
+The CMS supports locale-specific Article and Opportunity translations. Translation drafts begin as copies of source-language content and must be translated and independently reviewed before publication; public pages disclose the actual content language when a requested locale is unavailable. Tags are not implemented; use the existing category system rather than introducing a separate tag model. Performance-record ingestion, calculation, and public reporting are not implemented. The exact-decimal TEXT storage migration is in place, but no performance records should be ingested or published until the methodology proposal in [docs/performance-methodology-v0.1.md](./docs/performance-methodology-v0.1.md) is approved and canonical decimal-string validation plus the evidence-backed workflow are implemented.
 
 Opportunity management (implemented on the legacy Project data model):
 - `/admin/projects` — list private opportunity drafts, review items, published and archived profiles (the persistence model is still named Project).
@@ -106,7 +106,7 @@ Article endpoints (authenticated, server-enforced role and ownership checks):
 Workflow status, author/reviewer/publisher identity, and revision history are never accepted from client payloads. Source references are stored separately and attached to drafts by ID. Every draft update creates an immutable revision; approval is OWNER-only and authors cannot approve their own work.
 
 Public research routes:
-- `GET /research` — paginated English publication list; only PUBLISHED records are queried.
+- `GET /research` — paginated published-article list for the requested locale. If a Persian page has no localized entries, the corresponding English source-language entries are shown with an explicit language disclosure; only PUBLISHED records are queried.
 - `GET /research/:slug` — published article detail, safe V1 renderer, source list, canonical metadata and Article JSON-LD.
 - `/sitemap.xml` — includes only published article and Opportunity URLs plus Calls that are PUBLISHED, PUBLIC, have complete quote/invalidation context, and belong to an English-published TOKEN opportunity. The Calls index remains noindex while no eligible public Calls exist.
 
