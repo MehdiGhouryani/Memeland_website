@@ -3233,8 +3233,6 @@ try {
     throw error;
   }
 
-  await assertSourceValidation(adminContext, localOrigin, articleSourceId, outputDirectory);
-
   // Exercise the structured Article block editor with the authenticated OWNER session.
   const articlePlaywrightModule = process.env.PLAYWRIGHT_MODULE_PATH ?? "playwright";
   const { chromium: articleChromium } = await import(articlePlaywrightModule);
@@ -3249,6 +3247,7 @@ try {
         "X-Forwarded-Proto": "https",
       },
     });
+    await assertSourceValidation(articleEditorContext, localOrigin, articleSourceId, outputDirectory);
     const articleEditorPage = await articleEditorContext.newPage();
     const articleEditorResponse = await articleEditorPage.goto(localOrigin + "/admin/articles/new", {
       waitUntil: "domcontentloaded",
