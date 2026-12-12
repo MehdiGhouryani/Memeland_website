@@ -2114,6 +2114,19 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           assert.equal(await adminPage.getByText("CI browser smoke commentary verifies the append-only Call activity timeline.", { exact: true }).count(), 1);
         }
 
+        if (target.name === "admin-opportunity-new") {
+          // The interaction checks above intentionally expand and search the evidence list.
+          // Reload before capture so the reference screenshot shows the normal compact form.
+          const resetResponse = await adminPage.goto(localOrigin + target.path, {
+            waitUntil: "domcontentloaded",
+            timeout: 60000,
+          });
+          assert.ok(resetResponse?.ok(), "Opportunity form must reload before its default-state screenshot");
+          assert.equal(await adminPage.locator('input[type="checkbox"]').count(), 8,
+            "Opportunity screenshot must show the compact default evidence list");
+          assert.equal(await adminPage.locator('input[type="search"]').getAttribute("placeholder"), "Title or publisher",
+            "Opportunity screenshot must show the concise mobile-friendly source search label");
+        }
         await adminPage.evaluate(() => document.fonts.ready);
         assertNoCspViolations(adminCspViolations, "OWNER Admin " + target.name + "/" + viewport.name);
         await adminPage.screenshot({
