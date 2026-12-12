@@ -2069,14 +2069,14 @@ html[dir="rtl"] .page-intro--compact .display{
   .about-meme-culture__art{ width: min(100%, 390px); grid-row: 1; }
   .about-meme-culture__description{ font-size: 13px; }
 }
-/* MemeLand wordmark uses a dedicated display face; interface and financial data keep their reading fonts. */
+/* Brand wordmark and small brand accents reuse Space Grotesk; interface and financial data keep their reading fonts. */
 .brand-wordmark{
   display: inline-flex;
   align-items: baseline;
   gap: 0;
   direction: ltr;
   unicode-bidi: isolate;
-  font-family: var(--font-space-grotesk), var(--font-inter), sans-serif;
+  font-family: var(--font-space-grotesk), sans-serif;
   font-size: 18px;
   font-weight: 700;
   letter-spacing: -.055em;
@@ -2084,7 +2084,7 @@ html[dir="rtl"] .page-intro--compact .display{
   white-space: nowrap;
 }
 html[dir="rtl"] .brand-wordmark{
-  font-family: var(--font-space-grotesk), var(--font-inter), sans-serif;
+  font-family: var(--font-space-grotesk), sans-serif;
 }
 .brand-wordmark__accent{ color: var(--accent); }
 .admin-header__brand{

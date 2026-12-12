@@ -1750,7 +1750,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
             const style = getComputedStyle(element);
             return style.display !== "none" && style.visibility !== "hidden" && element.getClientRects().length > 0;
           };
-          const latinSample = Array.from(document.querySelectorAll('[dir="ltr"], [lang^="en"], code, pre, .call-card__asset'))
+          const latinSample = Array.from(document.querySelectorAll('[dir="ltr"], [lang^="en"], code, pre, .call-card__asset, .font-numeric'))
             .find((element) =>
               element !== document.documentElement &&
               element !== document.body &&

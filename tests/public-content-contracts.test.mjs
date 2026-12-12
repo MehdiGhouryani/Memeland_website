@@ -502,6 +502,8 @@ test("Persian brand accents reuse Space Grotesk without forcing Inter", async ()
 
   assert.match(css, /html\[dir="rtl"\] :is\(\[dir="ltr"\], \[lang\^="en"\], code, pre, \.call-card__asset\)\s*\{\s*font-family: var\(--font-inter\)/s);
   assert.match(css, /html\[dir="rtl"\] :is\(\.brand-tagline, \.home-hero__signature-caption, \.site-nav__link--language\)\s*\{\s*font-family: var\(--font-space-grotesk\), var\(--font-estedad\), sans-serif;/s);
+  assert.match(css, /\.brand-wordmark\s*\{[^}]*font-family:\s*var\(--font-space-grotesk\), sans-serif;/s);
+  assert.match(css, /html\[dir="rtl"\] \.brand-wordmark\s*\{\s*font-family:\s*var\(--font-space-grotesk\), sans-serif;/s);
   assert.match(header, /<LanguageSwitcher locale=\{locale\} className="site-nav__link site-nav__link--language"/);
   assert.match(header, /className="site-mobile-menu__link site-nav__link--language"/);
 });
