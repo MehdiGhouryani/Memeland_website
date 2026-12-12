@@ -68,7 +68,9 @@ test("supporting identity assets stay confined to their approved public sections
   const brandMark = await readFile(join(root, "src", "components", "brand-mark.tsx"), "utf8");
   const header = await readFile(join(root, "src", "components", "site-header.tsx"), "utf8");
   const footer = await readFile(join(root, "src", "components", "site-footer.tsx"), "utf8");
-  assert.match(brandMark, /memeland-emblem\.webp/);
+  const css = await readFile(join(root, "src", "app", "globals.css"), "utf8");
+  assert.match(css, /\.brand-mark\s*\{[^}]*background-image:\s*url\("\/brand\/memeland-emblem\.webp"\);/s);
+  assert.doesNotMatch(brandMark, /next\/image|memeland-emblem\.webp/);
   assert.doesNotMatch(brandMark + header + footer, /memeland-frog-coin\.webp|memeland-market-radar\.webp/);
 });
 
@@ -82,8 +84,8 @@ test("MemeLand wordmark keeps its Latin reading order inside Persian RTL layouts
 });
 
 test("existing primary identity and Home Hero remain unchanged", async () => {
-  const brandMark = await readFile(join(root, "src", "components", "brand-mark.tsx"), "utf8");
+  const css = await readFile(join(root, "src", "app", "globals.css"), "utf8");
   const home = await readFile(join(root, "src", "app", "page.tsx"), "utf8");
-  assert.match(brandMark, /memeland-emblem\.webp/);
+  assert.match(css, /\.brand-mark\s*\{[^}]*background-image:\s*url\("\/brand\/memeland-emblem\.webp"\);/s);
   assert.match(home, /memeland-hero\.webp/);
 });
