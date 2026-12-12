@@ -171,12 +171,16 @@ export async function captureBrowserPerformanceBaseline({
                   value: Math.round(entry.value * 10000) / 10000,
                   sources: (entry.sources ?? []).slice(0, 5).map((source) => {
                     const node = source.node;
+                    const element = node && node.nodeType === Node.ELEMENT_NODE ? node : null;
+                    const parent = element?.parentElement ?? null;
                     return {
-                      tagName: node instanceof Element ? node.tagName.toLowerCase() : null,
-                      id: node instanceof Element ? node.id || null : null,
-                      className: node instanceof HTMLElement && typeof node.className === "string"
-                        ? node.className.slice(0, 160)
-                        : null,
+                      nodeName: node?.nodeName?.toLowerCase() ?? null,
+                      tagName: element?.tagName?.toLowerCase() ?? null,
+                      id: element?.getAttribute("id") || null,
+                      className: element?.getAttribute("class")?.slice(0, 160) || null,
+                      text: element?.textContent?.trim().replace(/\\s+/g, " ").slice(0, 100) || null,
+                      parentTagName: parent?.tagName?.toLowerCase() ?? null,
+                      parentClassName: parent?.getAttribute("class")?.slice(0, 120) || null,
                       previousRect: rect(source.previousRect),
                       currentRect: rect(source.currentRect),
                     };
@@ -241,6 +245,8 @@ export async function captureBrowserPerformanceBaseline({
               transferSizeBytes: entry.transferSize || 0,
               encodedBodySizeBytes: entry.encodedBodySize || 0,
               decodedBodySizeBytes: entry.decodedBodySize || 0,
+              startTimeMs: Number.isFinite(entry.startTime) ? Math.round(entry.startTime * 10) / 10 : null,
+              responseEndMs: Number.isFinite(entry.responseEnd) ? Math.round(entry.responseEnd * 10) / 10 : null,
               durationMs: Number.isFinite(entry.duration) ? Math.round(entry.duration * 10) / 10 : null,
               servedFromCache: entry.transferSize === 0 && entry.decodedBodySize > 0,
             }];
@@ -268,6 +274,30 @@ export async function captureBrowserPerformanceBaseline({
             loadedFonts: Array.from(document.fonts)
               .filter((font) => font.status === "loaded")
               .map((font) => ({ family: font.family, weight: font.weight, style: font.style })),
+            fontUsage: Array.from(document.querySelectorAll("body *"))
+              .filter((element) => {
+                const style = getComputedStyle(element);
+                const rect = element.getBoundingClientRect();
+                const firstFamily = style.fontFamily.split(",")[0].trim().replace(/^["']|["']$/g, "").toLowerCase();
+                return firstFamily === "inter" &&
+                  style.display !== "none" &&
+                  style.visibility !== "hidden" &&
+                  rect.width > 0 &&
+                  rect.height > 0;
+              })
+              .slice(0, 16)
+              .map((element) => {
+                const style = getComputedStyle(element);
+                return {
+                  tagName: element.tagName.toLowerCase(),
+                  className: typeof element.className === "string" ? element.className.slice(0, 140) : null,
+                  dir: element.getAttribute("dir"),
+                  lang: element.getAttribute("lang"),
+                  text: element.textContent?.trim().replace(/\\s+/g, " ").slice(0, 90) || null,
+                  fontSize: style.fontSize,
+                  fontWeight: style.fontWeight,
+                };
+              }),
             assets,
           };
         });
@@ -317,7 +347,7 @@ export async function captureBrowserPerformanceBaseline({
   const sharedAssets = summarizeSharedAssets(routeReports);
 
   const report = {
-    schemaVersion: 3,
+    schemaVersion: 4,
     measurement: "First-view production-build browser lab run with desktop and throttled mobile profiles",
     generatedAt: new Date().toISOString(),
     environment: {
