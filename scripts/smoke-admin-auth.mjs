@@ -2183,6 +2183,8 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       return field instanceof HTMLInputElement && field.getAttribute("aria-invalid") === null;
     });
     assert.equal(await adminPage.locator("#project-field-error-opportunity-website-url").count(), 0);
+    assert.equal(await adminPage.locator("form [role='alert']").count(), 0,
+      "correcting an Opportunity field must also clear the stale form-level validation alert");
     await adminPage.setViewportSize({ width: 390, height: 844 });
     await adminPage.evaluate(() => document.fonts.ready);
     await adminPage.screenshot({
