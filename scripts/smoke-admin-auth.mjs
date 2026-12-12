@@ -10,6 +10,7 @@ import { assertMemberSignOut } from "./lib/member-signout-smoke.mjs";
 import { assertArticleValidation } from "./lib/article-validation-smoke.mjs";
 import { assertCallValidation } from "./lib/call-validation-smoke.mjs";
 import { assertSourceValidation } from "./lib/source-validation-smoke.mjs";
+import { captureBrowserPerformanceBaseline } from "./lib/browser-performance-baseline.mjs";
 
 const appUrl = process.env.APP_URL ?? "https://memeland.test";
 const host = new URL(appUrl).host;
@@ -2828,6 +2829,26 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
     }
 
     await adminContext.close();
+
+    await captureBrowserPerformanceBaseline({
+      browser,
+      origin: localOrigin,
+      outputPath: resolve("artifacts/performance/browser-lab.json"),
+      routes: [
+        { name: "home-fa", path: "/" },
+        { name: "home-en", path: "/en" },
+        { name: "research-fa", path: "/research" },
+        { name: "research-en", path: "/en/research" },
+        { name: "article-detail-en", path: "/en/research/" + articleSlug },
+        { name: "opportunities-fa", path: "/projects" },
+        { name: "opportunity-detail-fa", path: "/projects/" + projectSlug },
+        { name: "opportunity-detail-en", path: "/en/projects/" + projectSlug },
+        { name: "market-fa", path: "/market?channel=PUBLIC" },
+        { name: "market-en", path: "/en/market?channel=PUBLIC" },
+        { name: "call-detail-en", path: "/en/calls/" + callSlug },
+        { name: "updates-fa", path: "/updates" },
+      ],
+    });
   } finally {
     await browser.close();
   }

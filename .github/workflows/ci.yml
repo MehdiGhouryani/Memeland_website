@@ -81,3 +81,11 @@ jobs:
           path: artifacts/screenshots/*.png
           if-no-files-found: warn
           retention-days: 7
+      - name: Upload production-build browser performance baseline
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: memeland-performance-baseline
+          path: artifacts/performance/browser-lab.json
+          if-no-files-found: warn
+          retention-days: 30
