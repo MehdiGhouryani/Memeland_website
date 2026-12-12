@@ -3247,7 +3247,8 @@ try {
         "X-Forwarded-Proto": "https",
       },
     });
-    await assertSourceValidation(articleEditorContext, localOrigin, articleSourceId, outputDirectory);
+    const sourceOutputDirectory = process.env.CAPTURE_UI_SCREENSHOTS === "1" ? resolve("artifacts/screenshots") : null;
+    await assertSourceValidation(articleEditorContext, localOrigin, articleSourceId, sourceOutputDirectory);
     const articleEditorPage = await articleEditorContext.newPage();
     const articleEditorResponse = await articleEditorPage.goto(localOrigin + "/admin/articles/new", {
       waitUntil: "domcontentloaded",
