@@ -1978,28 +1978,45 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           await adminPage.getByRole("button", { name: "SHOW ALL 50 SOURCES", exact: true }).click();
           await adminPage.waitForFunction(() => document.querySelectorAll('input[type="checkbox"]').length === 50,
             null, { timeout: 15000 });
-          assert.equal(await adminPage.getByRole("button", { name: "LOAD MORE SOURCES", exact: true }).count(), 1,
-            "the Opportunity evidence picker must offer another source page");
-          await adminPage.getByRole("button", { name: "LOAD MORE SOURCES", exact: true }).click();
-          await adminPage.waitForFunction(() => document.querySelectorAll('input[type="checkbox"]').length > 50,
-            null, { timeout: 15000 });
-          assert.ok(await adminPage.locator('input[type="checkbox"]').count() > 50,
-            "Load More must append source references from the next API page");
-          const firstSourceTitle = (await adminPage.locator('input[type="checkbox"]').first()
-            .evaluate((element) => element.parentElement?.innerText ?? "")).split("\n")[0].trim();
+          await adminPage.getByRole("button", { name: "SHOW FEWER", exact: true }).click();
+          const secondPageSourceTitle = await adminPage.evaluate(async () => {
+            const response = await fetch("/api/admin/sources?page=2&pageSize=50");
+            if (!response.ok) throw new Error("The second source page could not be inspected.");
+            const result = await response.json();
+            return typeof result.items?.[0]?.title === "string" ? result.items[0].title : "";
+          });
+          assert.ok(secondPageSourceTitle, "the second evidence page must contain a source fixture");
           const sourceSearch = adminPage.locator('input[type="search"]');
           const searchResponse = adminPage.waitForResponse((response) =>
             response.url().includes("/api/admin/sources?") && response.url().includes("q="),
           );
-          await sourceSearch.fill(firstSourceTitle);
+          await sourceSearch.fill(secondPageSourceTitle);
           await adminPage.getByRole("button", { name: "SEARCH", exact: true }).click();
           assert.equal((await searchResponse).status(), 200, "full-library source search must return successfully");
-          await adminPage.getByText(firstSourceTitle, { exact: true }).waitFor({ timeout: 15000 });
-          assert.ok(await adminPage.locator('input[type="checkbox"]').count() >= 1,
-            "server-side source search must render matching references");
+          await adminPage.getByText(secondPageSourceTitle, { exact: true }).waitFor({ timeout: 15000 });
+          assert.equal(await adminPage.locator('input[type="checkbox"]').count(), 1,
+            "search must return the source outside the first evidence page");
+          await adminPage.locator('input[type="checkbox"]').first().check();
+          assert.equal(await adminPage.locator('input[type="checkbox"]:checked').count(), 1);
           await adminPage.getByRole("button", { name: "CLEAR", exact: true }).click();
           assert.equal(await adminPage.locator('input[type="checkbox"]').count(), 8,
             "clearing source search must restore the compact source list");
+          assert.equal(await adminPage.locator('input[type="checkbox"]:checked').count(), 1,
+            "a source selected from search must remain selected after clearing the query");
+          const retainedSourceText = await adminPage.locator('input[type="checkbox"]:checked').first()
+            .evaluate((element) => element.parentElement?.innerText ?? "");
+          assert.ok(retainedSourceText.includes(secondPageSourceTitle),
+            "the selected second-page source must remain visible in the evidence list");
+          await adminPage.getByRole("button", { name: "SHOW ALL 51 SOURCES", exact: true }).click();
+          await adminPage.waitForFunction(() => document.querySelectorAll('input[type="checkbox"]').length === 51,
+            null, { timeout: 15000 });
+          assert.equal(await adminPage.getByRole("button", { name: "LOAD MORE SOURCES", exact: true }).count(), 1,
+            "the Opportunity evidence picker must offer another source page");
+          await adminPage.getByRole("button", { name: "LOAD MORE SOURCES", exact: true }).click();
+          await adminPage.waitForFunction(() => document.querySelectorAll('input[type="checkbox"]').length > 51,
+            null, { timeout: 15000 });
+          assert.ok(await adminPage.locator('input[type="checkbox"]').count() > 51,
+            "Load More must append the remaining source references without duplicating the selected source");
         } else if (target.name === "admin-sources") {
           assert.equal(await adminPage.locator("#source-url").count(), 1);
           assert.equal(await adminPage.locator("#source-title").count(), 1);

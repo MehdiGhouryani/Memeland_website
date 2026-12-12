@@ -164,7 +164,7 @@ export function SourceReferenceList({
                   void runSearch();
                 }
               }}
-              placeholder="Search by title or publisher"
+              placeholder="Title or publisher"
               autoComplete="off"
               disabled={disabled || loading}
               className="min-w-0 flex-1 rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm"

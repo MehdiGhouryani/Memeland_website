@@ -18,7 +18,7 @@ test("source evidence lists search and paginate the full library while retaining
     readFile(join(root, "src/app/admin/project-updates/[translationId]/edit/page.tsx"), "utf8"),
   ]);
 
-  assert.ok(picker.includes("Search by title or publisher"));
+  assert.ok(picker.includes('placeholder="Title or publisher"'));
   assert.ok(picker.includes("/api/admin/sources?q="));
   assert.ok(picker.includes('pageSize: "50"'));
   assert.ok(picker.includes("LOAD MORE SEARCH RESULTS"));
