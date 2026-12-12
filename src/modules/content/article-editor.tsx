@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useUnsavedChanges } from "./use-unsaved-changes";
+import { SourceReferenceList } from "./source-reference-list";
 import { useRouter } from "next/navigation";
 import { richTextDocumentSchema, type RichTextBlock } from "./contracts";
 import { RichTextBlockEditor, getRichTextBlocks } from "./rich-text-block-editor";
@@ -263,30 +264,15 @@ export function ArticleEditor({
         {sources.length === 0 ? (
           <p className="muted mt-3 text-xs">No references registered yet. You can save the draft without sources and add them later.</p>
         ) : (
-          <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            {sources.map((source) => (
-              <label key={source.id} className="flex cursor-pointer items-start gap-3 rounded-lg border border-[var(--line)] p-3 text-sm">
-                <input
-                  type="checkbox"
-                  checked={sourceReferenceIds.includes(source.id)}
-                  onChange={(event) => {
-                    setSourceReferenceIds((current) =>
-                      event.target.checked
-                        ? [...current, source.id]
-                        : current.filter((id) => id !== source.id),
-                    );
-                    clearFieldError("sourceReferenceIds");
-                    setDirty(true);
-                  }}
-                  className="mt-1 accent-[var(--accent)]"
-                />
-                <span className="min-w-0">
-                  <span className="block font-medium">{source.title}</span>
-                  {source.publisher ? <span className="muted mt-1 block text-xs">{source.publisher}</span> : null}
-                </span>
-              </label>
-            ))}
-          </div>
+          <SourceReferenceList
+            sources={sources}
+            selectedIds={sourceReferenceIds}
+            onChange={(ids) => {
+              setSourceReferenceIds(ids);
+              clearFieldError("sourceReferenceIds");
+              setDirty(true);
+            }}
+          />
         )}
         <ArticleFieldError field="sourceReferenceIds" errors={fieldErrors} />
       </div>

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useUnsavedChanges } from "./use-unsaved-changes";
+import { SourceReferenceList } from "./source-reference-list";
 import { useRouter } from "next/navigation";
 import { richTextDocumentSchema, type RichTextBlock } from "./contracts";
 import { RichTextBlockEditor, getRichTextBlocks } from "./rich-text-block-editor";
@@ -139,28 +140,8 @@ function SourceReferencePicker({
       {availableSources.length === 0 ? (
         <p className="muted mt-3 text-xs">No references registered yet. You can save the draft and manage sources separately.</p>
       ) : (
-        <div className="mt-4 grid gap-2 sm:grid-cols-2">
-          {availableSources.map((source) => (
-            <label key={source.id} className="flex cursor-pointer items-start gap-3 rounded-lg border border-[var(--line)] p-3 text-sm">
-              <input
-                type="checkbox"
-                checked={selectedIds.includes(source.id)}
-                onChange={(event) => onChange(event.target.checked
-                  ? [...selectedIds, source.id]
-                  : selectedIds.filter((id) => id !== source.id))}
-                className="mt-1 accent-[var(--accent)]"
-              />
-              <span className="min-w-0">
-                <span className="block font-medium">{source.title}</span>
-                {source.publisher ? <span className="muted mt-1 block text-xs">{source.publisher}</span> : null}
-              </span>
-            </label>
-          ))}
-        </div>
+        <SourceReferenceList sources={availableSources} selectedIds={selectedIds} onChange={onChange} />
       )}
-      <p className={selectedIds.length > 0 ? "mt-4 text-xs text-[var(--accent)]" : "muted mt-4 text-xs"}>
-        {selectedIds.length} source{selectedIds.length === 1 ? "" : "s"} selected
-      </p>
       {hasMoreSources ? (
         <button type="button" disabled={loadingMore} onClick={() => void loadMore()}
           className="mt-4 rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold disabled:opacity-50">
