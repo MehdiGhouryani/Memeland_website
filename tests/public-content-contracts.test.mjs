@@ -466,7 +466,7 @@ test("Persian, Latin UI and MemeLand brand typography use separate licensed font
   const css = await readFile(join(root, "src/app/globals.css"), "utf8");
   const estedadFont = await readFile(join(root, "public/fonts/Estedad-Variable.woff2"));
   const interFont = await readFile(join(root, "public/fonts/Inter-Variable.woff2"));
-  const spaceGroteskFont = await readFile(join(root, "public/fonts/SpaceGrotesk-Variable.ttf"));
+  const spaceGroteskFont = await readFile(join(root, "public/fonts/SpaceGrotesk-Variable.woff2"));
   const spaceGroteskLicense = await readFile(join(root, "public/fonts/OFL-SpaceGrotesk.txt"), "utf8");
   const brandWordmark = await readFile(join(root, "src/components/brand-mark.tsx"), "utf8");
   const estedadLicense = await readFile(join(root, "public/fonts/OFL-Estedad.txt"), "utf8");
@@ -474,11 +474,12 @@ test("Persian, Latin UI and MemeLand brand typography use separate licensed font
 
   assert.equal(estedadFont.subarray(0, 4).toString("ascii"), "wOF2", "Estedad must be a valid WOFF2 font");
   assert.equal(interFont.subarray(0, 4).toString("ascii"), "wOF2", "Inter must be a valid WOFF2 font");
-  assert.equal(spaceGroteskFont.subarray(0, 4).toString("hex"), "00010000", "Space Grotesk must be a valid TrueType font");
+  assert.equal(spaceGroteskFont.subarray(0, 4).toString("ascii"), "wOF2", "Space Grotesk must be a valid WOFF2 font");
+  assert.ok(spaceGroteskFont.length < 20_000, "Space Grotesk must remain a compact ASCII brand subset");
   assert.match(estedadLicense, /SIL OPEN FONT LICENSE Version 1\.1/);
   assert.match(interLicense, /SIL OPEN FONT LICENSE Version 1\.1/);
   assert.match(spaceGroteskLicense, /SIL OPEN FONT LICENSE Version 1\.1/);
-  assert.ok(layout.includes("SpaceGrotesk-Variable.ttf"));
+  assert.ok(layout.includes("SpaceGrotesk-Variable.woff2"));
   assert.match(layout, /variable: "--font-space-grotesk"/);
   assert.match(layout, /weight: "300 700"/);
   assert.match(css, /font-family: var\(--font-space-grotesk\)/);

@@ -24,7 +24,7 @@ const inter = localFont({
 });
 
 const spaceGrotesk = localFont({
-  src: "../../public/fonts/SpaceGrotesk-Variable.ttf",
+  src: "../../public/fonts/SpaceGrotesk-Variable.woff2",
   variable: "--font-space-grotesk",
   display: "swap",
   weight: "300 700",
