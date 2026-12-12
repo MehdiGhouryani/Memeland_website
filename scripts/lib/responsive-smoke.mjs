@@ -1,3 +1,4 @@
+import { appendFile, readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 
 export async function checkWidths(page, contextLabel) {
@@ -15,6 +16,26 @@ export async function checkWidths(page, contextLabel) {
     }
   } finally {
     await page.setViewportSize(initial);
+  }
+}
+
+// Run in a separate page from the interaction tests so audit instrumentation
+// cannot interfere with keyboard, navigation or form state assertions.
+async function auditWorkspace(page, theme, path) {
+  if (!process.env.AXE_MODULE_PATH) return;
+  await page.evaluate(await readFile(process.env.AXE_MODULE_PATH, "utf8"));
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const findings = await page.evaluate(async () => {
+      const result = await window.axe.run(document, {
+        runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
+      });
+      return result.violations.map(({ id, impact, nodes }) => ({
+        id, impact, count: nodes.length, targets: nodes.slice(0, 3).map((node) => node.target),
+      }));
+    });
+    await appendFile("artifacts/workspace-a11y.jsonl", JSON.stringify({ path, theme, width, findings }) + "\n");
   }
 }
 
@@ -39,10 +60,40 @@ export async function checkWorkspace(origin, host, cookie, paths) {
         assert.equal(await page.locator("html").getAttribute("data-theme"), theme);
         await page.locator("main").first().waitFor({ timeout: 5000 });
         await checkWidths(page, theme + " " + path);
+        await auditWorkspace(page, theme, path);
       }
       await page.close();
     }
   } finally {
     await browser.close();
   }
+}
+
+// Match static paths before dynamic siblings such as /articles/[translationId].
+export function verifyWorkspaceMatrix(samples, routes) {
+  const seen = new Set();
+  const failures = [];
+  for (const { path, theme, width, findings } of samples) {
+    const segments = path.split("/");
+    const route = routes.find((candidate) => candidate === path) ?? routes.find((candidate) => {
+      const parts = candidate.split("/");
+      return parts.length === segments.length && parts.every((part, index) =>
+        part === segments[index] || (part.startsWith("[") && segments[index].length > 0));
+    });
+    assert.ok(route, "Unknown workspace path " + path);
+    const key = `${route} ${theme} ${width}`;
+    assert.ok(!seen.has(key), "Duplicate scan " + key);
+    seen.add(key);
+    for (const finding of findings) failures.push(`${key}: ${finding.id} (${finding.count})`);
+  }
+  for (const route of routes) {
+    for (const theme of ["dark", "light"]) {
+      for (const width of [320, 1440]) {
+        const key = `${route} ${theme} ${width}`;
+        assert.ok(seen.has(key), "Missing scan " + key);
+      }
+    }
+  }
+  assert.ok(routes.length > 0, "No workspace routes discovered");
+  assert.equal(failures.length, 0, failures.join("\n"));
 }

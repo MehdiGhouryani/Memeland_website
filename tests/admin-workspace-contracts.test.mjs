@@ -434,7 +434,8 @@ test("Admin navigation groups Content and OWNER controls while retaining route-a
   const header = await source("src/components/admin-header.tsx");
   assert.match(header, /renderDesktopMenu/);
   assert.match(header, /aria-current=\{active \? "page" : undefined\}/);
-  assert.match(header, /<summary aria-label=\{activeItem \? label/);
+  assert.doesNotMatch(header, /<summary[^>]*aria-label=/);
+  assert.match(header, /admin-nav-menu__current/);
   assert.match(header, /<details className="admin-header__mobile-menu">/);
   assert.match(header, /<summary>ADMIN MENU<\/summary>/);
   assert.match(header, /role === "OWNER"/);

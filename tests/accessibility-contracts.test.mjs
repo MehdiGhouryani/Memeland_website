@@ -88,3 +88,15 @@ test("public and admin mobile menus use native disclosure controls with named su
   assert.match(smoke, /menuToggleFocus\.outlineStyle, "solid"/);
 });
 
+
+test("workspace axe gate distinguishes static routes, missing scans, duplicates and violations", async () => {
+  const { verifyWorkspaceMatrix } = await import("../scripts/lib/responsive-smoke.mjs");
+  const routes = ["/admin/articles/[translationId]", "/admin/articles/new"];
+  const samples = ["/admin/articles/123", "/admin/articles/new"].flatMap((path) =>
+    ["light", "dark"].flatMap((theme) => [320, 1440].map((width) => ({ path, theme, width, findings: [] }))));
+  assert.doesNotThrow(() => verifyWorkspaceMatrix(samples, routes));
+  assert.throws(() => verifyWorkspaceMatrix(samples.slice(1), routes), /Missing scan/);
+  assert.throws(() => verifyWorkspaceMatrix([...samples, samples[0]], routes), /Duplicate scan/);
+  samples[0].findings.push({ id: "label-content-name-mismatch", count: 1 });
+  assert.throws(() => verifyWorkspaceMatrix(samples, routes), /label-content-name-mismatch/);
+});

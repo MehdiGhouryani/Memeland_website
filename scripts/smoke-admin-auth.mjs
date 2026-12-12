@@ -2919,6 +2919,7 @@ runAdminProvisioning(adminEmail, adminName, "OWNER", adminPassword);
 
 const memberOtpCaptureFile = resolve("artifacts/member-otp-capture.json");
 await mkdir(resolve("artifacts"), { recursive: true });
+await rm("artifacts/workspace-a11y.jsonl", { force: true });
 await rm(memberOtpCaptureFile, { force: true });
 const memberOtpMockModule = resolve("scripts/mock-resend-fetch.mjs");
 const childNodeOptions = [
@@ -4677,6 +4678,8 @@ try {
 
   await checkWorkspace(localOrigin, host, cookieHeader, [
     "/admin", "/admin/articles", "/admin/articles/new", "/admin/articles/categories",
+    "/admin/projects", "/admin/projects/new", "/admin/calls", "/admin/calls/new",
+    `/admin/calls/${createdCall.id}`, "/admin/sources", "/admin/performance", "/admin/audit",
     "/admin/team", "/admin/members", `/admin/team/${screenshotTeamAdminId}/sessions`,
     `/admin/performance/${performanceRecordId}`,
   ]);

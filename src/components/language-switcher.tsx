@@ -24,10 +24,9 @@ export function LanguageSwitcher({
       className={className}
       lang={nextLocale}
       hrefLang={nextLocale}
-      aria-label={accessibleLabel}
       title={accessibleLabel}
     >
-      {label}
+      {label}<span className="sr-only"> {accessibleLabel}</span>
     </Link>
   );
 }

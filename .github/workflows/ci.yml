@@ -71,14 +71,27 @@ jobs:
       - run: npm run build
       - name: Install Playwright Chromium for visual smoke screenshots
         run: |
-          npm install --prefix "$RUNNER_TEMP/memeland-playwright" --no-save playwright@1.66.0
+          npm install --prefix "$RUNNER_TEMP/memeland-playwright" --no-save playwright@1.66.0 axe-core@4.14.1
           "$RUNNER_TEMP/memeland-playwright/node_modules/.bin/playwright" install --with-deps chromium
       - name: Run Admin/Auth smoke test and capture UI screenshots
         run: npm run test:admin-auth
         env:
+          # Run readiness, login and content workflows on the restored database.
+          DATABASE_URL: file:${{ runner.temp }}/restored.db
           CAPTURE_UI_SCREENSHOTS: "1"
+          AXE_MODULE_PATH: ${{ runner.temp }}/memeland-playwright/node_modules/axe-core/axe.min.js
           PLAYWRIGHT_MODULE_PATH: ${{ runner.temp }}/memeland-playwright/node_modules/playwright/index.mjs
           MEMELAND_CI_TRUST_LOOPBACK_ORIGIN: "1"
+      - name: Verify authenticated Admin accessibility coverage
+        run: node scripts/check-workspace-accessibility.mjs
+      - name: Upload Admin accessibility findings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: memeland-admin-accessibility
+          path: artifacts/workspace-a11y.jsonl
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload real browser screenshots
         if: always()
         uses: actions/upload-artifact@v4

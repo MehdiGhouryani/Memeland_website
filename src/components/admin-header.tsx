@@ -61,8 +61,7 @@ export function AdminHeader({ displayName, role, initialTheme }: { displayName: 
   function renderDesktopMenu(label: string, items: NavigationItem[], activeItem: NavigationItem | undefined) {
     return (
       <details className={"admin-nav-menu" + (activeItem ? " admin-nav-menu--active" : "")}>
-        <summary aria-label={activeItem ? label + ": " + activeItem.label : label + " navigation"}
-          aria-current={activeItem ? "page" : undefined}>
+        <summary aria-current={activeItem ? "page" : undefined}>
           <span className="admin-nav-menu__label">{label}</span>
           <span className="admin-nav-menu__current">{activeItem?.label ?? "Browse"}</span>
         </summary>

@@ -182,9 +182,10 @@ export default async function AdminHomePage() {
                 <div className="admin-workspace-row__statuses">
                   {WORKSPACE_STATUSES.map(([label, status]) => (
                     <Link key={status} href={section.href + "?status=" + status}
-                      aria-label={label + " · " + section.label} className="admin-workspace-status">
+                      className="admin-workspace-status">
                       <span>{label}</span>
                       <strong>{section.statuses[status]}</strong>
+                      <span className="sr-only">{section.label}</span>
                     </Link>
                   ))}
                 </div>

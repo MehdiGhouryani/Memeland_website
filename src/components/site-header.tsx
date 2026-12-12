@@ -15,8 +15,9 @@ export async function SiteHeader({ locale, languageSwitchLinks }: { locale: Supp
     <>
       <header className="site-header">
         <nav className="container site-nav" aria-label={messages.navigation.main}>
-          <SiteNavLink locale={locale} path="/" className="brand-lockup" ariaLabel={"MemeLand · " + messages.navigation.home}>
+          <SiteNavLink locale={locale} path="/" className="brand-lockup">
             <BrandMark /><BrandWordmark /><span className="brand-tagline">DEX MARKET INSIGHTS</span>
+            <span className="sr-only">{messages.navigation.home}</span>
           </SiteNavLink>
           <div className="site-nav__links">
             <div className="site-nav__primary">
