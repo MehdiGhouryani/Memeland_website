@@ -394,6 +394,7 @@ test("admin Opportunity directory paginates beyond the first batch and handles i
 
 test("Opportunity editors map API validation issues to fields and paginate evidence references", async () => {
   const editor = await readFile(join(root, "src/modules/content/project-editor.tsx"), "utf8");
+  const sourcePicker = await readFile(join(root, "src/modules/content/source-reference-list.tsx"), "utf8");
   assert.ok(editor.includes("mapApiValidationIssues"));
   assert.ok(editor.includes("aria-describedby"));
   assert.ok(editor.includes("replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)"));
@@ -401,8 +402,9 @@ test("Opportunity editors map API validation issues to fields and paginate evide
   assert.ok(editor.includes('validationProps("opportunity.chainId"'));
   assert.ok(editor.includes('validationProps("opportunity.contractAddress"'));
   assert.ok(editor.includes('<FieldError field="sourceReferenceIds"'));
-  assert.ok(editor.includes("LOAD MORE SOURCES"));
-  assert.ok(editor.includes("/api/admin/sources?page="));
+  assert.ok(sourcePicker.includes("LOAD MORE SOURCES"));
+  assert.ok(sourcePicker.includes("/api/admin/sources?"));
+  assert.ok(sourcePicker.includes('pageSize: "50"'));
   assert.ok(editor.includes("sourcesHasMore?: boolean"));
   assert.ok(editor.includes('clearUpdateFieldError("body")'));
 });
@@ -442,13 +444,15 @@ test("browser smoke covers authenticated Opportunity authoring, validation recov
 });
 
 
-test("browser smoke loads additional evidence references after the first 50", async () => {
+test("browser smoke expands the compact evidence list, loads another page and searches the full library", async () => {
   const smoke = await readFile(join(root, "scripts/smoke-admin-auth.mjs"), "utf8");
   assert.ok(smoke.includes("index <= 51"));
   assert.ok(smoke.includes("CI Paginated Source"));
-  assert.ok(smoke.includes('assert.equal(initialSourceOptionCount, 50'));
+  assert.ok(smoke.includes('assert.equal(initialSourceOptionCount, 8'));
+  assert.ok(smoke.includes('getByRole("button", { name: "SHOW ALL 50 SOURCES", exact: true })'));
   assert.ok(smoke.includes('getByRole("button", { name: "LOAD MORE SOURCES", exact: true })'));
   assert.ok(smoke.includes("Load More must append source references from the next API page"));
+  assert.ok(smoke.includes("full-library source search must return successfully"));
 });
 
 
