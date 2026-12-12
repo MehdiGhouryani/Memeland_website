@@ -95,6 +95,7 @@ export function ArticleEditor({
   const [fieldErrors, setFieldErrors] = useState<ArticleErrors>({});
 
   function clearFieldError(field: ArticleField) {
+    setError(null);
     setFieldErrors((current) => {
       if (!current[field]) return current;
       const next = { ...current };

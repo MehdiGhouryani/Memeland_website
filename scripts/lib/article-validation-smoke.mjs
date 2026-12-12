@@ -29,6 +29,8 @@ export async function assertArticleValidation(context, origin, outputDirectory) 
     await field.fill("valid-slug");
     assert.equal(await field.getAttribute("aria-invalid"), null, "correcting a field clears its error");
     assert.equal(await error.count(), 0);
+    assert.equal(await page.locator("form [role='alert']").count(), 0,
+      "correcting an Article field must also clear the stale form-level validation alert");
     assert.equal(await page.locator("#article-title").inputValue(), title);
   } finally {
     await page.close();
