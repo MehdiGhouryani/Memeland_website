@@ -451,7 +451,7 @@ test("browser smoke expands the compact evidence list, loads another page and se
   assert.ok(smoke.includes('assert.equal(initialSourceOptionCount, 8'));
   assert.ok(smoke.includes('getByRole("button", { name: "SHOW ALL 50 SOURCES", exact: true })'));
   assert.ok(smoke.includes('getByRole("button", { name: "LOAD MORE SOURCES", exact: true })'));
-  assert.ok(smoke.includes("Load More must append source references from the next API page"));
+  assert.ok(smoke.includes("Load More must append the remaining source references without duplicating the selected source"));
   assert.ok(smoke.includes("full-library source search must return successfully"));
   assert.ok(smoke.includes("a source selected from search must remain selected after clearing the query"));
 });
