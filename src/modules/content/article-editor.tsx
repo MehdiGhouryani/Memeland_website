@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { useUnsavedChanges } from "./use-unsaved-changes";
 import { useRouter } from "next/navigation";
 import { richTextDocumentSchema, type RichTextBlock } from "./contracts";
 import { RichTextBlockEditor, getRichTextBlocks } from "./rich-text-block-editor";
@@ -86,7 +87,7 @@ export function ArticleEditor({
   const [seoDescription, setSeoDescription] = useState(initial?.seoDescription ?? "");
   const [sourceReferenceIds, setSourceReferenceIds] = useState<string[]>(initial?.sourceReferenceIds ?? []);
   const [pending, setPending] = useState(false);
-  const [dirty, setDirty] = useState(false);
+  const [dirty, setDirty] = useUnsavedChanges();
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<ArticleErrors>({});
 
@@ -98,16 +99,6 @@ export function ArticleEditor({
       return next;
     });
   }
-
-  useEffect(() => {
-    if (!dirty) return;
-    const warnBeforeLeave = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warnBeforeLeave);
-    return () => window.removeEventListener("beforeunload", warnBeforeLeave);
-  }, [dirty]);
 
   function updateTitle(value: string) {
     setTitle(value);
@@ -173,7 +164,7 @@ export function ArticleEditor({
   }
 
   return (
-    <form onSubmit={submit} className="panel space-y-6 p-6 md:p-8">
+    <form onSubmit={submit} aria-busy={pending} className="panel space-y-6 p-6 md:p-8">
       <div>
         <label htmlFor="article-category" className="eyebrow block">CATEGORY</label>
         <select

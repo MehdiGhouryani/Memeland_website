@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { useUnsavedChanges } from "./use-unsaved-changes";
 import { useRouter } from "next/navigation";
 
 type SourceReference = { id: string; title: string; publisher: string | null };
@@ -138,19 +139,9 @@ export function CallEditor({
   const [riskLevel, setRiskLevel] = useState<InitialCall["riskLevel"]>(initial?.riskLevel ?? "HIGH");
   const [sourceReferenceIds, setSourceReferenceIds] = useState<string[]>(initial?.sourceReferenceIds ?? []);
   const [pending, setPending] = useState(false);
-  const [dirty, setDirty] = useState(false);
+  const [dirty, setDirty] = useUnsavedChanges();
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<CallFieldErrors>({});
-
-  useEffect(() => {
-    if (!dirty) return;
-    const warnBeforeLeave = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warnBeforeLeave);
-    return () => window.removeEventListener("beforeunload", warnBeforeLeave);
-  }, [dirty]);
 
   function clearFieldError(field: CallField) {
     setError(null);
@@ -381,18 +372,8 @@ export function CallEventEditor({ callId }: { callId: string }) {
   const [eventType, setEventType] = useState("COMMENTARY");
   const [text, setText] = useState("");
   const [pending, setPending] = useState(false);
-  const [dirty, setDirty] = useState(false);
+  const [dirty, setDirty] = useUnsavedChanges();
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!dirty) return;
-    const warnBeforeLeave = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warnBeforeLeave);
-    return () => window.removeEventListener("beforeunload", warnBeforeLeave);
-  }, [dirty]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

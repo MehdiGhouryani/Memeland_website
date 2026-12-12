@@ -349,14 +349,16 @@ test("published Call detail is covered by the real-browser fixture in both local
 
 test("Call editors associate server validation with fields and protect unsaved drafts and events", async () => {
   const editor = await readFile(join(root, "src/modules/content/call-editor.tsx"), "utf8");
+  const guard = await readFile(join(root, "src/modules/content/use-unsaved-changes.ts"), "utf8");
   const smoke = await readFile(join(root, "scripts/lib/call-validation-smoke.mjs"), "utf8");
 
   assert.match(editor, /mapCallValidationIssues/);
   assert.match(editor, /aria-invalid/);
   assert.match(editor, /aria-describedby/);
   assert.match(editor, /setFieldErrors\(mapCallValidationIssues\(result\)\)/);
-  assert.equal((editor.match(/addEventListener\("beforeunload"/g) ?? []).length, 2);
-  assert.equal((editor.match(/removeEventListener\("beforeunload"/g) ?? []).length, 2);
+  assert.equal((editor.match(/useUnsavedChanges\(\)/g) ?? []).length, 2);
+  assert.equal((guard.match(/addEventListener\("beforeunload"/g) ?? []).length, 1);
+  assert.equal((guard.match(/removeEventListener\("beforeunload"/g) ?? []).length, 1);
   assert.equal((editor.match(/setDirty\(false\)/g) ?? []).length, 2);
   assert.match(editor, /Unsaved changes\. Your edits are not saved until you choose Save draft/);
   assert.match(editor, /Unsaved update\. Your text is not saved until you append it/);

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { useUnsavedChanges } from "@/modules/content/use-unsaved-changes";
 import { useRouter } from "next/navigation";
 import {
   SourceFieldError,
@@ -24,20 +25,10 @@ export function SourceReferenceMetadataForm({ source }: { source: SourceMetadata
   const [publisher, setPublisher] = useState(source.publisher ?? "");
   const [publishedAt, setPublishedAt] = useState(source.publishedAt?.slice(0, 10) ?? "");
   const [pending, setPending] = useState(false);
-  const [dirty, setDirty] = useState(false);
+  const [dirty, setDirty] = useUnsavedChanges();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<ReturnType<typeof sourceValidationErrors>>({});
-
-  useEffect(() => {
-    if (!dirty) return;
-    const warnBeforeLeave = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warnBeforeLeave);
-    return () => window.removeEventListener("beforeunload", warnBeforeLeave);
-  }, [dirty]);
 
   function clearFieldError(field: SourceField) {
     setError(null);

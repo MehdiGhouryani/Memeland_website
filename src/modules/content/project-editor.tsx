@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { useUnsavedChanges } from "./use-unsaved-changes";
 import { useRouter } from "next/navigation";
 import { richTextDocumentSchema, type RichTextBlock } from "./contracts";
 import { RichTextBlockEditor, getRichTextBlocks } from "./rich-text-block-editor";
@@ -201,6 +202,7 @@ export function ProjectEditor({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [dirty, setDirty] = useUnsavedChanges();
 
   function clearFieldError(field: string) {
     setError(null);
@@ -223,6 +225,7 @@ export function ProjectEditor({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
     setPending(true);
     setError(null);
     setFieldErrors({});
@@ -266,6 +269,7 @@ export function ProjectEditor({
         setFieldErrors(mapApiValidationIssues(result));
         return;
       }
+      setDirty(false);
       router.replace(`/admin/projects/${result.id}`);
       router.refresh();
     } catch {
@@ -276,7 +280,7 @@ export function ProjectEditor({
   }
 
   return (
-    <form onSubmit={submit} className="panel space-y-6 p-6 md:p-8">
+    <form onSubmit={submit} aria-busy={pending} onChange={() => setDirty(true)} className="panel space-y-6 p-6 md:p-8">
       <div>
         <label htmlFor="project-name" className="eyebrow block">PROJECT NAME</label>
         <input id="project-name" required minLength={3} maxLength={140} value={name} onChange={(event) => updateName(event.target.value)} {...validationProps("name", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
@@ -393,6 +397,7 @@ export function ProjectEditor({
           <FieldError field="seoDescription" errors={fieldErrors} />
         </div>
       </div>
+      {dirty ? <p role="status" className="muted text-xs">Unsaved changes. Your project is not saved until you choose {initial ? "Save draft" : "Create draft"}.</p> : null}
       {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
       <FieldError field="_form" errors={fieldErrors} />
       <div className="flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-6">
@@ -425,17 +430,7 @@ export function ProjectUpdateEditor({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [dirty, setDirty] = useState(false);
-
-  useEffect(() => {
-    if (!dirty) return;
-    const warnBeforeLeave = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warnBeforeLeave);
-    return () => window.removeEventListener("beforeunload", warnBeforeLeave);
-  }, [dirty]);
+  const [dirty, setDirty] = useUnsavedChanges();
 
   function clearUpdateFieldError(field: string) {
     setError(null);
@@ -493,7 +488,7 @@ export function ProjectUpdateEditor({
   }
 
   return (
-    <form onSubmit={submit} className="panel space-y-6 p-6 md:p-8">
+    <form onSubmit={submit} aria-busy={pending} className="panel space-y-6 p-6 md:p-8">
       <div>
         <label htmlFor="project-update-title" className="eyebrow block">UPDATE TITLE</label>
         <input id="project-update-title" required minLength={8} maxLength={180} value={title} onChange={(event) => { setTitle(event.target.value); clearUpdateFieldError("title"); setDirty(true); }} {...validationProps("title", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />

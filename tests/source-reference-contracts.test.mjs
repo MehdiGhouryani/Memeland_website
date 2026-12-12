@@ -6,24 +6,27 @@ import { join } from "node:path";
 const root = process.cwd();
 
 test("Source create and owner-only metadata forms map validation and protect unsaved changes", async () => {
-  const [create, edit, validation, smoke] = await Promise.all([
+  const [create, edit, validation, smoke, guard] = await Promise.all([
     readFile(join(root, "src/app/admin/sources/source-form.tsx"), "utf8"),
     readFile(join(root, "src/app/admin/sources/[sourceReferenceId]/source-reference-metadata-form.tsx"), "utf8"),
     readFile(join(root, "src/modules/content/source-form-validation.tsx"), "utf8"),
     readFile(join(root, "scripts/lib/source-validation-smoke.mjs"), "utf8"),
+    readFile(join(root, "src/modules/content/use-unsaved-changes.ts"), "utf8"),
   ]);
 
   for (const source of [create, edit]) {
     assert.match(source, /sourceValidationErrors\(result\)/);
     assert.match(source, /aria-busy=\{pending\}/);
-    assert.match(source, /addEventListener\("beforeunload"/);
-    assert.match(source, /removeEventListener\("beforeunload"/);
+    assert.match(source, /useUnsavedChanges\(\)/);
+    assert.doesNotMatch(source, /addEventListener\("beforeunload"/);
     assert.match(source, /setDirty\(false\)/);
     for (const field of ["canonicalUrl", "title", "publisher", "publishedAt"]) {
       assert.ok(source.includes('<SourceFieldError field="' + field + '"'), field);
     }
   }
 
+  assert.equal((guard.match(/addEventListener\("beforeunload"/g) ?? []).length, 1);
+  assert.equal((guard.match(/removeEventListener\("beforeunload"/g) ?? []).length, 1);
   assert.match(edit, /window\.confirm/);
   assert.match(validation, /aria-invalid/);
   assert.match(validation, /aria-describedby/);
