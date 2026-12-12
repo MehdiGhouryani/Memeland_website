@@ -133,8 +133,11 @@ button,  input,  textarea,  select{ font: inherit; }
 }
 
 /* Typography roles: Persian reading/UI, Latin data and financial numerals. */
-html[dir="rtl"] :is([dir="ltr"], [lang^="en"], code, pre, .brand-tagline, .home-hero__signature-caption, .call-card__asset){
+html[dir="rtl"] :is([dir="ltr"], [lang^="en"], code, pre, .call-card__asset){
   font-family: var(--font-inter), var(--font-estedad), Arial, sans-serif;
+}
+html[dir="rtl"] :is(.brand-tagline, .home-hero__signature-caption, .site-nav__link--language){
+  font-family: var(--font-space-grotesk), var(--font-estedad), sans-serif;
 }
 
 .font-numeric,

@@ -130,6 +130,7 @@ export async function captureBrowserPerformanceBaseline({
             lcpResourceUrl: null,
             lcpElement: null,
             cls: 0,
+            clsEntries: [],
           };
           Object.defineProperty(window, "__memelandPerformanceMetrics", {
             value: metrics,
@@ -156,7 +157,31 @@ export async function captureBrowserPerformanceBaseline({
           try {
             new PerformanceObserver((list) => {
               for (const entry of list.getEntries()) {
-                if (!entry.hadRecentInput) metrics.cls += entry.value;
+                if (entry.hadRecentInput) continue;
+                metrics.cls += entry.value;
+                if (metrics.clsEntries.length >= 8) continue;
+                const rect = (value) => value ? {
+                  x: Math.round(value.x * 10) / 10,
+                  y: Math.round(value.y * 10) / 10,
+                  width: Math.round(value.width * 10) / 10,
+                  height: Math.round(value.height * 10) / 10,
+                } : null;
+                metrics.clsEntries.push({
+                  startTimeMs: Math.round(entry.startTime * 10) / 10,
+                  value: Math.round(entry.value * 10000) / 10000,
+                  sources: (entry.sources ?? []).slice(0, 5).map((source) => {
+                    const node = source.node;
+                    return {
+                      tagName: node instanceof Element ? node.tagName.toLowerCase() : null,
+                      id: node instanceof Element ? node.id || null : null,
+                      className: node instanceof HTMLElement && typeof node.className === "string"
+                        ? node.className.slice(0, 160)
+                        : null,
+                      previousRect: rect(source.previousRect),
+                      currentRect: rect(source.currentRect),
+                    };
+                  }),
+                });
               }
             }).observe({ type: "layout-shift", buffered: true });
           } catch {}
@@ -222,7 +247,7 @@ export async function captureBrowserPerformanceBaseline({
           });
 
           const metrics = window.__memelandPerformanceMetrics ?? {
-            lcpMs: null, lcpResourceUrl: null, lcpElement: null, cls: null,
+            lcpMs: null, lcpResourceUrl: null, lcpElement: null, cls: null, clsEntries: [],
           };
           const firstContentfulPaint = paint.find((entry) => entry.name === "first-contentful-paint");
 
@@ -238,7 +263,11 @@ export async function captureBrowserPerformanceBaseline({
               lcpResourceUrl: metrics.lcpResourceUrl,
               lcpElement: metrics.lcpElement,
               cls: Number.isFinite(metrics.cls) ? Math.round(metrics.cls * 1000) / 1000 : null,
+              clsEntries: metrics.clsEntries,
             },
+            loadedFonts: Array.from(document.fonts)
+              .filter((font) => font.status === "loaded")
+              .map((font) => ({ family: font.family, weight: font.weight, style: font.style })),
             assets,
           };
         });
@@ -255,6 +284,7 @@ export async function captureBrowserPerformanceBaseline({
           viewport: `${profile.viewport.width}x${profile.viewport.height}`,
           status: response.status(),
           timings: measurement.timings,
+          loadedFonts: measurement.loadedFonts,
           assetCount: measurement.assets.length,
           jsAssetCount: jsAssets.length,
           cssAssetCount: cssAssets.length,
@@ -287,7 +317,7 @@ export async function captureBrowserPerformanceBaseline({
   const sharedAssets = summarizeSharedAssets(routeReports);
 
   const report = {
-    schemaVersion: 2,
+    schemaVersion: 3,
     measurement: "First-view production-build browser lab run with desktop and throttled mobile profiles",
     generatedAt: new Date().toISOString(),
     environment: {

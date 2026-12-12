@@ -496,6 +496,16 @@ test("Persian, Latin UI and MemeLand brand typography use separate licensed font
 });
 
 
+test("Persian brand accents reuse Space Grotesk without forcing Inter", async () => {
+  const css = await readFile(join(root, "src/app/globals.css"), "utf8");
+  const header = await readFile(join(root, "src/components/site-header.tsx"), "utf8");
+
+  assert.match(css, /html\[dir="rtl"\] :is\(\[dir="ltr"\], \[lang\^="en"\], code, pre, \.call-card__asset\)\s*\{\s*font-family: var\(--font-inter\)/s);
+  assert.match(css, /html\[dir="rtl"\] :is\(\.brand-tagline, \.home-hero__signature-caption, \.site-nav__link--language\)\s*\{\s*font-family: var\(--font-space-grotesk\), var\(--font-estedad\), sans-serif;/s);
+  assert.match(header, /<LanguageSwitcher locale=\{locale\} className="site-nav__link site-nav__link--language"/);
+  assert.match(header, /className="site-mobile-menu__link site-nav__link--language"/);
+});
+
 test("market price values use tabular Inter numerals in signal and opportunity details", async () => {
   const callDetail = await readFile(join(root, "src/app/calls/[slug]/page.tsx"), "utf8");
   const opportunityDetail = await readFile(join(root, "src/components/opportunity-detail-content.tsx"), "utf8");

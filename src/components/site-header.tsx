@@ -27,7 +27,7 @@ export async function SiteHeader({ locale, languageSwitchLinks }: { locale: Supp
             <div className="site-nav__utilities">
               <SiteNavLink locale={locale} path="/market" className="site-nav__link site-nav__link--utility">{messages.navigation.market}</SiteNavLink>
               <SiteNavLink locale={locale} path="/member/login" className="site-nav__link site-nav__link--utility site-nav__link--member">{messages.navigation.memberLogin}</SiteNavLink>
-              <LanguageSwitcher locale={locale} links={languageSwitchLinks} />
+              <LanguageSwitcher locale={locale} className="site-nav__link site-nav__link--language" links={languageSwitchLinks} />
               <ThemeToggle locale={locale} initialTheme={initialTheme} />
             </div>
           </div>
@@ -37,7 +37,7 @@ export async function SiteHeader({ locale, languageSwitchLinks }: { locale: Supp
                 <SiteNavLink locale={locale} path="/market" className="site-mobile-menu__link">{messages.navigation.market}</SiteNavLink>
                 <SiteNavLink locale={locale} path="/member/login" className="site-mobile-menu__link site-mobile-menu__link--action">{messages.navigation.memberLogin}</SiteNavLink>
               </div>
-              <LanguageSwitcher locale={locale} className="site-mobile-menu__link" links={languageSwitchLinks} />
+              <LanguageSwitcher locale={locale} className="site-mobile-menu__link site-nav__link--language" links={languageSwitchLinks} />
               <ThemeToggle locale={locale} initialTheme={initialTheme} />
             </div>
           </MobileMenu>
