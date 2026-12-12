@@ -316,6 +316,7 @@ test("Market uses a compact product header while preserving shared PageFrame def
   assert.match(frame, /page-intro--compact/);
   assert.match(css, /\.page-intro--compact \.display/);
   assert.match(css, /@media \(max-width: 600px\)[\s\S]*\.page-intro--compact/);
+  assert.match(css, /html\[dir="rtl"\] \.page-intro--market \.display\s*\{\s*font-size: clamp\(30px, 7\.8vw, 36px\);\s*line-height: 1\.3;/s);
 });
 
 test("Call filters are validated and applied by the public server-side DAL", async () => {
@@ -487,9 +488,11 @@ test("Persian, Latin UI and MemeLand brand typography use separate licensed font
   assert.ok(layout.includes("Inter-Variable.woff2"));
   assert.ok(layout.includes('weight: "100 900"'));
   assert.ok(layout.includes("preload: false"));
-  assert.match(css, /html\[dir="rtl"\]\s*\{\s*--font-body:\s*var\(--font-estedad\), Tahoma, "Segoe UI", Arial, sans-serif;/s);
-  assert.match(css, /html\[dir="ltr"\]\s*\{\s*--font-body:\s*var\(--font-inter\), Arial, Helvetica, sans-serif;/s);
+  assert.match(css, /html\[dir="rtl"\]\s*\{[^}]*--font-body:\s*var\(--font-estedad\), Tahoma, "Segoe UI", Arial, sans-serif;[^}]*--font-latin-data:\s*system-ui, "Segoe UI", Arial, sans-serif;/s);
+  assert.match(css, /html\[dir="ltr"\]\s*\{[^}]*--font-body:\s*var\(--font-inter\), Arial, Helvetica, sans-serif;[^}]*--font-latin-data:\s*var\(--font-inter\), Arial, Helvetica, sans-serif;/s);
   assert.match(css, /body\s*\{[^}]*font-family:\s*var\(--font-body\);/s);
+  assert.match(layout, /const estedad = localFont\(\{[\s\S]*?display: "swap"/);
+  assert.match(layout, /const inter = localFont\(\{[\s\S]*?display: "optional"/);
   assert.match(css, /font-variant-numeric: tabular-nums lining-nums/);
   assert.match(css, /html\[dir="rtl"\] :is\(\.display, \.section-title, \.home-hero__title/);
   assert.match(css, /\.site-mobile-bottom__link[\s\S]*font-size: 11px/);
@@ -501,7 +504,10 @@ test("Persian brand accents reuse Space Grotesk without forcing Inter", async ()
   const css = await readFile(join(root, "src/app/globals.css"), "utf8");
   const header = await readFile(join(root, "src/components/site-header.tsx"), "utf8");
 
-  assert.match(css, /html\[dir="rtl"\] :is\(\[dir="ltr"\], \[lang\^="en"\], code, pre, \.call-card__asset\)\s*\{\s*font-family: var\(--font-inter\)/s);
+  assert.match(css, /html\[dir="rtl"\] :is\(\[dir="ltr"\], \[lang\^="en"\], code, pre, \.call-card__asset\)\s*\{\s*font-family: var\(--font-latin-data\);/s);
+  assert.match(css, /html\[dir="rtl"\] :is\(\[dir="rtl"\], \[lang\^="fa"\]\)\s*\{\s*font-family: var\(--font-body\);/s);
+  assert.match(css, /\.font-numeric,[\s\S]*?font-family: var\(--font-latin-data\);/s);
+  assert.match(scene, /font-family: var\(--font-space-grotesk\), system-ui, sans-serif;/);
   assert.match(css, /html\[dir="rtl"\] :is\(\.brand-tagline, \.home-hero__signature-caption, \.site-nav__link--language\)\s*\{\s*font-family: var\(--font-space-grotesk\), var\(--font-estedad\), sans-serif;/s);
   assert.match(css, /\.brand-wordmark\s*\{[^}]*font-family:\s*var\(--font-space-grotesk\), sans-serif;/s);
   assert.match(css, /html\[dir="rtl"\] \.brand-wordmark\s*\{\s*font-family:\s*var\(--font-space-grotesk\), sans-serif;/s);
@@ -509,7 +515,7 @@ test("Persian brand accents reuse Space Grotesk without forcing Inter", async ()
   assert.match(header, /className="site-mobile-menu__link site-nav__link--language"/);
 });
 
-test("market price values use tabular Inter numerals in signal and opportunity details", async () => {
+test("market price values use tabular locale-appropriate Latin numerals in signal and opportunity details", async () => {
   const callDetail = await readFile(join(root, "src/app/calls/[slug]/page.tsx"), "utf8");
   const opportunityDetail = await readFile(join(root, "src/components/opportunity-detail-content.tsx"), "utf8");
   const css = await readFile(join(root, "src/app/globals.css"), "utf8");
@@ -518,7 +524,7 @@ test("market price values use tabular Inter numerals in signal and opportunity d
   assert.match(callDetail, /font-numeric[^"]*["'][^>]*>\{call\.invalidationPrice/);
   assert.match(callDetail, /className="[^"]*font-numeric[^"]*">\{target\.price\}/);
   assert.match(opportunityDetail, /font-numeric[^"]*["'][^>]*>\{call\.entryMin\}/);
-  assert.match(css, /font-variant-numeric: tabular-nums lining-nums/);
+  assert.match(css, /font-family: var\(--font-latin-data\);[\s\S]{0,120}font-variant-numeric: tabular-nums lining-nums/);
 });
 
 

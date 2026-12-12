@@ -1790,8 +1790,10 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           assert.ok(typography.brandFontLoaded, `Space Grotesk did not load for the brand wordmark on ${target.path}`);
         }
         if (target.locale === "fa" && hasLatinSample) {
-          assert.ok(typography.latinFont.toLowerCase().includes("inter"), `Latin data must use Inter on ${target.path}: ${typography.latinFont}`);
-          assert.ok(typography.latinFontLoaded, `Inter did not load for Latin data on ${target.path}`);
+          assert.ok(typography.latinFont.toLowerCase().includes("system-ui"),
+            `RTL Latin data must use the system UI stack without downloading Inter on ${target.path}: ${typography.latinFont}`);
+          assert.ok(!typography.latinFont.toLowerCase().includes("inter"),
+            `RTL Latin data must not fall back to Inter on ${target.path}: ${typography.latinFont}`);
         }
         if (target.locale === "fa" && typography.brandAccentFont) {
           assert.ok(typography.brandAccentFont.toLowerCase().replace(/[_-]/g, "").includes("spacegrotesk"),

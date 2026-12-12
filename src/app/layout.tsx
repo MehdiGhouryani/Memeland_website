@@ -18,7 +18,7 @@ const estedad = localFont({
 const inter = localFont({
   src: "../../public/fonts/Inter-Variable.woff2",
   variable: "--font-inter",
-  display: "swap",
+  display: "optional",
   weight: "100 900",
   preload: false,
 });

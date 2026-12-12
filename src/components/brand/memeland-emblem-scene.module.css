@@ -96,7 +96,7 @@
   align-items: baseline;
   gap: 8px;
   color: var(--muted);
-  font-family: var(--font-space-grotesk), var(--font-inter), sans-serif;
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: .19em;
