@@ -97,6 +97,7 @@ jobs:
           path: |
             .next/static/chunks/**/*.js
             .next/static/chunks/**/*.css
+            .next/static/media/**/*
             .next/build-manifest.json
             .next/server/app-build-manifest.json
           if-no-files-found: warn

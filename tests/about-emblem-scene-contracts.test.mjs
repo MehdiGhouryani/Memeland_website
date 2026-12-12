@@ -38,7 +38,7 @@ test("About visual card uses semantic surfaces so it adapts to both themes", asy
   const css = await source("src/app/globals.css");
 
   const start = css.indexOf("/* About page identity scene");
-  const end = css.indexOf("/* MemeLand wordmark", start);
+  const end = css.indexOf("/* Brand wordmark and small brand accents", start);
   assert.ok(start >= 0 && end > start, "the About artwork styles must remain a focused section");
   const aboutStyles = css.slice(start, end);
 
