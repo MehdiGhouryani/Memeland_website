@@ -29,7 +29,8 @@ test("all editorial forms share one beforeunload guard and project drafts are pr
   }
 
   const [project, article, call, sources, sourceMetadata] = editors;
-  assert.match(project, /onChange=\{\(\) => setDirty\(true\)\}/);
+  assert.match(project, /event\.target\.type === "search"/);
+  assert.match(project, /setDirty\(true\)/);
   assert.match(project, /setDirty\(false\)/);
   assert.match(project, /Unsaved changes\. Your project is not saved/);
   assert.match(article, /setDirty\(false\)/);

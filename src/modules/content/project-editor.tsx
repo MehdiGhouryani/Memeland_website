@@ -261,7 +261,10 @@ export function ProjectEditor({
   }
 
   return (
-    <form onSubmit={submit} aria-busy={pending} onChange={() => setDirty(true)} className="panel space-y-6 p-6 md:p-8">
+    <form onSubmit={submit} aria-busy={pending} onChange={(event) => {
+      if (event.target instanceof HTMLInputElement && event.target.type === "search") return;
+      setDirty(true);
+    }} className="panel space-y-6 p-6 md:p-8">
       <div>
         <label htmlFor="project-name" className="eyebrow block">PROJECT NAME</label>
         <input id="project-name" required minLength={3} maxLength={140} value={name} onChange={(event) => updateName(event.target.value)} {...validationProps("name", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
