@@ -1,0 +1,84 @@
+# Release evidence and defect ledger · 2026-12-12
+
+**Decision: HOLD.** The local production build has been exercised with isolated fixtures. No live deployment, DNS, production database or email provider change was made.
+
+## Defects
+
+| ID / priority | Scope and reproduction | Cause and correction | Status and verification | Main commit |
+| --- | --- | --- | --- | --- |
+| DB01 P1 | Run snapshot inspection after removing MemberEntitlement or the immutable observation trigger | Five legacy table names were insufficient. Compare release SQL for tables, indexes and triggers on backup and restore. | VERIFIED · full-chain WAL restore, missing objects, wrong key, tampering and no-overwrite tests | 5354ac0 |
+| ENV01 P1 | Set CI origin exception on a public production origin | The switch lacked an environment constraint. Require CI and the reserved test origin together. | VERIFIED · release-env negative and positive fixtures | 1ae03e0 |
+| ENV02 P1 | Supply identical member and admin signing values | Independent length checks permitted key reuse. Reject equal values at production startup. | VERIFIED · release-env tests | 1ae03e0 |
+| OPS01 P1 | Review deployment with no scheduled snapshot job | No packaged service or schedule. Added systemd templates, mounted storage check, recovery steps and alert criteria. | IMPLEMENTED · unit syntax and local CLI tested. Host activation BLOCKED | 5888c63 |
+| UX01 P2 | Delay web fonts at 390px on Opportunity and Call detail | Metadata wrap could add a 29.6px row. Give time its own line below 481px and permit long text wrapping. | VERIFIED · delayed-load metadata stayed 93px on both fixtures | 7523ea5 |
+| PERF01 P2 | Cold English routes transferred the entire Inter font | Deliver a variable Latin subset first, with extended script fallback and payload limits. | VERIFIED · nine English routes at 390px and font cmap validation | 7523ea5 |
+| QA01 P2 | Check existing smoke targets for narrow screens and draft-only views | Existing screenshot passes could miss narrow overflow or a redirect after publication. Check six widths and verify draft path before transition. | VERIFIED · expanded Playwright smoke with isolated fixtures | b6e3b1a |
+| CI01 P2 | Compare workflow checkout with event commit while main advances | Branch reference could drift. Pin checkout to event SHA and pin Playwright. Run restore and drift gate. | IMPLEMENTED · YAML parsed, restore commands executed locally. Hosted run BLOCKED | 19d830f |
+| DEV01 P3 | Run production build and lint on the original checkout | JSX setting rewritten by Next, unused role type, intentional standalone error CSS. Align JSX mode, remove type and document the scoped lint exception. | VERIFIED · build and zero-warning ESLint | 1ae03e0 |
+| DEV02 P3 | Run browser tests then inspect git status | Local browser artifacts appeared as untracked files. Ignore the generated output directory. | VERIFIED · git status after smoke | 1ae03e0 |
+
+Ten tracked findings. No P0 identified in this work. Four P1, four P2 and two P3 corrections implemented. Eight locally verified, two still require external execution. No schema change, product feature, branch deletion, file removal or topology change.
+
+## Local verification
+
+- Node 22.24.0, npm ci, npm ls, npm audit (zero reported), Prisma validation, client generation, 12 migrations, no schema drift, TypeScript, ESLint with zero warnings, 256 passing tests without skips, production Next build. npm audit is dependency evidence only.
+- Browser runs used Playwright 1.66.0 with a locally supplied Chromium executable because the default browser download was unavailable. CI uses its own Chromium installation. Owner, editor and analyst checks, content workflows, source usage, revisions, member OTP, session changes, sign-out failure recovery and entitlement checks used synthetic data. Resend was mocked.
+- Public and login scans at 320px included 58 route/theme/locale cases and at 360px another 42. No violations were returned for the selected axe WCAG A/AA tags. At 320px the first Tab reached a focus-visible link in all 58. All 28 discovered same-origin link destinations returned below 400. The Calls archive redirects. Reload and browser history on a research search restored the correct page and query in both languages after waiting for navigation to settle. Instant history during loading was not conclusively verified.
+- Width checks resize to 320, 360, 390, 768, 1024 and 1440px. Admin stays English. Resize checks are automated overflow checks, not a complete manual visual or assistive technology review of each state.
+- Contact and Track Record returned noindex, follow. Health, readiness, robots, sitemap, sitemap index and sampled public paths returned 200. The domain used was memeland.test. No production indexing request was made.
+- A real encrypted CLI round trip on a fresh Prisma database restored 35 tables including the migration ledger. Files were mode 0600. Drift was empty. In a separate copy, readiness changed from 200 to 503 when MemberEntitlement was unavailable and back to 200 after repair and again after process restart. SIGTERM was exercised without a traffic drain load test.
+- See the [inventory](PRODUCTION_READINESS_AUDIT.md) for baseline, [operations guide](../ops/README.md) for rollout and rollback and [main changes](https://github.com/MehdiGhouryani/Memeland_website/compare/c083b607abae17e2c079a719f1223c5778237094...19d830f2d5cf1989d9dad2669d37b6f21a8352c8) for implementation files.
+
+## Performance comparison
+
+Chromium 158.0.8127.0, cold contexts, 1440×900 desktop or 390×844 mobile with simulated 150ms latency, 1.6Mbps down and 4× CPU slowdown. Timing varies with runner load. Median first-view encoded bytes follow.
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| Desktop static assets | 447448 | 377686 |
+| Desktop fonts | 250812 | 180880 |
+| Mobile static assets | 334093 | 334263 |
+| Mobile fonts | 138844 | 138844 |
+| JS, both | 162985 | 162985 |
+| CSS, both | 18346 | 18516 |
+| English home fonts | 362780 | 222916 |
+| Mobile Opportunity FA CLS | 0.170 | 0.002 |
+| Mobile Call EN CLS | 0.140 | 0.000 |
+
+The original Inter file remains available for 1,658 additional code points. Mixed-script text can download both fonts. Persian-only median bytes did not decrease. The lab gate checks profile medians for valid nonzero JS, CSS and font measurements up to 190,000, 23,000 and 220,000 bytes respectively. The final measurements passed the budget function, executed separately against the saved JSON. The browser suite wrote 441 PNG files in the reused output directory. They are local QA artifacts and may contain synthetic records.
+
+| Final profile | Fixture | TTFB ms | LCP ms | CLS | Font bytes |
+| --- | --- | ---: | ---: | ---: | ---: |
+| desktop-unthrottled | home-fa | 47.9 | 408 | 0.002 | 138844 |
+| desktop-unthrottled | home-en | 14.2 | 108 | 0.000 | 222916 |
+| desktop-unthrottled | research-fa | 17.4 | 116 | 0.001 | 138844 |
+| desktop-unthrottled | research-en | 15.5 | 128 | 0.000 | 222916 |
+| desktop-unthrottled | article-detail-en | 17.3 | 88 | 0.000 | 222916 |
+| desktop-unthrottled | opportunities-fa | 12 | 116 | 0.001 | 138844 |
+| desktop-unthrottled | opportunity-detail-fa | 15.6 | 124 | 0.001 | 138844 |
+| desktop-unthrottled | opportunity-detail-en | 19.2 | 140 | 0.000 | 222916 |
+| desktop-unthrottled | market-fa | 11.8 | 120 | 0.001 | 138844 |
+| desktop-unthrottled | market-en | 22.4 | 152 | 0.000 | 222916 |
+| desktop-unthrottled | call-detail-en | 15.6 | 132 | 0.000 | 222916 |
+| desktop-unthrottled | updates-fa | 16.7 | 152 | 0.000 | 138844 |
+| mobile-4g-cpu4 | home-fa | 150 | 1096 | 0.003 | 138844 |
+| mobile-4g-cpu4 | home-en | 150.1 | 960 | 0.000 | 222916 |
+| mobile-4g-cpu4 | research-fa | 150.1 | 1140 | 0.042 | 138844 |
+| mobile-4g-cpu4 | opportunity-detail-fa | 150 | 980 | 0.002 | 138844 |
+| mobile-4g-cpu4 | market-fa | 150 | 1012 | 0.002 | 138844 |
+| mobile-4g-cpu4 | call-detail-en | 150.1 | 872 | 0.000 | 222916 |
+| mobile-4g-cpu4 | updates-fa | 150 | 1028 | 0.006 | 138844 |
+
+## Release gates and outstanding evidence
+
+| Gate | Status | Required evidence or action |
+| --- | --- | --- |
+| A · repository | PARTIAL | Route inventory and fixes published. No exhaustive module-by-module or independent security sign-off. Preserve unmerged branches. |
+| B · UI | PARTIAL | Run manual screen-reader checks in both languages, keyboard order, 200% zoom, high contrast and complex backgrounds on supported devices. Automated axe scans covered public and login screens only. |
+| C · workflows | TESTED | Local role, entitlement and content smoke passed. Complete human acceptance of workflows on staging including expired OTP, provider errors and unsaved form history transitions. |
+| D · engineering | BLOCKED | GitHub reported no associated workflow for the checked revisions. Confirm Actions is enabled, run CI on final main, inspect the job and three artifact sets, and obtain independent application security review before sign-off. |
+| E · operations | BLOCKED | Select a host, provision persistent disk and off-host storage. Exercise timed backup, independent restore, alert routing, rollback and traffic drain on the actual host. Agree recovery objectives and run representative load tests. |
+| F · release | BLOCKED | Configure domain, HTTPS and secrets outside Git, verify real email delivery and approve legal, contact and editorial copy. Recheck canonical and sitemap hosts. Do not publish performance claims until the owner approves evidence and methodology. |
+| Real-user performance | NOT APPLICABLE locally | Collect field INP and other Web Vitals only after authorized rollout and sufficient traffic. |
+
+No external accounts, production secrets, domain or staging host were supplied. Do not deploy based on this report alone.
