@@ -17,7 +17,21 @@ const estedad = localFont({
 
 const inter = localFont({
   src: "../../public/fonts/Inter-Variable.woff2",
-  variable: "--font-inter",
+  variable: "--font-inter-full",
+  // Request the full face only for remaining blocks present in its cmap.
+  declarations: [{
+    prop: "unicode-range",
+    value: "U+0250-02FF,U+0370-05FF,U+0E00-0EFF,U+1D00-1DFF,U+1F00-1FFF,U+2600-2EFF,U+A600-A9FF,U+E000-F6FF,U+1F100-1F1FF,U+1F800-1F8FF",
+  }],
+  display: "optional",
+  weight: "100 900",
+  preload: false,
+});
+
+const interLatin = localFont({
+  src: "../../public/fonts/Inter-Latin.woff2",
+  variable: "--font-inter-latin",
+  adjustFontFallback: false,
   display: "optional",
   weight: "100 900",
   preload: false,
@@ -90,7 +104,7 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang={localeConfig.htmlLang} dir={localeConfig.direction} data-theme={theme} className={`${estedad.variable} ${inter.variable} ${spaceGrotesk.variable}`}>
+    <html lang={localeConfig.htmlLang} dir={localeConfig.direction} data-theme={theme} className={`${estedad.variable} ${interLatin.variable} ${inter.variable} ${spaceGrotesk.variable}`}>
       <body>
         <JsonLd data={structuredData} />
         {children}

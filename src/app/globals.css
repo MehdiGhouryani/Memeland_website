@@ -2,6 +2,7 @@
 @import "../styles/controls.css";
 
 :root {
+  --font-inter: var(--font-inter-latin), var(--font-inter-full);
   color-scheme: dark;
   --bg: #090d12;
   --surface: #101720;
@@ -2222,6 +2223,17 @@ html[dir="rtl"] .brand-wordmark{
 .call-detail__meta {
   font-size: 12px;
   line-height: 1.8;
+}
+
+/* Keep the date on its own line while mobile font metrics settle. */
+@media (max-width: 480px) {
+  :is(.project-detail__meta, .call-detail__meta) > time {
+    flex-basis: 100%;
+  }
+  :is(.project-detail__meta, .call-detail__meta) > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 }
 
 /* Research article detail refinement — readable publication record metadata. */

@@ -29,3 +29,8 @@ test("Opportunity profile retains published Call linkage, source provenance and 
   assert.match(content, /copy\.disclaimer/);
   assert.match(page, /notFound\(\)/);
 });
+
+test("narrow detail pages reserve a date row during font loading", async () => {
+  const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /@media \(max-width: 480px\)\s*\{\s*:is\(\.project-detail__meta, \.call-detail__meta\) > time\s*\{\s*flex-basis: 100%/);
+});

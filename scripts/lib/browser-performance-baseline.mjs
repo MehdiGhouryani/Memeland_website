@@ -84,6 +84,23 @@ function summarizeProfile(routes) {
   };
 }
 
+// Guard compressed payloads. Timing samples vary with runner load.
+export function checkPayloadBudgets(profiles) {
+  const limits = {
+    medianJsEncodedBodyBytes: 190_000,
+    medianCssEncodedBodyBytes: 23_000,
+    medianFontEncodedBodyBytes: 220_000,
+  };
+  for (const [name, profile] of Object.entries(profiles)) {
+    for (const [metric, limit] of Object.entries(limits)) {
+      const bytes = profile[metric];
+      if (!Number.isFinite(bytes) || bytes <= 0 || bytes > limit) {
+        throw new Error(`${name} ${metric}: ${bytes} bytes (expected 1–${limit})`);
+      }
+    }
+  }
+}
+
 export async function captureBrowserPerformanceBaseline({
   browser,
   origin,
@@ -394,5 +411,6 @@ export async function captureBrowserPerformanceBaseline({
 
   await mkdir(dirname(outputPath), { recursive: true });
   await writeFile(outputPath, JSON.stringify(report, null, 2) + "\n", "utf8");
+  checkPayloadBudgets(profileSummaries);
   return report;
 }

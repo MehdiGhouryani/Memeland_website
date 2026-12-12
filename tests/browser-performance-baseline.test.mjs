@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  checkPayloadBudgets,
   classifyAssetPath,
   summarizeSharedAssets,
 } from "../scripts/lib/browser-performance-baseline.mjs";
@@ -68,4 +69,18 @@ test("browser performance baseline identifies the largest assets shared across r
   assert.equal(result[1].routeCount, 2);
   assert.equal(result[2].url, "/_next/static/css/site.css");
   assert.equal(result[2].routeCount, 2);
+});
+
+test("lab budgets flag missing measurements and compressed asset growth", () => {
+  const desktop = {
+    medianJsEncodedBodyBytes: 162985,
+    medianCssEncodedBodyBytes: 18346,
+    medianFontEncodedBodyBytes: 180880,
+  };
+  assert.doesNotThrow(() => checkPayloadBudgets({ desktop }));
+  for (const metric of Object.keys(desktop)) {
+    for (const measurement of [0, NaN, 500000]) {
+      assert.throws(() => checkPayloadBudgets({ desktop: { ...desktop, [metric]: measurement } }), new RegExp(metric));
+    }
+  }
 });

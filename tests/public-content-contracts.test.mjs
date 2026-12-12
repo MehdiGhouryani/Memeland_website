@@ -661,3 +661,12 @@ test("public list pagination retains distinct canonicals while search and filter
   assert.ok(market.includes("if (channel === \"ALPHA_PLUS\")"));
   assert.ok(!market.includes('alternates: { canonical: localizePathname("/market", locale) }'));
 });
+
+test("English first-view font stays compact and retains an extended fallback", async () => {
+  const font = await readFile(join(root, "public/fonts/Inter-Latin.woff2"));
+  assert.equal(font.subarray(0, 4).toString("ascii"), "wOF2");
+  assert.ok(font.length < 230000);
+  const layout = await readFile(join(root, "src/app/layout.tsx"), "utf8");
+  assert.match(layout, /Inter-Latin\.woff2/);
+  assert.match(layout, /prop: "unicode-range"/);
+});
