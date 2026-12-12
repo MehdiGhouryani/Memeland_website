@@ -259,8 +259,9 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   assert.match(css, /\.market-controls\s*\{\s*display:\s*grid;\s*justify-items:\s*start;\s*gap:\s*12px;\s*\}/);
   assert.ok(view.includes("messages.memberOnly"));
   assert.ok(view.includes('<BrandMark className="call-locked-panel__icon" />'));
-  assert.ok(brand.includes('src="/brand/memeland-emblem.webp"'));
-  assert.ok(brand.includes('import Image from "next/image"'));
+  assert.ok(brand.includes('className={classes}'));
+  assert.doesNotMatch(brand, /next\/image|<Image/);
+  assert.match(css, /\.brand-mark\s*\{[^}]*background-image:\s*url\("\/brand\/memeland-emblem\.webp"\);[^}]*background-size:\s*contain;/s);
   assert.ok(header.includes("<BrandMark />"));
   assert.ok(footer.includes("<BrandMark />"));
   assert.ok(adminLogin.includes("<BrandMark />"));

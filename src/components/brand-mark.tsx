@@ -1,13 +1,7 @@
-import Image from "next/image";
-
 export function BrandMark({ className = "" }: { className?: string }) {
   const classes = ["brand-mark", className].filter(Boolean).join(" ");
 
-  return (
-    <span aria-hidden="true" className={classes}>
-      <Image src="/brand/memeland-emblem.webp" width={36} height={36} alt="" />
-    </span>
-  );
+  return <span aria-hidden="true" className={classes} />;
 }
 
 
