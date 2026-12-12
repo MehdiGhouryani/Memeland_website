@@ -85,7 +85,43 @@ function summarizeProfile(routes) {
 }
 
 // Guard compressed payloads. Timing samples vary with runner load.
-export function checkPayloadBudgets(profiles) {
+const requiredRoutes = {
+  "desktop-unthrottled": [
+    "home-fa", "home-en", "research-fa", "research-en", "article-detail-en",
+    "opportunities-fa", "opportunity-detail-fa", "opportunity-detail-en",
+    "market-fa", "market-en", "call-detail-en", "updates-fa",
+  ],
+  "mobile-4g-cpu4": [
+    "home-fa", "home-en", "research-fa", "opportunity-detail-fa",
+    "market-fa", "call-detail-en", "updates-fa",
+  ],
+};
+
+export function checkPayloadBudgets(profiles, routes) {
+  for (const [profile, required] of Object.entries(requiredRoutes)) {
+    if (!Object.hasOwn(profiles, profile)) throw new Error(`Missing profile: ${profile}`);
+    const samples = routes.filter((route) => route.profile === profile);
+    if (profiles[profile].routeCount !== samples.length) {
+      throw new Error(`Inconsistent route count: ${profile}`);
+    }
+    for (const name of required) {
+      const matches = samples.filter((sample) => sample.name === name);
+      if (matches.length !== 1) throw new Error(`Expected one measurement for ${profile}/${name}`);
+      const [sample] = matches;
+      // Synthetic fixtures use either Estedad or the Latin subset plus the brand face.
+      const caps = {
+        jsEncodedBodyBytes: 200_000,
+        cssEncodedBodyBytes: 25_000,
+        fontEncodedBodyBytes: name.endsWith("-fa") ? 165_000 : 255_000,
+      };
+      for (const [metric, cap] of Object.entries(caps)) {
+        const value = sample[metric];
+        if (!Number.isSafeInteger(value) || value <= 0 || value > cap) {
+          throw new Error(`${profile}/${name} ${metric}: ${value} bytes (expected 1–${cap})`);
+        }
+      }
+    }
+  }
   const limits = {
     medianJsEncodedBodyBytes: 190_000,
     medianCssEncodedBodyBytes: 23_000,
@@ -411,6 +447,6 @@ export async function captureBrowserPerformanceBaseline({
 
   await mkdir(dirname(outputPath), { recursive: true });
   await writeFile(outputPath, JSON.stringify(report, null, 2) + "\n", "utf8");
-  checkPayloadBudgets(profileSummaries);
+  checkPayloadBudgets(profileSummaries, routeReports);
   return report;
 }
