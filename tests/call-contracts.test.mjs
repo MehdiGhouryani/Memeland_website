@@ -355,7 +355,8 @@ test("Call editors associate server validation with fields and protect unsaved d
   assert.match(editor, /aria-invalid/);
   assert.match(editor, /aria-describedby/);
   assert.match(editor, /setFieldErrors\(mapCallValidationIssues\(result\)\)/);
-  assert.equal((editor.match(/beforeunload/g) ?? []).length, 2);
+  assert.equal((editor.match(/addEventListener\("beforeunload"/g) ?? []).length, 2);
+  assert.equal((editor.match(/removeEventListener\("beforeunload"/g) ?? []).length, 2);
   assert.equal((editor.match(/setDirty\(false\)/g) ?? []).length, 2);
   assert.match(editor, /Unsaved changes\. Your edits are not saved until you choose Save draft/);
   assert.match(editor, /Unsaved update\. Your text is not saved until you append it/);
