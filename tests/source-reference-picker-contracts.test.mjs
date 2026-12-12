@@ -14,7 +14,7 @@ test("source evidence lists are searchable and collapsed by default without hidi
   ]);
 
   assert.match(picker, /Search by title or publisher/);
-  assert.match(picker, /source\.title \} \{source\.publisher/);
+  assert.ok(picker.includes("${source.title} ${source.publisher"));
   assert.match(picker, /unselectedSources\.slice\(0, Math\.max\(0, 8 - selectedSources\.length\)\)/);
   assert.match(picker, /SHOW ALL \{matchingSources\.length\} SOURCES/);
   assert.match(picker, /SHOW FEWER/);
