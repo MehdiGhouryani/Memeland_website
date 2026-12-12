@@ -9,6 +9,7 @@ import { assertControlStates, assertPublicControlThemes } from "./lib/control-th
 import { assertMemberSignOut } from "./lib/member-signout-smoke.mjs";
 import { assertArticleValidation } from "./lib/article-validation-smoke.mjs";
 import { assertCallValidation } from "./lib/call-validation-smoke.mjs";
+import { assertSourceValidation } from "./lib/source-validation-smoke.mjs";
 
 const appUrl = process.env.APP_URL ?? "https://memeland.test";
 const host = new URL(appUrl).host;
@@ -3231,6 +3232,8 @@ try {
     if (database.open) database.close();
     throw error;
   }
+
+  await assertSourceValidation(adminContext, localOrigin, articleSourceId, outputDirectory);
 
   // Exercise the structured Article block editor with the authenticated OWNER session.
   const articlePlaywrightModule = process.env.PLAYWRIGHT_MODULE_PATH ?? "playwright";

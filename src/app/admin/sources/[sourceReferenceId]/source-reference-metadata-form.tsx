@@ -1,7 +1,13 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import {
+  SourceFieldError,
+  sourceValidationErrors,
+  sourceValidationProps,
+  type SourceField,
+} from "@/modules/content/source-form-validation";
 
 type SourceMetadata = {
   id: string;
@@ -18,8 +24,37 @@ export function SourceReferenceMetadataForm({ source }: { source: SourceMetadata
   const [publisher, setPublisher] = useState(source.publisher ?? "");
   const [publishedAt, setPublishedAt] = useState(source.publishedAt?.slice(0, 10) ?? "");
   const [pending, setPending] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<ReturnType<typeof sourceValidationErrors>>({});
+
+  useEffect(() => {
+    if (!dirty) return;
+    const warnBeforeLeave = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warnBeforeLeave);
+    return () => window.removeEventListener("beforeunload", warnBeforeLeave);
+  }, [dirty]);
+
+  function clearFieldError(field: SourceField) {
+    setError(null);
+    setSuccess(null);
+    setFieldErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  }
+
+  function updateField<T>(field: SourceField, setter: (value: T) => void, value: T) {
+    setter(value);
+    clearFieldError(field);
+    setDirty(true);
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -29,6 +64,7 @@ export function SourceReferenceMetadataForm({ source }: { source: SourceMetadata
     setPending(true);
     setError(null);
     setSuccess(null);
+    setFieldErrors({});
     try {
       const response = await fetch(`/api/admin/sources/${source.id}`, {
         method: "PATCH",
@@ -43,8 +79,10 @@ export function SourceReferenceMetadataForm({ source }: { source: SourceMetadata
       const result = await response.json().catch(() => null);
       if (!response.ok) {
         setError(result?.message ?? "The Source metadata could not be updated.");
+        setFieldErrors(sourceValidationErrors(result));
         return;
       }
+      setDirty(false);
       setSuccess("Saved. The metadata change has been recorded in the Audit Log.");
       router.refresh();
     } catch {
@@ -55,7 +93,7 @@ export function SourceReferenceMetadataForm({ source }: { source: SourceMetadata
   }
 
   return (
-    <form onSubmit={submit} className="panel mb-7 grid gap-4 p-5 md:grid-cols-2">
+    <form onSubmit={submit} aria-busy={pending} className="panel mb-7 grid gap-4 p-5 md:grid-cols-2">
       <div className="md:col-span-2">
         <p className="eyebrow">OWNER-ONLY · AUDITED CORRECTION</p>
         <h2 className="mt-2 text-lg font-semibold">Correct shared Source metadata</h2>
@@ -70,10 +108,13 @@ export function SourceReferenceMetadataForm({ source }: { source: SourceMetadata
           type="url"
           required
           maxLength={2048}
+          disabled={pending}
           value={canonicalUrl}
-          onChange={(event) => setCanonicalUrl(event.target.value)}
+          {...sourceValidationProps("canonicalUrl", fieldErrors)}
+          onChange={(event) => updateField("canonicalUrl", setCanonicalUrl, event.target.value)}
           className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm"
         />
+        <SourceFieldError field="canonicalUrl" errors={fieldErrors} />
       </div>
       <div>
         <label htmlFor="source-edit-title" className="eyebrow block">SOURCE TITLE</label>
@@ -82,32 +123,43 @@ export function SourceReferenceMetadataForm({ source }: { source: SourceMetadata
           required
           minLength={2}
           maxLength={180}
+          disabled={pending}
           value={title}
-          onChange={(event) => setTitle(event.target.value)}
+          {...sourceValidationProps("title", fieldErrors)}
+          onChange={(event) => updateField("title", setTitle, event.target.value)}
           className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm"
         />
+        <SourceFieldError field="title" errors={fieldErrors} />
       </div>
       <div>
         <label htmlFor="source-edit-publisher" className="eyebrow block">PUBLISHER</label>
         <input
           id="source-edit-publisher"
           maxLength={120}
+          disabled={pending}
           value={publisher}
-          onChange={(event) => setPublisher(event.target.value)}
+          {...sourceValidationProps("publisher", fieldErrors)}
+          onChange={(event) => updateField("publisher", setPublisher, event.target.value)}
           className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm"
         />
+        <SourceFieldError field="publisher" errors={fieldErrors} />
       </div>
       <div>
         <label htmlFor="source-edit-date" className="eyebrow block">PUBLICATION DATE</label>
         <input
           id="source-edit-date"
           type="date"
+          disabled={pending}
           value={publishedAt}
-          onChange={(event) => setPublishedAt(event.target.value)}
+          {...sourceValidationProps("publishedAt", fieldErrors)}
+          onChange={(event) => updateField("publishedAt", setPublishedAt, event.target.value)}
           className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm"
         />
+        <SourceFieldError field="publishedAt" errors={fieldErrors} />
       </div>
       <div className="flex flex-col items-start justify-end gap-3">
+        <SourceFieldError field="_form" errors={fieldErrors} />
+        {dirty ? <p role="status" className="muted text-xs">Unsaved changes. Your corrections are not saved until you confirm Save source metadata.</p> : null}
         <button
           type="submit"
           disabled={pending}
