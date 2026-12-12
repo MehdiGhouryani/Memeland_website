@@ -32,6 +32,24 @@ export async function assertArticleValidation(context, origin, outputDirectory) 
     assert.equal(await page.locator("form [role='alert']").count(), 0,
       "correcting an Article field must also clear the stale form-level validation alert");
     assert.equal(await page.locator("#article-title").inputValue(), title);
+
+    const editorUrl = page.url();
+    const sourceLibraryLink = page.getByRole("link", { name: /MANAGE SOURCE LIBRARY/i });
+    page.once("dialog", async (dialog) => {
+      assert.equal(dialog.type(), "confirm");
+      await dialog.dismiss();
+    });
+    await sourceLibraryLink.click();
+    assert.equal(page.url(), editorUrl, "cancelling in-app navigation must keep the editor open");
+    assert.equal(await page.locator("#article-title").inputValue(), title,
+      "cancelling in-app navigation must preserve the unsaved title");
+
+    page.once("dialog", async (dialog) => {
+      assert.equal(dialog.type(), "confirm");
+      await dialog.accept();
+    });
+    await sourceLibraryLink.click();
+    await page.waitForURL((url) => url.pathname === "/admin/sources");
   } finally {
     await page.close();
   }

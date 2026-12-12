@@ -320,7 +320,7 @@ export function ArticleEditor({
         >
           {pending ? "SAVING…" : initial ? "SAVE DRAFT" : "CREATE DRAFT"}
         </button>
-        <span className="muted text-xs">Saving creates an immutable revision. Unsaved changes are protected when leaving this page.</span>
+        <span className="muted text-xs">Saving creates an immutable revision. Before following a link away or refreshing/closing this page, you will be asked to confirm.</span>
       </div>
     </form>
   );
