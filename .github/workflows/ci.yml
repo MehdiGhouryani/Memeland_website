@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.head_ref || github.ref_name }}
+          ref: ${{ github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -59,13 +59,19 @@ jobs:
       - run: grep -Fq 'CREATE TRIGGER "AdminSession_delete_audit"' prisma/migrations/20261204200000_admin_auth/migration.sql
       - run: npm run db:deploy
       - run: npm run db:check-drift
+      - name: Verify encrypted restore against the deployed migration chain
+        run: |
+          export MEMELAND_BACKUP_KEY="$(openssl rand -base64 32)"
+          npm run db:backup -- --output "$RUNNER_TEMP/ci.memeland.enc"
+          npm run db:restore -- --input "$RUNNER_TEMP/ci.memeland.enc" --output "$RUNNER_TEMP/restored.db"
+          DATABASE_URL="file:$RUNNER_TEMP/restored.db" npm run db:check-drift
       - run: npm run typecheck
-      - run: npm run lint
+      - run: npm run lint -- --max-warnings 0
       - run: npm test
       - run: npm run build
       - name: Install Playwright Chromium for visual smoke screenshots
         run: |
-          npm install --prefix "$RUNNER_TEMP/memeland-playwright" --no-save playwright
+          npm install --prefix "$RUNNER_TEMP/memeland-playwright" --no-save playwright@1.66.0
           "$RUNNER_TEMP/memeland-playwright/node_modules/.bin/playwright" install --with-deps chromium
       - name: Run Admin/Auth smoke test and capture UI screenshots
         run: npm run test:admin-auth
