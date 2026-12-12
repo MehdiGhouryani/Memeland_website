@@ -345,3 +345,24 @@ test("published Call detail is covered by the real-browser fixture in both local
   assert.ok(css.includes(".admin-call-detail__target-price"));
   assert.ok(smoke.includes('getByText("1 revision", { exact: true })'));
 });
+
+
+test("Call editors associate server validation with fields and protect unsaved drafts and events", async () => {
+  const editor = await readFile(join(root, "src/modules/content/call-editor.tsx"), "utf8");
+  const smoke = await readFile(join(root, "scripts/lib/call-validation-smoke.mjs"), "utf8");
+
+  assert.match(editor, /mapCallValidationIssues/);
+  assert.match(editor, /aria-invalid/);
+  assert.match(editor, /aria-describedby/);
+  assert.match(editor, /setFieldErrors\(mapCallValidationIssues\(result\)\)/);
+  assert.equal((editor.match(/beforeunload/g) ?? []).length, 2);
+  assert.equal((editor.match(/setDirty\(false\)/g) ?? []).length, 2);
+  assert.match(editor, /Unsaved changes\. Your edits are not saved until you choose Save draft/);
+  assert.match(editor, /Unsaved update\. Your text is not saved until you append it/);
+  for (const field of ["slug", "entryMax", "targetLevels", "invalidationRule", "sourceReferenceIds"]) {
+    assert.ok(editor.includes('<CallFieldError field="' + field + '"'), field);
+  }
+  assert.match(smoke, /assertCallValidation/);
+  assert.match(smoke, /beforeunload/);
+  assert.match(smoke, /correcting a field clears only its own error/);
+});

@@ -3,7 +3,7 @@
 > **Single source of truth** for ChatGPT, AI coding agents, developers, and future implementation sessions.
 > Read this file before changing the repository. Follow it as an executable project brief, not as optional background reading. Keep it current after every meaningful implementation batch.
 
-**Last verified:** 2026-12-11  
+**Last verified:** 2026-12-12  
 **Repository:** https://github.com/MehdiGhouryani/Memeland_website  
 **Default branch:** main  
 **Product:** MemeLand — a brand-first DEX research and opportunity-intelligence website, supported by a secure internal content and evidence workspace.
@@ -40,6 +40,8 @@ While editing:
 
 - Preserve working functionality and public URLs unless the owner explicitly approves a change.
 - Prefer small, reversible changes. Do not mass-rewrite stable files or introduce abstractions without a demonstrated need.
+- Include a scoped maintainability pass in every batch: simplify touched code, remove demonstrably redundant logic, consolidate repeated behavior only when semantics match, and improve cohesion, naming, types, and testability when it reduces future change risk.
+- Avoid cosmetic churn and arbitrary line-count targets. Remove dead code or files only after tracing imports, dynamic references, CSS, tests, build and runtime usage. Optimize runtime only against measured bottlenecks; preserve privacy and security boundaries.
 - Keep server-side authorization and data filtering authoritative. A hidden button, disabled control, client-side filter, or URL convention is never a security boundary.
 - Keep user-facing copy in the existing typed message dictionaries. Do not add scattered hard-coded Persian/English strings.
 - Do not add packages, database models, environment variables, migrations, integrations, or deployment services without a concrete requirement.
@@ -545,7 +547,7 @@ The owner has authorized direct implementation on `main`. Scope is frozen: impro
 
 - Work in small coherent commits on `main`; verify locally before publishing and inspect exact-head CI before starting a subsequent phase.
 - Keep behavior changes separate from mechanical file moves or formatting. Never force-push over another contributor's work.
-- Perform limited organization alongside each phase; Phase 5 collects remaining independent work. Move/delete only after tracing imports, callers, CSS cascade, tests and runtime references. Preserve URLs and public module contracts.
+- Perform scoped organization and cleanup in every phase; Phase 5 consolidates remaining cross-cutting organization. Move/delete only after tracing imports, callers, CSS cascade, tests and runtime references. Preserve URLs and public module contracts.
 - Do not mass-rewrite globals.css. Extract styles only when a demonstrated readability/ownership problem is solved without changing cascade behavior. Share UI patterns only where semantics genuinely match.
 - Preserve the existing permission/workflow tests and browser assertions when organizing test code. Improve failure diagnostics without weakening checks.
 - Measure performance before optimization. Preserve request-specific nonce CSP and explicit private/no-store boundaries; never cache personalized HTML or entitlement decisions for shared delivery.
@@ -553,7 +555,7 @@ The owner has authorized direct implementation on `main`. Scope is frozen: impro
 
 ## 12. Current repository status and immediate next task
 
-**Verified baseline:** This Phase 3 slice starts from `main` commit `81631f6325554cf7b8666b5b6f68d94b00459ee6`. Exact-head [CI run 48870713230](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48870713230) passed dependency audit, database checks, TypeScript, lint, tests, production build and Chromium Admin/Auth/Member smoke. CI is not a production deployment.
+**Verified baseline:** Current `main` head is `c74575f372b7f97d02380ab117c564b17a154fc7`. Exact-head [CI run 48872480543](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48872480543) passed dependency audit, database checks, TypeScript, lint, tests, production build and Chromium Admin/Auth/Member smoke. CI is not a production deployment.
 
 **Existing capabilities to preserve:** brand-first bilingual Public pages, cookie-persisted Dark/Light themes, separate invitation-only Member OTP and Admin authentication, role/ownership-scoped CMS and evidence workflows, immutable revisions/audit/issued Call terms, published-only Public reads and server-enforced Alpha Plus entitlement checks. Track Record remains noindex and figure-free. CSP with fresh document nonces is already implemented in src/proxy.ts; do not recreate it from the superseded audit.
 
@@ -586,14 +588,16 @@ The owner has authorized direct implementation on `main`. Scope is frozen: impro
 
 **Phase 3 — Member sign-out slice complete:** Member sign-out checks both returned errors and network failures before redirecting. A localized error permits retry, a localized pending label is displayed, and successful sign-out returns to the current locale's home. Browser verification used an actual isolated Member session: mocked server errors preserved the session and allowed retry in both locales; a real API sign-out revoked the session and redirected to English home. The local browser harness supplies the canonical HTTPS origin on its loopback request, with normal origin checks enabled. Visual failure screenshots were inspected. Local 242 tests, typecheck, lint and build passed; lint retains two previous warnings. The existing CI smoke checks error recovery and real session revocation. Commit `81631f6325554cf7b8666b5b6f68d94b00459ee6` passed exact-head CI 48870713230. No production email delivery is implied.
 
-**Phase 3 — Article field validation locally verified; exact-head CI pending:** Article server validation issues are mapped to the relevant fields and rich-text/source groups, with an error summary retained for unknown/general errors. Fields expose associated messages and invalid state; correcting a field clears its message without discarding other values. Rich-text client validation identifies the content group. The authenticated browser smoke exercises a real rejected invalid slug, accessible association, preserved title/summary and correction without creating a draft. Local 242 tests, typecheck, lint and build passed; lint retains two previous warnings. A mobile validation screenshot was inspected. Existing server validation and authorization are unchanged.
+**Phase 3 — Article validation complete:** Article server validation issues are mapped to the relevant fields and rich-text/source groups, with an error summary retained for unknown/general errors. Fields expose associated messages and invalid state; correcting a field clears its message without discarding other values. Rich-text client validation identifies the content group. The authenticated browser smoke exercises a real rejected invalid slug, accessible association, preserved title/summary and correction without creating a draft. Commit `c74575f372b7f97d02380ab117c564b17a154fc7` passed exact-head [CI 48872480543](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/48872480543).
 
 **Later-phase findings:** field-validation and unsaved-input behavior are inconsistent across editors. Small functional text and page/header spacing need targeted visual review. Do not treat these as authorization for additional features.
 
 **Validation limitations and release dependencies:** the audit local smoke failed at reviewer sign-in fetch. With fresh loopback transport it progressed through the role/workflow and screenshot checks, then rejected the browser OTP POST with 403 under this runner's Origin/HTTPS forwarding. No origin/CSRF protection was relaxed. Stock GitHub CI passed on the Phase 1, Phase 2 and initial Phase 3 commits; this Phase 3 slice needs its own exact-head CI. Real email delivery, production host/DNS/TLS, persistent disk, backup scheduling/off-instance storage and restore drill remain unverified. Complete manual screen-reader, keyboard/focus, zoom and complex-background contrast review; obtain owner-verified contact/legal copy before public release.
 
+**Phase 3 — Call editor validation and unsaved-input slice; exact-head CI pending:** The Call draft editor now maps server Zod issues to accessible field-level messages, clears corrected fields independently, preserves other errors and protects edited drafts with a beforeunload warning. The append-only Call Event editor also warns before leaving unsaved text, exposes pending state and prevents duplicate submission. A real-browser smoke uses an isolated invalid Call payload and confirms API rejection, field associations, independent error clearing and the unsaved-change guard. Existing decimal-string validation, Call lifecycle, ownership, review and publication boundaries remain unchanged.
+
 ### Immediate next task
 
-Publish the locally verified Article validation slice and inspect its exact-head CI. After it passes, continue Phase 3 with remaining editor validation and unsaved-input recovery in separate coherent batches. Preserve all authentication, origin, entitlement and publication boundaries; add no features.
+Inspect exact-head CI for this Call editor batch. If it passes, continue Phase 3 with Source create/edit validation and unsaved-change recovery. Preserve all authentication, origin, entitlement and publication boundaries; add no features.
 
 **Maintenance rule:** update this file in place, replace stale facts, keep one immediate next task, and do not append a chronological diary or create a competing roadmap.
