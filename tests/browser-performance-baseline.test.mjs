@@ -10,24 +10,22 @@ test("browser performance baseline identifies the largest assets shared across r
     encodedBodySizeBytes: 1100,
     decodedBodySizeBytes: 3200,
   };
+  const sharedCss = {
+    url: "/_next/static/css/site.css",
+    type: "css",
+    transferSizeBytes: 500,
+    encodedBodySizeBytes: 450,
+    decodedBodySizeBytes: 1600,
+  };
 
   const result = summarizeSharedAssets([
     {
       name: "home-fa",
-      assets: [
-        shared,
-        {
-          url: "/_next/static/css/site.css",
-          type: "css",
-          transferSizeBytes: 500,
-          encodedBodySizeBytes: 450,
-          decodedBodySizeBytes: 1600,
-        },
-      ],
+      assets: [shared, sharedCss],
     },
     {
       name: "home-en",
-      assets: [shared],
+      assets: [shared, sharedCss],
     },
     {
       name: "article-en",
@@ -50,5 +48,5 @@ test("browser performance baseline identifies the largest assets shared across r
   assert.deepEqual(result[0].routes, ["article-en", "home-en", "home-fa"]);
   assert.equal(result[0].encodedBodySizeBytes, 1100);
   assert.equal(result[1].url, "/_next/static/css/site.css");
-  assert.equal(result[1].routeCount, 1); // Shared-asset summary excludes single-route assets.
+  assert.equal(result[1].routeCount, 2);
 });
