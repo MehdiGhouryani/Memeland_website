@@ -64,7 +64,8 @@ test("browser performance baseline identifies the largest assets shared across r
   assert.equal(result[0].routeCount, 3);
   assert.deepEqual(result[0].routes, ["desktop/home-en", "desktop/home-fa", "mobile/article-en"]);
   assert.equal(result[0].encodedBodySizeBytes, 1100);
-  assert.equal(result[1].url, "/_next/static/css/site.css");
+  assert.equal(result[1].type, "font");
   assert.equal(result[1].routeCount, 2);
-  assert.equal(result[2].type, "font");
+  assert.equal(result[2].url, "/_next/static/css/site.css");
+  assert.equal(result[2].routeCount, 2);
 });
