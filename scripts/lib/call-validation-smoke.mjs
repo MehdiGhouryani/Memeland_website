@@ -48,6 +48,8 @@ export async function assertCallValidation(context, origin, projectId, outputDir
     await slug.fill("valid-call-validation");
     assert.equal(await slug.getAttribute("aria-invalid"), null, "correcting a field clears only its own error");
     assert.equal(await slugError.count(), 0);
+    assert.equal(await page.locator("form [role='alert']").count(), 0,
+      "correcting a Call field must also clear the stale form-level validation alert");
     assert.equal(await entryMax.getAttribute("aria-invalid"), "true", "unrelated field errors remain visible");
     assert.equal(await page.locator("#call-title").inputValue(), "CI Call validation draft");
 
