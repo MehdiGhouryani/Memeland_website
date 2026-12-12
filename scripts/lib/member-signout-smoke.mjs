@@ -1,3 +1,4 @@
+import { checkWidths } from "./responsive-smoke.mjs";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 
@@ -23,6 +24,7 @@ export async function assertMemberSignOut(browser, origin, cookieHeader, host, o
         : { "X-Forwarded-Host": host, "X-Forwarded-Proto": "https" });
       assert.ok((await page.goto(origin + path))?.ok(), path + ": member account must open");
       await page.waitForLoadState("networkidle");
+      await checkWidths(page, path);
       await page.route(signOutUrl, (route) => route.fulfill({
         status: 500, contentType: "application/json", body: JSON.stringify({ message: "Test failure" }),
       }));

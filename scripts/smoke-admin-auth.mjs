@@ -1,3 +1,4 @@
+import { checkWidths, checkWorkspace } from "./lib/responsive-smoke.mjs";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
@@ -188,6 +189,7 @@ async function stopServer(child) {
 
 
 async function assertAccessiblePage(page, contextLabel) {
+  if (page.viewportSize()?.width === 1440) await checkWidths(page, contextLabel);
   const findings = await page.evaluate(() => {
     const visible = (element) => {
       if (!(element instanceof HTMLElement) || element.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
@@ -3539,6 +3541,13 @@ try {
   );
   const createdDraft = JSON.parse(createDraftResponseText);
   assert.equal(createdDraft.status, "DRAFT");
+  await checkWorkspace(localOrigin, host, cookieHeader, [
+    `/admin/articles/${createdDraft.id}`,
+    `/admin/articles/${createdDraft.id}/edit`,
+    `/admin/articles/${createdDraft.id}/preview`,
+    `/admin/articles/${createdDraft.id}/revisions/1`,
+    `/admin/sources/${articleSourceId}`,
+  ]);
   assert.equal(createdDraft.author.id, provisionedOwnerId);
   assert.equal(createdDraft.revisions.length, 1);
   assert.equal(createdDraft.sources.length, 1);
@@ -4170,6 +4179,13 @@ try {
   );
   const createdProject = JSON.parse(createProjectText);
   assert.equal(createdProject.status, "DRAFT");
+  await checkWorkspace(localOrigin, host, cookieHeader, [
+    `/admin/projects/${createdProject.id}`,
+    `/admin/projects/${createdProject.id}/edit`,
+    `/admin/projects/${createdProject.id}/preview`,
+    `/admin/projects/${createdProject.id}/revisions/1`,
+    `/admin/projects/${createdProject.id}/updates/new`,
+  ]);
   assert.equal(createdProject.author.id, provisionedOwnerId);
   assert.equal(createdProject.revisions.length, 1);
 
@@ -4242,6 +4258,13 @@ try {
   );
   const createdProjectUpdate = JSON.parse(createProjectUpdateText);
   assert.equal(createdProjectUpdate.status, "DRAFT");
+  await checkWorkspace(localOrigin, host, cookieHeader, [
+    `/admin/project-updates/${createdProjectUpdate.id}`,
+    `/admin/project-updates/${createdProjectUpdate.id}/edit`,
+    `/admin/project-updates/${createdProjectUpdate.id}/preview`,
+    `/admin/project-updates/${createdProjectUpdate.id}/revisions/1`,
+    `/admin/project-updates`,
+  ]);
   assert.equal(createdProjectUpdate.author.id, provisionedOwnerId);
   assert.equal(createdProjectUpdate.revisions.length, 1);
 
@@ -4570,6 +4593,9 @@ try {
   assert.equal(createCallResponse.status, 201, "OWNER should create the test Call draft: " + createCallText.slice(0, 1000));
   const createdCall = JSON.parse(createCallText);
   assert.equal(createdCall.status, "DRAFT");
+  await checkWorkspace(localOrigin, host, cookieHeader, [
+    `/admin/calls/${createdCall.id}/edit`,
+  ]);
   assert.equal(createdCall.visibility, "PUBLIC");
   assert.equal(createdCall.projectId, createdProject.projectId);
   assert.equal(createdCall.sources.length, 1);
@@ -4649,6 +4675,11 @@ try {
     screenshotSessionsDatabase.close();
   }
 
+  await checkWorkspace(localOrigin, host, cookieHeader, [
+    "/admin", "/admin/articles", "/admin/articles/new", "/admin/articles/categories",
+    "/admin/team", "/admin/members", `/admin/team/${screenshotTeamAdminId}/sessions`,
+    `/admin/performance/${performanceRecordId}`,
+  ]);
   await capturePublicScreenshots({
     projectSlug: createdProject.slug,
     articleSlug: createdDraft.slug,
