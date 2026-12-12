@@ -43,7 +43,27 @@ export async function assertSourceValidation(context, origin, sourceReferenceId,
     await createUrl.fill("https://example.com/ci-source-validation-corrected");
     assert.equal(await createUrl.getAttribute("aria-invalid"), null);
     assert.equal(await createError.count(), 0);
+    assert.equal(await createPage.locator("form [role='alert']").count(), 0,
+      "correcting a Source field must also clear the stale form-level validation alert");
     assert.equal(await createPage.locator("#source-title").inputValue(), "CI Source validation draft");
+
+    const createPageUrl = createPage.url();
+    const articlesLink = createPage.getByRole("link", { name: "← Articles", exact: true });
+    createPage.once("dialog", async (dialog) => {
+      assert.equal(dialog.type(), "confirm");
+      await dialog.dismiss();
+    });
+    await articlesLink.click();
+    assert.equal(createPage.url(), createPageUrl, "cancelling Source navigation must keep the create form open");
+    assert.equal(await createUrl.inputValue(), "https://example.com/ci-source-validation-corrected",
+      "cancelling Source navigation must preserve the corrected URL");
+
+    createPage.once("dialog", async (dialog) => {
+      assert.equal(dialog.type(), "confirm");
+      await dialog.accept();
+    });
+    await articlesLink.click();
+    await createPage.waitForURL((url) => url.pathname === "/admin/articles");
   } finally {
     await createPage.close();
   }
@@ -83,6 +103,26 @@ export async function assertSourceValidation(context, origin, sourceReferenceId,
     await editUrl.fill("https://example.com/ci-source-edit-validation-corrected");
     assert.equal(await editUrl.getAttribute("aria-invalid"), null);
     assert.equal(await editError.count(), 0);
+    assert.equal(await editPage.locator("form [role='alert']").count(), 0,
+      "correcting Source metadata must also clear the stale form-level validation alert");
+
+    const editPageUrl = editPage.url();
+    const backToSourcesLink = editPage.getByRole("link", { name: "BACK TO SOURCES", exact: true });
+    editPage.once("dialog", async (dialog) => {
+      assert.equal(dialog.type(), "confirm");
+      await dialog.dismiss();
+    });
+    await backToSourcesLink.click();
+    assert.equal(editPage.url(), editPageUrl, "cancelling metadata navigation must keep the edit form open");
+    assert.equal(await editUrl.inputValue(), "https://example.com/ci-source-edit-validation-corrected",
+      "cancelling metadata navigation must preserve the corrected URL");
+
+    editPage.once("dialog", async (dialog) => {
+      assert.equal(dialog.type(), "confirm");
+      await dialog.accept();
+    });
+    await backToSourcesLink.click();
+    await editPage.waitForURL((url) => url.pathname === "/admin/sources");
   } finally {
     await editPage.close();
   }

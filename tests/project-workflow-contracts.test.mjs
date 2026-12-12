@@ -476,6 +476,18 @@ test("Opportunity review feedback is read from immutable audit events and shown 
   assert.ok(smoke.includes("review feedback must no longer appear after the Update is published"));
 });
 
+test("Project Update browser smoke verifies API validation recovery and unsaved navigation protection", async () => {
+  const editor = await readFile(join(root, "src/modules/content/project-editor.tsx"), "utf8");
+  const smoke = await readFile(join(root, "scripts/smoke-admin-auth.mjs"), "utf8");
+  assert.ok(editor.includes('clearUpdateFieldError("body")'));
+  assert.ok(editor.includes('clearUpdateFieldError("title")'));
+  assert.ok(editor.includes("setDirty(true)"));
+  assert.ok(editor.includes("setDirty(false)"));
+  assert.ok(smoke.includes("the Project Update API must reject titles shorter than eight characters after trimming"));
+  assert.ok(smoke.includes("correcting the Project Update title must also clear the stale form-level validation alert"));
+  assert.ok(smoke.includes("cancelling Opportunity Update navigation must preserve rich-text content"));
+});
+
 test("Opportunity Update revision snapshot v2 is strict and restore input is bounded", async () => {
   const { contracts, cleanup } = await loadProjectContracts();
   try {

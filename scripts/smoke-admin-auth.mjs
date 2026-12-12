@@ -2381,6 +2381,47 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
     await sourceOption.check();
     await adminPage.getByText("1 source selected", { exact: true }).waitFor({ state: "visible" });
 
+    const updateTitleField = adminPage.locator("#project-update-title");
+    await updateTitleField.fill("short   ");
+    const invalidUpdateResponse = adminPage.waitForResponse((response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname === "/api/admin/project-updates",
+    );
+    await adminPage.getByRole("button", { name: "CREATE UPDATE", exact: true }).click();
+    assert.equal((await invalidUpdateResponse).status(), 400,
+      "the Project Update API must reject titles shorter than eight characters after trimming");
+    const updateTitleError = adminPage.locator("#project-field-error-title");
+    await updateTitleError.waitFor();
+    assert.equal(await updateTitleField.getAttribute("aria-invalid"), "true");
+    assert.equal(await updateTitleField.getAttribute("aria-describedby"), "project-field-error-title");
+    assert.equal(await adminPage.locator("form [role='alert']").count(), 1,
+      "the rejected Project Update must show one form-level error");
+    assert.equal(await adminPage.getByLabel("Block 1 · text 1").inputValue(), browserUpdateBody,
+      "a rejected Project Update must preserve rich-text content");
+    assert.equal(await sourceOption.isChecked(), true,
+      "a rejected Project Update must preserve selected source evidence");
+
+    await updateTitleField.fill(browserUpdateTitle);
+    assert.equal(await updateTitleField.getAttribute("aria-invalid"), null,
+      "correcting the Project Update title must clear its invalid state");
+    assert.equal(await updateTitleError.count(), 0);
+    assert.equal(await adminPage.locator("form [role='alert']").count(), 0,
+      "correcting the Project Update title must also clear the stale form-level validation alert");
+
+    const updateEditorUrl = adminPage.url();
+    const opportunityLink = adminPage.getByRole("link", { name: "← OPPORTUNITY", exact: true });
+    adminPage.once("dialog", async (dialog) => {
+      assert.equal(dialog.type(), "confirm");
+      await dialog.dismiss();
+    });
+    await opportunityLink.click();
+    assert.equal(adminPage.url(), updateEditorUrl,
+      "cancelling Opportunity Update navigation must keep the editor open");
+    assert.equal(await updateTitleField.inputValue(), browserUpdateTitle,
+      "cancelling Opportunity Update navigation must preserve the corrected title");
+    assert.equal(await adminPage.getByLabel("Block 1 · text 1").inputValue(), browserUpdateBody,
+      "cancelling Opportunity Update navigation must preserve rich-text content");
+
     for (const viewport of [
       { name: "desktop", width: 1440, height: 1000 },
       { name: "tablet", width: 820, height: 1180 },

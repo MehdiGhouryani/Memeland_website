@@ -33,4 +33,7 @@ test("Source create and owner-only metadata forms map validation and protect uns
   assert.match(smoke, /credential-bearing Source URLs must be rejected/);
   assert.match(smoke, /invalid shared Source corrections must be rejected/);
   assert.match(smoke, /assertUnsavedChangeGuard/);
+  assert.match(smoke, /stale form-level validation alert/);
+  assert.match(smoke, /cancelling Source navigation must preserve the corrected URL/);
+  assert.match(smoke, /cancelling metadata navigation must preserve the corrected URL/);
 });
