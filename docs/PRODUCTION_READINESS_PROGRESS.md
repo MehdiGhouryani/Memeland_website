@@ -33,8 +33,9 @@
 | UX10 P2 | Save a draft on a slow connection | Changes during submission could lose their unsaved warning. Freeze five editing forms, require a response ID and bring errors into view. | Delayed incomplete response and real field validation in Chromium | See file history |
 | UX11 P2 | Switch between public directories and admin publishing | Technical labels obscured articles and projects. Use plain labels across languages and admin forms without changing URLs or stored content. | Mobile tab text, link targets, 320px text spacing and admin navigation checks | See file history |
 | UX12 P2 | Read the same signal on Persian Market and project pages | Project cards exposed raw English labels and forced LTR layout. Share translated risk and horizon, isolate prices and localize counts and pagination. | Bilingual browser assertions on cards and article footers | See file history |
+| PERF05 P2 | Render lists and hydrate team dates outside UTC | Repeated Intl construction per row and local-time team labels. Reuse UTC presets and label team timestamps. | Locale parity test and Tehran browser check | See file history |
 
-Twenty-seven tracked findings across five P1, twenty P2 and two P3 items. Host activation remains blocked. No database schema change or product feature added.
+Twenty-eight tracked findings across five P1, twenty-one P2 and two P3 items. Host activation remains blocked. No database schema change or product feature added.
 
 ## Follow-up evidence
 
@@ -59,6 +60,10 @@ Twenty-seven tracked findings across five P1, twenty P2 and two P3 items. Host a
 - Contact and Track Record returned noindex, follow. Health, readiness, robots, sitemap, sitemap index and sampled public paths returned 200. The domain used was memeland.test. No production indexing request was made.
 - A real encrypted CLI round trip on a fresh Prisma database restored 35 tables including the migration ledger. Files were mode 0600. Drift was empty. In a separate copy, readiness changed from 200 to 503 when MemberEntitlement was unavailable and back to 200 after repair and again after process restart. SIGTERM was exercised without a traffic drain load test.
 - See the [inventory](PRODUCTION_READINESS_AUDIT.md) for baseline, [operations guide](../ops/README.md) for rollout and rollback and [main changes](https://github.com/MehdiGhouryani/Memeland_website/compare/c083b607abae17e2c079a719f1223c5778237094...19d830f2d5cf1989d9dad2669d37b6f21a8352c8) for implementation files.
+
+## Date formatting
+
+Local Node 24.24 microbenchmark against ae32301, median of seven alternating runs after warmup, 1,200 hourly ISO timestamps starting at 1750000000000 ms, medium UTC style. Persian went from 196.0 to 2.7 ms and English from 180.2 to 1.7 ms with identical strings. This measures formatting only. Browser load times need separate evidence.
 
 ## Performance comparison
 

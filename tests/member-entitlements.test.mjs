@@ -249,8 +249,7 @@ test("Member Directory screenshots verify filtered active and revoked rows at de
   assert.match(smoke, /extraHTTPHeaders: \{[\s\S]*Cookie: cookieHeader,[\s\S]*"X-Forwarded-Host": host,[\s\S]*"X-Forwarded-Proto": "https"/);
   assert.doesNotMatch(smoke.slice(smoke.indexOf("async function captureAdminMemberDirectoryScreenshots"), smoke.indexOf("async function capturePublicScreenshots")), /requestHeaders\(/);
   assert.match(manager, /statusLabel/);
-  assert.match(manager, /function formatUtcDateTime\(value: string\)/);
-  assert.match(manager, /timeZone: "UTC"/);
+  assert.ok(manager.includes('import { formatUtcDateTime } from "@/lib/i18n/format"'));
   assert.match(manager, /formatUtcDateTime\(member\.alphaPlusExpiresAt\)/);
   assert.match(smoke, /timezoneId: "Europe\/Berlin"/);
   assert.match(smoke, /hydrationErrors/);

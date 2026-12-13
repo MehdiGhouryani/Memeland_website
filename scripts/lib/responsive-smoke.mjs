@@ -50,6 +50,7 @@ export async function checkWorkspace(origin, host, cookie, paths) {
   try {
     for (const theme of ["dark", "light"]) {
       const page = await browser.newPage({
+        timezoneId: "Asia/Tehran",
         extraHTTPHeaders: {
           Cookie: cookie + "; memeland_theme=" + theme,
           "X-Forwarded-Host": host,
@@ -107,6 +108,12 @@ export function verifyWorkspaceMatrix(samples, routes) {
 // Exercise only synthetic forms, after the unmodified page has been scanned.
 async function checkDirectoryForms(page, path) {
   if (path === "/admin/team") {
+    const added = page.locator("main time[datetime]").first();
+    const expected = await added.evaluate((time) => {
+      const options = { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" };
+      return new Intl.DateTimeFormat("en-US", options).format(new Date(time.dateTime)) + " UTC";
+    });
+    assert.equal(await added.textContent(), expected, "Team timestamps must stay in UTC in a non-UTC browser");
     const role = page.locator('select[id^="admin-role-"]:enabled').first();
     const original = await role.inputValue();
     let cancelled = false;

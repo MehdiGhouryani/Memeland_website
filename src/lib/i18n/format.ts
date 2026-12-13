@@ -1,21 +1,33 @@
 import { LOCALE_CONFIG, type SupportedLocale } from "./locales";
 
+type DateOptions = { dateStyle: "medium" | "long"; timeStyle?: "short" };
+
+// Only two languages and four presets. Never store dates or user data.
+const dates = new Map<string, Intl.DateTimeFormat>();
+
 export function formatDate(
   locale: SupportedLocale,
   value: string | Date,
-  options: Intl.DateTimeFormatOptions = { dateStyle: "medium" },
+  { dateStyle, timeStyle }: DateOptions = { dateStyle: "medium" },
 ): string {
-  return new Intl.DateTimeFormat(LOCALE_CONFIG[locale].intlLocale, {
-    timeZone: "UTC",
-    ...options,
-  }).format(typeof value === "string" ? new Date(value) : value);
+  const key = locale + ":" + dateStyle + ":" + (timeStyle ?? "");
+  let formatter = dates.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(LOCALE_CONFIG[locale].intlLocale, {
+      dateStyle, timeStyle, timeZone: "UTC",
+    });
+    dates.set(key, formatter);
+  }
+  return formatter.format(typeof value === "string" ? new Date(value) : value);
 }
 
-const counts = {
-  fa: new Intl.NumberFormat(LOCALE_CONFIG.fa.intlLocale),
-  en: new Intl.NumberFormat(LOCALE_CONFIG.en.intlLocale),
-};
+export function formatUtcDateTime(value: string | Date) {
+  return formatDate("en", value, { dateStyle: "medium", timeStyle: "short" }) + " UTC";
+}
+
+const counts: Partial<Record<SupportedLocale, Intl.NumberFormat>> = {};
 
 export function formatCount(locale: SupportedLocale, count: number) {
-  return counts[locale].format(count);
+  const formatter = counts[locale] ??= new Intl.NumberFormat(LOCALE_CONFIG[locale].intlLocale);
+  return formatter.format(count);
 }

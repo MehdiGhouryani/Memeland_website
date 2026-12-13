@@ -1,3 +1,4 @@
+import { formatUtcDateTime } from "@/lib/i18n/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -99,7 +100,7 @@ export default async function AdminArticleDetailPage({ params }: PageProps) {
                     <div className="min-w-0">
                       <p className="font-semibold">Revision {revision.revisionNumber}</p>
                       <p className="muted mt-1">Editor {revision.editorId}</p>
-                      <time className="muted mt-1 block" dateTime={revision.createdAt}>{new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(new Date(revision.createdAt))}</time>
+                      <time className="muted mt-1 block" dateTime={revision.createdAt}>{formatUtcDateTime(revision.createdAt)}</time>
                     </div>
                     <Link
                       href={`/admin/articles/${article.id}/revisions/${revision.revisionNumber}`}

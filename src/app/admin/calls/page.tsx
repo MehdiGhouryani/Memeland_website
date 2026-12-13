@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/i18n/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -108,7 +109,7 @@ export default async function AdminCallsPage({ searchParams }: PageProps) {
                   <span className="text-xs">#{call.setupNumber} · {call.horizon.replaceAll("_", " ")}</span>
                   <span className="w-fit rounded-full border border-[var(--line)] px-3 py-1 text-[10px]">{statusLabel[call.status] ?? call.status}</span>
                   <span className="muted text-xs">{call.visibility === "ALPHA_PLUS" ? "Alpha Plus" : "Public"}</span>
-                  <time className="muted text-xs" dateTime={call.updatedAt}>{new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(call.updatedAt))}</time>
+                  <time className="muted text-xs" dateTime={call.updatedAt}>{formatDate("en", call.updatedAt)}</time>
                 </Link>
               ))}
             </div>

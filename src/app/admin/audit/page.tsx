@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/i18n/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -181,11 +182,7 @@ export default async function AdminAuditPage({ searchParams }: PageProps) {
                 <div className="md:text-right">
                   <p className="muted text-[10px] uppercase tracking-wider">Recorded at (UTC)</p>
                   <time className="mt-1 block text-xs tabular-nums" dateTime={event.occurredAt}>
-                    {new Intl.DateTimeFormat("en", {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                      timeZone: "UTC",
-                    }).format(new Date(event.occurredAt))}
+                    {formatDate("en", event.occurredAt, { dateStyle: "medium", timeStyle: "short" })}
                   </time>
                   <p className="muted mt-1 text-[10px]">Schema v{event.schemaVersion}</p>
                 </div>

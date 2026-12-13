@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/i18n/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -108,7 +109,7 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
                   </div>
                   <span className="w-fit rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wide">{statusLabel[project.status] ?? project.status}</span>
                   <span className="muted text-xs">{project.author.displayName}</span>
-                  <time className="muted text-xs" dateTime={project.updatedAt}>{new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(project.updatedAt))} UTC</time>
+                  <time className="muted text-xs" dateTime={project.updatedAt}>{formatDate("en", project.updatedAt)} UTC</time>
                 </Link>
               ))}
             </div>

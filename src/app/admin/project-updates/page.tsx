@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/i18n/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -117,7 +118,7 @@ export default async function AdminProjectUpdatesPage({ searchParams }: PageProp
                   </span>
                   <span className="muted text-xs">{update.author.displayName}</span>
                   <time className="muted text-xs" dateTime={update.updatedAt}>
-                    {new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(update.updatedAt))}
+                    {formatDate("en", update.updatedAt)}
                   </time>
                 </Link>
               ))}

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatUtcDateTime } from "@/lib/i18n/format";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
@@ -19,14 +20,6 @@ const statusLabel: Record<MemberRow["alphaPlusStatus"], string> = {
   EXPIRED: "VIP expired",
   REVOKED: "VIP revoked",
 };
-
-function formatUtcDateTime(value: string): string {
-  return new Intl.DateTimeFormat("en", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "UTC",
-  }).format(new Date(value)) + " UTC";
-}
 
 type MemberManagerProps = {
   members: MemberRow[];

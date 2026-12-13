@@ -233,3 +233,30 @@ test("published locale routing uses actual sibling slugs and directory fallbacks
   assert.match(frame, /languageSwitchLinks\?: LanguageSwitchLinks/);
   assert.match(articleTemplate, /languageSwitchLinks=\{languageSwitchLinks\}/);
 });
+
+test("UTC date formats stay isolated by locale and preset across repeated renders", async () => {
+  const { default: ts } = await import("typescript");
+  const moduleUrl = (code) => {
+    const output = ts.transpileModule(code, {
+      compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 },
+    }).outputText;
+    return "data:text/javascript;base64," + Buffer.from(output).toString("base64");
+  };
+  const locales = moduleUrl(await source("src/lib/i18n/locales.ts"));
+  const code = await source("src/lib/i18n/format.ts");
+  const { formatDate, formatUtcDateTime } = await import(moduleUrl(code.replace("./locales", locales)));
+  for (const value of ["2026-03-20T23:59:00Z", new Date("2026-03-21T00:01:00Z")]) {
+    for (const [locale, tag] of [["fa", "fa-IR"], ["en", "en-US"]]) {
+      for (const dateStyle of ["medium", "long"]) {
+        for (const timeStyle of [undefined, "short"]) {
+          const options = { dateStyle, timeStyle };
+          const expected = new Intl.DateTimeFormat(tag, { ...options, timeZone: "UTC" }).format(new Date(value));
+          assert.equal(formatDate(locale, value, options), expected);
+          if (locale === "en" && timeStyle && dateStyle === "medium") {
+            assert.equal(formatUtcDateTime(value), expected + " UTC");
+          }
+        }
+      }
+    }
+  }
+});

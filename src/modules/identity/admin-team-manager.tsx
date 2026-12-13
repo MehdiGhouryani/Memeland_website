@@ -1,5 +1,6 @@
 "use client";
 
+import { formatUtcDateTime } from "@/lib/i18n/format";
 import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
@@ -31,13 +32,6 @@ const roleOptions = [
   { value: "EDITOR", label: "EDITOR" },
   { value: "ANALYST", label: "ANALYST" },
 ] as const;
-
-function formatDate(value: string): string {
-  return new Intl.DateTimeFormat("en", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
-}
 
 export function AdminTeamManager({ admins, currentAdminId, totalCount, pagination }: Props) {
   const router = useRouter();
@@ -234,7 +228,7 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
                 <div className="min-w-0">
                   <p className="font-semibold">{admin.displayName}</p>
                   <p className="muted mt-1 break-all text-xs">{admin.email}</p>
-                  <p className="muted mt-2 text-xs">Added {formatDate(admin.createdAt)}</p>
+                  <p className="muted mt-2 text-xs">Added <time dateTime={admin.createdAt}>{formatUtcDateTime(admin.createdAt)}</time></p>
                 </div>
                 <div>
                   <p className="eyebrow">ACCOUNT</p>

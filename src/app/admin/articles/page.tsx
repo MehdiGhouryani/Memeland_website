@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/i18n/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -101,7 +102,7 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
                   <span className="w-fit rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wide">{statusLabel[article.status] ?? article.status}</span>
                   <span className="muted text-xs">{article.author.displayName}</span>
                   <time className="muted text-xs" dateTime={article.updatedAt}>
-                    {new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(article.updatedAt))}
+                    {formatDate("en", article.updatedAt)}
                   </time>
                 </Link>
               ))}

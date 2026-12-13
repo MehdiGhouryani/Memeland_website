@@ -1,5 +1,6 @@
 "use client";
 
+import { formatUtcDateTime } from "@/lib/i18n/format";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -21,15 +22,6 @@ type AdminUser = {
   isActive: boolean;
   sessions: AdminSessionRow[];
 };
-
-function formatDate(value: string | null): string {
-  if (!value) return "Not recorded";
-  return new Intl.DateTimeFormat("en", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "UTC",
-  }).format(new Date(value));
-}
 
 export function AdminTeamSessionsManager({
   admin,
@@ -103,11 +95,11 @@ export function AdminTeamSessionsManager({
           {admin.sessions.map((session) => (
             <article key={session.id} className="panel grid gap-4 p-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
               <div className="min-w-0">
-                <p className="font-medium">Session created {formatDate(session.createdAt)}</p>
-                <p className="muted mt-1 text-xs">Last seen: {formatDate(session.lastSeenAt)}</p>
+                <p className="font-medium">Session created {formatUtcDateTime(session.createdAt)}</p>
+                <p className="muted mt-1 text-xs">Last seen: {session.lastSeenAt ? formatUtcDateTime(session.lastSeenAt) : "Not recorded"}</p>
                 <p className="muted mt-1 break-all text-xs">IP: {session.ipAddress ?? "Not recorded"}</p>
                 <p className="muted mt-1 break-words text-xs">Browser: {session.userAgent ?? "Not recorded"}</p>
-                <p className="muted mt-1 text-xs">Expires: {formatDate(session.expiresAt)}</p>
+                <p className="muted mt-1 text-xs">Expires: {formatUtcDateTime(session.expiresAt)}</p>
               </div>
               <button type="button" disabled={pending || isSelf}
                 onClick={() => void revoke("revoke", session.id)}

@@ -323,6 +323,10 @@ Keep page translations server-only. Render the bottom navigation from the shared
 
 Keep manual slugs stable across title edits. Disable the editing fieldset while saving and preserve dirty state until the API returns a record ID. Reveal validation errors and focus the first invalid control. Keep menu links and save actions at least 44 CSS pixels tall. Test keyboard dismissal, outside taps and recovery from incomplete responses.
 
+### Dates and time zones
+
+Use the shared UTC formatters in src/lib/i18n/format.ts for repeated dates. Keep admin timestamps explicit about UTC across server rendering and hydration. Reuse formatters by locale and preset only.
+
 ### Navigation labels
 
 Use Articles (مقالات), Projects (پروژه‌ها), Updates (تازه‌ها) and Results (عملکرد) in navigation. Keep /research, /projects, /updates and /track-record stable. The internal Opportunity model remains unchanged. Use the interface locale for card controls, counts and pagination even when an article falls back to another language. Keep price ranges and symbols left-to-right.
