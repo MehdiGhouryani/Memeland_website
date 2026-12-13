@@ -1467,8 +1467,8 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           assert.equal(await page.locator("#contact-notice-title").count(), 1,
             "Contact page must render its localized verified-channel notice");
           const contactCopy = target.locale === "fa"
-            ? "اطلاعات تماس هنوز منتشر نشده است."
-            : "Verified contact details are not public yet.";
+            ? "راه‌های ارتباط با ما"
+            : "Follow MemeLand";
           assert.ok((await page.locator("#contact-notice-title").innerText()).includes(contactCopy),
             "Contact notice must match the active locale");
           assert.equal(await page.locator(".contact-placeholder a").count(), 0,
