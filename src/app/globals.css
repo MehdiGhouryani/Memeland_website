@@ -3007,7 +3007,7 @@ html[dir="rtl"] .home-track-record__content h2{ letter-spacing: normal; }
   .brand-wordmark{ font-size: 13px; letter-spacing: .15em; }
   .site-nav__links{ gap: 10px; }
   .site-nav__primary{ gap: clamp(10px, 1.2vw, 14px); }
-  .site-nav__primary .site-nav__link{ font-size: 12px; }
+  .site-nav__primary .site-nav__link{ font-size: 13px; }
   .site-nav__link--market{
     min-height: 38px;
     padding-inline: 10px;
