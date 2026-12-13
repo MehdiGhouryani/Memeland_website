@@ -163,7 +163,7 @@ test("Member OTP step keeps the entered email visible without changing the non-e
   assert.doesNotMatch(form, /<p className="muted text-sm leading-6">\{copy\.sent\}<\/p>/);
   assert.match(form, /setNotice\(copy\.sent\)/);
   assert.match(messages, /sentTo: "Enter the six-digit code sent to"/);
-  assert.match(messages, /sentTo: "کد شش‌رقمی را که به این نشانی فرستاده شده وارد کنید:"/);
+  assert.match(messages, /sentTo: "کد شش‌رقمی ارسال‌شده به این ایمیل را وارد کنید:"/);
   assert.match(smoke, /captureMemberOtpStepScreenshots/);
   assert.match(smoke, /member OTP step must keep the entered email visible/);
 });
