@@ -2709,7 +2709,7 @@ html[dir="rtl"] .home-hero--focused .home-hero__title{ letter-spacing: normal; }
 .home-hero__signature-image{ object-fit: cover; object-position: center; }
 .home-hero__signature--art::after{ display: none; }
 .home-hero__actions{ gap: 10px; margin-top: 26px; }
-.button-primary, .button-secondary{
+.home-hero__actions .button-primary, .home-hero__actions .button-secondary{
   min-height: 46px;
   padding-inline: 18px;
   font-size: 13px;

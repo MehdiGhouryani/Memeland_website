@@ -290,7 +290,7 @@ The target is a clean, minimal, professional product experience: calm hierarchy,
 Preserve the approved brand assets and roles:
 
 - Primary mark: public/brand/memeland-emblem.webp (geometric M ribbon).
-- Home artwork: public/brand/memeland-hero.webp (decorative DEX discovery artwork; never bake copy or calls to action into the image).
+- Home artwork: public/brand/memeland-hero-frog.webp (decorative DEX discovery artwork; never bake copy or calls to action into the image).
 - About-page accent: the geometric M SVG scene in src/components/brand/. The legacy frog asset is retained but is not referenced by application source.
 - Market-filter accent only: public/brand/memeland-market-radar.webp.
 - Persian typography: locally hosted Estedad Variable.

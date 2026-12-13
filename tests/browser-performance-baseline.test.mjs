@@ -10,9 +10,9 @@ test("browser performance baseline classifies JS, CSS, font and image assets", (
   assert.equal(classifyAssetPath("/_next/static/chunks/app.js"), "js");
   assert.equal(classifyAssetPath("/_next/static/chunks/site.css"), "css");
   assert.equal(classifyAssetPath("/_next/static/media/estedad.woff2"), "font");
-  assert.equal(classifyAssetPath("/brand/memeland-hero.webp"), "image");
+  assert.equal(classifyAssetPath("/brand/memeland-hero-frog.webp"), "image");
   assert.equal(
-    classifyAssetPath("/_next/image", "?url=%2Fbrand%2Fmemeland-hero.webp&w=640&q=75"),
+    classifyAssetPath("/_next/image", "?url=%2Fbrand%2Fmemeland-hero-frog.webp&w=640&q=75"),
     "image",
   );
   assert.equal(classifyAssetPath("/api/public/calls"), null);
