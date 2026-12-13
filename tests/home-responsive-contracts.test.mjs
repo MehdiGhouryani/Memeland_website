@@ -38,6 +38,9 @@ test("primary mobile navigation represents Home, About, Track Record and Researc
   assert.match(nav, /path: "\/about", key: "about"/);
   assert.match(nav, /path: "\/track-record", key: "trackRecord"/);
   assert.match(nav, /path: "\/research", key: "research"/);
-  assert.match(nav, /aria-current=\{active \? "page" : undefined\}/);
+  assert.match(nav, /<SiteNavLink/);
+  assert.doesNotMatch(nav, /"use client"/);
+  const link = await readFile(join(root, "src/components/site-nav-link.tsx"), "utf8");
+  assert.match(link, /aria-current=\{active \? "page" : undefined\}/);
   assert.match(header, /SiteNavLink locale=\{locale\} path="\/track-record"/);
 });

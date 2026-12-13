@@ -25,7 +25,7 @@ export default async function MemberLoginPage() {
   const copy = getMessages(locale).member;
 
   return (
-    <PageFrame locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description}>
+    <PageFrame compact locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description}>
       <div className="mx-auto max-w-md">
         <MemberLoginForm copy={copy} />
         <p className="muted mt-5 text-center text-xs leading-6">{copy.inviteOnly}</p>

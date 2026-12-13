@@ -315,6 +315,10 @@ Do not turn supporting artwork into another logo, use random emoji as the brand 
 - Respect prefers-reduced-motion. Never use motion to imply live market data when content is static.
 - Target WCAG 2.2 AA: normal text contrast at least 4.5:1, large text at least 3:1, pointer targets at least 24×24 CSS px or a documented exception, visible focus, and no focused control fully obscured by sticky UI. Verify computed colors and actual behavior in both themes. Do not claim conformance from CSS inspection alone.
 
+### Mobile navigation and forms
+
+Keep page translations server-only. Render the bottom navigation from the shared site links and ship only recovery copy to the client error boundary. Keep both Home actions reachable side by side on phones. Reserve space for fixed navigation and hide it while editing text on coarse-pointer screens. Verify Home → Research → Member sign-in in both directions. Preserve validated Market filters, channel and pagination when switching languages.
+
 ### Mobile Market
 
 Keep channel selection and the filter disclosure on one row at phone widths. Applied filters stay visible outside the collapsed form. Retain channel and locale on reset. One title link covers each setup card. Keep exact entry values, risk labels and the date hierarchy visible. Test native touch, landscape menus and both text directions with the browser suite. Physical iOS and Android keyboard and safe-area checks remain manual.

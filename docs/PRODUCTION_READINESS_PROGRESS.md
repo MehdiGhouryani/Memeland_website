@@ -24,8 +24,10 @@
 | UX04 P2 | Submit a member invitation while editing the directory forms | Shared progress labels and editable in-flight fields could mislead operators or discard edits. Lock submitted fields, identify the active form and clear stale feedback. Protect Team creation fields as well. | Implemented · delayed validation checks on invitation and grant | See file history |
 | UX05 P2 | Paste a grouped six-digit code | Native maxlength truncated input before normalization. Apply the length limit after digit conversion and separator removal. | Implemented · mixed digits, leading zero and focus recovery | See file history |
 | UX06 P2 | Submit just one Market filter | Empty GET controls invalidated the entire query. Normalize empty selections before validation, retain channel on reset and show applied criteria above results. | Browser regression covers touch, both directions, single risk selection and reset | See file history |
+| UX07 P2 | Change language on filtered Market results | The pathname-only fallback lost the query. Supply canonical links for both languages from the validated Market state. | Touch suite checks risk and channel in the alternate link | See file history |
+| PERF03 P2 | Inspect mobile navigation and error boundary imports | Both pulled the bilingual page catalog into client code. Render navigation labels on the server and isolate runtime messages. | Server-only import guard and browser lab | See file history |
 
-Eighteen tracked findings across five P1, eleven P2 and two P3 items. Host activation remains blocked. No database schema change or product feature added.
+Twenty tracked findings across five P1, thirteen P2 and two P3 items. Host activation remains blocked. No database schema change or product feature added.
 
 ## Follow-up evidence
 

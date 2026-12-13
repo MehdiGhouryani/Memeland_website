@@ -97,7 +97,7 @@ export function MemberLoginForm({ copy }: {
   }
 
   return (
-    <div className="panel w-full max-w-md space-y-5 p-7 md:p-8">
+    <div className="member-login-panel panel w-full max-w-md space-y-5 p-7 md:p-8">
       {!codeSent ? (
         <form aria-busy={pending} onSubmit={(event) => {
           event.preventDefault();

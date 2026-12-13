@@ -1,3 +1,5 @@
+import "server-only";
+import { runtimeMessages } from "./runtime-messages";
 import type { SupportedLocale } from "./locales";
 
 export type CallsMessages = {
@@ -35,15 +37,7 @@ const messageCatalog = {
       rights: "All rights reserved.",
       disclaimer: "Digital assets are volatile and may result in loss. MemeLand content is informational only and is not investment advice or a recommendation to trade. Verify information independently.",
     },
-    runtime: {
-      loadingTitle: "Preparing MemeLand…",
-      loadingDescription: "Loading the page and its published content.",
-      errorEyebrow: "MemeLand / RECOVERY",
-      errorTitle: "This page could not be loaded.",
-      errorDescription: "Something went wrong while preparing this page. You can try again or return to the home page.",
-      retry: "Try again",
-      backHome: "Back to Home",
-    },
+    runtime: runtimeMessages.en,
     notFound: {
       eyebrow: "404 / PAGE NOT FOUND", title: "Lost in the noise?",
       description: "The page you are looking for may have moved or may no longer be available.",
@@ -328,15 +322,7 @@ const messageCatalog = {
       rights: "تمامی حقوق محفوظ است.",
       disclaimer: "دارایی‌های دیجیتال پرنوسان‌اند و ممکن است موجب زیان شوند. محتوای MemeLand صرفاً اطلاع‌رسانی است و توصیه سرمایه‌گذاری یا پیشنهاد معامله محسوب نمی‌شود. اطلاعات را مستقلاً بررسی کنید.",
     },
-    runtime: {
-      loadingTitle: "MemeLand در حال آماده‌سازی است…",
-      loadingDescription: "صفحه و محتوای منتشرشده در حال بارگذاری هستند.",
-      errorEyebrow: "MemeLand / بازیابی",
-      errorTitle: "بارگذاری این صفحه ممکن نشد.",
-      errorDescription: "هنگام آماده‌سازی صفحه مشکلی رخ داد. می‌توانید دوباره تلاش کنید یا به صفحهٔ خانه برگردید.",
-      retry: "تلاش دوباره",
-      backHome: "بازگشت به خانه",
-    },
+    runtime: runtimeMessages.fa,
     notFound: {
       eyebrow: "۴۰۴ / صفحه پیدا نشد", title: "در میان شلوغی گم شده‌اید؟",
       description: "صفحه‌ای که به دنبال آن هستید ممکن است جابه‌جا شده باشد یا دیگر در دسترس نباشد.",

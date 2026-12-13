@@ -126,6 +126,43 @@ export async function auditMemberAccount(context, origin) {
   }
 }
 
+async function checkMobileHome(page, origin, prefix, locale, directory) {
+  await page.goto(origin + prefix + "/", { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  const nav = page.locator(".site-mobile-bottom");
+  const links = nav.locator("a");
+  const current = nav.locator('[aria-current="page"]');
+  assert.equal(await current.getAttribute("href"), prefix || "/");
+  assert.equal(await links.count(), 4);
+  const actions = page.locator(".home-hero__actions a");
+  const first = await actions.first().boundingBox();
+  const second = await actions.last().boundingBox();
+  assert.ok(Math.abs(first.y - second.y) < 2 && Math.min(first.height, second.height) >= 44);
+  assert.ok(second.y + second.height < (await nav.boundingBox()).y);
+  await page.screenshot({ path: directory + "/touch-home-" + locale + ".png" });
+
+  await links.last().tap();
+  await page.waitForURL((url) => url.pathname === prefix + "/research");
+  await nav.locator('a[aria-current="page"][href$="/research"]').waitFor();
+  await page.locator(".site-mobile-menu summary").tap();
+  await page.locator(".site-mobile-menu__link--action").tap();
+  const email = page.locator(".member-login-panel input[type=email]");
+  await email.waitFor();
+  await email.tap();
+  await nav.waitFor({ state: "hidden" });
+  assert.ok(await email.evaluate((field) => parseFloat(getComputedStyle(field).fontSize) >= 16));
+  await email.fill("phone@example.test");
+  const { width } = page.viewportSize();
+  await page.setViewportSize({ width, height: 380 });
+  await email.scrollIntoViewIfNeeded();
+  const field = await email.boundingBox();
+  assert.ok(field.y >= 0 && field.y + field.height <= 380);
+  await page.setViewportSize({ width, height: 740 });
+  await email.blur();
+  await nav.waitFor();
+  assert.equal(await email.inputValue(), "phone@example.test");
+}
+
 // Use native taps and GET navigation, including the empty controls sent by browsers.
 export async function checkMobileMarket(browser, origin, directory) {
   for (const [locale, width, theme] of [["fa", 320, "dark"], ["en", 390, "light"]]) {
@@ -134,6 +171,7 @@ export async function checkMobileMarket(browser, origin, directory) {
       await context.addCookies([{ name: "memeland_theme", value: theme, url: origin }]);
       const page = await context.newPage();
       const prefix = locale === "fa" ? "" : "/en";
+      await checkMobileHome(page, origin, prefix, locale, directory);
       await page.goto(origin + prefix + "/market?channel=PUBLIC", { waitUntil: "networkidle" });
       const summary = page.locator(".call-filter > summary");
       const form = page.locator(".call-filter__form");
@@ -158,6 +196,11 @@ export async function checkMobileMarket(browser, origin, directory) {
       assert.equal(await form.isVisible(), false);
       assert.equal(await form.locator("[name=riskLevel]").inputValue(), "HIGH");
       assert.match(await tabs.locator('a[href*="ALPHA_PLUS"]').getAttribute("href"), /riskLevel=HIGH/);
+      const language = page.locator(".site-mobile-menu a[hreflang]");
+      const alternate = new URL(await language.getAttribute("href"), origin);
+      assert.equal(alternate.pathname, prefix ? "/market" : "/en/market");
+      assert.equal(alternate.searchParams.get("riskLevel"), "HIGH");
+      assert.equal(alternate.searchParams.get("channel"), "PUBLIC");
       await active.locator("a").tap();
       await active.waitFor({ state: "detached" });
       const card = page.locator(".call-card").first();

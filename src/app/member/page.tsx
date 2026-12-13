@@ -28,7 +28,7 @@ export default async function MemberAccountPage() {
   const copy = getMessages(locale).member;
 
   return (
-    <PageFrame locale={locale} eyebrow={copy.accountEyebrow} title={copy.accountTitle} description={copy.accountDescription}>
+    <PageFrame compact locale={locale} eyebrow={copy.accountEyebrow} title={copy.accountTitle} description={copy.accountDescription}>
       <section className="member-account panel mx-auto max-w-2xl p-6 md:p-8"
         data-alpha-plus={member.hasAlphaPlus ? "active" : "inactive"}>
         <p className="member-account__label eyebrow">{copy.signedInAs}</p>

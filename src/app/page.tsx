@@ -37,7 +37,7 @@ export default async function Home() {
           </div>
         </div>
         <div className="home-hero__signature home-hero__signature--art" aria-hidden="true">
-          <Image src="/brand/memeland-hero.webp" alt="" fill priority sizes="(max-width: 850px) 80vw, 360px" className="home-hero__signature-image" />
+          <Image src="/brand/memeland-hero.webp" alt="" fill priority sizes="(max-width: 452px) calc(100vw - 32px), (max-width: 600px) 420px, (max-width: 850px) 224px, 320px" className="home-hero__signature-image" />
           <span className="home-hero__signature-caption">MemeLand / DEX INTELLIGENCE</span>
         </div>
       </section>

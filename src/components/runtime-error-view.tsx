@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { BrandMark, BrandWordmark } from "@/components/brand-mark";
-import { getMessages } from "@/lib/i18n/messages";
+import { runtimeMessages } from "@/lib/i18n/runtime-messages";
 import { localizePathname, LOCALE_CONFIG, type SupportedLocale } from "@/lib/i18n/locales";
 
 export function RuntimeErrorView({
@@ -12,7 +12,7 @@ export function RuntimeErrorView({
   locale: SupportedLocale;
   onRetry: () => void;
 }) {
-  const copy = getMessages(locale).runtime;
+  const copy = runtimeMessages[locale];
 
   return (
     <main

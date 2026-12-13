@@ -1,8 +1,6 @@
-"use client";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { SiteNavLink } from "./site-nav-link";
+import type { SupportedLocale } from "@/lib/i18n/locales";
 import { getMessages } from "@/lib/i18n/messages";
-import { localizePathname, stripLocalePrefix, type SupportedLocale } from "@/lib/i18n/locales";
 
 const destinations = [
   { path: "/", key: "home", icon: "home" },
@@ -23,13 +21,15 @@ function NavigationIcon({ name }: { name: IconName }) {
 }
 
 export function MobileBottomNav({ locale }: { locale: SupportedLocale }) {
-  const pathname = usePathname() ?? "/";
-  const currentPath = stripLocalePrefix(pathname);
   const messages = getMessages(locale);
-  return <nav className="site-mobile-bottom" aria-label={messages.navigation.mobile}>
-    {destinations.map((destination) => {
-      const active = destination.path === "/" ? currentPath === "/" : currentPath === destination.path || currentPath.startsWith(destination.path + "/");
-      return <Link key={destination.path} href={localizePathname(destination.path, locale)} className="site-mobile-bottom__link" aria-current={active ? "page" : undefined}><NavigationIcon name={destination.icon} /><span>{messages.navigation[destination.key]}</span></Link>;
-    })}
-  </nav>;
+  return (
+    <nav className="site-mobile-bottom" aria-label={messages.navigation.mobile}>
+      {destinations.map((destination) => (
+        <SiteNavLink key={destination.path} locale={locale} path={destination.path} className="site-mobile-bottom__link">
+          <NavigationIcon name={destination.icon} />
+          <span>{messages.navigation[destination.key]}</span>
+        </SiteNavLink>
+      ))}
+    </nav>
+  );
 }

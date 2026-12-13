@@ -113,7 +113,11 @@ export default async function MarketPage({ searchParams }: PageProps) {
   const activeCalls = channel === "PUBLIC" ? publicCalls : alphaPlusCalls;
 
   return (
-    <PageFrame locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description} compact marketLayout>
+    <PageFrame locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description} compact marketLayout
+      languageSwitchLinks={{
+        fa: marketHref(query, query.page, channel, "fa"),
+        en: marketHref(query, query.page, channel, "en"),
+      }}>
       <div className="market-controls">
         <CallAudienceTabs
           publicHref={marketHref(query, 1, "PUBLIC", locale)}

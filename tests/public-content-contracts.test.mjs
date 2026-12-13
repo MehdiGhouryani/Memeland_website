@@ -563,7 +563,7 @@ test("scoped public loading and error boundaries preserve protected redirects an
   assert.ok(globalError.includes("<html"));
   assert.ok(globalError.includes("<body"));
   assert.ok(globalError.includes("reset"));
-  assert.ok(view.includes("getMessages(locale).runtime"));
+  assert.ok(view.includes("runtimeMessages[locale]"));
   assert.ok(view.includes("copy.retry"));
   assert.ok(view.includes("copy.backHome"));
   assert.doesNotMatch(view, /error\.message/);

@@ -274,7 +274,7 @@ test("public positioning reflects the brand-first DEX research promise without i
   assert.doesNotMatch(home, /Alpha Plus/);
   assert.match(home, /localizePathname\("\/track-record", locale\)/);
   assert.match(home, /localizePathname\("\/about", locale\)/);
-  assert.ok(mobileNav.includes('aria-current={active ? "page" : undefined}'));
+  assert.ok(mobileNav.includes("path={destination.path}"));
 });
 
 test("global stylesheet preserves the Tailwind entrypoint and MEMELAND design foundation", async () => {

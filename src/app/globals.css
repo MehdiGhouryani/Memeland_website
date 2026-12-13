@@ -1904,10 +1904,11 @@ html{
     line-height: 1.9;
   }
   .page-intro--compact .page-intro__content--compact{ margin-top: 25px; }
-  .home-hero--focused{ gap: 22px; padding-block: 42px 30px; }
-  .home-hero--client{ padding-block: 42px 30px; }
+  .home-hero--focused.home-hero--client{ gap:18px; padding-block:26px 28px; }
+  .home-hero__copy > .eyebrow{ margin-bottom:14px; }
   .home-hero--focused .home-hero__title{
-    font-size: clamp(36px, 10.4vw, 48px);
+    font-size: clamp(29px, 8.4vw, 42px);
+    text-wrap: balance;
     line-height: 1.22;
   }
   .home-hero--focused .home-hero__description{
@@ -1915,9 +1916,13 @@ html{
     font-size: 14px;
     line-height: 1.9;
   }
-  .home-hero__actions{ gap: 9px; margin-top: 22px; }
+  .home-hero__actions{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:18px; }
+  .home-hero__actions > a{ padding:10px 6px; gap:6px; letter-spacing:normal; text-align:center; overflow-wrap:anywhere; }
+  .home-hero__actions > a:active{ transform:scale(.98); }
   .button-primary,  .button-secondary{ min-height: 46px; padding-inline: 16px; font-size: 12px; }
-  .home-hero__signature{ width: min(52vw, 188px); }
+  .home-hero__signature{ width:min(100%,420px); aspect-ratio:1.72; border-radius:20px; }
+  .home-hero__signature-image{ object-position:center 38%; }
+  .home-hero__signature-caption{ bottom:12px; inset-inline-start:14px; font-size:10px; letter-spacing:.12em; }
   .home-latest-updates{ padding-block: 8px 42px; }
   .home-latest-updates__heading{ gap: 12px; }
   .home-latest-updates__all{ flex: none; font-size: 12px; }
@@ -2350,6 +2355,14 @@ html[data-theme="light"] .admin-header__account .muted{
   .home-track-record__content{padding:22px;}
   .site-mobile-bottom__link{padding-inline:2px;font-size:clamp(11px,3vw,12px);}
   .site-mobile-bottom__link svg{width:21px;height:21px;}
+  .member-login-panel{ padding:18px; }
+  .member-login-panel button{ min-height:46px; }
+  .member-login-panel button[type="button"]{ padding-inline:8px; }
+  .member-login__email-target,.member-account__display-name{ overflow-wrap:anywhere; }
+  .member-account button{ min-height:46px; }
+  .page-intro--compact:has(.member-login-panel,.member-account){ padding-top:20px; }
+  .page-intro--compact:has(.member-login-panel,.member-account) .display{ font-size:clamp(27px,7vw,34px); }
+  .page-intro--compact:has(.member-login-panel,.member-account) .page-intro__content{ margin-top:18px; }
   .track-record-method__grid{gap:20px;}
 }
 
@@ -2598,4 +2611,16 @@ html[data-theme="light"] .admin-header__account .muted{
   .call-card__metadata{ margin-top:9px; }
   .call-card__footer{ margin-top:10px; padding-top:10px; flex-wrap:wrap; }
   .call-card:active{ border-color:var(--accent); background:var(--surface-raised); }
+}
+
+
+/* Leave room for the software keyboard while editing on touch screens. */
+@media (max-width:850px) and (pointer:coarse) {
+  body:has(main :is(input,textarea):focus) .site-mobile-bottom{ display:none; }
+  .page-frame :is(input,textarea):focus{ scroll-margin-block:16px; }
+}
+@media (max-height:480px) and (max-width:850px) {
+  .site-header{ position:relative; }
+  .site-mobile-bottom{ padding-block:3px max(3px,env(safe-area-inset-bottom)); }
+  .site-mobile-bottom__link{ min-height:46px; flex-direction:row; gap:6px; }
 }
