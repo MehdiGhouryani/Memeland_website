@@ -18,7 +18,7 @@ export async function assertMemberSignOut(browser, origin, cookieHeader, host, o
   try {
     await auditMemberAccount(context, origin);
     for (const [path, label, errorText] of [
-      ["/member", "خروج از حساب", "خروج از حساب انجام نشد. لطفاً دوباره تلاش کنید."],
+      ["/member", "خروج از حساب", "خروج انجام نشد. دوباره تلاش کنید."],
       ["/en/member", "SIGN OUT", "Sign out could not be completed. Please try again."],
     ]) {
       await page.setExtraHTTPHeaders(path.startsWith("/en/")
