@@ -45,8 +45,8 @@ test("global footer is shared and keeps mobile links and social icons easy to re
   assert.match(styles, /width: 40px/);
   assert.match(styles, /@media \(max-width: 850px\)[\s\S]*min-height: 44px/);
   assert.match(styles, /@media \(max-width: 850px\)[\s\S]*width: 44px/);
-  assert.match(styles, /@media \\(max-width: 850px\\)[\\s\\S]*\.site-footer__socials\\s*\\{[^}]*grid-column: 2;[^}]*grid-row: 1;/s);
-  assert.match(styles, /@media \\(max-width: 850px\\)[\\s\\S]*\.site-footer__links\\s*\\{[^}]*grid-row: 2;/s);
+  assert.match(styles, /@media \(max-width: 850px\)[\s\S]*\.site-footer__socials\s*\{[^}]*grid-column: 2;[^}]*grid-row: 1;/s);
+  assert.match(styles, /@media \(max-width: 850px\)[\s\S]*\.site-footer__links\s*\{[^}]*grid-row: 2;/s);
 });
 
 test("mobile navigation follows the reading direction and keeps Home in the center", async () => {
