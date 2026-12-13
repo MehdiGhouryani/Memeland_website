@@ -389,8 +389,8 @@ async function assertAccessiblePage(page, contextLabel) {
       contextLabel + ": Market and Member sign-in must remain secondary desktop destinations");
     assert.deepEqual(findings.publicNavigation.mobilePrimary, [],
       contextLabel + ": mobile menu must not duplicate bottom navigation destinations");
-    assert.deepEqual(findings.publicNavigation.mobileUtilities, expectedUtilities,
-      contextLabel + ": Market and Member sign-in must remain secondary mobile destinations");
+    assert.deepEqual(findings.publicNavigation.mobileUtilities, ["/member/login"],
+      contextLabel + ": Member sign-in must remain available in the mobile menu");
   }
   assert.deepEqual(findings.unnamedControls, [], contextLabel + ": unnamed controls " + JSON.stringify(findings.unnamedControls));
   assert.deepEqual(findings.unlabeledFields, [], contextLabel + ": unlabeled fields " + JSON.stringify(findings.unlabeledFields));

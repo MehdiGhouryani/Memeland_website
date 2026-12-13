@@ -25,7 +25,10 @@ async function checkMobileHome(page, origin, prefix, locale, directory) {
   const links = nav.locator("a");
   const current = nav.locator('[aria-current="page"]');
   assert.equal(await current.getAttribute("href"), prefix || "/");
-  assert.equal(await links.count(), 4);
+  assert.equal(await links.count(), 5);
+  assert.deepEqual(await links.evaluateAll((items) => items.map((item) => new URL(item.href).pathname)),
+    ["/track-record", "/market", "/", "/research", "/about"].map((path) => prefix + (path === "/" ? "" : path) || "/"));
+  assert.ok(await links.evaluateAll((items) => items.every((item) => item.offsetWidth >= 44 && item.offsetHeight >= 44 && item.scrollWidth <= item.clientWidth + 1)));
   const actions = page.locator(".home-hero__actions a");
   const first = await actions.first().boundingBox();
   const second = await actions.last().boundingBox();
@@ -33,7 +36,10 @@ async function checkMobileHome(page, origin, prefix, locale, directory) {
   assert.ok(second.y + second.height < (await nav.boundingBox()).y);
   await page.screenshot({ path: directory + "/touch-home-" + locale + ".png" });
 
-  await links.last().tap();
+  await nav.locator('a[href$="/market"]').tap();
+  await page.waitForURL((url) => url.pathname === prefix + "/market");
+  await nav.locator('a[aria-current="page"][href$="/market"]').waitFor();
+  await nav.locator('a[href$="/research"]').tap();
   await page.waitForURL((url) => url.pathname === prefix + "/research");
   await nav.locator('a[aria-current="page"][href$="/research"]').waitFor();
   await page.locator(".site-mobile-menu summary").tap();

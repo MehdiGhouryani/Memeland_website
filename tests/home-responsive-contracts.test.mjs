@@ -31,13 +31,18 @@ test("brand-first Home leads with the approach and Track Record, and hides empty
   assert.match(messages, /فراتر از هیاهو نگاه کنید\./);
 });
 
-test("primary mobile navigation represents Home, About, Track Record and Research", async () => {
+test("primary mobile navigation includes Market and centers Home", async () => {
   const nav = await readFile(join(root, "src/components/mobile-bottom-nav.tsx"), "utf8");
   const header = await readFile(join(root, "src/components/site-header.tsx"), "utf8");
   assert.match(nav, /path: "\/", key: "home"/);
   assert.match(nav, /path: "\/about", key: "about"/);
   assert.match(nav, /path: "\/track-record", key: "trackRecord"/);
   assert.match(nav, /path: "\/research", key: "research"/);
+  assert.match(nav, /path: "\/market", key: "market"/);
+  assert.ok(nav.indexOf('path: "/track-record"') < nav.indexOf('path: "/market"'));
+  assert.ok(nav.indexOf('path: "/market"') < nav.indexOf('path: "/", key: "home"'));
+  assert.ok(nav.indexOf('path: "/", key: "home"') < nav.indexOf('path: "/research"'));
+  assert.ok(nav.indexOf('path: "/research"') < nav.indexOf('path: "/about"'));
   assert.match(nav, /<SiteNavLink/);
   assert.doesNotMatch(nav, /"use client"/);
   const link = await readFile(join(root, "src/components/site-nav-link.tsx"), "utf8");

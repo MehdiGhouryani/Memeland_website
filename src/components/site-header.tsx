@@ -35,7 +35,6 @@ export async function SiteHeader({ locale, languageSwitchLinks }: { locale: Supp
           <MobileMenu label={messages.navigation.menu}>
             <div className="site-mobile-menu__panel">
               <div className="site-mobile-menu__utility">
-                <SiteNavLink locale={locale} path="/market" className="site-mobile-menu__link">{messages.navigation.market}</SiteNavLink>
                 <SiteNavLink locale={locale} path="/member/login" className="site-mobile-menu__link site-mobile-menu__link--action">{messages.navigation.memberLogin}</SiteNavLink>
               </div>
               <LanguageSwitcher locale={locale} className="site-mobile-menu__link site-nav__link--language" links={languageSwitchLinks} />
