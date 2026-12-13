@@ -207,11 +207,11 @@ test("runtime loading and error recovery messages are localized in Persian and E
   assert.match(messages, /import "server-only"/);
   assert.doesNotMatch(runtime, /from ".\/messages"/);
   for (const phrase of [
-    "Preparing MemeLand…",
-    "This page could not be loaded.",
+    "Loading MemeLand…",
+    "We couldn't load this page.",
     "Try again",
-    "MemeLand در حال آماده‌سازی است…",
-    "بارگذاری این صفحه ممکن نشد.",
+    "صفحه در حال بارگذاری است…",
+    "بارگذاری صفحه با مشکل روبه‌رو شد.",
     "تلاش دوباره",
   ]) assert.ok(runtime.includes(phrase), "missing runtime message " + phrase);
   assert.match(messages, /runtime: Record<string, string>/);
