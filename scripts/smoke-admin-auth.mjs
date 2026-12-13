@@ -4756,7 +4756,7 @@ try {
   );
   assert.equal(emptyUpdatesSearch.status, 200);
   const emptyUpdatesSearchHtml = await emptyUpdatesSearch.text();
-  assert.match(emptyUpdatesSearchHtml, /به‌روزرسانی‌ای با این جست‌وجو پیدا نشد/);
+  assert.match(emptyUpdatesSearchHtml, /با این عبارت چیزی پیدا نشد/);
   assert.doesNotMatch(emptyUpdatesSearchHtml, /CI verified milestone update with evidence boundary/);
 
   const emptyEnglishUpdatesSearch = await fetch(

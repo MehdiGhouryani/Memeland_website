@@ -61,3 +61,15 @@ test("directory metadata and results share the same pagination and locale inputs
     assert.match(page, /languageSwitchLinks=\{\{ fa: .*en: /);
   }
 });
+
+
+test("Home visual refinement keeps every existing homepage section and the wide hero artwork", async () => {
+  const home = await readFile(join(root, "src/app/page.tsx"), "utf8");
+  const css = await readFile(join(root, "src/app/globals.css"), "utf8");
+  for (const section of ["home-principles", "home-latest-updates", "home-research-entry", "home-track-record"]) {
+    assert.match(home, new RegExp(section), `the existing ${section} section must remain`);
+  }
+  assert.match(home, /memeland-hero-frog\.webp/);
+  const finalHeroRule = css.slice(css.lastIndexOf(".home-hero__signature{"));
+  assert.match(finalHeroRule, /aspect-ratio:\s*16\s*\/\s*9/);
+});
