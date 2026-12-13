@@ -1,0 +1,44 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
+const root = process.cwd();
+
+test("shared public footer exposes only the official Telegram channel and Instagram", async () => {
+  const footer = await readFile(join(root, "src/components/site-footer.tsx"), "utf8");
+  assert.match(footer, /https:\/\/t\.me\/memetrend_fa/);
+  assert.match(footer, /https:\/\/www\.instagram\.com\/memeland_pro\//);
+  assert.doesNotMatch(footer, /memeland_assist/);
+  assert.match(footer, /site-footer__socials/);
+  assert.match(footer, /aria-label=\{link\.label\}/);
+  assert.match(footer, /target="_blank"\s+rel="noopener noreferrer"/);
+  assert.match(footer, /<SocialIcon platform=\{link\.platform\} \/>/);
+});
+
+test("about page social cards use the matching minimal icons and keep support available there", async () => {
+  const about = await readFile(join(root, "src/app/about/page.tsx"), "utf8");
+  assert.match(about, /SocialIcon/);
+  assert.match(about, /memetrend_fa/);
+  assert.match(about, /memeland_assist/);
+  assert.match(about, /memeland_pro/);
+  assert.match(about, /<SocialIcon platform=\{platform\} \/>/);
+  assert.match(about, /target="_blank"\s+rel="noopener noreferrer"/);
+});
+
+test("global footer layout is shared and has a compact mobile arrangement", async () => {
+  const layout = await readFile(join(root, "src/app/layout.tsx"), "utf8");
+  const pageFrame = await readFile(join(root, "src/components/page-frame.tsx"), "utf8");
+  const home = await readFile(join(root, "src/app/page.tsx"), "utf8");
+  const notFound = await readFile(join(root, "src/app/not-found.tsx"), "utf8");
+  const styles = await readFile(join(root, "src/styles/site-footer.css"), "utf8");
+
+  assert.match(layout, /globals\.css[\s\S]*site-footer\.css/);
+  assert.match(pageFrame, /<SiteFooter locale=\{locale\} \/>/);
+  assert.match(home, /<SiteFooter locale=\{locale\} \/>/);
+  assert.match(notFound, /<SiteFooter locale=\{locale\} \/>/);
+  assert.match(styles, /@media \(max-width: 850px\)/);
+  assert.match(styles, /grid-template-columns: minmax\(0, 1fr\) auto/);
+  assert.match(styles, /min-height: 38px/);
+  assert.match(styles, /width: 40px/);
+});
