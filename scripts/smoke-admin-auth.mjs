@@ -1428,8 +1428,8 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
 
         if (target.name === "about-fa" || target.name === "about-en") {
           const expectedAboutTitle = target.locale === "fa"
-            ? "نگاهی پژوهش‌محور به بازارهای نوظهور DEX."
-            : "A research-led view of emerging DEX markets.";
+            ? "بازار DEX و پروژه‌های تازه را بررسی می‌کنیم."
+            : "We cover DEX markets and new projects.";
           assert.ok((await page.title()).includes(expectedAboutTitle),
             "About metadata title must match the active locale");
         }
@@ -1446,11 +1446,11 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
 
         if (target.name === "track-record-fa" || target.name === "track-record-en") {
           const expectedHeading = target.locale === "fa"
-            ? "عملکرد، همراه با شواهد و زمینه."
-            : "Performance with evidence and context.";
+            ? "گزارش عملکرد MemeLand"
+            : "Our performance reports";
           const expectedNotice = target.locale === "fa"
-            ? "هنوز آمار عملکرد عمومیِ تأییدشده‌ای منتشر نشده است."
-            : "No verified public performance figures are available yet.";
+            ? "هنوز گزارش عملکرد تأییدشده‌ای منتشر نکرده‌ایم."
+            : "No verified performance report is available yet.";
           assert.ok((await page.locator("h1").first().innerText()).includes(expectedHeading),
             "Track Record heading must match the active locale");
           assert.ok((await page.locator("#performance-notice-title").innerText()).includes(expectedNotice),
