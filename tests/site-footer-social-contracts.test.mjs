@@ -26,7 +26,7 @@ test("about page social cards use the matching minimal icons and keep support av
   assert.match(about, /target="_blank"\s+rel="noopener noreferrer"/);
 });
 
-test("global footer layout is shared and has a compact mobile arrangement", async () => {
+test("global footer is shared and keeps mobile links and social icons easy to reach", async () => {
   const layout = await readFile(join(root, "src/app/layout.tsx"), "utf8");
   const pageFrame = await readFile(join(root, "src/components/page-frame.tsx"), "utf8");
   const home = await readFile(join(root, "src/app/page.tsx"), "utf8");
@@ -39,6 +39,38 @@ test("global footer layout is shared and has a compact mobile arrangement", asyn
   assert.match(notFound, /<SiteFooter locale=\{locale\} \/>/);
   assert.match(styles, /@media \(max-width: 850px\)/);
   assert.match(styles, /grid-template-columns: minmax\(0, 1fr\) auto/);
-  assert.match(styles, /min-height: 38px/);
+  assert.match(styles, /min-height: 40px/);
   assert.match(styles, /width: 40px/);
+});
+
+test("mobile navigation follows the reading direction and keeps Home in the center", async () => {
+  const nav = await readFile(join(root, "src/components/mobile-bottom-nav.tsx"), "utf8");
+  const styles = await readFile(join(root, "src/styles/mobile-navigation.css"), "utf8");
+  const layout = await readFile(join(root, "src/app/layout.tsx"), "utf8");
+
+  assert.match(nav, /dir=\{locale === "fa" \? "rtl" : "ltr"\}/);
+  assert.match(nav, /site-mobile-bottom__icon/);
+  assert.match(nav, /site-mobile-bottom__label/);
+  const order = [
+    nav.indexOf('path: "/track-record"'),
+    nav.indexOf('path: "/market"'),
+    nav.indexOf('path: "/"'),
+    nav.indexOf('path: "/research"'),
+    nav.indexOf('path: "/about"'),
+  ];
+  assert.ok(order.every((position) => position >= 0));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.match(styles, /direction: inherit/);
+  assert.match(styles, /grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/);
+  assert.match(styles, /\.site-mobile-bottom__link--home \.site-mobile-bottom__icon\s*\{[^}]*width: 48px;[^}]*height: 48px;/s);
+  assert.match(styles, /@media \(max-width: 380px\)/);
+  assert.match(layout, /mobile-navigation\.css/);
+});
+
+test("public Persian copy uses direct language and avoids vague brand slogans", async () => {
+  const messages = await readFile(join(root, "src/lib/i18n/messages.ts"), "utf8");
+  assert.match(messages, /بازار را بررسی کنید/);
+  assert.match(messages, /این صفحه پیدا نشد/);
+  assert.match(messages, /بررسی بازار DEX و خبرهای پروژه‌ها/);
+  assert.doesNotMatch(messages, /فراتر از هیاهو|در میان شلوغی گم شده‌اید|پژوهش پیش از ترویج/);
 });
