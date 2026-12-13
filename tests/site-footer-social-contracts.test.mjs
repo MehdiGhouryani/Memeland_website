@@ -35,6 +35,7 @@ test("global footer is shared and keeps mobile links and social icons easy to re
   const styles = await readFile(join(root, "src/styles/site-footer.css"), "utf8");
 
   assert.match(layout, /globals\.css[\s\S]*site-footer\.css/);
+  assert.match(smoke, /"X-Forwarded-Proto": "http"/);
   assert.match(pageFrame, /<SiteFooter locale=\{locale\} \/>/);
   assert.match(home, /<SiteFooter locale=\{locale\} \/>/);
   assert.match(notFound, /<SiteFooter locale=\{locale\} \/>/);
