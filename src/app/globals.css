@@ -2837,9 +2837,10 @@ html[dir="rtl"] .home-track-record__content h2{ letter-spacing: normal; }
 @media (max-width: 600px){
   .home-hero--focused.home-hero--client{ gap: 18px; padding-block: 28px 34px; }
   .home-hero--focused .home-hero__title{ font-size: clamp(30px, 8.4vw, 38px); line-height: 1.32; }
+  /* Keep the Persian heading on two balanced lines through font fallback. */
   html[dir="rtl"] .home-hero--focused .home-hero__title{
-    max-inline-size: 100%;
-    font-size: clamp(30px, 8.2vw, 36px);
+    max-inline-size: 10.2em;
+    font-size: clamp(27px, 8vw, 36px);
     line-height: 1.4;
     letter-spacing: normal;
   }
