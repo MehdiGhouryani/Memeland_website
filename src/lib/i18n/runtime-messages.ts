@@ -3,20 +3,20 @@ import type { SupportedLocale } from "./locales";
 // Error boundaries also run on the client. Keep their copy independent of page content.
 export const runtimeMessages = {
   en: {
-    loadingTitle: "Preparing MemeLand…",
-    loadingDescription: "Loading the page and its published content.",
+    loadingTitle: "Loading MemeLand…",
+    loadingDescription: "Please wait while the page loads.",
     errorEyebrow: "MemeLand / RECOVERY",
     errorTitle: "This page could not be loaded.",
-    errorDescription: "Something went wrong while preparing this page. You can try again or return to the home page.",
+    errorDescription: "We couldn't load this page. Try again or go back to the home page.",
     retry: "Try again",
     backHome: "Back to Home",
   },
   fa: {
-    loadingTitle: "MemeLand در حال آماده‌سازی است…",
-    loadingDescription: "صفحه و محتوای منتشرشده در حال بارگذاری هستند.",
+    loadingTitle: "صفحه در حال بارگذاری است…",
+    loadingDescription: "کمی صبر کنید؛ صفحه در حال بارگذاری است.",
     errorEyebrow: "MemeLand / بازیابی",
     errorTitle: "بارگذاری این صفحه ممکن نشد.",
-    errorDescription: "هنگام آماده‌سازی صفحه مشکلی رخ داد. می‌توانید دوباره تلاش کنید یا به صفحهٔ خانه برگردید.",
+    errorDescription: "بارگذاری صفحه با مشکل روبه‌رو شد. دوباره تلاش کنید یا به خانه برگردید.",
     retry: "تلاش دوباره",
     backHome: "بازگشت به خانه",
   },
