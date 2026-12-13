@@ -244,8 +244,8 @@ test("public positioning reflects the brand-first DEX research promise without i
   assert.match(home, /latestUpdates\.items\.length > 0/);
   assert.match(messageCatalog, /Look beyond the noise\./);
   assert.match(messageCatalog, /فراتر از هیاهو نگاه کنید\./);
-  assert.match(messageCatalog, /Our approach/);
-  assert.match(messageCatalog, /رویکرد ما/);
+  assert.match(messageCatalog, /How we work/);
+  assert.match(messageCatalog, /روش کار ما/);
   assert.match(layout, /public DEX opportunity research and reviewed updates/);
   assert.doesNotMatch(layout, /Independent Digital Asset Research/);
   assert.match(header, /SiteNavLink locale=\{locale\} path="\/market"/);
