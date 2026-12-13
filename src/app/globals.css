@@ -2340,6 +2340,18 @@ html[data-theme="light"] .admin-header__account .muted{
 .about-principles__grid h3{color:var(--text);font-size:14px;font-weight:650;line-height:1.6;}
 .about-principles__grid p{margin-top:9px;color:var(--muted);font-size:12px;line-height:1.9;}
 .about-principles__link{display:inline-flex;gap:8px;align-items:center;margin-top:24px;color:var(--accent);font-size:12px;font-weight:700;}
+.about-social{width:min(100%,1040px);margin:clamp(40px,6vw,64px) auto 0;padding:clamp(20px,4vw,32px);}
+.about-social__intro p{margin-top:10px;color:var(--muted);font-size:14px;line-height:1.8;}
+.about-social__list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px;}
+.about-social__link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface-raised);color:var(--text);transition:border-color .18s ease,background .18s ease;}
+.about-social__link:hover{border-color:var(--accent);}
+.about-social__link:focus-visible{outline:2px solid var(--focus);outline-offset:3px;}
+.about-social__details{display:grid;gap:4px;min-width:0;}
+.about-social__details strong{font-size:14px;line-height:1.5;}
+.about-social__details bdi{color:var(--muted);font-size:12px;overflow-wrap:anywhere;text-align:start;}
+.about-social__arrow{display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;color:var(--accent);}
+@media (max-width:600px){.about-social__list{grid-template-columns:minmax(0,1fr);gap:8px;}.about-social__link{min-height:64px;}}
+@media (prefers-reduced-motion:reduce){.about-social__link{transition:none;}}
 .track-record-page{width:min(100%,920px);}
 .track-record-status{padding:clamp(22px,3vw,34px);border:1px solid var(--line);border-radius:18px;background:linear-gradient(120deg,var(--surface-raised),var(--surface));}
 .track-record-status h2{margin-top:13px;color:var(--text);font-size:clamp(19px,2.6vw,25px);font-weight:650;line-height:1.45;}

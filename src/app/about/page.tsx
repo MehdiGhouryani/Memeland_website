@@ -32,12 +32,20 @@ export default async function AboutPage() {
       </div>
       <Link href={localizePathname("/track-record", locale)} className="about-principles__link">{copy.trackRecordLink} <span aria-hidden="true">↗</span></Link>
     </section>
-    <section className="panel p-8" aria-labelledby="about-social-title">
-      <h2 id="about-social-title" className="section-title">{locale === "fa" ? "راه‌های ارتباط با ما" : "Connect with us"}</h2>
-      <ul className="mt-4 flex flex-wrap gap-5">
-        <li><a href="https://t.me/memetrend_fa">{locale === "fa" ? "کانال تلگرام" : "Telegram channel"} ↗</a></li>
-        <li><a href="https://t.me/memeland_assist">{locale === "fa" ? "پشتیبانی تلگرام" : "Telegram support"} ↗</a></li>
-        <li><a href="https://www.instagram.com/memeland_pro/">{locale === "fa" ? "اینستاگرام" : "Instagram"} ↗</a></li>
+    <section className="about-social panel" aria-labelledby="about-social-title" lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}>
+      <div className="about-social__intro">
+        <h2 id="about-social-title" className="section-title">{locale === "fa" ? "راه‌های ارتباط با ما" : "Connect with us"}</h2>
+        <p>{locale === "fa" ? "مطالب ما را دنبال کنید یا با پشتیبانی در ارتباط باشید." : "Follow our updates or get in touch with support."}</p>
+      </div>
+      <ul className="about-social__list">
+        {[
+          { href: "https://t.me/memetrend_fa", label: locale === "fa" ? "کانال تلگرام" : "Telegram channel", handle: "@memetrend_fa" },
+          { href: "https://t.me/memeland_assist", label: locale === "fa" ? "پشتیبانی تلگرام" : "Telegram support", handle: "@memeland_assist" },
+          { href: "https://www.instagram.com/memeland_pro/", label: locale === "fa" ? "اینستاگرام" : "Instagram", handle: "@memeland_pro" },
+        ].map(({ href, label, handle }) => <li key={href}><a className="about-social__link" href={href}>
+          <span className="about-social__details"><strong>{label}</strong><bdi>{handle}</bdi></span>
+          <span className="about-social__arrow" aria-hidden="true">↗</span>
+        </a></li>)}
       </ul>
     </section>
   </PageFrame>;
