@@ -27,8 +27,8 @@ test("brand-first Home leads with the approach and Track Record, and hides empty
   assert.match(home, /localizePathname\("\/track-record", locale\)/);
   assert.match(home, /latestUpdates\.items\.length > 0/);
   assert.doesNotMatch(home, /BrandEmptyState/);
-  assert.match(messages, /Look beyond the noise\./);
-  assert.match(messages, /فراتر از هیاهو نگاه کنید\./);
+  assert.match(messages, /Understand the market./);
+  assert.match(messages, /بازار را بررسی کنید./);
 });
 
 test("primary mobile navigation includes Market and centers Home", async () => {
