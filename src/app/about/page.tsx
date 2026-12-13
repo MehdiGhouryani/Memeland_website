@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageFrame } from "@/components/page-frame";
 import { MemeLandEmblemScene } from "@/components/brand/memeland-emblem-scene";
+import { SocialIcon } from "@/components/social-icon";
 import type { Metadata } from "next";
 import { createPageMetadata } from "@/lib/metadata";
 import { getMessages } from "@/lib/i18n/messages";
@@ -39,12 +40,12 @@ export default async function AboutPage() {
       </div>
       <ul className="about-social__list">
         {[
-          { href: "https://t.me/memetrend_fa", label: locale === "fa" ? "کانال تلگرام" : "Telegram channel", handle: "@memetrend_fa" },
-          { href: "https://t.me/memeland_assist", label: locale === "fa" ? "پشتیبانی تلگرام" : "Telegram support", handle: "@memeland_assist" },
-          { href: "https://www.instagram.com/memeland_pro/", label: locale === "fa" ? "اینستاگرام" : "Instagram", handle: "@memeland_pro" },
-        ].map(({ href, label, handle }) => <li key={href}><a className="about-social__link" href={href}>
+          { href: "https://t.me/memetrend_fa", label: locale === "fa" ? "کانال تلگرام" : "Telegram channel", handle: "@memetrend_fa", platform: "telegram" as const },
+          { href: "https://t.me/memeland_assist", label: locale === "fa" ? "پشتیبانی تلگرام" : "Telegram support", handle: "@memeland_assist", platform: "telegram" as const },
+          { href: "https://www.instagram.com/memeland_pro/", label: locale === "fa" ? "اینستاگرام" : "Instagram", handle: "@memeland_pro", platform: "instagram" as const },
+        ].map(({ href, label, handle, platform }) => <li key={href}><a className="about-social__link" href={href} target="_blank" rel="noopener noreferrer">
           <span className="about-social__details"><strong>{label}</strong><bdi>{handle}</bdi></span>
-          <span className="about-social__arrow" aria-hidden="true">↗</span>
+          <span className="about-social__icon"><SocialIcon platform={platform} /></span>
         </a></li>)}
       </ul>
     </section>
