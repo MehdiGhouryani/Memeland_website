@@ -239,7 +239,7 @@ All state-changing operations must be authorised server-side, validated at bound
 
 ## 13. Visual and interaction direction
 
-Preserve MemeLand's near-black surfaces, mint accent, deep-teal/gold geometric M ribbon emblem and approved DEX discovery artwork (WebP), Estedad Persian font and Inter Latin/market font. The M ribbon remains the one primary brand mark. A purpose-limited frog-coin illustration may appear only in the About page's meme-culture editorial section; it must never become a site-wide mascot, token identity or endorsement. A minimal radar motif may support the Market filter control. Keep the visual balance premium research/market intelligence with a restrained meme-culture personality; avoid cartoon mascots and emoji-based marks.
+Preserve MemeLand's near-black surfaces, mint accent, deep-teal/gold geometric M ribbon emblem, Estedad Persian font and Inter Latin/market font. The M ribbon remains the one primary brand mark. Home may use one original, restrained frog-inspired artwork as a meme-culture cue alongside DEX discovery; it is decorative, is not a token identity or endorsement, and must not become a reusable site-wide mascot. The legacy frog-coin illustration remains separate from Home and purpose-limited to the About-page meme-culture editorial section. A minimal radar motif may support the Market filter control. Keep the visual balance premium research/market intelligence with a restrained meme-culture personality; avoid copied meme characters, generic cartoon mascots and emoji-based marks.
 
 Priorities:
 - Clear information hierarchy and readable financial data

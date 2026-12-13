@@ -2673,3 +2673,26 @@ html[data-theme="light"] .admin-header__account .muted{
   .content-editor button[type="submit"]{ width:100%; min-height:48px; }
   .content-editor :is([role="alert"],[role="status"]){ line-height:1.6; overflow-wrap:anywhere; }
 }
+
+
+/* Desktop Home Hero: give the original meme-culture artwork a wide, editorial frame. */
+@media (min-width: 851px) {
+  .home-hero--focused.home-hero--client {
+    grid-template-columns: minmax(0, 1.02fr) minmax(340px, .98fr);
+    gap: clamp(30px, 4vw, 58px);
+    padding-block: clamp(48px, 5vw, 72px);
+  }
+  .home-hero--focused .home-hero__title {
+    font-size: clamp(46px, 5.2vw, 70px);
+    line-height: 1.14;
+  }
+  .home-hero__signature {
+    width: min(100%, 440px);
+    aspect-ratio: 16 / 9;
+    border: 1px solid rgba(117, 197, 163, .34);
+    border-radius: 24px;
+    background: #edf5ef;
+    box-shadow: 0 18px 48px rgba(17, 68, 48, .14);
+  }
+}
+.home-hero__signature-image { object-position: 36% center; }

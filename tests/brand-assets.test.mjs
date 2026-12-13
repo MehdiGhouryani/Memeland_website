@@ -25,6 +25,12 @@ async function inspectWebp(path) {
       hasAlpha = (flags & 0x10) !== 0;
       width = 1 + bytes.readUIntLE(start + 4, 3);
       height = 1 + bytes.readUIntLE(start + 7, 3);
+    } else if (chunk === "VP8 ") {
+      assert.ok(length >= 10, "lossy WebP frame header must be complete");
+      assert.deepEqual([...bytes.subarray(start + 3, start + 6)], [0x9d, 0x01, 0x2a],
+        "lossy WebP frame sync code must be present");
+      width = bytes.readUInt16LE(start + 6) & 0x3fff;
+      height = bytes.readUInt16LE(start + 8) & 0x3fff;
     }
     offset = start + length + (length % 2);
   }
@@ -83,9 +89,18 @@ test("MemeLand wordmark keeps its Latin reading order inside Persian RTL layouts
     "the dedicated wordmark font must win over the generic RTL Latin-font rule");
 });
 
-test("existing primary identity and Home Hero remain unchanged", async () => {
+test("Home Hero uses a compact frog-inspired WebP while keeping the M ribbon primary", async () => {
   const css = await readFile(join(root, "src", "app", "globals.css"), "utf8");
   const home = await readFile(join(root, "src", "app", "page.tsx"), "utf8");
+  const asset = await inspectWebp(join(brandDirectory, "memeland-hero-frog.webp"));
+
+  assert.equal(asset.width, 768);
+  assert.equal(asset.height, 432);
+  assert.equal(asset.hasAlpha, false);
+  assert.ok(asset.bytes < 16 * 1024, `Home Hero artwork exceeds the 16 KB budget: ${asset.bytes}`);
   assert.match(css, /\.brand-mark\s*\{[^}]*background-image:\s*url\("\/brand\/memeland-emblem\.webp"\);/s);
-  assert.match(home, /memeland-hero\.webp/);
+  assert.match(home, /src="\/brand\/memeland-hero-frog\.webp"/);
+  assert.doesNotMatch(home, /memeland-hero\.webp/);
+  assert.doesNotMatch(home, /home-hero__signature-caption/);
+  assert.match(css, /@media \(min-width:\s*851px\)[\s\S]*?\.home-hero__signature\s*\{[^}]*aspect-ratio:\s*16\s*\/\s*9/s);
 });

@@ -290,8 +290,8 @@ The target is a clean, minimal, professional product experience: calm hierarchy,
 Preserve the approved brand assets and roles:
 
 - Primary mark: public/brand/memeland-emblem.webp (geometric M ribbon).
-- Home artwork: public/brand/memeland-hero.webp (decorative DEX discovery artwork; never bake copy or calls to action into the image).
-- About-page accent: the geometric M SVG scene in src/components/brand/. The legacy frog asset is retained but is not referenced by application source.
+- Home artwork: public/brand/memeland-hero-frog.webp (one-off original frog-inspired meme-culture cue paired with DEX discovery; decorative, with no baked-in copy or calls to action; never a token identity, endorsement or reusable site-wide mascot).
+- About-page accent: the geometric M SVG scene in src/components/brand/. The legacy frog-coin asset remains separate from the Home artwork and is not used as a site-wide mascot.
 - Market-filter accent only: public/brand/memeland-market-radar.webp.
 - Persian typography: locally hosted Estedad Variable.
 - Latin/UI/market-data typography: locally hosted Inter Variable.
@@ -665,6 +665,7 @@ The owner has authorized direct implementation on `main`. Scope is frozen: impro
 - **Source and Project Update consistency:** Source create/edit now clear stale field and form-level errors on correction; both routes verify rejected-input preservation and cancel/accept behavior for same-origin links. Project Update create/edit now share the same server-validation recovery coverage, preserve rich-text and selected evidence after rejection, clear stale form-level errors, and guard duplicate submissions. Rich-text and evidence groups expose their validation messages through `aria-describedby`.
 
 **Current verified UX state:**
+- The desktop Home Hero refresh is isolated on `ux/homepage-desktop-refresh`: it uses a dedicated 768×432 WebP (under 10 KB), a 16:9 desktop frame and no in-image caption. The M ribbon remains the primary brand mark; the frog treatment is a one-off meme-culture cue, not a token identity or reusable mascot. CI and browser screenshot verification are pending.
 - Article, Opportunity and Call browser validation checks verify that correcting a field clears its stale form-level alert; Call also verifies unrelated field errors remain visible.
 - Shared `useUnsavedChanges` guards browser unloads and same-origin anchor navigation. The Article, Source and Project Update browser smoke checks exercise cancelling internal navigation and verify unsaved values remain intact; Source and Project Update also verify accepting navigation.
 - Browser Back/Forward is not intercepted: the native `beforeunload` event does not cover same-document Next.js history transitions. Programmatic route transitions are not globally intercepted; the inspected editor transitions occur after successful saves, where dirty state is cleared before `router.replace`. Do not patch Next.js history internals or monkey-patch `pushState`/ `replaceState` to simulate a global guard. Revisit only if a supported app-level navigation mechanism and real browser regression test are available.
@@ -673,6 +674,6 @@ The owner has authorized direct implementation on `main`. Scope is frozen: impro
 
 ### Immediate next task
 
-Check CI and artifacts for the selected release SHA. Complete manual accessibility and host acceptance using the open gates in the release ledger. No host, DNS, real email or production deployment is approved by local test results.
+Continue the desktop Home refresh on `ux/homepage-desktop-refresh`: run CI and review Persian/English, Light/Dark screenshots at 1024, 1280 and 1440px, then refine the remaining desktop sections. Keep the production release status HOLD; host, DNS, real email and manual accessibility acceptance remain separate release gates.
 
 **Maintenance rule:** update this file in place, replace stale facts, keep one immediate next task, and do not append a chronological diary or create a competing roadmap.

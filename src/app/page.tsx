@@ -36,9 +36,8 @@ export default async function Home() {
             <Link href={localizePathname("/track-record", locale)} className="button-secondary">{copy.trackRecord} <span aria-hidden="true">↗</span></Link>
           </div>
         </div>
-        <div className="home-hero__signature home-hero__signature--art" aria-hidden="true">
-          <Image src="/brand/memeland-hero.webp" alt="" fill priority sizes="(max-width: 452px) calc(100vw - 32px), (max-width: 600px) 420px, (max-width: 850px) 224px, 320px" className="home-hero__signature-image" />
-          <span className="home-hero__signature-caption">MemeLand / DEX INTELLIGENCE</span>
+        <div className="home-hero__signature" aria-hidden="true">
+          <Image src="/brand/memeland-hero-frog.webp" alt="" fill priority sizes="(max-width: 600px) calc(100vw - 32px), (max-width: 850px) 270px, (max-width: 1200px) 42vw, 440px" className="home-hero__signature-image" />
         </div>
       </section>
 
