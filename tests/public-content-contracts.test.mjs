@@ -380,7 +380,7 @@ test("public Updates archive exposes only published updates for published parent
   assert.ok(updateEntry.includes("update.sources.length > 0"));
   assert.ok(updateEntry.includes("copy.noSources"));
   const messages = await readFile(join(root, "src/lib/i18n/messages.ts"), "utf8");
-  assert.ok(messages.includes("No update-specific source references are linked."));
+  assert.ok(messages.includes("No separate source is listed for this update."));
   assert.ok(page.includes("path: pageHref(query, query.page, canonicalLocale)"));
   assert.ok(page.includes("parsedQuery.success && !hasSearch && query.page === 1"));
   assert.ok(page.includes('if (pageNumber > 1) params.set("page", String(pageNumber))'));
