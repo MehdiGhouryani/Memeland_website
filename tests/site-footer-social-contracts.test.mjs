@@ -43,6 +43,8 @@ test("global footer is shared and keeps mobile links and social icons easy to re
   assert.match(styles, /grid-template-columns: minmax\(0, 1fr\) auto/);
   assert.match(styles, /min-height: 40px/);
   assert.match(styles, /width: 40px/);
+  assert.match(styles, /@media \\(max-width: 850px\\)[\\s\\S]*min-height: 44px/);
+  assert.match(styles, /@media \\(max-width: 850px\\)[\\s\\S]*width: 44px/);
 });
 
 test("mobile navigation follows the reading direction and keeps Home in the center", async () => {
