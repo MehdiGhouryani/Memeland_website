@@ -325,7 +325,7 @@ Keep manual slugs stable across title edits. Disable the editing fieldset while 
 
 ### Navigation labels
 
-Use Articles (مقالات), Projects (پروژه‌ها), Updates (تازه‌ها) and Performance (عملکرد) in navigation. Keep /research, /projects, /updates and /track-record stable. The internal Opportunity model remains unchanged.
+Use Articles (مقالات), Projects (پروژه‌ها), Updates (تازه‌ها) and Results (عملکرد) in navigation. Keep /research, /projects, /updates and /track-record stable. The internal Opportunity model remains unchanged.
 
 ### Research directories
 

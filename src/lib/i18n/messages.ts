@@ -28,7 +28,7 @@ const messageCatalog = {
   en: {
     language: { name: "English", switchLabel: "Language", contentEnglish: "Original content is in English.", contentPersian: "Original content is in Persian." },
     navigation: {
-      home: "Home", market: "Market", research: "Articles", trackRecord: "Performance", opportunities: "Projects", updates: "Updates",
+      home: "Home", market: "Market", research: "Articles", trackRecord: "Results", opportunities: "Projects", updates: "Updates",
       publicCalls: "Public Calls", about: "About", contact: "Contact",
       main: "Main navigation", mobile: "Primary mobile navigation", footer: "Footer navigation", memberLogin: "Member sign in", menu: "Open menu",
     },
@@ -73,7 +73,7 @@ const messageCatalog = {
       trackRecordLink: "See our reporting standard",
     },
     performance: {
-      eyebrow: "PERFORMANCE",
+      eyebrow: "RESULTS",
       title: "Performance with evidence and context.",
       description: "A result is meaningful only when its method, underlying records and limitations can be examined.",
       statusLabel: "PUBLICATION STATUS",
@@ -95,7 +95,7 @@ const messageCatalog = {
       titleAccent: "Understand the opportunity.",
       description: "MemeLand introduces emerging DEX opportunities through research, evidence and clear risk context—without promises or invented certainty.",
       approach: "Our approach",
-      trackRecord: "Performance",
+      trackRecord: "Results",
       principlesEyebrow: "HOW WE THINK",
       principlesTitle: "Research first. Context always.",
       principleResearchTitle: "Research before promotion",
@@ -104,7 +104,7 @@ const messageCatalog = {
       principleEvidenceDescription: "Use traceable sources and make uncertainty visible.",
       principleRiskTitle: "Risk stays visible",
       principleRiskDescription: "Explain limitations and what could change the thesis.",
-      trackRecordEyebrow: "ACCOUNTABILITY / PERFORMANCE",
+      trackRecordEyebrow: "ACCOUNTABILITY / RESULTS",
       trackRecordTitle: "Transparency is part of the work.",
       trackRecordDescription: "Performance reporting must be traceable and fairly presented. We will publish figures only after the evidence and methodology are ready.",
       trackRecordAction: "Explore the reporting standard",
