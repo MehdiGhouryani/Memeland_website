@@ -2919,6 +2919,7 @@ html[dir="rtl"] .home-track-record__content h2{ letter-spacing: normal; }
     font-weight: 700;
   }
   .site-nav__link--market{
+    min-width: 52px;
     min-height: 40px;
     display: inline-flex;
     align-items: center;
@@ -2976,7 +2977,7 @@ html[dir="rtl"] .home-track-record__content h2{ letter-spacing: normal; }
     align-items: center;
     justify-content: center;
     padding-inline: 8px;
-    border: 1px solid transparent;
+    border: 1px solid var(--line-strong);
     border-radius: 999px;
     color: var(--muted);
     font-size: 12px;
@@ -3009,8 +3010,9 @@ html[dir="rtl"] .home-track-record__content h2{ letter-spacing: normal; }
   .site-nav__primary{ gap: clamp(10px, 1.2vw, 14px); }
   .site-nav__primary .site-nav__link{ font-size: 13px; }
   .site-nav__link--market{
+    min-width: 50px;
     min-height: 38px;
-    padding-inline: 10px;
+    padding-inline: 12px;
     font-size: 12px;
   }
   .site-nav__utilities{
