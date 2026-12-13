@@ -2638,3 +2638,18 @@ html[data-theme="light"] .admin-header__account .muted{
   .site-mobile-bottom{ padding-block:3px max(3px,env(safe-area-inset-bottom)); }
   .site-mobile-bottom__link{ min-height:46px; flex-direction:row; gap:6px; }
 }
+
+@media (max-width:850px) {
+  .admin-header__mobile-menu > summary,.admin-header__mobile-panel a{ min-height:44px; }
+  .admin-header__mobile-panel{
+    overscroll-behavior:contain;
+    max-height:calc(100dvh - 92px - env(safe-area-inset-bottom));
+  }
+  .content-editor > fieldset{ padding:clamp(14px,4vw,24px); }
+  .content-editor :is(input:not([type="checkbox"],[type="radio"]),textarea,select){
+    min-height:46px; min-width:0; max-width:100%; font-size:16px;
+  }
+  .content-editor button{ min-height:44px; }
+  .content-editor button[type="submit"]{ width:100%; min-height:48px; }
+  .content-editor :is([role="alert"],[role="status"]){ line-height:1.6; overflow-wrap:anywhere; }
+}

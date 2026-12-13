@@ -12,8 +12,11 @@ export async function assertCallValidation(context, origin, projectId, outputDir
     await page.waitForLoadState("networkidle");
     assert.equal(await page.locator("#call-opportunity").inputValue(), projectId);
 
-    await page.locator("#call-title").fill("CI Call validation draft");
+    await page.locator("#call-title").fill("First title");
+    assert.equal(await page.locator("#call-slug").inputValue(), "first-title");
     await page.locator("#call-slug").fill("Invalid slug!");
+    await page.locator("#call-title").fill("CI Call validation draft");
+    assert.equal(await page.locator("#call-slug").inputValue(), "Invalid slug!");
     await page.locator("#call-thesis").fill(
       "This test-only thesis is long enough to satisfy the existing Call contract without creating a draft.",
     );

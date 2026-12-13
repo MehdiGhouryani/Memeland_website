@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { EditorForm, useDraftSlug } from "./editor-form";
 import { useUnsavedChanges } from "./use-unsaved-changes";
 import { SourceReferenceList } from "./source-reference-list";
 import { useRouter } from "next/navigation";
@@ -33,15 +34,6 @@ type InitialArticle = {
   seoDescription: string | null;
   sourceReferenceIds: string[];
 };
-
-function slugCandidate(value: string) {
-  return value
-    .normalize("NFC")
-    .trim()
-    .toLowerCase()
-    .replace(/[\s\p{Z}\u200c_-]+/gu, "-")
-    .replace(/^-+|-+$/gu, "");
-}
 
 type ArticleField = "categoryId" | "title" | "slug" | "excerpt" | "body" | "seoTitle" | "seoDescription" | "sourceReferenceIds" | "_form";
 type ArticleErrors = Partial<Record<ArticleField, string[]>>;
@@ -83,7 +75,7 @@ export function ArticleEditor({
   const locale = initial?.locale ?? "en";
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? categories[0]?.id ?? "");
   const [title, setTitle] = useState(initial?.title ?? "");
-  const [slug, setSlug] = useState(initial?.slug ?? "");
+  const { slug, editSlug, suggestSlug } = useDraftSlug(initial?.slug);
   const [excerpt, setExcerpt] = useState(initial?.excerpt ?? "");
   const [blocks, setBlocks] = useState<RichTextBlock[]>(() => getRichTextBlocks(initial?.body, "Write the research text here."));
   const [seoTitle, setSeoTitle] = useState(initial?.seoTitle ?? "");
@@ -107,12 +99,13 @@ export function ArticleEditor({
   function updateTitle(value: string) {
     setTitle(value);
     clearFieldError("title");
-    if (!initial) { setSlug(slugCandidate(value)); clearFieldError("slug"); }
+    if (suggestSlug(value)) clearFieldError("slug");
     setDirty(true);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
     setError(null);
     setFieldErrors({});
     setPending(true);
@@ -151,7 +144,7 @@ export function ArticleEditor({
         },
       );
       const result = await response.json().catch(() => null);
-      if (!response.ok) {
+      if (!response.ok || typeof result?.id !== "string" || !result.id.trim()) {
         setError(result?.message ?? "The article could not be saved.");
         setFieldErrors(articleValidationErrors(result));
         return;
@@ -168,7 +161,7 @@ export function ArticleEditor({
   }
 
   return (
-    <form onSubmit={submit} aria-busy={pending} className="panel space-y-6 p-6 md:p-8">
+    <EditorForm onSubmit={submit} pending={pending} error={error}>
       <div>
         <label htmlFor="article-category" className="eyebrow block">CATEGORY</label>
         <select
@@ -210,7 +203,7 @@ export function ArticleEditor({
           required
           maxLength={180}
           value={slug}
-          onChange={(event) => { setSlug(event.target.value); clearFieldError("slug"); setDirty(true); }}
+          onChange={(event) => { editSlug(event.target.value); clearFieldError("slug"); setDirty(true); }}
           className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm"
         />
         <ArticleFieldError field="slug" errors={fieldErrors} />
@@ -311,7 +304,7 @@ export function ArticleEditor({
       </div>
 
       {dirty ? <p role="status" className="muted text-xs">Unsaved changes. Your edits are not saved until you choose Save draft.</p> : null}
-      {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
+      {error ? <p role="alert" tabIndex={-1} className="text-sm text-[var(--danger)]">{error}</p> : null}
       <div className="flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-6">
         <button
           type="submit"
@@ -322,6 +315,6 @@ export function ArticleEditor({
         </button>
         <span className="muted text-xs">Saving creates an immutable revision. Before following a link away or refreshing/closing this page, you will be asked to confirm.</span>
       </div>
-    </form>
+    </EditorForm>
   );
 }

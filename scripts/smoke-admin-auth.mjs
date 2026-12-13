@@ -1,6 +1,6 @@
 import { checkMobileNavigation } from "./lib/mobile-navigation-smoke.mjs";
 import { auditPublic } from "./lib/public-accessibility.mjs";
-import { checkWidths, checkWorkspace } from "./lib/responsive-smoke.mjs";
+import { checkDraftRecovery, checkWidths, checkWorkspace } from "./lib/responsive-smoke.mjs";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
@@ -2199,6 +2199,8 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
     await adminPage.locator("#opportunity-contract").fill("0xAbCd1234");
     await adminPage.locator("#opportunity-website").fill("https://user:secret@example.com");
     await adminPage.locator("#project-slug").fill(validationSlug);
+    await adminPage.locator("#project-name").fill("Revised browser validation Opportunity");
+    assert.equal(await adminPage.locator("#project-slug").inputValue(), validationSlug);
     await adminPage.locator("#project-summary").fill("A browser-only validation fixture used to verify accessible field-level feedback in the Opportunity author form.");
     await adminPage.locator("#project-thesis").fill("This browser-only thesis is intentionally long enough to satisfy the existing Opportunity contract while keeping the request unpersisted when its official website URL fails validation.");
     await adminPage.locator("#project-risks").fill("The official website URL contains embedded credentials and must be rejected before the draft can be saved.");
@@ -2207,6 +2209,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
     await websiteError.waitFor({ state: "visible", timeout: 15000 });
     assert.match(await websiteError.innerText(), /without embedded credentials/i);
     assert.equal(await adminPage.locator("#opportunity-website").getAttribute("aria-invalid"), "true");
+    await adminPage.locator("#opportunity-website:focus").waitFor({ timeout: 5000 });
     const websiteErrorId = await adminPage.locator("#opportunity-website").getAttribute("aria-describedby");
     assert.equal(websiteErrorId, "project-field-error-opportunity-website-url");
     await adminPage.evaluate(() => document.fonts.ready);
@@ -2230,6 +2233,8 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       fullPage: true,
       animations: "disabled",
     });
+
+    await checkDraftRecovery(adminPage);
 
     for (const viewport of [
       { name: "desktop", width: 1440, height: 1000 },
@@ -2319,6 +2324,14 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         });
         await adminPage.keyboard.press("Enter");
         assert.equal(await mobileMenu.evaluate((details) => details.open), false, "Enter must close the admin menu");
+        await adminPage.keyboard.press("Enter");
+        await adminPage.keyboard.press("Tab");
+        await adminPage.keyboard.press("Escape");
+        assert.equal(await mobileMenu.evaluate((details) => details.open), false);
+        assert.ok(await mobileMenu.locator("summary:focus").count());
+        await adminPage.keyboard.press("Enter");
+        await adminPage.mouse.click(2, 2);
+        assert.equal(await mobileMenu.evaluate((details) => details.open), false);
       } else {
         assert.equal(await adminPage.locator(".admin-header__desktop-links").isVisible(), true,
           "desktop admin navigation must remain visible on large screens");

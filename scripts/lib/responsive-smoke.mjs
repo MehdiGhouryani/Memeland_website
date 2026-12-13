@@ -151,3 +151,35 @@ async function checkDirectoryForms(page, path) {
     await alert.waitFor({ state: "detached" });
   }
 }
+
+// Run against the corrected opportunity fixture without persisting a draft.
+export async function checkDraftRecovery(page) {
+  const form = page.locator("form.content-editor");
+  const name = form.locator("#project-name");
+  const title = await name.inputValue();
+  const submit = form.locator('button[type="submit"]');
+  assert.ok((await submit.boundingBox()).height >= 44);
+  assert.ok(await name.evaluate((input) => parseFloat(getComputedStyle(input).fontSize) >= 16));
+
+  const endpoint = "**/api/admin/projects";
+  const gate = Promise.withResolvers();
+  await page.route(endpoint, async (route) => {
+    await gate.promise;
+    await route.fulfill({ status: 200, json: {} });
+  }, { times: 1 });
+  try {
+    await Promise.all([page.waitForRequest(endpoint), submit.click()]);
+    assert.equal(await form.getAttribute("aria-busy"), "true");
+    assert.ok(await submit.isDisabled());
+    assert.equal(await name.isEditable(), false);
+    assert.equal(await form.locator("#project-thesis").isEditable(), false);
+  } finally {
+    gate.resolve();
+  }
+  await form.getByRole("alert").waitFor();
+  assert.equal(await name.inputValue(), title);
+  assert.ok(await name.isEditable());
+  assert.ok(await submit.isEnabled());
+  assert.ok(await form.getByText(/Unsaved changes/).isVisible());
+  assert.equal(new URL(page.url()).pathname, "/admin/projects/new");
+}

@@ -29,8 +29,10 @@
 | PERF04 P2 | Persian Home under throttled mobile font loading | At 932403c the title lost two lines and shifted artwork 85px (CLS 0.089). Bound the title measure and compare fallback with Estedad at four widths. | Browser font regression and lab | See file history |
 | UX08 P2 | Filter Opportunities by type alone or symbol alone, then switch language | Empty GET fields rejected the query and locale links dropped the selection. Normalize blanks and build alternate links from validated filters, search and page. | Touch regression for both directions | See file history |
 | SEO01 P2 | Compare directory page two metadata with page two results | A one-item metadata lookup used a different offset from the 24-item page. Share pagination inputs across Research, Opportunities and Updates. | Directory contract tests | See file history |
+| UX09 P2 | Rename a new draft after editing its URL | Title changes overwrote custom slugs in three editors. Stop suggesting after manual input. | Article, opportunity and call browser checks | See file history |
+| UX10 P2 | Save a draft on a slow connection | Changes during submission could lose their unsaved warning. Freeze five editing forms, require a response ID and bring errors into view. | Delayed incomplete response and real field validation in Chromium | See file history |
 
-Twenty-three tracked findings across five P1, sixteen P2 and two P3 items. Host activation remains blocked. No database schema change or product feature added.
+Twenty-five tracked findings across five P1, eighteen P2 and two P3 items. Host activation remains blocked. No database schema change or product feature added.
 
 ## Follow-up evidence
 

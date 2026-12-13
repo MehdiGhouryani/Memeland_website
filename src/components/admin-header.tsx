@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AdminSignOutButton } from "./admin-sign-out-button";
@@ -12,6 +13,37 @@ type NavigationGroup = { key: string; label: string; items: NavigationItem[] };
 
 export function AdminHeader({ displayName, role, initialTheme }: { displayName: string; role: string; initialTheme: "dark" | "light" }) {
   const pathname = usePathname() ?? "/admin";
+
+  const header = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const menus = header.current?.querySelectorAll("details");
+    function closeMenus(event?: Event) {
+      for (const menu of menus ?? []) {
+        if (!menu.open || (event?.target instanceof Node && menu.contains(event.target))) continue;
+        menu.open = false;
+      }
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      for (const menu of menus ?? []) {
+        if (menu.open && menu.contains(document.activeElement)) menu.querySelector("summary")?.focus();
+      }
+      closeMenus();
+    }
+    closeMenus();
+    const breakpoint = window.matchMedia("(max-width: 850px)");
+    breakpoint.addEventListener("change", closeMenus);
+    document.addEventListener("pointerdown", closeMenus);
+    document.addEventListener("focusin", closeMenus);
+    document.addEventListener("keydown", escape);
+    return () => {
+      breakpoint.removeEventListener("change", closeMenus);
+      document.removeEventListener("pointerdown", closeMenus);
+      document.removeEventListener("focusin", closeMenus);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [pathname]);
 
   const dashboardItem: NavigationItem = { href: "/admin", label: "Dashboard" };
   const performanceItems: NavigationItem[] = hasAdminPermission(role, "performance", "readPrivate")
@@ -73,7 +105,7 @@ export function AdminHeader({ displayName, role, initialTheme }: { displayName: 
   }
 
   return (
-    <header className="admin-header border-b border-[var(--line)]">
+    <header ref={header} className="admin-header border-b border-[var(--line)]">
       <nav className="container admin-header__nav" aria-label="Admin navigation">
         <div className="admin-header__brand-row">
           <Link href="/admin" className="admin-header__brand" aria-label="MemeLand admin workspace">

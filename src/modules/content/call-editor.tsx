@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { EditorForm, useDraftSlug } from "./editor-form";
 import { useUnsavedChanges } from "./use-unsaved-changes";
 import { SourceReferenceList } from "./source-reference-list";
 import { useRouter } from "next/navigation";
@@ -33,11 +34,6 @@ type InitialCall = {
   riskLevel: "LOW" | "MEDIUM" | "HIGH" | "EXTREME";
   sourceReferenceIds: string[];
 };
-
-function slugCandidate(value: string) {
-  return value.normalize("NFC").trim().toLowerCase()
-    .replace(/[\s\p{Z}\u200c_-]+/gu, "-").replace(/^-+|-+$/gu, "");
-}
 
 function targetLines(value: unknown): string {
   if (!Array.isArray(value)) return "";
@@ -126,7 +122,7 @@ export function CallEditor({
   );
   const [setupNumber, setSetupNumber] = useState(String(initial?.setupNumber ?? 1));
   const [title, setTitle] = useState(initial?.title ?? "");
-  const [slug, setSlug] = useState(initial?.slug ?? "");
+  const { slug, editSlug, suggestSlug } = useDraftSlug(initial?.slug);
   const [deliveryType, setDeliveryType] = useState<InitialCall["deliveryType"]>(initial?.deliveryType ?? "COMMUNITY_CALL");
   const [horizon, setHorizon] = useState<InitialCall["horizon"]>(initial?.horizon ?? "SHORT_TERM");
   const [visibility, setVisibility] = useState<CallVisibility>(initial?.visibility ?? "PUBLIC");
@@ -164,7 +160,7 @@ export function CallEditor({
 
   function updateTitle(value: string) {
     updateField("title", setTitle, value);
-    if (!initial) updateField("slug", setSlug, slugCandidate(value));
+    if (suggestSlug(value)) clearFieldError("slug");
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -200,7 +196,7 @@ export function CallEditor({
         },
       );
       const result = await response.json().catch(() => null);
-      if (!response.ok) {
+      if (!response.ok || typeof result?.id !== "string" || !result.id.trim()) {
         setError(result?.message ?? "The call could not be saved.");
         setFieldErrors(mapCallValidationIssues(result));
         return;
@@ -216,7 +212,7 @@ export function CallEditor({
   }
 
   return (
-    <form onSubmit={submit} aria-busy={pending} className="panel space-y-6 p-6 md:p-8">
+    <EditorForm onSubmit={submit} pending={pending} error={error}>
       {!initial ? (
         <div>
           <label htmlFor="call-opportunity" className="eyebrow block">TOKEN OPPORTUNITY</label>
@@ -252,7 +248,7 @@ export function CallEditor({
       <CallFieldError field="title" errors={fieldErrors} />
       <div>
         <label htmlFor="call-slug" className="eyebrow block">PUBLIC URL SLUG</label>
-        <input id="call-slug" required value={slug} {...callValidationProps("slug", fieldErrors)} onChange={(event) => updateField("slug", setSlug, event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
+        <input id="call-slug" required value={slug} {...callValidationProps("slug", fieldErrors)} onChange={(event) => updateField("slug", editSlug, event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         <CallFieldError field="slug" errors={fieldErrors} />
         <p className="muted mt-2 text-xs">/calls/{slug || "call-slug"}</p>
       </div>
@@ -357,14 +353,14 @@ export function CallEditor({
       </section>
 
       {dirty ? <p role="status" className="muted text-xs">Unsaved changes. Your edits are not saved until you choose Save draft.</p> : null}
-      {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
+      {error ? <p role="alert" tabIndex={-1} className="text-sm text-[var(--danger)]">{error}</p> : null}
       <div className="flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-6">
         <button type="submit" disabled={pending || (!initial && (!projectId || opportunities.length === 0))} className="rounded-full action-primary px-7 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-50">
           {pending ? "SAVING…" : initial ? "SAVE DRAFT" : "CREATE CALL DRAFT"}
         </button>
         <span className="muted text-xs">Every save creates an immutable setup revision.</span>
       </div>
-    </form>
+    </EditorForm>
   );
 }
 
@@ -400,7 +396,7 @@ export function CallEventEditor({ callId }: { callId: string }) {
         body: JSON.stringify({ eventType, body }),
       });
       const result = await response.json().catch(() => null);
-      if (!response.ok) {
+      if (!response.ok || typeof result?.id !== "string" || !result.id.trim()) {
         setError(result?.message ?? "The update could not be appended.");
         return;
       }
@@ -415,7 +411,7 @@ export function CallEventEditor({ callId }: { callId: string }) {
   }
 
   return (
-    <form onSubmit={submit} aria-busy={pending} className="panel space-y-4 p-5">
+    <EditorForm onSubmit={submit} pending={pending} error={error} compact>
       <p className="eyebrow">APPEND LIVE UPDATE</p>
       <p className="muted text-xs">This adds a permanent timeline event. It does not change the issued entry, targets or invalidation.</p>
       <div className="space-y-2">
@@ -436,10 +432,10 @@ export function CallEventEditor({ callId }: { callId: string }) {
         <textarea id="call-event-text" required rows={4} value={text} onChange={(event) => { setText(event.target.value); setError(null); setDirty(true); }} placeholder="Write the timestamped update and its context…" className="w-full rounded-lg border border-[var(--line)] form-control px-3 py-2 text-sm leading-6" />
       </div>
       {dirty ? <p role="status" className="muted text-xs">Unsaved update. Your text is not saved until you append it.</p> : null}
-      {error ? <p role="alert" className="text-xs text-[var(--danger)]">{error}</p> : null}
+      {error ? <p role="alert" tabIndex={-1} className="text-xs text-[var(--danger)]">{error}</p> : null}
       <button type="submit" disabled={pending} className="rounded-full border border-[var(--line-strong)] px-5 py-2 text-xs font-semibold disabled:opacity-50">
         {pending ? "APPENDING…" : "APPEND EVENT"}
       </button>
-    </form>
+    </EditorForm>
   );
 }

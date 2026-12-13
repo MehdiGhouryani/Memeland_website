@@ -10,9 +10,12 @@ export async function assertArticleValidation(context, origin, outputDirectory) 
     assert.ok(await page.locator("#article-category").inputValue(), "Article validation requires an existing category");
     const title = "A browser validation draft";
     const excerpt = "A preserved summary for testing Article validation feedback without creating a record.";
-    await page.locator("#article-title").fill(title);
+    await page.locator("#article-title").fill("First title");
+    assert.equal(await page.locator("#article-slug").inputValue(), "first-title");
     await page.locator("#article-excerpt").fill(excerpt);
     await page.locator("#article-slug").fill("Invalid slug!");
+    await page.locator("#article-title").fill(title);
+    assert.equal(await page.locator("#article-slug").inputValue(), "Invalid slug!");
     const response = page.waitForResponse((candidate) => candidate.request().method() === "POST" && new URL(candidate.url()).pathname === "/api/admin/articles");
     await page.getByRole("button", { name: "CREATE DRAFT", exact: true }).click();
     assert.equal((await response).status(), 400, "invalid slug must be rejected by the real API");

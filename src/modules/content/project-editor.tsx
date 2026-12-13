@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { EditorForm, useDraftSlug } from "./editor-form";
 import { useUnsavedChanges } from "./use-unsaved-changes";
 import { SourceReferenceList } from "./source-reference-list";
 import { useRouter } from "next/navigation";
@@ -38,10 +39,6 @@ type InitialProject = {
     telegramUrl: string | null;
   };
 };
-
-function slugCandidate(value: string) {
-  return value.normalize("NFC").trim().toLowerCase().replace(/[\s\p{Z}\u200c_-]+/gu, "-").replace(/^-+|-+$/gu, "");
-}
 
 function asLines(value: unknown) {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string").join("\n") : "";
@@ -124,7 +121,7 @@ export function ProjectEditor({
 }) {
   const router = useRouter();
   const [name, setName] = useState(initial?.name ?? "");
-  const [slug, setSlug] = useState(initial?.slug ?? "");
+  const { slug, editSlug, suggestSlug } = useDraftSlug(initial?.slug);
   const [summary, setSummary] = useState(initial?.summary ?? "");
   const [thesis, setThesis] = useState(initial?.thesis ?? "");
   const [risks, setRisks] = useState(asLines(initial?.risks));
@@ -158,10 +155,7 @@ export function ProjectEditor({
   function updateName(value: string) {
     setName(value);
     clearFieldError("name");
-    if (!initial) {
-      setSlug(slugCandidate(value));
-      clearFieldError("slug");
-    }
+    if (suggestSlug(value)) clearFieldError("slug");
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -205,7 +199,7 @@ export function ProjectEditor({
         },
       );
       const result = await response.json().catch(() => null);
-      if (!response.ok) {
+      if (!response.ok || typeof result?.id !== "string" || !result.id.trim()) {
         setError(result?.message ?? "The project could not be saved.");
         setFieldErrors(mapApiValidationIssues(result));
         return;
@@ -221,10 +215,10 @@ export function ProjectEditor({
   }
 
   return (
-    <form onSubmit={submit} aria-busy={pending} onChange={(event) => {
+    <EditorForm onSubmit={submit} pending={pending} error={error} onChange={(event) => {
       if (event.target instanceof HTMLInputElement && event.target.type === "search") return;
       setDirty(true);
-    }} className="panel space-y-6 p-6 md:p-8">
+    }}>
       <div>
         <label htmlFor="project-name" className="eyebrow block">PROJECT NAME</label>
         <input id="project-name" required minLength={3} maxLength={140} value={name} onChange={(event) => updateName(event.target.value)} {...validationProps("name", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
@@ -294,7 +288,7 @@ export function ProjectEditor({
       </section>
       <div>
         <label htmlFor="project-slug" className="eyebrow block">URL SLUG</label>
-        <input id="project-slug" required maxLength={180} value={slug} onChange={(event) => { setSlug(event.target.value); clearFieldError("slug"); }} {...validationProps("slug", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
+        <input id="project-slug" required maxLength={180} value={slug} onChange={(event) => { editSlug(event.target.value); clearFieldError("slug"); }} {...validationProps("slug", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         <FieldError field="slug" errors={fieldErrors} />
         <p className="muted mt-2 text-xs">/projects/{slug || "project-slug"}</p>
       </div>
@@ -324,7 +318,7 @@ export function ProjectEditor({
         sources={sources}
         hasMore={sourcesHasMore}
         selectedIds={sourceReferenceIds}
-        onChange={(ids) => { setSourceReferenceIds(ids); clearFieldError("sourceReferenceIds"); }}
+        onChange={(ids) => { setSourceReferenceIds(ids); clearFieldError("sourceReferenceIds"); setDirty(true); }}
         heading="Attach source references"
         description="Select the sources that support this thesis, project identity and material risk disclosures."
       />
@@ -342,7 +336,7 @@ export function ProjectEditor({
         </div>
       </div>
       {dirty ? <p role="status" className="muted text-xs">Unsaved changes. Your project is not saved until you choose {initial ? "Save draft" : "Create draft"}.</p> : null}
-      {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
+      {error ? <p role="alert" tabIndex={-1} className="text-sm text-[var(--danger)]">{error}</p> : null}
       <FieldError field="_form" errors={fieldErrors} />
       <div className="flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-6">
         <button type="submit" disabled={pending || !name.trim() || !slug.trim()} className="rounded-full action-primary px-7 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-50">
@@ -350,7 +344,7 @@ export function ProjectEditor({
         </button>
         <span className="muted text-xs">Every save creates an immutable revision. Risk disclosures are required.</span>
       </div>
-    </form>
+    </EditorForm>
   );
 }
 
@@ -418,7 +412,7 @@ export function ProjectUpdateEditor({
         },
       );
       const result = await response.json().catch(() => null);
-      if (!response.ok) {
+      if (!response.ok || typeof result?.id !== "string" || !result.id.trim()) {
         setError(result?.message ?? "The project update could not be saved.");
         setFieldErrors(mapApiValidationIssues(result));
         return;
@@ -434,7 +428,7 @@ export function ProjectUpdateEditor({
   }
 
   return (
-    <form onSubmit={submit} aria-busy={pending} className="panel space-y-6 p-6 md:p-8">
+    <EditorForm onSubmit={submit} pending={pending} error={error}>
       <div>
         <label htmlFor="project-update-title" className="eyebrow block">UPDATE TITLE</label>
         <input id="project-update-title" required minLength={8} maxLength={180} value={title} onChange={(event) => { setTitle(event.target.value); clearUpdateFieldError("title"); setDirty(true); }} {...validationProps("title", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
@@ -475,7 +469,7 @@ export function ProjectUpdateEditor({
         <FieldError field="sourceReferenceIds" errors={fieldErrors} />
       </div>
       {dirty ? <p role="status" className="muted text-xs">Unsaved changes. Your edits are not saved until you choose Save draft.</p> : null}
-      {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
+      {error ? <p role="alert" tabIndex={-1} className="text-sm text-[var(--danger)]">{error}</p> : null}
       <FieldError field="_form" errors={fieldErrors} />
       <div className="flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-6">
         <button type="submit" disabled={pending || !title.trim()} className="rounded-full action-primary px-7 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-50">
@@ -483,6 +477,6 @@ export function ProjectUpdateEditor({
         </button>
         <span className="muted text-xs">Saving creates an immutable revision. Before following a link away or refreshing/closing this page, you will be asked to confirm.</span>
       </div>
-    </form>
+    </EditorForm>
   );
 }
