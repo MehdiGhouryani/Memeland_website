@@ -64,7 +64,13 @@ async function checkMobileHome(page, origin, prefix, locale, directory) {
 // Use native taps and GET navigation, including the empty controls sent by browsers.
 export async function checkMobileNavigation(browser, origin, directory) {
   for (const [locale, width, theme] of [["fa", 320, "dark"], ["en", 390, "light"]]) {
-    const context = await browser.newContext({ isMobile: true, hasTouch: true, viewport: { width, height: 740 } });
+    const context = await browser.newContext({
+      isMobile: true,
+      hasTouch: true,
+      viewport: { width, height: 740 },
+      // This smoke browser talks directly to the local HTTP Next server, not the HTTPS edge.
+      extraHTTPHeaders: { "X-Forwarded-Host": new URL(origin).host, "X-Forwarded-Proto": "http" },
+    });
     try {
       await context.addCookies([{ name: "memeland_theme", value: theme, url: origin }]);
       const page = await context.newPage();
