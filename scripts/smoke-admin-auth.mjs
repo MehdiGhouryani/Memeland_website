@@ -1471,8 +1471,14 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
             : "Follow MemeLand";
           assert.ok((await page.locator("#contact-notice-title").innerText()).includes(contactCopy),
             "Contact notice must match the active locale");
-          assert.equal(await page.locator(".contact-placeholder a").count(), 0,
-            "Contact page must not invent unverified contact destinations");
+          const contactLinks = await page.locator(".contact-placeholder a").evaluateAll((links) =>
+            links.map((link) => link.href),
+          );
+          assert.deepEqual(contactLinks, [
+            "https://t.me/memetrend_fa",
+            "https://t.me/memeland_assist",
+            "https://www.instagram.com/memeland_pro/",
+          ], "Contact page must expose only the supplied official contact destinations");
         }
 
         if (target.name === "opportunity-detail-fa" || target.name === "opportunity-detail-en") {
