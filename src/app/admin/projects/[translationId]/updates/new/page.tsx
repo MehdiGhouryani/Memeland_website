@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentAdmin, requireAdminPermission } from "@/lib/admin-session";
 import { getAdminProject } from "@/modules/content/project-service";
-import { listAdminSourceReferences } from "@/modules/content/article-service";
+import { listSourceOptions } from "@/modules/content/article-service";
 import { ProjectUpdateEditor } from "@/modules/content/project-editor";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +26,7 @@ export default async function NewProjectUpdatePage({ params }: PageProps) {
     notFound();
   }
   if (project.status === "ARCHIVED" || project.projectStatus === "ARCHIVED") notFound();
-  const sources = await listAdminSourceReferences({ page: 1, pageSize: 50 });
+  const sources = await listSourceOptions({ page: 1, pageSize: 50 });
 
   return (
     <main className="min-h-screen">

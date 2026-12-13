@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 export type SourceReferenceOption = {
   id: string;
@@ -43,7 +43,9 @@ export function SourceReferenceList({
   const [searchPage, setSearchPage] = useState(1);
   const [searchHasMore, setSearchHasMore] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const request = useRef<AbortController | null>(null);
+  const [loading, setLoading] = useState<"search" | "more" | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const selectedSources = availableSources.filter((source) => selectedIds.includes(source.id));
@@ -60,6 +62,9 @@ export function SourceReferenceList({
   const canLoadMore = activeQuery ? searchHasMore : hasMoreSources;
 
   function clearSearch() {
+    request.current?.abort();
+    request.current = null;
+    setLoading(null);
     setActiveQuery("");
     setSearchSources(null);
     setSearchPage(1);
@@ -68,65 +73,51 @@ export function SourceReferenceList({
     setLoadError(null);
   }
 
-  async function runSearch() {
-    const normalizedQuery = query.trim();
-    if (!normalizedQuery) {
-      clearSearch();
+  async function fetchSources(more = false) {
+    if (request.current || (more && !canLoadMore)) return;
+    const term = more ? activeQuery : query.trim();
+    if (!more && !term) return clearSearch();
+    if (term && (term.length < 2 || term.length > 100)) {
+      setLoadError("Enter 2 to 100 characters to search.");
       return;
     }
-    if (loading) return;
-    setLoading(true);
-    setLoadError(null);
-    try {
-      const response = await fetch(
-        `/api/admin/sources?q=${encodeURIComponent(normalizedQuery)}&page=1&pageSize=50`,
-      );
-      const result = await response.json().catch(() => null);
-      if (!response.ok || !result || !Array.isArray(result.items)) {
-        throw new Error(result?.message ?? "Source references could not be searched.");
-      }
-      setSearchSources(result.items.filter(isSourceReference));
-      setSearchPage(typeof result.page === "number" && Number.isSafeInteger(result.page) ? result.page : 1);
-      setSearchHasMore(result.hasMore === true);
-      setActiveQuery(normalizedQuery);
-      setExpanded(false);
-    } catch (error) {
-      setLoadError(error instanceof Error ? error.message : "Source references could not be searched.");
-    } finally {
-      setLoading(false);
-    }
-  }
 
-  async function loadMore() {
-    if (loading || !canLoadMore) return;
-    setLoading(true);
+    const nextPage = more ? (term ? searchPage : page) + 1 : 1;
+    const params = new URLSearchParams({ page: String(nextPage), pageSize: "50", view: "picker" });
+    if (term) params.set("q", term);
+    const controller = new AbortController();
+    request.current = controller;
+    setLoading(more ? "more" : "search");
     setLoadError(null);
-    const nextPage = activeQuery ? searchPage + 1 : page + 1;
-    const params = new URLSearchParams({ page: String(nextPage), pageSize: "50" });
-    if (activeQuery) params.set("q", activeQuery);
     try {
-      const response = await fetch(`/api/admin/sources?${params.toString()}`);
+      const response = await fetch(`/api/admin/sources?${params}`, { signal: controller.signal });
       const result = await response.json().catch(() => null);
-      if (!response.ok || !result || !Array.isArray(result.items)) {
-        throw new Error(result?.message ?? "Additional source references could not be loaded.");
+      if (controller.signal.aborted) return;
+      if (!response.ok || result?.page !== nextPage || typeof result.hasMore !== "boolean" ||
+          !Array.isArray(result.items) || !result.items.every(isSourceReference)) {
+        throw new Error(result?.message ?? "Sources could not be loaded. Try again.");
       }
-      const nextSources = result.items.filter(isSourceReference);
-      const returnedPage = typeof result.page === "number" && Number.isSafeInteger(result.page)
-        ? result.page
-        : nextPage;
-      if (activeQuery) {
-        setSearchSources((current) => mergeSources(current ?? [], nextSources));
-        setSearchPage(returnedPage);
-        setSearchHasMore(result.hasMore === true);
+      const items: SourceReferenceOption[] = result.items;
+      if (term) {
+        setSearchSources((current) => more ? mergeSources(current ?? [], items) : items);
+        setSearchPage(nextPage);
+        setSearchHasMore(result.hasMore);
+        setActiveQuery(term);
       } else {
-        setAvailableSources((current) => mergeSources(current, nextSources));
-        setPage(returnedPage);
-        setHasMoreSources(result.hasMore === true);
+        setAvailableSources((current) => mergeSources(current, items));
+        setPage(nextPage);
+        setHasMoreSources(result.hasMore);
       }
+      setExpanded(more);
     } catch (error) {
-      setLoadError(error instanceof Error ? error.message : "Additional source references could not be loaded.");
+      if (!controller.signal.aborted) {
+        setLoadError(error instanceof Error ? error.message : "Sources could not be loaded. Try again.");
+      }
     } finally {
-      setLoading(false);
+      if (request.current === controller) {
+        request.current = null;
+        setLoading(null);
+      }
     }
   }
 
@@ -156,35 +147,35 @@ export function SourceReferenceList({
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
-                if (activeQuery) clearSearch();
+                if (activeQuery || request.current || loadError) clearSearch();
               }}
               onKeyDown={(event) => {
-                if (event.key === "Enter") {
+                if (event.key === "Enter" && !event.nativeEvent.isComposing) {
                   event.preventDefault();
-                  void runSearch();
+                  void fetchSources();
                 }
               }}
               placeholder="Title or publisher"
               autoComplete="off"
-              disabled={disabled || loading}
+              disabled={disabled}
               className="min-w-[190px] flex-1 rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm"
             />
             <button
               type="button"
-              onClick={() => void runSearch()}
-              disabled={disabled || loading}
+              onClick={() => void fetchSources()}
+              disabled={disabled || !!loading}
               className="rounded-lg border border-[var(--line-strong)] px-4 py-3 text-xs font-semibold disabled:opacity-50"
             >
-              {loading && !activeQuery ? "SEARCHING…" : "SEARCH"}
+              {loading === "search" ? "SEARCHING…" : "SEARCH"}
             </button>
-            {activeQuery ? (
+            {query ? (
               <button
                 type="button"
                 onClick={() => {
                   setQuery("");
                   clearSearch();
                 }}
-                disabled={disabled || loading}
+                disabled={disabled}
                 className="rounded-lg border border-[var(--line-strong)] px-4 py-3 text-xs font-semibold disabled:opacity-50"
               >
                 CLEAR
@@ -193,6 +184,9 @@ export function SourceReferenceList({
           </div>
           {activeQuery ? <p className="muted mt-2 text-xs">Results for “{activeQuery}”. Selected sources remain visible.</p> : null}
         </div>
+      ) : null}
+      {activeQuery && matchingSources.length === 0 ? (
+        <p role="status" className="muted mt-3 text-xs">No sources match this search. Try another title or publisher.</p>
       ) : null}
       {visibleSources.length > 0 ? (
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -212,14 +206,13 @@ export function SourceReferenceList({
             </label>
           ))}
         </div>
-      ) : activeQuery && matchingSources.length === 0 ? (
-        <p role="status" className="muted mt-3 text-xs">No sources match this search. Try another title or publisher.</p>
+
       ) : null}
       {hiddenCount > 0 ? (
         <button
           type="button"
           onClick={() => setExpanded(true)}
-          disabled={disabled || loading}
+          disabled={disabled || !!loading}
           className="mt-4 rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold disabled:opacity-50"
         >
           SHOW ALL {visibleOptions.length} {activeQuery ? "MATCHING " : ""}SOURCES
@@ -229,7 +222,7 @@ export function SourceReferenceList({
         <button
           type="button"
           onClick={() => setExpanded(false)}
-          disabled={disabled || loading}
+          disabled={disabled || !!loading}
           className="mt-4 rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold disabled:opacity-50"
         >
           SHOW FEWER
@@ -238,11 +231,11 @@ export function SourceReferenceList({
       {canLoadMore ? (
         <button
           type="button"
-          onClick={() => void loadMore()}
-          disabled={disabled || loading}
+          onClick={() => void fetchSources(true)}
+          disabled={disabled || !!loading}
           className="mt-4 rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold disabled:opacity-50"
         >
-          {loading ? "LOADING SOURCES…" : activeQuery ? "LOAD MORE SEARCH RESULTS" : "LOAD MORE SOURCES"}
+          {loading === "more" ? "LOADING SOURCES…" : activeQuery ? "LOAD MORE SEARCH RESULTS" : "LOAD MORE SOURCES"}
         </button>
       ) : null}
       {loadError ? <p role="alert" className="mt-3 text-xs text-[var(--danger)]">{loadError}</p> : null}

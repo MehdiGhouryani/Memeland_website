@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentAdmin, requireAdminPermission } from "@/lib/admin-session";
-import { listAdminSourceReferences, listArticleCategories } from "@/modules/content/article-service";
+import { listSourceOptions, listArticleCategories } from "@/modules/content/article-service";
 import { ArticleEditor } from "@/modules/content/article-editor";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ export default async function NewArticlePage() {
   await requireAdminPermission("articles", "create");
   const [categories, sourcePage] = await Promise.all([
     listArticleCategories("en"),
-    listAdminSourceReferences({ page: 1, pageSize: 50 }),
+    listSourceOptions({ page: 1, pageSize: 50 }),
   ]);
 
   return (

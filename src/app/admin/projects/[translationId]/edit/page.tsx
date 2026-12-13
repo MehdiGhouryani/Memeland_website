@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentAdmin } from "@/lib/admin-session";
-import { listAdminSourceReferences } from "@/modules/content/article-service";
+import { listSourceOptions } from "@/modules/content/article-service";
 import { getAdminProject } from "@/modules/content/project-service";
 import { ProjectEditor } from "@/modules/content/project-editor";
 
@@ -25,7 +25,7 @@ export default async function EditProjectPage({ params }: PageProps) {
     notFound();
   }
   if (project.status !== "DRAFT") redirect(`/admin/projects/${translationId}`);
-  const sources = await listAdminSourceReferences({ page: 1, pageSize: 50 });
+  const sources = await listSourceOptions({ page: 1, pageSize: 50 });
   const availableSources = new Map<string, { id: string; title: string; publisher: string | null }>(sources.items.map((source) => [source.id, { id: source.id, title: source.title, publisher: source.publisher }] as const));
   for (const source of project.sources) {
     availableSources.set(source.id, { id: source.id, title: source.title, publisher: source.publisher });

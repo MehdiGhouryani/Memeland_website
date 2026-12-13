@@ -190,3 +190,43 @@ export async function checkDraftRecovery(page) {
   assert.ok(await form.getByText(/Unsaved changes/).isVisible());
   assert.equal(new URL(page.url()).pathname, "/admin/projects/new");
 }
+
+export async function checkSourcePicker(page) {
+  const [full, picker] = await page.evaluate(async () => {
+    const path = "/api/admin/sources?page=1&pageSize=50";
+    return Promise.all([path, path + "&view=picker"].map(async (url) => {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Source list returned " + response.status);
+      return response.text();
+    }));
+  });
+  const library = JSON.parse(full);
+  const options = JSON.parse(picker);
+  assert.deepEqual(options.items, library.items.map(({ id, title, publisher }) => ({ id, title, publisher })));
+  assert.equal(options.hasMore, library.hasMore);
+  assert.equal(options.page, library.page);
+  assert.ok(Buffer.byteLength(picker) < Buffer.byteLength(full));
+  console.log("Source picker JSON bytes: full=" + Buffer.byteLength(full) + " picker=" + Buffer.byteLength(picker));
+
+  const group = page.getByRole("group", { name: "Source references", exact: true });
+  const search = group.locator('input[type="search"]');
+  const pending = "**/api/admin/sources?*q=delayed-test";
+  const gate = Promise.withResolvers();
+  await page.route(pending, async (route) => {
+    await gate.promise;
+    await route.fulfill({ json: { page: 1, items: [], hasMore: false } });
+  }, { times: 1 });
+  try {
+    await search.fill("delayed-test");
+    await Promise.all([page.waitForRequest(pending), search.press("Enter")]);
+    assert.ok(await search.isEditable());
+    await search.fill("absent-fixture-8071");
+    await search.press("Enter");
+    await group.getByText(/No sources match/).waitFor({ timeout: 10000 });
+  } finally {
+    gate.resolve();
+  }
+  await group.getByText(/Results for .*absent-fixture-8071/).waitFor();
+  assert.equal(await group.locator("input:checked").count(), 1);
+  await group.getByRole("button", { name: "CLEAR", exact: true }).click();
+}

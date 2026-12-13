@@ -34,8 +34,10 @@
 | UX11 P2 | Switch between public directories and admin publishing | Technical labels obscured articles and projects. Use plain labels across languages and admin forms without changing URLs or stored content. | Mobile tab text, link targets, 320px text spacing and admin navigation checks | See file history |
 | UX12 P2 | Read the same signal on Persian Market and project pages | Project cards exposed raw English labels and forced LTR layout. Share translated risk and horizon, isolate prices and localize counts and pagination. | Bilingual browser assertions on cards and article footers | See file history |
 | PERF05 P2 | Render lists and hydrate team dates outside UTC | Repeated Intl construction per row and local-time team labels. Reuse UTC presets and label team timestamps. | Locale parity test and Tehran browser check | See file history |
+| PERF06 P2 | Open editors or search for references | Four or five unused usage aggregates per batch. Select only ID, title and publisher using the same permission and query rules. | Compare ordered rows and JSON bytes on the same 50 fixtures | See file history |
+| UX13 P2 | Change search while loading or search with pinned references | Locked input blocked corrections and pinned sources hid empty results. Cancel obsolete requests, retain selections and show empty feedback. | Mobile delayed search and no-match test | See file history |
 
-Twenty-eight tracked findings across five P1, twenty-one P2 and two P3 items. Host activation remains blocked. No database schema change or product feature added.
+Thirty tracked findings across five P1, twenty-three P2 and two P3 items. Host activation remains blocked. No database schema change or product feature added.
 
 ## Follow-up evidence
 

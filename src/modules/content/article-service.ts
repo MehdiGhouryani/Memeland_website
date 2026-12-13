@@ -1011,7 +1011,7 @@ export async function createArticleCategory(input: unknown) {
 }
 
 
-export async function listAdminSourceReferences(input: unknown = {}) {
+async function sourceListContext(input: unknown) {
   const actor = await requireAdminPermission("articles", "readPrivate");
   const query = sourceReferenceListQuerySchema.parse(input);
   const prisma = await prepareDatabase();
@@ -1024,8 +1024,32 @@ export async function listAdminSourceReferences(input: unknown = {}) {
         ],
       }
     : {};
-  const rows = await prisma.sourceReference.findMany({
+  const args = {
     where,
+    orderBy: [{ retrievedAt: "desc" as const }, { id: "desc" as const }],
+    skip: (query.page - 1) * query.pageSize,
+    take: query.pageSize + 1,
+  };
+  return { actor, prisma, query, args };
+}
+
+export async function listSourceOptions(input: unknown) {
+  const { prisma, query, args } = await sourceListContext(input);
+  const rows = await prisma.sourceReference.findMany({
+    ...args,
+    select: { id: true, title: true, publisher: true },
+  });
+  return {
+    items: rows.slice(0, query.pageSize),
+    page: query.page,
+    hasMore: rows.length > query.pageSize,
+  };
+}
+
+export async function listAdminSourceReferences(input: unknown = {}) {
+  const { actor, prisma, query, args } = await sourceListContext(input);
+  const rows = await prisma.sourceReference.findMany({
+    ...args,
     select: {
       id: true,
       canonicalUrl: true,
@@ -1035,9 +1059,6 @@ export async function listAdminSourceReferences(input: unknown = {}) {
       retrievedAt: true,
       addedBy: { select: { id: true, displayName: true } },
     },
-    orderBy: [{ retrievedAt: "desc" }, { id: "desc" }],
-    skip: (query.page - 1) * query.pageSize,
-    take: query.pageSize + 1,
   });
 
   const hasMore = rows.length > query.pageSize;

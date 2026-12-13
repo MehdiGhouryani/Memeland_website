@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentAdmin } from "@/lib/admin-session";
-import { getAdminArticle, listAdminSourceReferences, listArticleCategories } from "@/modules/content/article-service";
+import { getAdminArticle, listSourceOptions, listArticleCategories } from "@/modules/content/article-service";
 import { ArticleEditor } from "@/modules/content/article-editor";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +30,7 @@ export default async function EditArticlePage({ params }: PageProps) {
 
   const [categories, sourcePage] = await Promise.all([
     listArticleCategories(article.locale),
-    listAdminSourceReferences({ page: 1, pageSize: 50 }),
+    listSourceOptions({ page: 1, pageSize: 50 }),
   ]);
   const availableSources = new Map<string, { id: string; title: string; publisher: string | null }>(
     sourcePage.items.map((source) => [source.id, { id: source.id, title: source.title, publisher: source.publisher }] as const),

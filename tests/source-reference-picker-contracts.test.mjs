@@ -20,7 +20,8 @@ test("source evidence lists search and paginate the full library while retaining
 
   assert.ok(picker.includes('placeholder="Title or publisher"'));
   assert.ok(picker.includes("min-w-[190px] flex-1"));
-  assert.ok(picker.includes("/api/admin/sources?q="));
+  assert.ok(picker.includes('view: "picker"'));
+  assert.ok(picker.includes('params.set("q", term)'));
   assert.ok(picker.includes('pageSize: "50"'));
   assert.ok(picker.includes("LOAD MORE SEARCH RESULTS"));
   assert.ok(picker.includes("SHOW ALL {visibleOptions.length}"));

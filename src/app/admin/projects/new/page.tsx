@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentAdmin, requireAdminPermission } from "@/lib/admin-session";
-import { listAdminSourceReferences } from "@/modules/content/article-service";
+import { listSourceOptions } from "@/modules/content/article-service";
 import { ProjectEditor } from "@/modules/content/project-editor";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +15,7 @@ export default async function NewProjectPage() {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
   await requireAdminPermission("projects", "create");
-  const sources = await listAdminSourceReferences({ page: 1, pageSize: 50 });
+  const sources = await listSourceOptions({ page: 1, pageSize: 50 });
 
   return (
     <main className="min-h-screen">

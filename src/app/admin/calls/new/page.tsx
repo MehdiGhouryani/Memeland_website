@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentAdmin } from "@/lib/admin-session";
-import { listAdminSourceReferences } from "@/modules/content/article-service";
+import { listSourceOptions } from "@/modules/content/article-service";
 import { listCallOpportunities } from "@/modules/content/call-service";
 import { CallEditor } from "@/modules/content/call-editor";
 
@@ -20,7 +20,7 @@ export default async function NewCallPage({ searchParams }: PageProps) {
   if (!adminUser) redirect("/admin/login");
   const [opportunities, sources] = await Promise.all([
     listCallOpportunities(),
-    listAdminSourceReferences({ page: 1, pageSize: 50 }),
+    listSourceOptions({ page: 1, pageSize: 50 }),
   ]);
 
   return (

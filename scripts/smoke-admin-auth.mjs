@@ -1,6 +1,6 @@
 import { checkMobileNavigation } from "./lib/mobile-navigation-smoke.mjs";
 import { auditPublic } from "./lib/public-accessibility.mjs";
-import { checkDraftRecovery, checkWidths, checkWorkspace } from "./lib/responsive-smoke.mjs";
+import { checkDraftRecovery, checkSourcePicker, checkWidths, checkWorkspace } from "./lib/responsive-smoke.mjs";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
@@ -2049,6 +2049,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
             .evaluate((element) => element.parentElement?.innerText ?? "");
           assert.ok(retainedSourceText.includes(secondPageSourceTitle),
             "the selected second-page source must remain visible in the evidence list");
+          if (viewport.name === "mobile") await checkSourcePicker(adminPage);
           await adminPage.getByRole("button", { name: "SHOW ALL 51 SOURCES", exact: true }).click();
           await adminPage.waitForFunction(() => document.querySelectorAll('input[type="checkbox"]').length === 51,
             null, { timeout: 15000 });
