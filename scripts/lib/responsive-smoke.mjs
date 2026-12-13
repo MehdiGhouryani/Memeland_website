@@ -86,7 +86,7 @@ export async function checkPublicNavigation(page, contextLabel = "public navigat
     await page.setViewportSize(initial);
   }
 }
-\n
+
 // Run in a separate page from the interaction tests so audit instrumentation
 // cannot interfere with keyboard, navigation or form state assertions.
 export async function auditPage(page, theme, path, report = "artifacts/workspace-a11y.jsonl") {

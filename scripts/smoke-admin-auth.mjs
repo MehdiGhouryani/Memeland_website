@@ -191,7 +191,10 @@ async function stopServer(child) {
 
 
 async function assertAccessiblePage(page, contextLabel) {
-  if (page.viewportSize()?.width === 1440) {\n    await checkWidths(page, contextLabel);\n    await checkPublicNavigation(page, contextLabel);\n  }
+  if (page.viewportSize()?.width === 1440) {
+    await checkWidths(page, contextLabel);
+    await checkPublicNavigation(page, contextLabel);
+  }
   const findings = await page.evaluate(() => {
     const visible = (element) => {
       if (!(element instanceof HTMLElement) || element.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
