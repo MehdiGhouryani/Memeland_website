@@ -14,10 +14,10 @@ test("Track Record uses localized evidence-first content and remains no-index", 
   assert.match(page, /priceMovementTitle/);
   assert.match(page, /paperSignalTitle/);
   assert.match(page, /actualExecutionTitle/);
-  assert.match(messages, /No verified public performance figures are available yet\./);
-  assert.match(messages, /هنوز آمار عملکرد عمومیِ تأییدشده‌ای منتشر نشده است\./);
-  assert.match(messages, /Performance with evidence and context\./);
-  assert.match(messages, /عملکرد، همراه با شواهد و زمینه\./);
+  assert.match(messages, /No verified performance report is available yet./);
+  assert.match(messages, /هنوز گزارش عملکرد تأییدشده‌ای منتشر نکرده‌ایم./);
+  assert.match(messages, /Our performance reports/);
+  assert.match(messages, /گزارش عملکرد MemeLand/);
 });
 
 test("Track Record never invents figures or conflates outcome types", async () => {
