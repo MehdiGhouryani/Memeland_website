@@ -14,13 +14,15 @@ test("Contact route localizes page copy and metadata for both supported locales"
   assert.match(page, /indexable: false/);
   assert.match(messages, /CONTACT/);
   assert.match(messages, /تماس/);
-  assert.match(messages, /Verified contact details are not public yet/);
-  assert.match(messages, /اطلاعات تماس هنوز منتشر نشده است/);
+  assert.match(messages, /Find us online/);
+  assert.match(messages, /ما را دنبال کنید/);
 });
 
-test("Contact route does not publish unverified contact destinations", async () => {
+test("Contact route publishes the supplied contact destinations", async () => {
   const page = await readFile(join(root, "src/app/contact/page.tsx"), "utf8");
   assert.match(page, /contact-placeholder/);
-  assert.doesNotMatch(page, /href=/);
+  assert.match(page, /https:\/\/t\.me\/memetrend_fa/);
+  assert.match(page, /https:\/\/t\.me\/memeland_assist/);
+  assert.match(page, /https:\/\/www\.instagram\.com\/memeland_pro\//);
   assert.match(page, /indexable: false/);
 });

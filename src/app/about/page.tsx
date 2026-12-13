@@ -32,5 +32,13 @@ export default async function AboutPage() {
       </div>
       <Link href={localizePathname("/track-record", locale)} className="about-principles__link">{copy.trackRecordLink} <span aria-hidden="true">↗</span></Link>
     </section>
+    <section className="panel p-8" aria-labelledby="about-social-title">
+      <h2 id="about-social-title" className="section-title">{locale === "fa" ? "راه‌های ارتباط با ما" : "Connect with us"}</h2>
+      <ul className="mt-4 flex flex-wrap gap-5">
+        <li><a href="https://t.me/memetrend_fa">{locale === "fa" ? "کانال تلگرام" : "Telegram channel"} ↗</a></li>
+        <li><a href="https://t.me/memeland_assist">{locale === "fa" ? "پشتیبانی تلگرام" : "Telegram support"} ↗</a></li>
+        <li><a href="https://www.instagram.com/memeland_pro/">{locale === "fa" ? "اینستاگرام" : "Instagram"} ↗</a></li>
+      </ul>
+    </section>
   </PageFrame>;
 }

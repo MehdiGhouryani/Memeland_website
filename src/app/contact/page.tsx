@@ -35,6 +35,11 @@ export default async function ContactPage() {
         <p className="eyebrow">{copy.panelEyebrow}</p>
         <h2 id="contact-notice-title" className="mt-4 text-xl font-semibold">{copy.panelTitle}</h2>
         <p className="muted mt-3 text-sm leading-7">{copy.panelDescription}</p>
+        <ul className="mt-5 flex flex-wrap gap-5">
+          <li><a href="https://t.me/memetrend_fa">{locale === "fa" ? "کانال تلگرام" : "Telegram channel"} ↗</a></li>
+          <li><a href="https://t.me/memeland_assist">{locale === "fa" ? "پشتیبانی تلگرام" : "Telegram support"} ↗</a></li>
+          <li><a href="https://www.instagram.com/memeland_pro/">{locale === "fa" ? "اینستاگرام" : "Instagram"} ↗</a></li>
+        </ul>
       </section>
     </PageFrame>
   );
