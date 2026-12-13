@@ -189,7 +189,7 @@ test("empty public content sections are not indexed until substantive content ex
   assert.ok(projects.includes('if (pageNumber > 1) params.set("page", String(pageNumber))'));
   const research = await readFile(join(root, "src", "app", "research", "page.tsx"), "utf8");
   assert.ok(research.includes("getPublishedArticleSummaries"));
-  assert.ok(research.includes('const canonicalPath = localizePathname("/research", canonicalLocale)'));
+  assert.ok(research.includes('const canonicalPath = researchHref(canonicalLocale, pageNumber)'));
   assert.ok(research.includes('(pageNumber > 1 ? "?page=" + pageNumber : "")'));
   assert.ok(research.includes("indexable: pageNumber === 1 && page.items.length > 0"));
   assert.ok(research.includes("copy.noArticles"));

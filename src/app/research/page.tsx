@@ -7,7 +7,7 @@ import { createPageMetadata } from "@/lib/metadata";
 import { formatDate } from "@/lib/i18n/format";
 import { getMessages } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
-import { localizePathname } from "@/lib/i18n/locales";
+import { localizePathname, type SupportedLocale } from "@/lib/i18n/locales";
 import { getPublishedArticleSummaries } from "@/modules/content/public-dal";
 
 export const dynamic = "force-dynamic";
@@ -19,14 +19,17 @@ function requestedPage(value: string | undefined) {
   return Number.isSafeInteger(page) && page >= 1 && page <= 10_000 ? page : 1;
 }
 
+function researchHref(locale: SupportedLocale, pageNumber: number) {
+  return localizePathname("/research", locale) + (pageNumber > 1 ? "?page=" + pageNumber : "");
+}
+
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const [params, locale] = await Promise.all([searchParams, getRequestLocale()]);
   const pageNumber = requestedPage(params.page);
-  const page = await getPublishedArticleSummaries({ locale, page: pageNumber, pageSize: 1 });
+  const page = await getPublishedArticleSummaries({ locale, page: pageNumber, pageSize: 24 });
   const copy = getMessages(locale).research;
   const canonicalLocale = page.items[0]?.locale ?? locale;
-  const canonicalPath = localizePathname("/research", canonicalLocale)
-    + (pageNumber > 1 ? "?page=" + pageNumber : "");
+  const canonicalPath = researchHref(canonicalLocale, pageNumber);
   return createPageMetadata({
     title: copy.title,
     description: copy.description,
@@ -38,16 +41,15 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
 export default async function ResearchPage({ searchParams }: PageProps) {
   const [params, locale] = await Promise.all([searchParams, getRequestLocale()]);
   const pageNumber = requestedPage(params.page);
-  const [page, allMessages] = await Promise.all([
-    getPublishedArticleSummaries({ locale, page: pageNumber, pageSize: 24 }),
-    Promise.resolve(getMessages(locale)),
-  ]);
+  const page = await getPublishedArticleSummaries({ locale, page: pageNumber, pageSize: 24 });
+  const allMessages = getMessages(locale);
   const copy = allMessages.research;
   const path = localizePathname("/research", locale);
-  const pageHref = (value: number) => value <= 1 ? path : path + "?page=" + value;
+  const pageHref = (value: number) => researchHref(locale, value);
 
   return (
-    <PageFrame locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description} compact>
+    <PageFrame locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description} compact
+      languageSwitchLinks={{ fa: researchHref("fa", pageNumber), en: researchHref("en", pageNumber) }}>
       <ResearchSectionNav active="articles" locale={locale} />
 
       {page.items.length === 0 && pageNumber === 1 ? (
@@ -71,21 +73,21 @@ export default async function ResearchPage({ searchParams }: PageProps) {
                   <Link href={localizePathname("/research/" + article.slug, locale)}>{article.title}</Link>
                 </h2>
                 {article.locale !== locale ? (
-                  <p className="muted mt-2 text-[10px]">{article.locale === "en" ? allMessages.language.contentEnglish : allMessages.language.contentPersian}</p>
+                  <p lang={locale} dir={locale === "fa" ? "rtl" : "ltr"} className="muted mt-2 text-xs">{article.locale === "en" ? allMessages.language.contentEnglish : allMessages.language.contentPersian}</p>
                 ) : null}
                 <p className="research-card__excerpt">{article.excerpt}</p>
                 <div className="research-card__footer">
                   <span>{article.sources.length} {copy.citedSources}</span>
-                  <Link href={localizePathname("/research/" + article.slug, locale)}>{copy.readArticle} <span aria-hidden="true">↗</span></Link>
+                  <span className="directory-action" aria-hidden="true" lang={locale}>{copy.readArticle} ↗</span>
                 </div>
               </article>
             ))}
           </div>
-          <nav aria-label={copy.pagination} className="research-pagination">
+          {(pageNumber > 1 || page.hasMore) && <nav aria-label={copy.pagination} className="research-pagination">
             {pageNumber > 1 ? <Link href={pageHref(pageNumber - 1)}>← {copy.newer}</Link> : <span />}
             <span>{copy.page} {pageNumber}</span>
             {page.hasMore ? <Link href={pageHref(pageNumber + 1)}>{copy.older} →</Link> : <span />}
-          </nav>
+          </nav>}
         </>
       )}
     </PageFrame>

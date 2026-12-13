@@ -896,7 +896,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
 }
 
 /* Opportunities — compact public cards with real persisted-field filters. */
-.opportunity-tools{ display: flex; align-items: center; justify-content: flex-start; }
+.opportunity-tools{ margin-bottom:14px; display: flex; align-items: center; justify-content: flex-start; }
 .opportunity-filter{
   width: min(100%, 620px);
   border: 1px solid var(--line);
@@ -1040,7 +1040,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   color: var(--muted);
   font-size: 11px;
 }
-.opportunity-card__footer a{ color: var(--accent); font-weight: 700; }
+.directory-action{ color:var(--accent); font-weight:700; }
 .opportunity-pagination{
   display: flex;
   align-items: center;
@@ -1108,7 +1108,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px;
   padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px;
 }
-.research-card__footer a{ color: var(--accent); font-weight: 700; }
+
 .research-pagination,  .updates-pagination{
   display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 30px;
   padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px;
@@ -1936,8 +1936,19 @@ html{
   .home-research-card{ min-height: 0; padding: 18px; }
   .home-research-card__title{ margin-top: 12px; font-size: 17px; }
   .home-research-card__description{ font-size: 13px; }
-  .research-section-nav{ display: flex; }
-  .research-section-nav__link{ min-width: 0; padding-inline: 8px; font-size: 11px; }
+  .research-section-nav{ display:flex; margin-bottom:14px; border-radius:16px; }
+  .research-section-nav__link{ min-width:0; border-radius:12px; padding:6px 2px; font-size:12px; text-align:center; overflow-wrap:anywhere; }
+  :is(.research-card,.opportunity-card){ padding:16px; }
+  :is(.research-card__title,.opportunity-card__title){ margin-top:12px; }
+  :is(.research-card__footer,.opportunity-card__footer){ margin-top:14px; padding-top:12px; flex-wrap:wrap; }
+  .updates-page-tools{ margin-bottom:10px; }
+  .updates-search{ margin-bottom:16px; }
+  .updates-search > summary,.opportunity-filter > summary{ font-size:13px; }
+  .updates-search__controls .button-primary,.opportunity-filter__actions .button-primary{ min-height:46px; }
+  :is(.updates-search__clear,.opportunity-filter__clear,.updates-entry__footer a,.updates-entry__sources summary,
+    .updates-page-tools__secondary,.research-pagination a,.updates-pagination a,.opportunity-pagination a){
+    display:inline-flex; align-items:center; min-height:44px; font-size:13px;
+  }
   .research-article__body{ line-height: 1.95; }
   .site-footer__top,  .site-footer__bottom{ align-items: flex-start; }
   .site-footer__links{ font-size: 12px; }
@@ -2557,14 +2568,15 @@ html[data-theme="light"] .admin-header__account .muted{
   content: "";
 }
 
-/* One focus stop per setup. The title link covers the whole card. */
-.call-card{ position:relative; overflow-wrap:anywhere; }
-.call-card__title a::after{ content:""; position:absolute; inset:0; border-radius:17px; }
-.call-card:focus-within{ outline:2px solid var(--focus); outline-offset:3px; }
+/* One focus stop per directory card. The title link covers the whole card. */
+:is(.call-card,.research-card,.opportunity-card){ position:relative; overflow-wrap:anywhere; }
+:is(.call-card__title,.research-card__title,.opportunity-card__title) a::after{ content:""; position:absolute; inset:0; border-radius:17px; }
+:is(.call-card,.research-card,.opportunity-card):focus-within{ outline:2px solid var(--focus); outline-offset:3px; }
 .call-audience-switch__tab{ display:grid; place-items:center; text-align:center; }
-.market-selection{ display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:13px; }
-.market-selection > :is(span,bdi){ padding:5px 10px; border-radius:12px; background:var(--surface-raised); overflow-wrap:anywhere; }
-.market-selection a{ color:var(--accent); display:inline-flex; align-items:center; min-height:44px; padding-inline:6px; }
+.opportunity-tools + .filter-selection{ margin-bottom:12px; }
+.filter-selection{ display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:13px; }
+.filter-selection > :is(span,bdi){ padding:5px 10px; border-radius:12px; background:var(--surface-raised); overflow-wrap:anywhere; }
+.filter-selection a{ color:var(--accent); display:inline-flex; align-items:center; min-height:44px; padding-inline:6px; }
 .market-controls{ margin-bottom:14px; }
 
 @media (max-width:850px) {
@@ -2603,7 +2615,7 @@ html[data-theme="light"] .admin-header__account .muted{
   .call-filter__form label{ padding:0; min-width:0; gap:4px; }
   .call-filter__form label > span{ font-size:13px; }
   .call-filter__actions .button-primary{ flex:1; min-height:46px; }
-  .market-selection{ margin-top:6px; }
+  .filter-selection{ margin-top:6px; }
   .call-day-group{ gap:9px; }
   .call-card{ padding:14px; }
   .call-card__asset{ font-size:13px; }
@@ -2612,7 +2624,7 @@ html[data-theme="light"] .admin-header__account .muted{
   .call-card__entry-value{ font-size:14px; }
   .call-card__metadata{ margin-top:9px; }
   .call-card__footer{ margin-top:10px; padding-top:10px; flex-wrap:wrap; }
-  .call-card:active{ border-color:var(--accent); background:var(--surface-raised); }
+  :is(.call-card,.research-card,.opportunity-card):active{ border-color:var(--accent); background:var(--surface-raised); }
 }
 
 

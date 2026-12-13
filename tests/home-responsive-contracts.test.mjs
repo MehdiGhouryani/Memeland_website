@@ -44,3 +44,15 @@ test("primary mobile navigation represents Home, About, Track Record and Researc
   assert.match(link, /aria-current=\{active \? "page" : undefined\}/);
   assert.match(header, /SiteNavLink locale=\{locale\} path="\/track-record"/);
 });
+
+test("directory metadata and results share the same pagination and locale inputs", async () => {
+  for (const [route, loader, args] of [
+    ["research", "getPublishedArticleSummaries", "{ locale, page: pageNumber, pageSize: 24 }"],
+    ["projects", "getPublishedProjectSummaries", "query"],
+    ["updates", "getPublishedProjectUpdateSummaries", "query"],
+  ]) {
+    const page = await readFile(join(root, "src/app", route, "page.tsx"), "utf8");
+    assert.equal(page.split(loader + "(" + args + ")").length - 1, 2, route);
+    assert.match(page, /languageSwitchLinks=\{\{ fa: .*en: /);
+  }
+});

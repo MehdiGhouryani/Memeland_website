@@ -17,16 +17,17 @@ export const dynamic = "force-dynamic";
 type SearchParams = { page?: string; type?: string; symbol?: string };
 
 function parseOpportunityQuery(params: SearchParams, locale: SupportedLocale) {
-  const parsed = publicOpportunityListQuerySchema.safeParse({
+  const parsedQuery = publicOpportunityListQuerySchema.safeParse({
     locale, page: params.page ?? "1", pageSize: 24,
-    opportunityType: params.type, symbol: params.symbol,
+    opportunityType: params.type || undefined, symbol: params.symbol || undefined,
   });
-  return parsed.success
-    ? parsed.data
+  const query = parsedQuery.success
+    ? parsedQuery.data
     : publicOpportunityListQuerySchema.parse({ locale, page: 1, pageSize: 24 });
+  return { parsedQuery, query };
 }
 
-function pageHref(query: ReturnType<typeof parseOpportunityQuery>, pageNumber: number, locale: SupportedLocale) {
+function pageHref(query: ReturnType<typeof parseOpportunityQuery>["query"], pageNumber: number, locale: SupportedLocale) {
   const params = new URLSearchParams();
   if (pageNumber > 1) params.set("page", String(pageNumber));
   if (query.opportunityType) params.set("type", query.opportunityType);
@@ -41,12 +42,8 @@ type PageProps = { searchParams: Promise<SearchParams> };
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const [params, locale] = await Promise.all([searchParams, getRequestLocale()]);
-  const parsedQuery = publicOpportunityListQuerySchema.safeParse({
-    locale, page: params.page ?? "1", pageSize: 24,
-    opportunityType: params.type, symbol: params.symbol,
-  });
-  const query = parseOpportunityQuery(params, locale);
-  const projects = await getPublishedProjectSummaries({ ...query, pageSize: 1 });
+  const { parsedQuery, query } = parseOpportunityQuery(params, locale);
+  const projects = await getPublishedProjectSummaries(query);
   const copy = getMessages(locale).opportunities;
   const hasFilters = Boolean(query.opportunityType || query.symbol);
   const canonicalLocale = projects.items[0]?.locale ?? locale;
@@ -60,17 +57,18 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
 
 export default async function ProjectsPage({ searchParams }: PageProps) {
   const [params, locale] = await Promise.all([searchParams, getRequestLocale()]);
-  const query = parseOpportunityQuery(params, locale);
+  const { query } = parseOpportunityQuery(params, locale);
   const projects = await getPublishedProjectSummaries(query);
   const copy = getMessages(locale).opportunities;
   const hasFilters = Boolean(query.opportunityType || query.symbol);
   const path = localizePathname("/projects", locale);
 
   return (
-    <PageFrame locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description} compact>
+    <PageFrame locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description} compact
+      languageSwitchLinks={{ fa: pageHref(query, query.page, "fa"), en: pageHref(query, query.page, "en") }}>
       <ResearchSectionNav active="opportunities" locale={locale} />
       <div className="opportunity-tools">
-        <details className="opportunity-filter" open={hasFilters}>
+        <details className="opportunity-filter" key={pageHref(query, query.page, locale)}>
           <summary>
             <span className="opportunity-filter__icon" aria-hidden="true">⌁</span>
             <span>{copy.filter}</span>
@@ -92,7 +90,7 @@ export default async function ProjectsPage({ searchParams }: PageProps) {
             <label>
               <span>{copy.symbol}</span>
               <input className="form-control" type="text" name="symbol" inputMode="text" autoCapitalize="characters"
-                placeholder={copy.symbolPlaceholder} defaultValue={query.symbol ?? ""} maxLength={24} dir="ltr" />
+                placeholder={copy.symbolPlaceholder} defaultValue={query.symbol ?? ""} maxLength={24} pattern="[A-Za-z0-9][A-Za-z0-9._\-]*" dir="ltr" />
             </label>
             <div className="opportunity-filter__actions">
               <button type="submit" className="button-primary">{copy.apply}</button>
@@ -101,6 +99,13 @@ export default async function ProjectsPage({ searchParams }: PageProps) {
           </form>
         </details>
       </div>
+      {hasFilters && (
+        <div className="filter-selection">
+          {query.opportunityType && <span>{getOpportunityTypeLabel(query.opportunityType, locale)}</span>}
+          {query.symbol && <bdi dir="ltr">{query.symbol}</bdi>}
+          <Link href={path}>{copy.clearFilters} ×</Link>
+        </div>
+      )}
 
       {projects.items.length === 0 ? (
         <BrandEmptyState
@@ -131,14 +136,14 @@ export default async function ProjectsPage({ searchParams }: PageProps) {
                     </div>
                   ) : null}
                   {project.locale !== locale ? (
-                    <p className="muted mt-2 text-[10px]">
+                    <p lang={locale} dir={locale === "fa" ? "rtl" : "ltr"} className="muted mt-2 text-xs">
                       {project.locale === "en" ? getMessages(locale).language.contentEnglish : getMessages(locale).language.contentPersian}
                     </p>
                   ) : null}
                   <p className="opportunity-card__summary">{project.summary}</p>
                   <div className="opportunity-card__footer">
                     <span>{project.sources.length} {copy.citedSources}</span>
-                    <Link href={detailPath}>{copy.exploreProfile} <span aria-hidden="true">↗</span></Link>
+                    <span className="directory-action" aria-hidden="true" lang={locale}>{copy.exploreProfile} ↗</span>
                   </div>
                 </article>
               );

@@ -170,7 +170,7 @@ export default async function MarketPage({ searchParams }: PageProps) {
           </details>
         </div>
         {hasFilters && (
-          <div className="market-selection">
+          <div className="filter-selection">
             {query.symbol && <bdi dir="ltr">{query.symbol}</bdi>}
             {query.horizon && <span>{query.horizon === "SHORT_TERM" ? copy.shortTerm : copy.midTerm}</span>}
             {query.riskLevel && <span>{copy.riskLevel} · {copy.risks[query.riskLevel]}</span>}

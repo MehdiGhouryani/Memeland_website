@@ -319,6 +319,10 @@ Do not turn supporting artwork into another logo, use random emoji as the brand 
 
 Keep page translations server-only. Render the bottom navigation from the shared site links and ship only recovery copy to the client error boundary. Keep both Home actions reachable side by side on phones. Reserve space for fixed navigation and hide it while editing text on coarse-pointer screens. Verify Home → Research → Member sign-in in both directions. Preserve validated Market filters, channel and pagination when switching languages.
 
+### Research directories
+
+Use a single link per article or opportunity card. Keep directory language switches on the same validated page with the same filters or search text. Metadata and rendered results must use identical pagination inputs to share the cached read and select the same fallback language. Run the touch journeys in `scripts/lib/mobile-navigation-smoke.mjs` as part of the browser suite.
+
 ### Mobile Market
 
 Keep channel selection and the filter disclosure on one row at phone widths. Applied filters stay visible outside the collapsed form. Retain channel and locale on reset. One title link covers each setup card. Keep exact entry values, risk labels and the date hierarchy visible. Test native touch, landscape menus and both text directions with the browser suite. Physical iOS and Android keyboard and safe-area checks remain manual.

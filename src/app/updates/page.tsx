@@ -17,15 +17,16 @@ export const dynamic = "force-dynamic";
 type SearchParams = { page?: string; q?: string };
 
 function parseUpdatesQuery(params: SearchParams, locale: SupportedLocale) {
-  const parsed = publicProjectUpdateListQuerySchema.safeParse({
-    locale, page: params.page ?? "1", pageSize: 24, search: params.q,
+  const parsedQuery = publicProjectUpdateListQuerySchema.safeParse({
+    locale, page: params.page ?? "1", pageSize: 24, search: params.q || undefined,
   });
-  return parsed.success
-    ? parsed.data
+  const query = parsedQuery.success
+    ? parsedQuery.data
     : publicProjectUpdateListQuerySchema.parse({ locale, page: 1, pageSize: 24 });
+  return { parsedQuery, query };
 }
 
-function pageHref(query: ReturnType<typeof parseUpdatesQuery>, pageNumber: number, locale: SupportedLocale) {
+function pageHref(query: ReturnType<typeof parseUpdatesQuery>["query"], pageNumber: number, locale: SupportedLocale) {
   const params = new URLSearchParams();
   if (pageNumber > 1) params.set("page", String(pageNumber));
   if (query.search) params.set("q", query.search);
@@ -49,11 +50,8 @@ type PageProps = { searchParams: Promise<SearchParams> };
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const [params, locale] = await Promise.all([searchParams, getRequestLocale()]);
-  const parsedQuery = publicProjectUpdateListQuerySchema.safeParse({
-    locale, page: params.page ?? "1", pageSize: 24, search: params.q,
-  });
-  const query = parseUpdatesQuery(params, locale);
-  const updates = await getPublishedProjectUpdateSummaries({ ...query, pageSize: 1 });
+  const { parsedQuery, query } = parseUpdatesQuery(params, locale);
+  const updates = await getPublishedProjectUpdateSummaries(query);
   const copy = getMessages(locale).updates;
   const hasSearch = Boolean(query.search);
   const canonicalLocale = updates.items[0]?.locale ?? locale;
@@ -67,13 +65,14 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
 
 export default async function UpdatesPage({ searchParams }: PageProps) {
   const [params, locale] = await Promise.all([searchParams, getRequestLocale()]);
-  const query = parseUpdatesQuery(params, locale);
+  const { query } = parseUpdatesQuery(params, locale);
   const hasSearch = Boolean(query.search);
   const updates = await getPublishedProjectUpdateSummaries(query);
   const copy = getMessages(locale).updates;
 
   return (
-    <PageFrame locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description} compact>
+    <PageFrame locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description} compact
+      languageSwitchLinks={{ fa: pageHref(query, query.page, "fa"), en: pageHref(query, query.page, "en") }}>
       <ResearchSectionNav active="updates" locale={locale} />
       <div className="updates-page-tools">
         <p className="updates-page-tools__note">{copy.publishedOnly}</p>
@@ -81,12 +80,12 @@ export default async function UpdatesPage({ searchParams }: PageProps) {
           {copy.publicCalls} <span aria-hidden="true">↗</span>
         </Link>
       </div>
-      <details className="updates-search" open={hasSearch}>
+      <details className="updates-search" key={query.search ?? ""} open={hasSearch}>
         <summary>{copy.findUpdates}</summary>
         <form action={localizePathname("/updates", locale)} method="get" className="updates-search__form">
           <label htmlFor="updates-search-query">{copy.queryLabel}</label>
           <div className="updates-search__controls">
-            <input className="form-control" id="updates-search-query" type="search" name="q" minLength={2} maxLength={80}
+            <input className="form-control" id="updates-search-query" type="search" name="q" dir="auto" enterKeyHint="search" minLength={2} maxLength={80}
               placeholder={copy.queryPlaceholder} defaultValue={query.search ?? ""} />
             <button type="submit" className="button-primary">{copy.search}</button>
             {hasSearch ? <Link href={localizePathname("/updates", locale)} className="updates-search__clear">{copy.clear}</Link> : null}

@@ -27,8 +27,10 @@
 | UX07 P2 | Change language on filtered Market results | The pathname-only fallback lost the query. Supply canonical links for both languages from the validated Market state. | Touch suite checks risk and channel in the alternate link | See file history |
 | PERF03 P2 | Inspect mobile navigation and error boundary imports | Both pulled the bilingual page catalog into client code. Render navigation labels on the server and isolate runtime messages. | Server-only import guard and browser lab | See file history |
 | PERF04 P2 | Persian Home under throttled mobile font loading | At 932403c the title lost two lines and shifted artwork 85px (CLS 0.089). Bound the title measure and compare fallback with Estedad at four widths. | Browser font regression and lab | See file history |
+| UX08 P2 | Filter Opportunities by type alone or symbol alone, then switch language | Empty GET fields rejected the query and locale links dropped the selection. Normalize blanks and build alternate links from validated filters, search and page. | Touch regression for both directions | See file history |
+| SEO01 P2 | Compare directory page two metadata with page two results | A one-item metadata lookup used a different offset from the 24-item page. Share pagination inputs across Research, Opportunities and Updates. | Directory contract tests | See file history |
 
-Twenty-one tracked findings across five P1, fourteen P2 and two P3 items. Host activation remains blocked. No database schema change or product feature added.
+Twenty-three tracked findings across five P1, sixteen P2 and two P3 items. Host activation remains blocked. No database schema change or product feature added.
 
 ## Follow-up evidence
 

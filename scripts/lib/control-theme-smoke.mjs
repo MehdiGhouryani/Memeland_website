@@ -106,9 +106,9 @@ export async function assertPublicControlThemes(browser, origin, outputDirectory
         ]) {
           const label = `${theme}-${name}-${width}`;
           assert.ok((await page.goto(origin + path))?.ok(), label + ": route must render");
-          if (name === "market-fa") {
-            await page.locator(".call-filter > summary").click();
-            await page.locator(".call-filter__form").waitFor({ state: "visible" });
+          if (name === "market-fa" || name === "opportunities-en") {
+            await page.locator(".call-filter > summary, .opportunity-filter > summary").click();
+            await page.locator(".call-filter__form, .opportunity-filter__form").waitFor({ state: "visible" });
           }
           assert.ok(await page.locator(".form-control:visible").count(), label + ": expected visible fields");
           await assertControlStates(page, label, outputDirectory);
