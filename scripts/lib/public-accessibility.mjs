@@ -129,6 +129,24 @@ export async function auditMemberAccount(context, origin) {
 async function checkMobileHome(page, origin, prefix, locale, directory) {
   await page.goto(origin + prefix + "/", { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
+  if (locale === "fa") {
+    const viewport = page.viewportSize();
+    for (const width of [320, 360, 390, 430]) {
+      await page.setViewportSize({ ...viewport, width });
+      const shift = await page.locator(".home-hero__title").evaluate((title) => {
+        const artwork = document.querySelector(".home-hero__signature");
+        const top = artwork.getBoundingClientRect().top;
+        try {
+          title.style.fontFamily = 'Tahoma, "Segoe UI", Arial, sans-serif';
+          return Math.abs(artwork.getBoundingClientRect().top - top);
+        } finally {
+          title.style.removeProperty("font-family");
+        }
+      });
+      assert.ok(shift < 2, `Persian heading moved artwork by ${shift}px at ${width}px`);
+    }
+    await page.setViewportSize(viewport);
+  }
   const nav = page.locator(".site-mobile-bottom");
   const links = nav.locator("a");
   const current = nav.locator('[aria-current="page"]');

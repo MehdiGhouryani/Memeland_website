@@ -26,8 +26,9 @@
 | UX06 P2 | Submit just one Market filter | Empty GET controls invalidated the entire query. Normalize empty selections before validation, retain channel on reset and show applied criteria above results. | Browser regression covers touch, both directions, single risk selection and reset | See file history |
 | UX07 P2 | Change language on filtered Market results | The pathname-only fallback lost the query. Supply canonical links for both languages from the validated Market state. | Touch suite checks risk and channel in the alternate link | See file history |
 | PERF03 P2 | Inspect mobile navigation and error boundary imports | Both pulled the bilingual page catalog into client code. Render navigation labels on the server and isolate runtime messages. | Server-only import guard and browser lab | See file history |
+| PERF04 P2 | Persian Home under throttled mobile font loading | At 932403c the title lost two lines and shifted artwork 85px (CLS 0.089). Bound the title measure and compare fallback with Estedad at four widths. | Browser font regression and lab | See file history |
 
-Twenty tracked findings across five P1, thirteen P2 and two P3 items. Host activation remains blocked. No database schema change or product feature added.
+Twenty-one tracked findings across five P1, fourteen P2 and two P3 items. Host activation remains blocked. No database schema change or product feature added.
 
 ## Follow-up evidence
 
