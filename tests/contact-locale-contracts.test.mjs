@@ -14,8 +14,8 @@ test("Contact route localizes page copy and metadata for both supported locales"
   assert.match(page, /indexable: false/);
   assert.match(messages, /CONTACT/);
   assert.match(messages, /تماس/);
-  assert.match(messages, /Find us online/);
-  assert.match(messages, /ما را دنبال کنید/);
+  assert.match(messages, /Follow MemeLand/);
+  assert.match(messages, /راه‌های ارتباط با ما/);
 });
 
 test("Contact route publishes the supplied contact destinations", async () => {
