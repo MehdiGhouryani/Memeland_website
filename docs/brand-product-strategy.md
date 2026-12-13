@@ -270,7 +270,7 @@ Unless separately approved, MemeLand website does not:
 ### Approved complementary asset family — 2026-12-08
 
 - **Primary identity:** `public/brand/memeland-emblem.webp`, the existing owner-approved geometric M ribbon. Retain it in shared BrandMark, header/footer and generic brand states.
-- **Home signature:** `public/brand/memeland-hero.webp`, the existing decorative DEX discovery artwork. Keep page copy and calls to action in HTML.
+- **Home signature:** `public/brand/memeland-hero-frog.webp`, optimized 768×432 WebP. It is a one-off original frog-inspired meme-culture cue paired with DEX discovery; keep page copy and calls to action in HTML, and do not treat the art as a token identity, endorsement or reusable site-wide mascot.
 - **Meme-culture accent:** `public/brand/memeland-frog-coin.webp`, original 288×288 transparent WebP. Use only in the existing About page's meme-culture editorial panel. The art is illustrative and does not depict a real token or imply endorsement or market coverage.
 - **Analytical accent:** `public/brand/memeland-market-radar.webp`, 128×128 transparent WebP. Use as a small decorative image in the Market filter summary control; do not promote it to a second logo.
 

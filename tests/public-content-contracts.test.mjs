@@ -236,7 +236,7 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   const detail = await readFile(join(root, "src/app/calls/[slug]/page.tsx"), "utf8");
   const css = await readFile(join(root, "src/app/globals.css"), "utf8");
   const emblem = await readFile(join(root, "public/brand/memeland-emblem.webp"));
-  const heroArtwork = await readFile(join(root, "public/brand/memeland-hero.webp"));
+  const heroArtwork = await readFile(join(root, "public/brand/memeland-hero-frog.webp"));
   const browserSmoke = await readFile(join(root, "scripts/smoke-admin-auth.mjs"), "utf8");
 
   assert.ok(page.includes("getPublishedCallSummaries"));
@@ -265,7 +265,7 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   assert.ok(header.includes("<BrandMark />"));
   assert.ok(footer.includes("<BrandMark />"));
   assert.ok(adminLogin.includes("<BrandMark />"));
-  assert.ok(home.includes('src="/brand/memeland-hero.webp"'));
+  assert.ok(home.includes('src="/brand/memeland-hero-frog.webp"'));
   assert.ok(home.includes("home-hero__signature-image"));
   assert.ok(home.includes("latestUpdates.items.length > 0"));
   assert.doesNotMatch(home, /BrandEmptyState/);
@@ -287,7 +287,7 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   assert.equal(heroArtwork.toString("ascii", 0, 4), "RIFF");
   assert.equal(heroArtwork.toString("ascii", 8, 12), "WEBP");
   assert.ok(emblem.length > 4_000 && emblem.length < 20_000);
-  assert.ok(heroArtwork.length > 10_000 && heroArtwork.length < 60_000);
+  assert.ok(heroArtwork.length > 8_000 && heroArtwork.length < 20_000);
   await assert.rejects(readFile(join(root, "public/brand/memeland-emblem.svg")));
   await assert.rejects(readFile(join(root, "public/brand/memeland-frog-mascot.svg")));
   assert.ok(browserSmoke.includes("image.naturalWidth > 0 && image.naturalHeight > 0"));
