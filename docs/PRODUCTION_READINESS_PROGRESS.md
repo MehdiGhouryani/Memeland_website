@@ -41,6 +41,9 @@ Thirty tracked findings across five P1, twenty-three P2 and two P3 items. Host a
 
 ## Follow-up evidence
 
+- [Run 49126132127](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49126132127) tested `460a75a6f242a76d4fa24053f9b339cb040dcb3e` and completed successfully: 51 workflow steps and 267 passing tests. The run published all five expected artifacts. I inspected both accessibility archives: 128 Admin samples over 32 workspace paths, and 128 public/member samples over 32 paths; both reports contain zero findings across their recorded viewport/theme combinations. This is automated selected-rule coverage, not a complete WCAG review.
+- The same run's performance report measured 12 desktop and 7 mobile routes. Median encoded static assets were 367,325 bytes desktop and 323,897 bytes mobile; median JavaScript was 151,394 bytes in both profiles. Mobile LCP ranged from 928 to 1,008 ms and CLS from 0 to 0.011 in this lab run. Desktop CLS peaked at 0.048 on Persian Home. These values are a synthetic baseline, not a before/after improvement claim or field performance result. No new functional defect was confirmed in this review, so no code change is recorded from these measurements.
+
 - [Run 49039038156](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49039038156) passed 51 steps and 261 tests at 26d5812. Five archives passed integrity checks. Both 128-scan matrices contained zero reported violations. The other archives held 441 screenshots, 19 route measurements and 42 bundle files. This predates UX03–UX05.
 
 - Local tests passed 261/261 with the public matrix contract. The new CI gate requires 32 public and member scenarios in two themes at 320 and 1440px. The OTP UI checks simulate send and verification responses. The account views use the signed-in test member. Missing or duplicate samples and reported violations fail the gate.
