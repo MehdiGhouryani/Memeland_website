@@ -745,7 +745,7 @@ async function captureMemberOtpStepScreenshots({ memberEmail }) {
       assert.equal(await page.locator(".panel [role='status']").count(), 1,
         "the generic non-enumerating send message must appear once, not be duplicated");
       const genericStatus = await page.locator(".panel [role='status']").innerText();
-      assert.ok(genericStatus.includes("اگر این ایمیل متعلق به یک حساب فعال باشد"),
+      assert.ok(genericStatus.includes("اگر با این ایمیل حساب فعالی دارید"),
         "OTP status must retain the generic response for unknown and provisioned emails");
       assert.equal(await page.locator(".panel [role='alert']").count(), 0,
         "a successful OTP request must not show an error");
