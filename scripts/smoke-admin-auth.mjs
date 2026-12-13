@@ -1,6 +1,6 @@
 import { checkMobileNavigation } from "./lib/mobile-navigation-smoke.mjs";
 import { auditPublic } from "./lib/public-accessibility.mjs";
-import { checkDraftRecovery, checkSourcePicker, checkWidths, checkWorkspace } from "./lib/responsive-smoke.mjs";
+import { checkDraftRecovery, checkPublicNavigation, checkSourcePicker, checkWidths, checkWorkspace } from "./lib/responsive-smoke.mjs";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
@@ -191,7 +191,7 @@ async function stopServer(child) {
 
 
 async function assertAccessiblePage(page, contextLabel) {
-  if (page.viewportSize()?.width === 1440) await checkWidths(page, contextLabel);
+  if (page.viewportSize()?.width === 1440) {\n    await checkWidths(page, contextLabel);\n    await checkPublicNavigation(page, contextLabel);\n  }
   const findings = await page.evaluate(() => {
     const visible = (element) => {
       if (!(element instanceof HTMLElement) || element.closest('[hidden], [inert], [aria-hidden="true"]')) return false;

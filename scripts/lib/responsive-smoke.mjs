@@ -19,6 +19,74 @@ export async function checkWidths(page, contextLabel) {
   }
 }
 
+
+export async function checkPublicNavigation(page, contextLabel = "public navigation") {
+  const initial = page.viewportSize();
+  if (!initial || !await page.locator(".site-nav__primary").count()) return;
+
+  try {
+    for (const width of [851, 900, 1024, 1100, 1280, 1440]) {
+      await page.setViewportSize({ width, height: initial.height });
+      const state = await page.evaluate(() => {
+        const header = document.querySelector(".site-header");
+        const nav = header?.querySelector(".site-nav");
+        const brand = nav?.querySelector(".brand-lockup");
+        const links = nav?.querySelector(".site-nav__links");
+        const primary = nav?.querySelector(".site-nav__primary");
+        const utilities = nav?.querySelector(".site-nav__utilities");
+        const mobileMenu = nav?.querySelector(".site-mobile-menu");
+        const box = (node) => {
+          if (!node) return null;
+          const rect = node.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height };
+        };
+        const visible = (node) => !!node && getComputedStyle(node).display !== "none";
+        const primaryItems = Array.from(primary?.querySelectorAll(":scope > a") ?? []).map((item) => ({
+          path: (item.getAttribute("href") ?? "").replace(/^\/en(?=\/|$)/, "") || "/",
+          box: box(item),
+          fontSize: Number.parseFloat(getComputedStyle(item).fontSize),
+        }));
+        const utilityItems = Array.from(utilities?.querySelectorAll(":scope > a, :scope > button") ?? []).map((item) => ({
+          label: item.getAttribute("aria-label") || item.textContent?.trim() || item.getAttribute("href") || "control",
+          box: box(item),
+        }));
+        const regions = [brand, primary, utilities].map(box).filter(Boolean);
+        const overlaps = [];
+        for (let left = 0; left < regions.length; left += 1) {
+          for (let right = left + 1; right < regions.length; right += 1) {
+            const horizontal = Math.min(regions[left].right, regions[right].right) - Math.max(regions[left].left, regions[right].left);
+            const vertical = Math.min(regions[left].bottom, regions[right].bottom) - Math.max(regions[left].top, regions[right].top);
+            if (horizontal > 1 && vertical > 1) overlaps.push({ left, right, horizontal, vertical });
+          }
+        }
+        return {
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          linksDisplay: links ? getComputedStyle(links).display : "missing",
+          mobileMenuVisible: visible(mobileMenu),
+          primaryItems,
+          utilityItems,
+          overlaps,
+        };
+      });
+
+      const expectedPaths = ["/track-record", "/market", "/research", "/about"];
+      assert.deepEqual(state.primaryItems.map((item) => item.path), expectedPaths,
+        contextLabel + " has the agreed primary-link order at " + width + "px");
+      assert.equal(state.linksDisplay, "flex", contextLabel + " desktop links must remain visible at " + width + "px");
+      assert.equal(state.mobileMenuVisible, false, contextLabel + " mobile menu must stay hidden at " + width + "px");
+      assert.ok(state.overflow <= 2, contextLabel + " overflows by " + state.overflow + "px at " + width + "px");
+      assert.ok(state.primaryItems.every((item) => item.box && item.box.width > 0 && item.box.height >= 38 && item.fontSize >= 12),
+        contextLabel + " has undersized primary navigation at " + width + "px");
+      assert.ok(state.utilityItems.every((item) => item.box && item.box.width > 0 && item.box.height >= 38),
+        contextLabel + " has undersized utility controls at " + width + "px");
+      assert.equal(state.overlaps.length, 0,
+        contextLabel + " navigation regions overlap at " + width + "px: " + JSON.stringify(state.overlaps));
+    }
+  } finally {
+    await page.setViewportSize(initial);
+  }
+}
+\n
 // Run in a separate page from the interaction tests so audit instrumentation
 // cannot interfere with keyboard, navigation or form state assertions.
 export async function auditPage(page, theme, path, report = "artifacts/workspace-a11y.jsonl") {

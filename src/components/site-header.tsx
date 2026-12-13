@@ -21,13 +21,13 @@ export async function SiteHeader({ locale, languageSwitchLinks }: { locale: Supp
           </SiteNavLink>
           <div className="site-nav__links">
             <div className="site-nav__primary">
-              <SiteNavLink locale={locale} path="/about">{messages.navigation.about}</SiteNavLink>
-              <SiteNavLink locale={locale} path="/research">{messages.navigation.research}</SiteNavLink>
               <SiteNavLink locale={locale} path="/track-record">{messages.navigation.trackRecord}</SiteNavLink>
+              <SiteNavLink locale={locale} path="/market" className="site-nav__link site-nav__link--market">{messages.navigation.market}</SiteNavLink>
+              <SiteNavLink locale={locale} path="/research">{messages.navigation.research}</SiteNavLink>
+              <SiteNavLink locale={locale} path="/about">{messages.navigation.about}</SiteNavLink>
             </div>
             <div className="site-nav__utilities">
-              <SiteNavLink locale={locale} path="/market" className="site-nav__link site-nav__link--utility">{messages.navigation.market}</SiteNavLink>
-              <SiteNavLink locale={locale} path="/member/login" className="site-nav__link site-nav__link--utility site-nav__link--member">{messages.navigation.memberLogin}</SiteNavLink>
+              <SiteNavLink locale={locale} path="/member/login" className="site-nav__link site-nav__link--member">{messages.navigation.memberLogin}</SiteNavLink>
               <LanguageSwitcher locale={locale} className="site-nav__link site-nav__link--language" links={languageSwitchLinks} />
               <ThemeToggle locale={locale} initialTheme={initialTheme} />
             </div>
