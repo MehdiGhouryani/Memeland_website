@@ -28,6 +28,7 @@ test("about page social cards use the matching minimal icons and keep support av
 
 test("global footer is shared and keeps mobile links and social icons easy to reach", async () => {
   const layout = await readFile(join(root, "src/app/layout.tsx"), "utf8");
+  const smoke = await readFile(join(root, "scripts/lib/mobile-navigation-smoke.mjs"), "utf8");
   const pageFrame = await readFile(join(root, "src/components/page-frame.tsx"), "utf8");
   const home = await readFile(join(root, "src/app/page.tsx"), "utf8");
   const notFound = await readFile(join(root, "src/app/not-found.tsx"), "utf8");
