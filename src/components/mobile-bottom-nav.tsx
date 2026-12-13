@@ -25,11 +25,11 @@ function NavigationIcon({ name }: { name: IconName }) {
 export function MobileBottomNav({ locale }: { locale: SupportedLocale }) {
   const messages = getMessages(locale);
   return (
-    <nav className="site-mobile-bottom" aria-label={messages.navigation.mobile}>
+    <nav className="site-mobile-bottom" dir={locale === "fa" ? "rtl" : "ltr"} aria-label={messages.navigation.mobile}>
       {destinations.map((destination) => (
         <SiteNavLink key={destination.path} locale={locale} path={destination.path} className={`site-mobile-bottom__link${destination.path === "/" ? " site-mobile-bottom__link--home" : ""}`}>
-          <NavigationIcon name={destination.icon} />
-          <span>{messages.navigation[destination.key]}</span>
+          <span className="site-mobile-bottom__icon"><NavigationIcon name={destination.icon} /></span>
+          <span className="site-mobile-bottom__label">{messages.navigation[destination.key]}</span>
         </SiteNavLink>
       ))}
     </nav>
