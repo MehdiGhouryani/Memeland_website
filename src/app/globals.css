@@ -1890,7 +1890,7 @@ html{
   :root{ --page-gutter: 16px; }
   .site-nav{ gap: 12px; }
   .brand-lockup{ gap: 8px; }
-  .brand-mark{ width: 34px; height: 34px; }
+  .brand-mark{ width: 36px; height: 36px; }
   .brand-wordmark{ letter-spacing: .18em; }
   .page-intro{ padding-block: 42px 58px; }
   .page-intro--compact{ padding-block: 32px 48px; }
