@@ -5070,7 +5070,7 @@ try {
   assert.ok(memberEnglishHtml.includes(memberEmail), "English Member account must show the authenticated email");
   assert.match(memberEnglishHtml, /Your MemeLand access/);
   assert.match(memberEnglishHtml, /ALPHA PLUS ACCESS ACTIVE/);
-  assert.match(memberEnglishHtml, /Your member identity and current access permissions/);
+  assert.match(memberEnglishHtml, /Your account details and current access/);
   assert.match(memberEnglishHtml, /name="robots" content="[^"]*noindex[^"]*nofollow/);
 
 
