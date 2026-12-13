@@ -9,7 +9,7 @@ import { getAdminProject, getAdminProjectUpdate } from "@/modules/content/projec
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Opportunity update preview | MemeLand Admin",
+  title: "Project update preview | MemeLand Admin",
   robots: { index: false, follow: false, noarchive: true },
 };
 
@@ -62,7 +62,7 @@ export default async function AdminProjectUpdatePreviewPage({ params }: PageProp
   };
 
   return (
-    <PageFrame locale={locale} eyebrow="PRIVATE PREVIEW" title="Opportunity update preview"
+    <PageFrame locale={locale} eyebrow="PRIVATE PREVIEW" title="Project update preview"
       description={copy.description} compact>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--accent)]/40 bg-[var(--panel)] p-4 text-xs">
         <span className="font-semibold tracking-wide text-[var(--accent)]">PRIVATE PREVIEW · {update.status}</span>

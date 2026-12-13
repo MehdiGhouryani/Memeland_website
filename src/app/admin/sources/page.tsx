@@ -95,7 +95,7 @@ export default async function AdminSourcesPage({ searchParams }: PageProps) {
                 </div>
                 <div className="muted mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-[var(--line)] pt-3 text-xs" aria-label="Visible source usage counts">
                   <span>{source.usage.articles} Articles</span>
-                  <span>{source.usage.opportunities} Opportunities</span>
+                  <span>{source.usage.opportunities} Projects</span>
                   <span>{source.usage.updates} Updates</span>
                   <span>{source.usage.calls} Calls</span>
                   {adminUser.role !== "EDITOR" ? <span>{source.usage.performance} Performance</span> : null}

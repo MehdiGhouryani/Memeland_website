@@ -42,7 +42,7 @@ test("shared date formatting remains locale-aware and UTC-normalized", async () 
 
 test("dictionaries include Persian and English Calls labels", async () => {
   const messages = await source("src/lib/i18n/messages.ts");
-  for (const phrase of ["Explore Research", "مشاهده پژوهش‌ها", "تمامی حقوق محفوظ است", "اعمال فیلترها", "MemeLand"]) assert.ok(messages.includes(phrase));
+  for (const phrase of ["Read articles", "خواندن مقالات", "تمامی حقوق محفوظ است", "اعمال فیلترها", "MemeLand"]) assert.ok(messages.includes(phrase));
   assert.doesNotMatch(messages, /مم‌لند|مم لند|MEMELAND/);
 });
 
@@ -110,12 +110,12 @@ test("Research, Opportunities and Updates UI is bilingual and locale-aware", asy
     assert.ok(messages.includes(key), "missing translation section " + key);
   }
   for (const phrase of [
-    "No research has been published yet.",
-    "هنوز مطلب پژوهشی منتشر نشده است.",
-    "Filter opportunities",
-    "فیلتر فرصت‌ها",
+    "No articles have been published yet.",
+    "هنوز مقاله‌ای منتشر نشده است.",
+    "Filter projects",
+    "فیلتر پروژه‌ها",
     "Find updates by project or token",
-    "جست‌وجو در به‌روزرسانی‌ها",
+    "جست‌وجو در تازه‌ها",
     "Sources and further reading",
     "منابع و مطالعهٔ بیشتر",
   ]) assert.ok(messages.includes(phrase), "missing localized content " + phrase);

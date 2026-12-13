@@ -9,7 +9,7 @@ import { AdminReviewFeedback } from "@/components/admin-review-feedback";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Opportunity update review | MemeLand Admin",
+  title: "Project update review | MemeLand Admin",
   robots: { index: false, follow: false },
 };
 
@@ -31,14 +31,14 @@ export default async function AdminProjectUpdatePage({ params }: PageProps) {
     <main className="min-h-screen">
       <section className="container py-12">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <Link href={update.project ? `/admin/projects/${update.project.id}` : "/admin/projects"} className="text-xs text-[var(--accent)]">← OPPORTUNITY</Link>
+          <Link href={update.project ? `/admin/projects/${update.project.id}` : "/admin/projects"} className="text-xs text-[var(--accent)]">← PROJECT</Link>
           <Link href={`/admin/project-updates/${update.id}/preview`} className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">PREVIEW PUBLIC PAGE</Link>
           {canEdit ? <Link href={`/admin/project-updates/${update.id}/edit`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">EDIT DRAFT</Link> : null}
         </div>
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0">
             <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{update.status.replaceAll("_", " ")}</span>
-            <p className="eyebrow mb-3 mt-7">OPPORTUNITY UPDATE</p>
+            <p className="eyebrow mb-3 mt-7">PROJECT UPDATE</p>
             <h1 className="section-title">{update.title}</h1>
             <div className="mt-6 flex flex-wrap gap-5 border-y border-[var(--line)] py-4 text-xs text-[var(--muted)]">
               <span>Author: {update.author.displayName}</span>

@@ -50,8 +50,8 @@ export function AdminHeader({ displayName, role, initialTheme }: { displayName: 
     ? [{ href: "/admin/performance", label: "Performance ledger" }]
     : [];
   const contentItems: NavigationItem[] = [
-    { href: "/admin/articles", label: "Research" },
-    { href: "/admin/projects", label: "Opportunities" },
+    { href: "/admin/articles", label: "Articles" },
+    { href: "/admin/projects", label: "Projects" },
     { href: "/admin/project-updates", label: "Project updates" },
     { href: "/admin/calls", label: "Calls" },
     ...performanceItems,

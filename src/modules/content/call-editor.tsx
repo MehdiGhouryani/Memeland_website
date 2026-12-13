@@ -215,9 +215,9 @@ export function CallEditor({
     <EditorForm onSubmit={submit} pending={pending} error={error}>
       {!initial ? (
         <div>
-          <label htmlFor="call-opportunity" className="eyebrow block">TOKEN OPPORTUNITY</label>
+          <label htmlFor="call-opportunity" className="eyebrow block">TOKEN PROJECT</label>
           <select id="call-opportunity" required value={projectId} {...callValidationProps("projectId", fieldErrors)} onChange={(event) => updateField("projectId", setProjectId, event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm">
-            <option value="">Select a verified token opportunity</option>
+            <option value="">Select a verified token project</option>
             {opportunities.map((item) => (
               <option key={item.projectId} value={item.projectId}>
                 {item.symbol ? `${item.symbol} · ` : ""}{item.name} · {item.chainId}
@@ -225,19 +225,19 @@ export function CallEditor({
             ))}
           </select>
           <CallFieldError field="projectId" errors={fieldErrors} />
-          {opportunities.length === 0 ? <p className="muted mt-2 text-xs">Publish a verified TOKEN opportunity before creating a trading call.</p> : null}
+          {opportunities.length === 0 ? <p className="muted mt-2 text-xs">Publish a verified TOKEN project before creating a trading call.</p> : null}
           <div className="mt-4">
             <label htmlFor="call-setup-number" className="eyebrow block">SETUP NUMBER</label>
             <input id="call-setup-number" required type="number" min={1} max={10000} step={1} value={setupNumber} {...callValidationProps("setupNumber", fieldErrors)} onChange={(event) => updateField("setupNumber", setSetupNumber, event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
             <CallFieldError field="setupNumber" errors={fieldErrors} />
-            <p className="muted mt-1 text-[10px]">Each opportunity can have multiple independent setups.</p>
+            <p className="muted mt-1 text-[10px]">Each project can have multiple independent setups.</p>
           </div>
         </div>
       ) : (
         <div className="rounded-lg border border-[var(--line)] p-4">
-          <p className="eyebrow">OPPORTUNITY / SETUP</p>
+          <p className="eyebrow">PROJECT / SETUP</p>
           <p className="mt-2 text-sm font-semibold">Setup #{initial.setupNumber}</p>
-          <p className="muted mt-1 text-xs">{opportunities.find((item) => item.projectId === initial.projectId)?.name ?? "Linked token opportunity"}</p>
+          <p className="muted mt-1 text-xs">{opportunities.find((item) => item.projectId === initial.projectId)?.name ?? "Linked token project"}</p>
         </div>
       )}
 

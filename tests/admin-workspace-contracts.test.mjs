@@ -410,10 +410,10 @@ test("Opportunity and Call filters are server-backed and cannot expose private p
   const projectService = await source("src/modules/content/project-service.ts");
   const callService = await source("src/modules/content/call-service.ts");
   assert.match(updatePage, /listAdminProjectUpdateOpportunities/);
-  assert.match(updatePage, /name: "projectId", label: "Opportunity"/);
+  assert.match(updatePage, /name: "projectId", label: "Project"/);
   assert.ok(updatePage.includes("listAdminProjectUpdates({ page, pageSize: 20, status, locale, q, authorId, projectId, sort })"));
   assert.match(callPage, /listCallOpportunities/);
-  assert.match(callPage, /name: "projectId", label: "Opportunity"/);
+  assert.match(callPage, /name: "projectId", label: "Project"/);
   assert.ok(callPage.includes("listAdminCalls({ page, pageSize: 20, status, visibility, q, authorId, projectId, sort })"));
   assert.match(projectService, /const visibleParentTranslation = actor\.role === "OWNER"[\s\S]*status: "PUBLISHED" as const, publishedAt: \{ not: null \}[\s\S]*authorId: actor\.id/);
   assert.match(projectService, /where: visibleParentTranslation/);

@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       type: "article",
       publishedTime: article.publishedAt,
       authors: [article.author.displayName],
-      section: article.category?.label ?? "Research",
+      section: article.category?.label ?? getMessages(article.locale).navigation.research,
     },
     twitter: { ...metadata.twitter, card: "summary" },
   };

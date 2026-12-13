@@ -1899,12 +1899,12 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         {
           name: "admin-opportunities",
           path: "/admin/projects",
-          title: /Opportunities/,
+          title: /Projects/,
         },
         {
           name: "admin-opportunity-new",
           path: "/admin/projects/new",
-          title: /New opportunity/,
+          title: /New project/,
         },
         {
           name: "admin-sources",
@@ -2294,8 +2294,8 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         assert.equal(await mobileMenu.evaluate((details) => details.open), true, "Enter must open the admin menu");
         const requiredAdminLinks = [
           { href: "/admin", label: "Dashboard" },
-          { href: "/admin/articles", label: "Research" },
-          { href: "/admin/projects", label: "Opportunities" },
+          { href: "/admin/articles", label: "Articles" },
+          { href: "/admin/projects", label: "Projects" },
           { href: "/admin/calls", label: "Calls" },
           { href: "/admin/sources", label: "Sources" },
           { href: "/admin/performance", label: "Performance ledger" },
@@ -2420,13 +2420,13 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
     await adminPage.locator("#project-update-title").fill(browserUpdateTitle);
     assert.equal(await adminPage.locator("#project-update-body").count(), 0, "the legacy paragraph-only textarea must be removed");
     await adminPage.getByLabel("Block 1 · text 1").fill(browserUpdateBody);
-    await adminPage.locator("details > summary").filter({ hasText: "Preview opportunity update" }).click();
+    await adminPage.locator("details > summary").filter({ hasText: "Preview project update" }).click();
     const updatePreviewParagraph = adminPage.locator("details[open] .article-copy p");
     assert.equal(await updatePreviewParagraph.count(), 1,
       "the Opportunity Update live preview must render exactly one content paragraph");
     assert.equal((await updatePreviewParagraph.first().innerText()).replace(/\s+/g, " ").trim(), browserUpdateBody.replace(/\s+/g, " ").trim(),
       "the Opportunity Update live preview must preserve the authored paragraph text");
-    await adminPage.locator("details > summary").filter({ hasText: "Preview opportunity update" }).click();
+    await adminPage.locator("details > summary").filter({ hasText: "Preview project update" }).click();
     const sourceOption = adminPage.locator("label").filter({ hasText: "CI Update Source Reference" }).locator('input[type="checkbox"]');
     assert.equal(await sourceOption.count(), 1, "the seeded evidence source must be selectable in the Update form");
     await sourceOption.check();
@@ -2460,7 +2460,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       "correcting the Project Update title must also clear the stale form-level validation alert");
 
     const updateEditorUrl = adminPage.url();
-    const opportunityLink = adminPage.getByRole("link", { name: "← OPPORTUNITY", exact: true });
+    const opportunityLink = adminPage.getByRole("link", { name: "← PROJECT", exact: true });
     adminPage.once("dialog", async (dialog) => {
       assert.equal(dialog.type(), "confirm");
       await dialog.dismiss();
@@ -2509,7 +2509,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
     );
     assert.ok(privateUpdatePreviewResponse?.ok(), "authorized Admin must open the private Opportunity Update preview");
     assert.match(await adminPage.locator('meta[name="robots"]').getAttribute("content") ?? "", /noindex/i);
-    assert.equal(await adminPage.getByRole("heading", { name: "Opportunity update preview", exact: true }).count(), 1);
+    assert.equal(await adminPage.getByRole("heading", { name: "Project update preview", exact: true }).count(), 1);
     assert.equal(await adminPage.locator(".updates-entry__title").innerText(), browserUpdateTitle);
     const anonymousUpdatePreview = await fetch(localOrigin + `/admin/project-updates/${browserUpdateId}/preview`, {
       headers: requestHeaders(),
@@ -2558,7 +2558,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       "correcting an edited Project Update title must clear the stale form-level alert");
 
     const editUpdateUrl = adminPage.url();
-    const updateDetailLink = adminPage.getByRole("link", { name: "← OPPORTUNITY UPDATE", exact: true });
+    const updateDetailLink = adminPage.getByRole("link", { name: "← PROJECT UPDATE", exact: true });
     adminPage.once("dialog", async (dialog) => {
       assert.equal(dialog.type(), "confirm");
       await dialog.dismiss();
@@ -4416,7 +4416,7 @@ try {
   );
   assert.equal(compareProjectRevision.status, 200, "authorized Admin should compare a private Opportunity revision");
   const compareProjectRevisionHtml = await compareProjectRevision.text();
-  assert.match(compareProjectRevisionHtml, /Opportunity revision comparison/);
+  assert.match(compareProjectRevisionHtml, /Project revision comparison/);
   assert.match(compareProjectRevisionHtml, /This research thesis documents the project's stated purpose/);
   assert.match(compareProjectRevisionHtml, /The revised research thesis documents the project's purpose/);
   assert.match(compareProjectRevisionHtml, /RESTORE REVISION 1/);

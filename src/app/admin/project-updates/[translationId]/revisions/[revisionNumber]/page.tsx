@@ -9,7 +9,7 @@ import { RevisionRestoreButton } from "@/modules/content/revision-restore-button
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Opportunity Update revision comparison | MemeLand Admin",
+  title: "Project Update revision comparison | MemeLand Admin",
   robots: { index: false, follow: false },
 };
 
@@ -59,7 +59,7 @@ export default async function ProjectUpdateRevisionComparisonPage({ params }: Pa
             <p className="eyebrow">IMMUTABLE REVISION HISTORY</p>
             <h1 className="mt-2 text-2xl font-semibold">Revision comparison</h1>
             <p className="muted mt-2 text-xs">
-              Opportunity Update revision {revision.revisionNumber} · editor {revision.editorId} · {new Date(revision.createdAt).toLocaleString("en")}
+              Project Update revision {revision.revisionNumber} · editor {revision.editorId} · {new Date(revision.createdAt).toLocaleString("en")}
             </p>
             {update.project ? <p className="muted mt-1 text-xs">{update.project.name}</p> : null}
           </div>
@@ -72,7 +72,7 @@ export default async function ProjectUpdateRevisionComparisonPage({ params }: Pa
           <div>
             <p className="eyebrow">RESTORE POLICY</p>
             <p className="muted mt-2 max-w-2xl text-xs leading-6">
-              Restoring a historical version never edits or deletes an existing revision. It creates a new revision from the selected snapshot and is available only while this Update is a draft and its parent Opportunity is accessible.
+              Restoring a historical version never edits or deletes an existing revision. It creates a new revision from the selected snapshot and is available only while this Update is a draft and its parent Project is accessible.
             </p>
           </div>
           <RevisionRestoreButton

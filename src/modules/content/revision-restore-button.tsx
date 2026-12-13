@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 
 const unavailable = {
   "articles": "Restore is available only while this article is a draft. Published and in-review content must use the editorial workflow.",
-  "projects": "Restore is available only while this Opportunity is a draft. Published and in-review content must use the editorial workflow.",
-  "project-updates": "Restore is available only while this Update is a draft and its parent Opportunity remains accessible.",
+  "projects": "Restore is available only while this Project is a draft. Published and in-review content must use the editorial workflow.",
+  "project-updates": "Restore is available only while this Update is a draft and its parent Project remains accessible.",
 } as const;
 
 export function RevisionRestoreButton({

@@ -59,11 +59,11 @@ export default async function AdminProjectUpdatesPage({ searchParams }: PageProp
             <p className="eyebrow mb-3">EDITORIAL HISTORY</p>
             <h1 className="section-title">Project updates</h1>
             <p className="muted mt-3 max-w-xl text-sm leading-7">
-              Review the dated updates attached to opportunity profiles. Each update keeps its own evidence, review status and publication history.
+              Review the dated updates attached to project profiles. Each update keeps its own evidence, review status and publication history.
             </p>
           </div>
           <Link href="/admin/projects" className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">
-            OPEN OPPORTUNITIES
+            OPEN PROJECTS
           </Link>
         </div>
         <AdminListFilters
@@ -73,7 +73,7 @@ export default async function AdminProjectUpdatesPage({ searchParams }: PageProp
           fields={[
             { name: "status", label: "Status", value: status, options: ADMIN_CONTENT_STATUS_OPTIONS },
             { name: "locale", label: "Language", value: locale, options: ADMIN_CONTENT_LOCALE_OPTIONS },
-            { name: "projectId", label: "Opportunity", value: projectId, options: projectOptions },
+            { name: "projectId", label: "Project", value: projectId, options: projectOptions },
             { name: "sort", label: "Sort", value: sort, options: ADMIN_CONTENT_SORT_OPTIONS },
             ...(adminUser.role === "OWNER" ? [{ name: "authorId", label: "Author", value: authorId, options: authorOptions }] : []),
           ]}
@@ -82,16 +82,16 @@ export default async function AdminProjectUpdatesPage({ searchParams }: PageProp
 {result.items.length === 0 ? (
           <div className="panel p-8 md:p-12">
             <p className="eyebrow">{filterActive ? "NO MATCHING UPDATES" : page === 1 ? "NO PROJECT UPDATES" : "END OF RESULTS"}</p>
-            <h2 className="mt-5 text-2xl">{filterActive ? "No updates match these filters." : page === 1 ? "Updates start from an opportunity." : "No updates on this page."}</h2>
+            <h2 className="mt-5 text-2xl">{filterActive ? "No updates match these filters." : page === 1 ? "Updates start from a project." : "No updates on this page."}</h2>
             <p className="muted mt-3 max-w-xl text-sm leading-7">
               {filterActive
                 ? "Adjust the selected filters or clear them to see the full update list."
                 : page === 1
-                  ? "Open an opportunity and create an update there. This keeps every change connected to its project history."
-                  : "Return to the previous page or choose an opportunity to continue."}
+                  ? "Open a project and create an update there. This keeps every change connected to its project history."
+                  : "Return to the previous page or choose a project to continue."}
             </p>
             <Link href={filterActive ? "/admin/project-updates" : page === 1 ? "/admin/projects" : "/admin/project-updates?page=" + (page - 1)} className="mt-7 inline-flex rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)]">
-              {filterActive ? "CLEAR FILTERS" : page === 1 ? "VIEW OPPORTUNITIES" : "PREVIOUS PAGE"}
+              {filterActive ? "CLEAR FILTERS" : page === 1 ? "VIEW PROJECTS" : "PREVIOUS PAGE"}
             </Link>
           </div>
         ) : (
@@ -109,7 +109,7 @@ export default async function AdminProjectUpdatesPage({ searchParams }: PageProp
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{update.title}</p>
                     <p className="muted mt-1 truncate text-xs">
-                      {update.project?.name ?? "Opportunity"} · {update.locale.toUpperCase()} · {update.revisionCount} revisions
+                      {update.project?.name ?? "Project"} · {update.locale.toUpperCase()} · {update.revisionCount} revisions
                     </p>
                   </div>
                   <span className="w-fit rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wide">

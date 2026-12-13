@@ -9,7 +9,7 @@ import { listAdminProjects } from "@/modules/content/project-service";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Opportunities | MemeLand Admin",
+  title: "Projects | MemeLand Admin",
   robots: { index: false, follow: false },
 };
 
@@ -58,15 +58,15 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
       <section className="container py-14">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
           <div>
-            <p className="eyebrow mb-3">OPPORTUNITY WORKSPACE</p>
-            <h1 className="section-title">Opportunities</h1>
-            <p className="muted mt-3 text-sm">Manage opportunity profiles, supporting research, independent review and approved coverage.</p>
+            <p className="eyebrow mb-3">PROJECT WORKSPACE</p>
+            <h1 className="section-title">Projects</h1>
+            <p className="muted mt-3 text-sm">Manage project profiles, supporting research, independent review and approved coverage.</p>
           </div>
-          <Link href="/admin/projects/new" className="rounded-full action-primary px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)]">NEW OPPORTUNITY</Link>
+          <Link href="/admin/projects/new" className="rounded-full action-primary px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)]">NEW PROJECT</Link>
         </div>
         <AdminListFilters
           action="/admin/projects"
-          ariaLabel="Opportunity filters"
+          ariaLabel="Project filters"
           search={{ label: "Search", value: q, placeholder: "Name, slug or summary" }}
           fields={[
             { name: "status", label: "Status", value: status, options: ADMIN_CONTENT_STATUS_OPTIONS },
@@ -78,25 +78,25 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
 
         {result.items.length === 0 ? (
           filterActive ? (
-            <div className="panel p-8"><p className="eyebrow">NO MATCHING OPPORTUNITIES</p><p className="muted mt-3 text-sm">Adjust the selected filters or clear them to see the full list.</p><Link href="/admin/projects" className="mt-5 inline-flex rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">CLEAR FILTERS</Link></div>
+            <div className="panel p-8"><p className="eyebrow">NO MATCHING PROJECTS</p><p className="muted mt-3 text-sm">Adjust the selected filters or clear them to see the full list.</p><Link href="/admin/projects" className="mt-5 inline-flex rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">CLEAR FILTERS</Link></div>
           ) : (
           page === 1 ? (
             <div className="panel p-8 md:p-12">
-              <p className="eyebrow">NO OPPORTUNITIES YET</p>
-              <h2 className="mt-5 text-2xl">Start with an opportunity draft.</h2>
-              <p className="muted mt-3 max-w-xl text-sm leading-7">Create an opportunity profile and research thesis, document material risks, attach source evidence, and submit it for independent OWNER review.</p>
-              <Link href="/admin/projects/new" className="mt-7 inline-flex rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)]">CREATE FIRST OPPORTUNITY</Link>
+              <p className="eyebrow">NO PROJECTS YET</p>
+              <h2 className="mt-5 text-2xl">Start with a project draft.</h2>
+              <p className="muted mt-3 max-w-xl text-sm leading-7">Create a project profile and research thesis, document material risks, attach source evidence, and submit it for independent OWNER review.</p>
+              <Link href="/admin/projects/new" className="mt-7 inline-flex rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)]">CREATE FIRST PROJECT</Link>
             </div>
           ) : (
             <div className="panel p-7">
               <p className="eyebrow">END OF RESULTS</p>
-              <p className="muted mt-3 text-sm">There are no opportunities on this page.</p>
+              <p className="muted mt-3 text-sm">There are no projects on this page.</p>
             </div>
           )
         )) : (
           <div className="overflow-hidden rounded-2xl border border-[var(--line)]">
             <div className="hidden grid-cols-[minmax(0,1.8fr)_130px_160px_120px] gap-4 border-b border-[var(--line)] bg-[var(--surface)] px-6 py-4 text-[10px] tracking-wider text-[var(--muted)] md:grid">
-              <span>OPPORTUNITY</span><span>STATUS</span><span>AUTHOR</span><span>UPDATED</span>
+              <span>PROJECT</span><span>STATUS</span><span>AUTHOR</span><span>UPDATED</span>
             </div>
             <div className="divide-y divide-[var(--line)]">
               {result.items.map((project) => (
@@ -115,7 +115,7 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
           </div>
         )}
         {result.items.length > 0 || page > 1 ? (
-          <nav className="mt-8 flex flex-wrap items-center justify-between gap-4" aria-label="Opportunity pagination">
+          <nav className="mt-8 flex flex-wrap items-center justify-between gap-4" aria-label="Project pagination">
             <p className="muted text-xs">Page {page} · {result.items.length} shown</p>
             <div className="flex items-center gap-3">
               {page > 1 ? (
@@ -128,7 +128,7 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
           </nav>
         ) : null}
         <div className="mt-10 flex flex-wrap gap-3">
-          <Link href="/admin/articles" className="text-xs text-[var(--accent)]">← Research</Link>
+          <Link href="/admin/articles" className="text-xs text-[var(--accent)]">← Articles</Link>
         </div>
       </section>
     </main>

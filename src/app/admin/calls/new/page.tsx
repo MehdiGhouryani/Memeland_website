@@ -29,12 +29,12 @@ export default async function NewCallPage({ searchParams }: PageProps) {
         <Link href="/admin/calls" className="text-xs text-[var(--accent)]">← CALLS & SETUPS</Link>
         <p className="eyebrow mb-3 mt-8">PRIVATE SETUP DRAFT</p>
         <h1 className="section-title mb-3">Create a call / setup</h1>
-        <p className="muted mb-8 text-sm leading-7">Create a separate setup under a token opportunity. Drafts are private; nothing is public until an OWNER independently approves and issues the call.</p>
+        <p className="muted mb-8 text-sm leading-7">Create a separate setup under a token project. Drafts are private; nothing is public until an OWNER independently approves and issues the call.</p>
         {opportunities.length === 0 ? (
           <div className="panel p-8">
-            <h2 className="text-xl">No published token opportunities are available.</h2>
-            <p className="muted mt-3 text-sm leading-7">Publish a verified TOKEN opportunity first. Calls are not attached to an unclassified research record.</p>
-            <Link href="/admin/projects" className="text-link mt-6 inline-flex">OPEN OPPORTUNITIES ↗</Link>
+            <h2 className="text-xl">No published token projects are available.</h2>
+            <p className="muted mt-3 text-sm leading-7">Publish a verified TOKEN project first. Calls are not attached to an unclassified research record.</p>
+            <Link href="/admin/projects" className="text-link mt-6 inline-flex">OPEN PROJECTS ↗</Link>
           </div>
         ) : (
           <CallEditor

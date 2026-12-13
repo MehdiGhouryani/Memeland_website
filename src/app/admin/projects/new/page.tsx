@@ -7,7 +7,7 @@ import { ProjectEditor } from "@/modules/content/project-editor";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "New opportunity | MemeLand Admin",
+  title: "New project | MemeLand Admin",
   robots: { index: false, follow: false },
 };
 
@@ -20,9 +20,9 @@ export default async function NewProjectPage() {
   return (
     <main className="min-h-screen">
       <section className="container max-w-4xl py-14">
-        <Link href="/admin/projects" className="text-xs text-[var(--accent)]">← OPPORTUNITIES</Link>
-        <p className="eyebrow mb-3 mt-8">PRIVATE OPPORTUNITY DRAFT</p>
-        <h1 className="section-title mb-8">New opportunity</h1>
+        <Link href="/admin/projects" className="text-xs text-[var(--accent)]">← PROJECTS</Link>
+        <p className="eyebrow mb-3 mt-8">PRIVATE PROJECT DRAFT</p>
+        <h1 className="section-title mb-8">New project</h1>
         <ProjectEditor sources={sources.items} sourcesHasMore={sources.hasMore} />
       </section>
     </main>

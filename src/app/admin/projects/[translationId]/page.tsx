@@ -9,7 +9,7 @@ import { CreateContentTranslationButton } from "@/modules/content/create-transla
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Opportunity review | MemeLand Admin",
+  title: "Project review | MemeLand Admin",
   robots: { index: false, follow: false },
 };
 
@@ -41,7 +41,7 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
     <main className="min-h-screen">
       <section className="container py-12">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <Link href="/admin/projects" className="text-xs text-[var(--accent)]">← OPPORTUNITIES</Link>
+          <Link href="/admin/projects" className="text-xs text-[var(--accent)]">← PROJECTS</Link>
           <div className="flex flex-wrap gap-3">
             {project.status === "DRAFT" ? <Link href={`/admin/projects/${project.id}/preview`} className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">PREVIEW PUBLIC PAGE</Link> : null}
             {project.status === "PUBLISHED" && project.opportunity.opportunityType === "TOKEN" && project.projectStatus !== "ARCHIVED" ? (
@@ -57,7 +57,7 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="eyebrow">LANGUAGE VERSIONS</p>
-              <p className="muted mt-2 text-xs">Each locale has its own draft, revision history and independent review status. Opportunity identity remains shared.</p>
+              <p className="muted mt-2 text-xs">Each locale has its own draft, revision history and independent review status. Project identity remains shared.</p>
             </div>
             {project.status === "PUBLISHED" ? (
               <CreateContentTranslationButton contentType="project" translationId={project.id} sourceLocale={project.locale} existingLocales={project.translations.map((translation) => translation.locale)} />
@@ -80,7 +80,7 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
               <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{project.status.replaceAll("_", " ")}</span>
               <span className="muted text-xs">{project.locale.toUpperCase()} · {project.slug} · {project.projectStatus}</span>
             </div>
-            <p className="eyebrow mb-3">OPPORTUNITY PROFILE</p>
+            <p className="eyebrow mb-3">PROJECT PROFILE</p>
             <h1 className="section-title">{project.name}</h1>
             <p className="muted mt-5 text-sm leading-7">{project.summary}</p>
             <div className="mt-8 flex flex-wrap gap-5 border-y border-[var(--line)] py-4 text-xs text-[var(--muted)]">
@@ -93,7 +93,7 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
               : null}
             <section className="panel mt-8 p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="eyebrow">OPPORTUNITY IDENTITY</p>
+                <p className="eyebrow">PROJECT IDENTITY</p>
                 <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{project.opportunity.opportunityType.replaceAll("_", " ")}</span>
               </div>
               {project.opportunity.opportunityType === "TOKEN" ? (
@@ -115,7 +115,7 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
               <p className="muted mt-4 text-[10px]">Identity changes are locked after a profile is published.</p>
             </section>
             <section className="mt-9">
-              <h2 className="text-sm font-semibold">Opportunity thesis</h2>
+              <h2 className="text-sm font-semibold">Project thesis</h2>
               <p className="muted mt-3 whitespace-pre-wrap text-sm leading-7">{project.thesis}</p>
             </section>
             <div className="mt-8 grid gap-5 md:grid-cols-2">
@@ -148,7 +148,7 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
             ) : null}
             <section className="mt-10 border-t border-[var(--line)] pt-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-sm font-semibold">Opportunity update history</h2>
+                <h2 className="text-sm font-semibold">Project update history</h2>
                 {updates.items.length > 0 ? <span className="muted text-xs">{updates.items.length} update(s)</span> : null}
               </div>
               {updates.items.length === 0 ? (

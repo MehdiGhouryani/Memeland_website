@@ -8,7 +8,7 @@ import { getAdminProject } from "@/modules/content/project-service";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Opportunity preview | MemeLand Admin",
+  title: "Project preview | MemeLand Admin",
   robots: { index: false, follow: false, noarchive: true },
 };
 

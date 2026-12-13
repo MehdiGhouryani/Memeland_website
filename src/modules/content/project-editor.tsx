@@ -225,13 +225,13 @@ export function ProjectEditor({
         <FieldError field="name" errors={fieldErrors} />
       </div>
       <section className="rounded-xl border border-[var(--line)] p-5 md:p-6">
-        <p className="eyebrow">OPPORTUNITY IDENTITY</p>
-        <h2 className="mt-2 text-base font-semibold">Classify the opportunity</h2>
+        <p className="eyebrow">PROJECT IDENTITY</p>
+        <h2 className="mt-2 text-base font-semibold">Classify the project</h2>
         <p className="muted mt-2 text-xs leading-6">
           Legacy research profiles stay unclassified until reviewed. A token profile requires a ticker, canonical chain identifier and contract address.
         </p>
         <div className="mt-5">
-          <label htmlFor="opportunity-type" className="eyebrow block">OPPORTUNITY TYPE</label>
+          <label htmlFor="opportunity-type" className="eyebrow block">PROJECT TYPE</label>
           <select id="opportunity-type" value={opportunityType} onChange={(event) => { setOpportunityType(event.target.value as OpportunityType); clearFieldError("opportunity.opportunityType"); clearFieldError("opportunity"); }} {...validationProps("opportunity.opportunityType", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm">
             <option value="UNCLASSIFIED">Unclassified legacy profile</option>
             <option value="TOKEN">Token</option>
@@ -298,7 +298,7 @@ export function ProjectEditor({
         <FieldError field="summary" errors={fieldErrors} />
       </div>
       <div>
-        <label htmlFor="project-thesis" className="eyebrow block">OPPORTUNITY THESIS</label>
+        <label htmlFor="project-thesis" className="eyebrow block">PROJECT THESIS</label>
         <textarea id="project-thesis" required minLength={80} maxLength={12000} rows={12} value={thesis} onChange={(event) => { setThesis(event.target.value); clearFieldError("thesis"); }} {...validationProps("thesis", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm leading-7" />
         <FieldError field="thesis" errors={fieldErrors} />
       </div>
@@ -363,7 +363,7 @@ export function ProjectUpdateEditor({
   const [title, setTitle] = useState(initial?.title ?? "");
   const [sourceReferenceIds, setSourceReferenceIds] = useState<string[]>(initial?.sourceReferenceIds ?? []);
   const [blocks, setBlocks] = useState<RichTextBlock[]>(() =>
-    getRichTextBlocks(initial?.body, "Write the opportunity update here."),
+    getRichTextBlocks(initial?.body, "Write the project update here."),
   );
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -436,7 +436,7 @@ export function ProjectUpdateEditor({
       </div>
       <div
         role="group"
-        aria-label="Opportunity update content"
+        aria-label="Project update content"
         aria-describedby={fieldErrors.body?.length ? fieldErrorId("body") : undefined}
       >
         <RichTextBlockEditor
@@ -446,7 +446,7 @@ export function ProjectUpdateEditor({
             clearUpdateFieldError("body");
             setDirty(true);
           }}
-          contentLabel="Opportunity update"
+          contentLabel="Project update"
           heading="Build the update"
           description="Use the same safe content blocks as Articles. Attach source evidence that directly supports this dated update."
           previewTitle={title}
@@ -455,7 +455,7 @@ export function ProjectUpdateEditor({
       </div>
       <div
         role="group"
-        aria-label="Opportunity update source references"
+        aria-label="Project update source references"
         aria-describedby={fieldErrors.sourceReferenceIds?.length ? fieldErrorId("sourceReferenceIds") : undefined}
       >
         <SourceReferencePicker

@@ -127,6 +127,9 @@ async function checkDirectories(page, origin, prefix, locale, directory) {
   await page.goto(origin + prefix + "/research?page=2");
   assert.equal((await alternateUrl()).href, origin + other + "/research?page=2");
   await page.goto(origin + prefix + "/research", { waitUntil: "networkidle" });
+  assert.deepEqual(await tabs.locator("a").allTextContents(), locale === "fa"
+    ? ["مقالات", "پروژه‌ها", "تازه‌ها"]
+    : ["Articles", "Projects", "Updates"]);
   const article = page.locator(".research-card").first();
   assert.equal(await article.locator("a").count(), 1);
   assert.ok(await tabs.locator("a").evaluateAll((links) =>

@@ -8,7 +8,7 @@ import { ProjectEditor } from "@/modules/content/project-editor";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Edit opportunity draft | MemeLand Admin",
+  title: "Edit project draft | MemeLand Admin",
   robots: { index: false, follow: false },
 };
 
@@ -34,9 +34,9 @@ export default async function EditProjectPage({ params }: PageProps) {
   return (
     <main className="min-h-screen">
       <section className="container max-w-4xl py-14">
-        <Link href={`/admin/projects/${translationId}`} className="text-xs text-[var(--accent)]">← OPPORTUNITY</Link>
+        <Link href={`/admin/projects/${translationId}`} className="text-xs text-[var(--accent)]">← PROJECT</Link>
         <p className="eyebrow mb-3 mt-8">REVISION CONTROLLED</p>
-        <h1 className="section-title mb-8">Edit opportunity draft</h1>
+        <h1 className="section-title mb-8">Edit project draft</h1>
         <ProjectEditor
           sources={[...availableSources.values()]}
           sourcesHasMore={sources.hasMore}

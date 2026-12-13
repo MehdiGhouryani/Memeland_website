@@ -7,7 +7,7 @@ import { RevisionRestoreButton } from "@/modules/content/revision-restore-button
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Opportunity revision comparison | MemeLand Admin",
+  title: "Project revision comparison | MemeLand Admin",
   robots: { index: false, follow: false, noarchive: true },
 };
 
@@ -55,7 +55,7 @@ export default async function ProjectRevisionComparisonPage({ params }: PageProp
       before: displayValue(revision.snapshot.sourceReferenceIds),
       after: displayValue(project.sources.map((source) => source.id).sort()),
     },
-    { label: "Opportunity type", before: displayValue(revision.snapshot.opportunity.opportunityType), after: displayValue(project.opportunity.opportunityType) },
+    { label: "Project type", before: displayValue(revision.snapshot.opportunity.opportunityType), after: displayValue(project.opportunity.opportunityType) },
     { label: "Ticker", before: displayValue(revision.snapshot.opportunity.symbol), after: displayValue(project.opportunity.symbol) },
     { label: "Chain", before: displayValue(revision.snapshot.opportunity.chainId), after: displayValue(project.opportunity.chainId) },
     { label: "Contract / mint", before: displayValue(revision.snapshot.opportunity.contractAddress), after: displayValue(project.opportunity.contractAddress) },
@@ -72,14 +72,14 @@ export default async function ProjectRevisionComparisonPage({ params }: PageProp
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="eyebrow">IMMUTABLE REVISION HISTORY</p>
-            <h1 className="mt-2 text-2xl font-semibold">Opportunity revision comparison</h1>
+            <h1 className="mt-2 text-2xl font-semibold">Project revision comparison</h1>
             <p className="muted mt-2 text-xs">
               Revision {revision.revisionNumber} · editor {revision.editorId} · {new Date(revision.createdAt).toLocaleString("en")}
             </p>
             <p className="muted mt-1 text-xs">{project.name} · {project.locale.toUpperCase()}</p>
           </div>
           <Link href={`/admin/projects/${project.id}`} className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">
-            BACK TO OPPORTUNITY
+            BACK TO PROJECT
           </Link>
         </div>
 
@@ -87,7 +87,7 @@ export default async function ProjectRevisionComparisonPage({ params }: PageProp
           <div>
             <p className="eyebrow">RESTORE POLICY</p>
             <p className="muted mt-2 max-w-2xl text-xs leading-6">
-              Restoring a historical version never edits or deletes an existing revision. It creates a new revision from the selected snapshot and is available only while this Opportunity is a draft. Token identity remains locked when any translation has already been published.
+              Restoring a historical version never edits or deletes an existing revision. It creates a new revision from the selected snapshot and is available only while this Project is a draft. Token identity remains locked when any translation has already been published.
             </p>
           </div>
           <RevisionRestoreButton

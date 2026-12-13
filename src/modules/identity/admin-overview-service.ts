@@ -122,8 +122,8 @@ export async function getAdminWorkspaceOverview() {
   ]);
 
   const sections = [
-    { key: "articles", label: "Research articles", href: "/admin/articles", statuses: toStatusCounts(articleRows) },
-    { key: "projects", label: "Opportunities", href: "/admin/projects", statuses: toStatusCounts(projectRows) },
+    { key: "articles", label: "Articles", href: "/admin/articles", statuses: toStatusCounts(articleRows) },
+    { key: "projects", label: "Projects", href: "/admin/projects", statuses: toStatusCounts(projectRows) },
     { key: "updates", label: "Project updates", href: "/admin/project-updates", statuses: toStatusCounts(updateRows) },
     { key: "calls", label: "Calls & setups", href: "/admin/calls", statuses: toStatusCounts(callRows) },
   ].map((section) => ({ ...section, total: total(section.statuses) }));
@@ -188,17 +188,17 @@ export async function getAdminWorkspaceOverview() {
 
     const reviewItems = [
       ...articleReviewRows.map((row) => toInboxItem({
-        id: row.id, kind: "Research article", title: row.title, locale: row.locale,
+        id: row.id, kind: "Article", title: row.title, locale: row.locale,
         authorName: row.author.displayName, status: row.status, href: `/admin/articles/${row.id}`,
         activityAt: row.submittedAt, updatedAt: row.updatedAt,
       })),
       ...projectReviewRows.map((row) => toInboxItem({
-        id: row.id, kind: "Opportunity", title: row.name, locale: row.locale,
+        id: row.id, kind: "Project", title: row.name, locale: row.locale,
         authorName: row.author.displayName, status: row.status, href: `/admin/projects/${row.id}`,
         activityAt: row.submittedAt, updatedAt: row.updatedAt,
       })),
       ...updateReviewRows.map((row) => toInboxItem({
-        id: row.id, kind: "Opportunity update", title: row.title, locale: row.locale,
+        id: row.id, kind: "Project update", title: row.title, locale: row.locale,
         authorName: row.author.displayName, status: row.status, href: `/admin/project-updates/${row.id}`,
         activityAt: row.submittedAt, updatedAt: row.updatedAt,
       })),
@@ -256,17 +256,17 @@ export async function getAdminWorkspaceOverview() {
 
     const publishItems = [
       ...articlePublishRows.map((row) => toInboxItem({
-        id: row.id, kind: "Research article", title: row.title, locale: row.locale,
+        id: row.id, kind: "Article", title: row.title, locale: row.locale,
         authorName: row.author.displayName, status: row.status, href: `/admin/articles/${row.id}`,
         activityAt: row.approvedAt, updatedAt: row.updatedAt,
       })),
       ...projectPublishRows.map((row) => toInboxItem({
-        id: row.id, kind: "Opportunity", title: row.name, locale: row.locale,
+        id: row.id, kind: "Project", title: row.name, locale: row.locale,
         authorName: row.author.displayName, status: row.status, href: `/admin/projects/${row.id}`,
         activityAt: row.approvedAt, updatedAt: row.updatedAt,
       })),
       ...updatePublishRows.map((row) => toInboxItem({
-        id: row.id, kind: "Opportunity update", title: row.title, locale: row.locale,
+        id: row.id, kind: "Project update", title: row.title, locale: row.locale,
         authorName: row.author.displayName, status: row.status, href: `/admin/project-updates/${row.id}`,
         activityAt: row.approvedAt, updatedAt: row.updatedAt,
       })),
@@ -330,17 +330,17 @@ export async function getAdminWorkspaceOverview() {
 
     const draftItems = [
       ...articleDraftRows.map((row) => toInboxItem({
-        id: row.id, kind: "Research article", title: row.title, locale: row.locale,
+        id: row.id, kind: "Article", title: row.title, locale: row.locale,
         authorName: row.author.displayName, status: row.status, href: `/admin/articles/${row.id}`,
         activityAt: row.updatedAt, updatedAt: row.updatedAt,
       })),
       ...projectDraftRows.map((row) => toInboxItem({
-        id: row.id, kind: "Opportunity", title: row.name, locale: row.locale,
+        id: row.id, kind: "Project", title: row.name, locale: row.locale,
         authorName: row.author.displayName, status: row.status, href: `/admin/projects/${row.id}`,
         activityAt: row.updatedAt, updatedAt: row.updatedAt,
       })),
       ...updateDraftRows.map((row) => toInboxItem({
-        id: row.id, kind: "Opportunity update", title: row.title, locale: row.locale,
+        id: row.id, kind: "Project update", title: row.title, locale: row.locale,
         authorName: row.author.displayName, status: row.status, href: `/admin/project-updates/${row.id}`,
         activityAt: row.updatedAt, updatedAt: row.updatedAt,
       })),
@@ -398,17 +398,17 @@ export async function getAdminWorkspaceOverview() {
 
     const waitingItems = [
       ...articleWaitingRows.map((row) => toInboxItem({
-        id: row.id, kind: "Research article", title: row.title, locale: row.locale,
+        id: row.id, kind: "Article", title: row.title, locale: row.locale,
         authorName: row.author.displayName, status: row.status, href: `/admin/articles/${row.id}`,
         activityAt: row.status === "APPROVED" ? row.approvedAt : row.submittedAt, updatedAt: row.updatedAt,
       })),
       ...projectWaitingRows.map((row) => toInboxItem({
-        id: row.id, kind: "Opportunity", title: row.name, locale: row.locale,
+        id: row.id, kind: "Project", title: row.name, locale: row.locale,
         authorName: row.author.displayName, status: row.status, href: `/admin/projects/${row.id}`,
         activityAt: row.status === "APPROVED" ? row.approvedAt : row.submittedAt, updatedAt: row.updatedAt,
       })),
       ...updateWaitingRows.map((row) => toInboxItem({
-        id: row.id, kind: "Opportunity update", title: row.title, locale: row.locale,
+        id: row.id, kind: "Project update", title: row.title, locale: row.locale,
         authorName: row.author.displayName, status: row.status, href: `/admin/project-updates/${row.id}`,
         activityAt: row.status === "APPROVED" ? row.approvedAt : row.submittedAt, updatedAt: row.updatedAt,
       })),
@@ -468,17 +468,17 @@ export async function getAdminWorkspaceOverview() {
 
   const recentItems = [
     ...recentArticleRows.map((row) => toInboxItem({
-      id: row.id, kind: "Research article", title: row.title, locale: row.locale,
+      id: row.id, kind: "Article", title: row.title, locale: row.locale,
       authorName: row.author.displayName, status: row.status, href: `/admin/articles/${row.id}`,
       activityAt: row.updatedAt, updatedAt: row.updatedAt,
     })),
     ...recentProjectRows.map((row) => toInboxItem({
-      id: row.id, kind: "Opportunity", title: row.name, locale: row.locale,
+      id: row.id, kind: "Project", title: row.name, locale: row.locale,
       authorName: row.author.displayName, status: row.status, href: `/admin/projects/${row.id}`,
       activityAt: row.updatedAt, updatedAt: row.updatedAt,
     })),
     ...recentUpdateRows.map((row) => toInboxItem({
-      id: row.id, kind: "Opportunity update", title: row.title, locale: row.locale,
+      id: row.id, kind: "Project update", title: row.title, locale: row.locale,
       authorName: row.author.displayName, status: row.status, href: `/admin/project-updates/${row.id}`,
       activityAt: row.updatedAt, updatedAt: row.updatedAt,
     })),

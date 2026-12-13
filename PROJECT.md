@@ -323,6 +323,10 @@ Keep page translations server-only. Render the bottom navigation from the shared
 
 Keep manual slugs stable across title edits. Disable the editing fieldset while saving and preserve dirty state until the API returns a record ID. Reveal validation errors and focus the first invalid control. Keep menu links and save actions at least 44 CSS pixels tall. Test keyboard dismissal, outside taps and recovery from incomplete responses.
 
+### Navigation labels
+
+Use Articles (مقالات), Projects (پروژه‌ها), Updates (تازه‌ها) and Performance (عملکرد) in navigation. Keep /research, /projects, /updates and /track-record stable. The internal Opportunity model remains unchanged.
+
 ### Research directories
 
 Use a single link per article or opportunity card. Keep directory language switches on the same validated page with the same filters or search text. Metadata and rendered results must use identical pagination inputs to share the cached read and select the same fallback language. Run the touch journeys in `scripts/lib/mobile-navigation-smoke.mjs` as part of the browser suite.

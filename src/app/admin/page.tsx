@@ -53,7 +53,7 @@ export default async function AdminHomePage() {
             <p className="eyebrow">EDITORIAL WORKSPACE</p>
             <h1 className="display max-w-3xl">Welcome, {adminUser.displayName}.</h1>
             <p className="muted mt-3 max-w-2xl text-sm leading-7">
-              Research and opportunity publishing, with independent review and a traceable record of changes.
+              Article and project publishing, with independent review and a traceable record of changes.
             </p>
             <p className="muted mt-3 text-xs">
               {overview.scope === "workspace" ? "Workspace-wide content totals." : "Counts include content assigned to your account."}
@@ -64,7 +64,7 @@ export default async function AdminHomePage() {
               New research draft <span aria-hidden="true">↗</span>
             </Link>
             <Link href="/admin/projects/new" className="admin-dashboard__action">
-              New opportunity draft <span aria-hidden="true">↗</span>
+              New project draft <span aria-hidden="true">↗</span>
             </Link>
             {canReadPerformance ? (
               <Link href="/admin/performance" className="admin-dashboard__action">

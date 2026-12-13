@@ -62,7 +62,7 @@ export default async function AdminCallsPage({ searchParams }: PageProps) {
           <div>
             <p className="eyebrow mb-3">SETUP MANAGEMENT</p>
             <h1 className="section-title">Calls & Setups</h1>
-            <p className="muted mt-3 text-sm">Each setup is a separate, timestamped trading record linked to a token opportunity.</p>
+            <p className="muted mt-3 text-sm">Each setup is a separate, timestamped trading record linked to a token project.</p>
           </div>
           <Link href="/admin/calls/new" className="rounded-full action-primary px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)]">NEW CALL / SETUP</Link>
         </div>
@@ -73,7 +73,7 @@ export default async function AdminCallsPage({ searchParams }: PageProps) {
           fields={[
             { name: "status", label: "Status", value: status, options: ADMIN_CONTENT_STATUS_OPTIONS },
             { name: "visibility", label: "Audience", value: visibility, options: adminUser.role === "OWNER" ? ADMIN_CALL_VISIBILITY_OPTIONS : ADMIN_PUBLIC_CALL_VISIBILITY_OPTIONS },
-            { name: "projectId", label: "Opportunity", value: projectId, options: projectOptions },
+            { name: "projectId", label: "Project", value: projectId, options: projectOptions },
             { name: "sort", label: "Sort", value: sort, options: ADMIN_CONTENT_SORT_OPTIONS },
             ...(adminUser.role === "OWNER" ? [{ name: "authorId", label: "Author", value: authorId, options: authorOptions }] : []),
           ]}
@@ -82,21 +82,21 @@ export default async function AdminCallsPage({ searchParams }: PageProps) {
         {result.items.length === 0 ? (
           <div className="panel p-8 md:p-12">
             <p className="eyebrow">{filterActive ? "NO MATCHING CALLS" : "NO CALLS YET"}</p>
-            <h2 className="mt-5 text-2xl">{filterActive ? "No calls match these filters." : "Create the first setup from a verified token opportunity."}</h2>
+            <h2 className="mt-5 text-2xl">{filterActive ? "No calls match these filters." : "Create the first setup from a verified token project."}</h2>
             <p className="muted mt-3 max-w-2xl text-sm leading-7">{filterActive ? "Adjust the selected filters or clear them to see the full Call list." : "A call has its own entry plan, target levels, invalidation, horizon and audience. Publishing is gated by independent OWNER review."}</p>
             {filterActive ? (
               <Link href="/admin/calls" className="mt-6 inline-flex rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">CLEAR FILTERS</Link>
             ) : (
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link href="/admin/calls/new" className="button-primary">CREATE CALL DRAFT ↗</Link>
-                <Link href="/admin/projects" className="button-secondary">MANAGE OPPORTUNITIES</Link>
+                <Link href="/admin/projects" className="button-secondary">MANAGE PROJECTS</Link>
               </div>
             )}
           </div>
         ) : (
           <div className="overflow-hidden rounded-2xl border border-[var(--line)]">
             <div className="hidden grid-cols-[minmax(0,1.8fr)_100px_130px_120px_100px] gap-4 border-b border-[var(--line)] bg-[var(--surface)] px-6 py-4 text-[10px] tracking-wider text-[var(--muted)] md:grid">
-              <span>CALL / OPPORTUNITY</span><span>SETUP</span><span>STATUS</span><span>VISIBILITY</span><span>UPDATED</span>
+              <span>CALL / PROJECT</span><span>SETUP</span><span>STATUS</span><span>VISIBILITY</span><span>UPDATED</span>
             </div>
             <div className="divide-y divide-[var(--line)]">
               {result.items.map((call) => (
@@ -115,7 +115,7 @@ export default async function AdminCallsPage({ searchParams }: PageProps) {
           </div>
         )}
         <AdminPagination page={page} hasMore={result.hasMore} basePath="/admin/calls" label="Call pagination" query={filterQuery} />
-        <div className="mt-10"><Link href="/admin/projects" className="text-xs text-[var(--accent)]">← OPPORTUNITIES</Link></div>
+        <div className="mt-10"><Link href="/admin/projects" className="text-xs text-[var(--accent)]">← PROJECTS</Link></div>
       </section>
     </main>
   );
