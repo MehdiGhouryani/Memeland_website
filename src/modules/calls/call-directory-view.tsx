@@ -1,3 +1,4 @@
+import { callCardLabels } from "@/lib/i18n/content-labels";
 import Link from "next/link";
 import { BrandEmptyState } from "@/components/brand-empty-state";
 import { BrandMark } from "@/components/brand-mark";
@@ -22,7 +23,7 @@ function groupCallsByIssueDay(calls: PublicCallSummary[]) {
 function PublicCallCard({ call, locale, messages }: {
   call: PublicCallSummary; locale: SupportedLocale; messages: CallsMessages;
 }) {
-  const horizon = call.horizon === "SHORT_TERM" ? messages.horizons.short : messages.horizons.mid;
+  const { horizon, risk } = callCardLabels(locale, call);
   const delivery = call.deliveryType === "COMMUNITY_CALL"
     ? messages.deliveryTypes.community : messages.deliveryTypes.personal;
   const callHref = localizePathname("/calls/" + call.slug, locale);
@@ -34,7 +35,7 @@ function PublicCallCard({ call, locale, messages }: {
         <span className="call-card__setup">{messages.setup} #{call.setupNumber}</span>
       </div>
       <p className="call-card__opportunity">{call.opportunity.name} · <bdi dir="ltr">{call.opportunity.chainId}</bdi></p>
-      <h3 className="call-card__title"><Link href={callHref}>{call.title}</Link></h3>
+      <h3 className="call-card__title" dir="auto"><Link href={callHref}>{call.title}</Link></h3>
       <div className="call-card__entry">
         <span className="call-card__entry-label">{messages.cardEntryRange} · {call.quoteSymbol}</span>
         <bdi className="call-card__entry-value" dir="ltr">
@@ -45,7 +46,7 @@ function PublicCallCard({ call, locale, messages }: {
         <span>{horizon}</span><span aria-hidden="true">·</span><span>{delivery}</span>
         <span aria-hidden="true">·</span>
         <span className={"call-card__risk call-card__risk--" + call.riskLevel.toLowerCase()}>
-          {messages.risks[call.riskLevel]} {messages.riskSuffix}
+          {risk}
         </span>
       </div>
       <div className="call-card__footer">

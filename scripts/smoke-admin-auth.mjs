@@ -1481,6 +1481,10 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
             1,
             "Opportunity profile must use the compact detail header",
           );
+          const setup = page.locator("article.panel").filter({ hasText: "CI Browser QA · Published Call Detail" });
+          assert.equal(await setup.getAttribute("dir"), target.locale === "fa" ? "rtl" : "ltr");
+          assert.ok((await setup.innerText()).includes(target.locale === "fa" ? "میان‌مدت · ریسک زیاد" : "Mid term · High risk"));
+          assert.equal(await setup.locator(".font-numeric").getAttribute("dir"), "ltr");
           const profileTypography = await page.evaluate(() => {
             const heading = document.querySelector(".page-intro__heading h1");
             const metadata = document.querySelector(".project-detail__meta");

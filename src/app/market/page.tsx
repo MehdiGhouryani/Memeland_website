@@ -1,3 +1,4 @@
+import { DirectoryPagination } from "@/components/directory-pagination";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -189,17 +190,13 @@ export default async function MarketPage({ searchParams }: PageProps) {
         channel={channel}
       />
 
-      {activeCalls && (query.page > 1 || activeCalls.hasMore) ? (
-        <nav className="call-pagination" aria-label={copy.pagination}>
-          {query.page > 1
-            ? <Link href={marketHref(query, query.page - 1, channel, locale)}>← {copy.newerCalls}</Link>
-            : <span />}
-          <span>{copy.page} {query.page}</span>
-          {activeCalls.hasMore
-            ? <Link href={marketHref(query, query.page + 1, channel, locale)}>{copy.olderCalls} →</Link>
-            : <span />}
-        </nav>
-      ) : null}
+      {activeCalls && (
+        <DirectoryPagination
+          className="call-pagination" locale={locale} page={query.page} hasMore={activeCalls.hasMore}
+          href={(value) => marketHref(query, value, channel, locale)} label={copy.pagination} pageLabel={copy.page}
+          newer={copy.newerCalls} older={copy.olderCalls}
+        />
+      )}
     </PageFrame>
   );
 }

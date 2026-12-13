@@ -1,3 +1,4 @@
+import { DirectoryPagination } from "@/components/directory-pagination";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/page-frame";
@@ -118,13 +119,11 @@ export default async function UpdatesPage({ searchParams }: PageProps) {
               </section>
             ))}
           </div>
-          {(query.page > 1 || updates.hasMore) ? (
-            <nav className="updates-pagination" aria-label={copy.pagination}>
-              {query.page > 1 ? <Link href={pageHref(query, query.page - 1, locale)}>← {copy.newer}</Link> : <span />}
-              <span>{copy.page} {query.page}</span>
-              {updates.hasMore ? <Link href={pageHref(query, query.page + 1, locale)}>{copy.older} →</Link> : <span />}
-            </nav>
-          ) : null}
+          <DirectoryPagination
+            className="updates-pagination" locale={locale} page={query.page} hasMore={updates.hasMore}
+            href={(value) => pageHref(query, value, locale)} label={copy.pagination} pageLabel={copy.page}
+            newer={copy.newer} older={copy.older}
+          />
         </>
       )}
     </PageFrame>

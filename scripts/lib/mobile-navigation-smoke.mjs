@@ -98,6 +98,7 @@ export async function checkMobileNavigation(browser, origin, directory) {
       await active.waitFor({ state: "detached" });
       const card = page.locator(".call-card").first();
       await card.waitFor();
+      assert.equal((await card.locator(".call-card__risk").textContent()).trim(), locale === "fa" ? "ریسک زیاد" : "High risk");
       const link = card.locator("a");
       assert.equal(await link.count(), 1);
       const href = await link.getAttribute("href");
@@ -132,6 +133,9 @@ async function checkDirectories(page, origin, prefix, locale, directory) {
     : ["Articles", "Projects", "Updates"]);
   const article = page.locator(".research-card").first();
   assert.equal(await article.locator("a").count(), 1);
+  const footer = article.locator(".research-card__footer");
+  assert.equal(await footer.getAttribute("lang"), locale);
+  assert.equal(await footer.locator("span").first().textContent(), locale === "fa" ? "۱ منبع" : "1 source");
   assert.ok(await tabs.locator("a").evaluateAll((links) =>
     links.length === 3 && links.every((link) => link.offsetHeight >= 44 && link.scrollWidth <= link.clientWidth + 1)));
   await tabs.locator('a[href$="/projects"]').tap();

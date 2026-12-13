@@ -32,8 +32,9 @@
 | UX09 P2 | Rename a new draft after editing its URL | Title changes overwrote custom slugs in three editors. Stop suggesting after manual input. | Article, opportunity and call browser checks | See file history |
 | UX10 P2 | Save a draft on a slow connection | Changes during submission could lose their unsaved warning. Freeze five editing forms, require a response ID and bring errors into view. | Delayed incomplete response and real field validation in Chromium | See file history |
 | UX11 P2 | Switch between public directories and admin publishing | Technical labels obscured articles and projects. Use plain labels across languages and admin forms without changing URLs or stored content. | Mobile tab text, link targets, 320px text spacing and admin navigation checks | See file history |
+| UX12 P2 | Read the same signal on Persian Market and project pages | Project cards exposed raw English labels and forced LTR layout. Share translated risk and horizon, isolate prices and localize counts and pagination. | Bilingual browser assertions on cards and article footers | See file history |
 
-Twenty-six tracked findings across five P1, nineteen P2 and two P3 items. Host activation remains blocked. No database schema change or product feature added.
+Twenty-seven tracked findings across five P1, twenty P2 and two P3 items. Host activation remains blocked. No database schema change or product feature added.
 
 ## Follow-up evidence
 

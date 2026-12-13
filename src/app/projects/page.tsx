@@ -1,3 +1,4 @@
+import { DirectoryPagination } from "@/components/directory-pagination";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/page-frame";
@@ -8,7 +9,7 @@ import { formatDate } from "@/lib/i18n/format";
 import { getMessages } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { localizePathname, type SupportedLocale } from "@/lib/i18n/locales";
-import { getOpportunityTypeLabel } from "@/lib/i18n/content-labels";
+import { getOpportunityTypeLabel, sourceCountLabel } from "@/lib/i18n/content-labels";
 import { getPublishedProjectSummaries } from "@/modules/content/public-dal";
 import { publicOpportunityListQuerySchema } from "@/modules/content/project-contracts";
 
@@ -141,21 +142,19 @@ export default async function ProjectsPage({ searchParams }: PageProps) {
                     </p>
                   ) : null}
                   <p className="opportunity-card__summary">{project.summary}</p>
-                  <div className="opportunity-card__footer">
-                    <span>{project.sources.length} {copy.citedSources}</span>
-                    <span className="directory-action" aria-hidden="true" lang={locale}>{copy.exploreProfile} ↗</span>
+                  <div className="opportunity-card__footer" lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}>
+                    <span>{sourceCountLabel(locale, project.sources.length)}</span>
+                    <span className="directory-action" aria-hidden="true">{copy.exploreProfile} ↗</span>
                   </div>
                 </article>
               );
             })}
           </div>
-          {(query.page > 1 || projects.hasMore) ? (
-            <nav aria-label={copy.pagination} className="opportunity-pagination">
-              {query.page > 1 ? <Link href={pageHref(query, query.page - 1, locale)}>← {copy.newer}</Link> : <span />}
-              <span>{copy.page} {query.page}</span>
-              {projects.hasMore ? <Link href={pageHref(query, query.page + 1, locale)}>{copy.older} →</Link> : <span />}
-            </nav>
-          ) : null}
+          <DirectoryPagination
+            className="opportunity-pagination" locale={locale} page={query.page} hasMore={projects.hasMore}
+            href={(value) => pageHref(query, value, locale)} label={copy.pagination} pageLabel={copy.page}
+            newer={copy.newer} older={copy.older}
+          />
         </>
       )}
     </PageFrame>

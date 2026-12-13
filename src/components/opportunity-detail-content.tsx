@@ -3,7 +3,7 @@ import { formatDate } from "@/lib/i18n/format";
 import { getMessages } from "@/lib/i18n/messages";
 import { localizePathname } from "@/lib/i18n/locales";
 import type { SupportedLocale } from "@/lib/i18n/locales";
-import { getOpportunityTypeLabel } from "@/lib/i18n/content-labels";
+import { callCardLabels, getOpportunityTypeLabel, sourceCountLabel } from "@/lib/i18n/content-labels";
 import { RichTextRenderer } from "@/modules/content/rich-text-renderer";
 import type { RichTextDocument } from "@/modules/content/contracts";
 import type { ProjectOpportunity } from "@/modules/content/project-contracts";
@@ -53,7 +53,7 @@ export function OpportunityDetailContent({
           <div className="project-detail__meta mb-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-[var(--line)] py-5 text-xs text-[var(--muted)]" lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}>
             {project.publishedAt ? <time dateTime={project.publishedAt}>{copy.published} {formatDate(locale, project.publishedAt, { dateStyle: "long" })}</time> : null}
             <span>{copy.researchBy} {project.author.displayName}</span>
-            <span>{project.sources.length} {copy.citedSources}</span>
+            <span>{sourceCountLabel(locale, project.sources.length)}</span>
           </div>
 
           {project.locale !== locale ? (
@@ -105,22 +105,25 @@ export function OpportunityDetailContent({
                 <Link href={localizePathname("/market", locale) + "?channel=PUBLIC"} className="text-link">{copy.allPublicCalls} ↗</Link>
               </div>
               <div className="mt-7 grid gap-4 md:grid-cols-2">
-                {calls.map((call) => (
-                  <article key={call.slug} className="panel p-6" lang="en" dir="ltr">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] text-[var(--accent)]">{copy.setup} #{call.setupNumber}</span>
-                      <span className="muted text-[10px]">{call.horizon.replaceAll("_", " ")} · {call.riskLevel} {copy.risk}</span>
-                    </div>
-                    <h3 className="mt-4 text-lg font-semibold">
-                      <Link href={localizePathname("/calls/" + call.slug, locale)} className="transition-colors hover:text-[var(--accent)]">{call.title}</Link>
-                    </h3>
-                    <div className="mt-5 grid grid-cols-2 gap-3 border-y border-[var(--line)] py-4">
-                      <div><p className="muted text-[10px]">{copy.entryRange} · {call.quoteSymbol}</p><p className="mt-1 text-xs font-numeric">{call.entryMin}{call.entryMax ? ` – ${call.entryMax}` : ""}</p></div>
-                      <div><p className="muted text-[10px]">{copy.issued}</p><p className="mt-1 text-xs">{formatDate(locale, call.issuedAt, { dateStyle: "medium" })}</p></div>
-                    </div>
-                    <Link href={localizePathname("/calls/" + call.slug, locale)} className="text-link mt-5 inline-flex">{copy.viewSetup} ↗</Link>
-                  </article>
-                ))}
+                {calls.map((call) => {
+                  const { horizon, risk } = callCardLabels(locale, call);
+                  return (
+                    <article key={call.slug} className="panel p-6" lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}>
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <span className="rounded-full border border-[var(--line)] px-3 py-1 text-xs text-[var(--accent)]">{copy.setup} #{call.setupNumber}</span>
+                        <span className="muted text-xs">{horizon} · {risk}</span>
+                      </div>
+                      <h3 dir="auto" className="mt-4 text-lg font-semibold">
+                        <Link href={localizePathname("/calls/" + call.slug, locale)} className="transition-colors hover:text-[var(--accent)]">{call.title}</Link>
+                      </h3>
+                      <div className="mt-5 grid grid-cols-2 gap-3 border-y border-[var(--line)] py-4">
+                        <div><p className="muted text-xs">{copy.entryRange} · <bdi dir="ltr">{call.quoteSymbol}</bdi></p><p dir="ltr" className="mt-1 text-xs font-numeric">{call.entryMin}{call.entryMax ? ` – ${call.entryMax}` : ""}</p></div>
+                        <div><p className="muted text-xs">{copy.issued}</p><p className="mt-1 text-xs">{formatDate(locale, call.issuedAt, { dateStyle: "medium" })}</p></div>
+                      </div>
+                      <Link href={localizePathname("/calls/" + call.slug, locale)} className="text-link mt-5 inline-flex">{copy.viewSetup} ↗</Link>
+                    </article>
+                  );
+                })}
               </div>
             </section>
           ) : null}

@@ -1,3 +1,5 @@
+import { DirectoryPagination } from "@/components/directory-pagination";
+import { sourceCountLabel } from "@/lib/i18n/content-labels";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/page-frame";
@@ -76,18 +78,18 @@ export default async function ResearchPage({ searchParams }: PageProps) {
                   <p lang={locale} dir={locale === "fa" ? "rtl" : "ltr"} className="muted mt-2 text-xs">{article.locale === "en" ? allMessages.language.contentEnglish : allMessages.language.contentPersian}</p>
                 ) : null}
                 <p className="research-card__excerpt">{article.excerpt}</p>
-                <div className="research-card__footer">
-                  <span>{article.sources.length} {copy.citedSources}</span>
-                  <span className="directory-action" aria-hidden="true" lang={locale}>{copy.readArticle} ↗</span>
+                <div className="research-card__footer" lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}>
+                  <span>{sourceCountLabel(locale, article.sources.length)}</span>
+                  <span className="directory-action" aria-hidden="true">{copy.readArticle} ↗</span>
                 </div>
               </article>
             ))}
           </div>
-          {(pageNumber > 1 || page.hasMore) && <nav aria-label={copy.pagination} className="research-pagination">
-            {pageNumber > 1 ? <Link href={pageHref(pageNumber - 1)}>← {copy.newer}</Link> : <span />}
-            <span>{copy.page} {pageNumber}</span>
-            {page.hasMore ? <Link href={pageHref(pageNumber + 1)}>{copy.older} →</Link> : <span />}
-          </nav>}
+          <DirectoryPagination
+            className="research-pagination" locale={locale} page={pageNumber} hasMore={page.hasMore}
+            href={pageHref} label={copy.pagination} pageLabel={copy.page}
+            newer={copy.newer} older={copy.older}
+          />
         </>
       )}
     </PageFrame>
