@@ -246,7 +246,7 @@ test("public positioning reflects the brand-first DEX research promise without i
   assert.match(messageCatalog, /بازار را بررسی کنید./);
   assert.match(messageCatalog, /How we work/);
   assert.match(messageCatalog, /روش کار ما/);
-  assert.match(layout, /public DEX opportunity research and reviewed updates/);
+  assert.match(layout, /MemeLand shares research on DEX markets, project updates and the risks behind them/);
   assert.doesNotMatch(layout, /Independent Digital Asset Research/);
   assert.match(header, /SiteNavLink locale=\{locale\} path="\/market"/);
   assert.match(header, /SiteNavLink locale=\{locale\} path="\/about"/);
