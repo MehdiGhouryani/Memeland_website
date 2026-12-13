@@ -1,4 +1,4 @@
-import { auditPublic } from "./lib/public-accessibility.mjs";
+import { auditPublic, checkMobileMarket } from "./lib/public-accessibility.mjs";
 import { checkWidths, checkWorkspace } from "./lib/responsive-smoke.mjs";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
@@ -848,6 +848,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
   ];
 
   try {
+    await checkMobileMarket(browser, localOrigin, outputDirectory);
     await auditPublic(browser, localOrigin, [
       ...targets,
       { name: "market-private-locked-en", path: "/en/market?channel=ALPHA_PLUS", locale: "en" },

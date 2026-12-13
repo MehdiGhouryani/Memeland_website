@@ -23,8 +23,9 @@
 | UX03 P2 | Cancel a role change in Team | An uncontrolled selection could retain the attempted role. Bind it to the persisted value. | Implemented · browser cancellation check | See file history |
 | UX04 P2 | Submit a member invitation while editing the directory forms | Shared progress labels and editable in-flight fields could mislead operators or discard edits. Lock submitted fields, identify the active form and clear stale feedback. Protect Team creation fields as well. | Implemented · delayed validation checks on invitation and grant | See file history |
 | UX05 P2 | Paste a grouped six-digit code | Native maxlength truncated input before normalization. Apply the length limit after digit conversion and separator removal. | Implemented · mixed digits, leading zero and focus recovery | See file history |
+| UX06 P2 | Submit just one Market filter | Empty GET controls invalidated the entire query. Normalize empty selections before validation, retain channel on reset and show applied criteria above results. | Browser regression covers touch, both directions, single risk selection and reset | See file history |
 
-Seventeen tracked findings across five P1, ten P2 and two P3 items. Host activation remains blocked. No database schema change or product feature added.
+Eighteen tracked findings across five P1, eleven P2 and two P3 items. Host activation remains blocked. No database schema change or product feature added.
 
 ## Follow-up evidence
 

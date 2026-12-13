@@ -820,14 +820,6 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   justify-content: center;
 }
 .call-filter__summary-icon img{ width: 100%; height: 100%; object-fit: contain; }
-.call-filter__active{
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: rgba(117, 197, 163, .12);
-  color: var(--accent);
-  font-size: 10px;
-  font-weight: 700;
-}
 .call-filter__chevron{
   margin-inline-start: auto;
   color: var(--muted);
@@ -2356,8 +2348,8 @@ html[data-theme="light"] .admin-header__account .muted{
   .home-principles__grid{grid-template-columns:minmax(0,1fr);gap:20px;}
   .home-principle h3{margin-top:7px;}
   .home-track-record__content{padding:22px;}
-  .site-mobile-bottom__link{padding-inline:2px;font-size:10px;}
-  .site-mobile-bottom__link svg{width:18px;height:18px;}
+  .site-mobile-bottom__link{padding-inline:2px;font-size:clamp(11px,3vw,12px);}
+  .site-mobile-bottom__link svg{width:21px;height:21px;}
   .track-record-method__grid{gap:20px;}
 }
 
@@ -2548,4 +2540,62 @@ html[data-theme="light"] .admin-header__account .muted{
 
 .member-revoke-confirmation__trigger::marker {
   content: "";
+}
+
+/* One focus stop per setup. The title link covers the whole card. */
+.call-card{ position:relative; overflow-wrap:anywhere; }
+.call-card__title a::after{ content:""; position:absolute; inset:0; border-radius:17px; }
+.call-card:focus-within{ outline:2px solid var(--focus); outline-offset:3px; }
+.call-audience-switch__tab{ display:grid; place-items:center; text-align:center; }
+.market-selection{ display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:13px; }
+.market-selection > :is(span,bdi){ padding:5px 10px; border-radius:12px; background:var(--surface-raised); overflow-wrap:anywhere; }
+.market-selection a{ color:var(--accent); display:inline-flex; align-items:center; min-height:44px; padding-inline:6px; }
+.market-controls{ margin-bottom:14px; }
+
+@media (max-width:850px) {
+  html:has(.site-mobile-bottom){ scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom)); }
+  .site-mobile-menu__panel{
+    max-height:calc(100vh - 170px);
+    max-height:calc(100dvh - 170px - env(safe-area-inset-bottom));
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  .site-mobile-bottom__link:active,.site-mobile-menu__link:active{ background:var(--surface-raised); }
+  .site-mobile-bottom__link[aria-current="page"] svg{ stroke-width:2.2; }
+  .page-frame :is(input,select,textarea).form-control{ font-size:16px; min-height:46px; }
+  .page-frame :is(.call-pagination a,.call-filter__clear,.call-locked-panel__copy a){
+    display:inline-flex; align-items:center; min-height:44px; font-size:13px;
+  }
+}
+@media (max-width:650px) {
+  .page-intro.page-intro--market{ padding-top:20px; }
+  .page-intro--market .page-intro__description--compact{ margin-top:10px; line-height:1.8; }
+  .page-intro--market .page-intro__content--compact{ margin-top:18px; }
+  .page-intro--market .market-controls{
+    position:relative; grid-template-columns:minmax(0,1fr); justify-items:stretch; gap:0;
+  }
+  .market-controls .call-audience-switch{ width:calc(100% - 102px); padding:4px; gap:2px; border-radius:16px; }
+  .call-audience-switch__tab{ padding:6px 3px; border-radius:12px; overflow-wrap:anywhere; }
+  .call-filter{ border:0; background:transparent; }
+  .call-filter > summary{
+    position:absolute; inset-inline-end:0; top:0; width:94px; min-height:54px;
+    padding:5px; gap:5px; justify-content:center; background:var(--surface);
+    border:1px solid var(--line-strong); border-radius:16px;
+  }
+  .call-filter__chevron{ display:none; }
+  .call-filter[open] > summary,.call-filter:has(.call-filter__active) > summary{ border-color:var(--accent); color:var(--accent); }
+  .call-filter__form{ margin-top:10px; padding:14px; border:1px solid var(--line-strong); border-radius:16px; background:var(--surface); }
+  .call-filter__form label{ padding:0; min-width:0; }
+  .call-filter__form label > span{ font-size:13px; }
+  .call-filter__actions .button-primary{ flex:1; min-height:46px; }
+  .market-selection{ margin-top:6px; }
+  .call-day-group{ gap:9px; }
+  .call-card{ padding:14px; }
+  .call-card__asset{ font-size:13px; }
+  .call-card__opportunity,.call-card__title{ margin-top:6px; }
+  .call-card__entry{ padding:8px 10px; margin-top:10px; }
+  .call-card__entry-value{ font-size:14px; }
+  .call-card__metadata{ margin-top:9px; }
+  .call-card__footer{ margin-top:10px; padding-top:10px; flex-wrap:wrap; }
+  .call-card:active{ border-color:var(--accent); background:var(--surface-raised); }
 }

@@ -125,3 +125,60 @@ export async function auditMemberAccount(context, origin) {
     await page.close();
   }
 }
+
+// Use native taps and GET navigation, including the empty controls sent by browsers.
+export async function checkMobileMarket(browser, origin, directory) {
+  for (const [locale, width, theme] of [["fa", 320, "dark"], ["en", 390, "light"]]) {
+    const context = await browser.newContext({ isMobile: true, hasTouch: true, viewport: { width, height: 740 } });
+    try {
+      await context.addCookies([{ name: "memeland_theme", value: theme, url: origin }]);
+      const page = await context.newPage();
+      const prefix = locale === "fa" ? "" : "/en";
+      await page.goto(origin + prefix + "/market?channel=PUBLIC", { waitUntil: "networkidle" });
+      const summary = page.locator(".call-filter > summary");
+      const form = page.locator(".call-filter__form");
+      const tabs = page.locator(".call-audience-switch");
+      const button = await summary.boundingBox();
+      const track = await tabs.boundingBox();
+      assert.ok(button.height >= 44 && button.width >= 44 && Math.abs(track.y - button.y) < 2);
+      assert.ok(button.x >= track.x + track.width || track.x >= button.x + button.width);
+      await summary.tap();
+      await form.waitFor();
+      assert.ok(await form.locator(".form-control").evaluateAll((fields) => fields.length === 3 &&
+        fields.every((field) => field.offsetHeight >= 44 && parseFloat(getComputedStyle(field).fontSize) >= 16)));
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.screenshot({ path: directory + "/touch-market-filters-" + locale + ".png", fullPage: true });
+      await form.locator("[name=riskLevel]").selectOption("HIGH");
+      await Promise.all([
+        page.waitForURL((url) => url.searchParams.get("riskLevel") === "HIGH"),
+        form.locator("button").tap(),
+      ]);
+      const active = page.locator(".market-selection");
+      await active.waitFor();
+      assert.equal(await form.isVisible(), false);
+      assert.equal(await form.locator("[name=riskLevel]").inputValue(), "HIGH");
+      assert.match(await tabs.locator('a[href*="ALPHA_PLUS"]').getAttribute("href"), /riskLevel=HIGH/);
+      await active.locator("a").tap();
+      await active.waitFor({ state: "detached" });
+      const card = page.locator(".call-card").first();
+      await card.waitFor();
+      const link = card.locator("a");
+      assert.equal(await link.count(), 1);
+      const href = await link.getAttribute("href");
+      await card.scrollIntoViewIfNeeded();
+      const rect = await card.boundingBox();
+      await page.touchscreen.tap(rect.x + 14, rect.y + 14);
+      await page.waitForURL((url) => url.pathname === href);
+      await page.setViewportSize({ width: 740, height: width });
+      const menu = page.locator(".site-mobile-menu");
+      await menu.locator("summary").tap();
+      const panel = menu.locator(".site-mobile-menu__panel");
+      const bounds = await panel.boundingBox();
+      assert.ok(bounds && bounds.y + bounds.height <= (await page.locator(".site-mobile-bottom").boundingBox()).y);
+      await page.touchscreen.tap(370, 140);
+      await panel.waitFor({ state: "hidden" });
+    } finally {
+      await context.close();
+    }
+  }
+}

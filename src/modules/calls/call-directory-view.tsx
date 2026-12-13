@@ -50,7 +50,7 @@ function PublicCallCard({ call, locale, messages }: {
       </div>
       <div className="call-card__footer">
         <time dateTime={call.issuedAt}>{formatDate(locale, call.issuedAt)} UTC</time>
-        <Link href={callHref} className="call-card__action">{messages.viewSetup} <span aria-hidden="true">↗</span></Link>
+        <span className="call-card__action" aria-hidden="true">{messages.viewSetup} ↗</span>
       </div>
     </article>
   );
@@ -67,8 +67,8 @@ function PublicCalls({ calls, filtered, locale, messages, audience = "public" }:
     return (
       <BrandEmptyState
         eyebrow={audience === "public" ? messages.publicEyebrow : messages.alphaPlusEyebrow}
-        title={audience === "alphaPlus" ? messages.noAlphaPlusCalls : filtered ? messages.noFilteredCalls : messages.noCalls}
-        description={audience === "alphaPlus" ? messages.noAlphaPlusDescription : filtered ? messages.tryDifferentFilters : messages.reviewedCallsWillAppear}
+        title={filtered ? messages.noFilteredCalls : audience === "alphaPlus" ? messages.noAlphaPlusCalls : messages.noCalls}
+        description={filtered ? messages.tryDifferentFilters : audience === "alphaPlus" ? messages.noAlphaPlusDescription : messages.reviewedCallsWillAppear}
         action={audience === "public" ? (filtered
           ? <Link href={localizePathname("/market", locale) + "?channel=PUBLIC"} className="button-secondary">{messages.clearFilters}</Link>
           : <Link href={localizePathname("/projects", locale)} className="button-secondary">{messages.exploreOpportunities} <span aria-hidden="true">↗</span></Link>) : undefined}
@@ -79,7 +79,7 @@ function PublicCalls({ calls, filtered, locale, messages, audience = "public" }:
   return (
     <div className="call-groups">
       {groupCallsByIssueDay(calls).map(([day, dayCalls]) => (
-        <section className="call-day-group" key={day} aria-label={messages.publicCalls + " · " + formatDate(locale, day, { dateStyle: "long" })}>
+        <section className="call-day-group" key={day} aria-label={(audience === "alphaPlus" ? messages.alphaPlus : messages.publicCalls) + " · " + formatDate(locale, day, { dateStyle: "long" })}>
           <div className="call-day-divider"><time dateTime={day}>{formatDate(locale, day, { dateStyle: "long" })}</time></div>
           <div className={"call-card-grid" + (dayCalls.length === 1 ? " call-card-grid--single" : "")}>
             {dayCalls.map((call) => <PublicCallCard key={call.slug} call={call} locale={locale} messages={messages} />)}
@@ -125,7 +125,7 @@ export function CallDirectoryView({ calls, alphaPlusCalls, filtered = false, loc
       ) : (
         <div id="alpha-plus-panel" aria-label={messages.alphaPlus}>
           {memberState === "vip" ? (
-            <PublicCalls calls={alphaPlusCalls} filtered={false} locale={locale} messages={messages} audience="alphaPlus" />
+            <PublicCalls calls={alphaPlusCalls} filtered={filtered} locale={locale} messages={messages} audience="alphaPlus" />
           ) : (
             <section className="call-locked-panel panel">
               <BrandMark className="call-locked-panel__icon" />

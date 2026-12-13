@@ -26,19 +26,22 @@ function parseChannel(value: string | undefined): MarketChannel {
 }
 
 function parseCallQuery(params: SearchParams) {
+  // Native GET forms submit unselected controls as empty strings.
   const parsed = publicCallListQuerySchema.safeParse({
     page: params.page ?? "1",
     pageSize: 24,
-    symbol: params.symbol,
-    horizon: params.horizon,
-    riskLevel: params.riskLevel,
+    symbol: params.symbol || undefined,
+    horizon: params.horizon || undefined,
+    riskLevel: params.riskLevel || undefined,
   });
-
-  return parsed.success ? parsed.data : publicCallListQuerySchema.parse({ page: 1, pageSize: 24 });
+  return {
+    parsedQuery: parsed,
+    query: parsed.success ? parsed.data : publicCallListQuerySchema.parse({ page: 1, pageSize: 24 }),
+  };
 }
 
 function marketHref(
-  query: ReturnType<typeof parseCallQuery>,
+  query: ReturnType<typeof parseCallQuery>["query"],
   pageNumber: number,
   channel: MarketChannel,
   locale: SupportedLocale,
@@ -52,11 +55,11 @@ function marketHref(
   return localizePathname("/market", locale) + "?" + params.toString();
 }
 
-function hasCallFilters(query: ReturnType<typeof parseCallQuery>) {
+function hasCallFilters(query: ReturnType<typeof parseCallQuery>["query"]) {
   return Boolean(query.symbol || query.horizon || query.riskLevel);
 }
 
-function marketCanonicalPath(query: ReturnType<typeof parseCallQuery>) {
+function marketCanonicalPath(query: ReturnType<typeof parseCallQuery>["query"]) {
   const params = new URLSearchParams();
   if (query.page > 1) params.set("page", String(query.page));
   if (query.symbol) params.set("symbol", query.symbol);
@@ -72,14 +75,7 @@ type PageProps = { searchParams: Promise<SearchParams> };
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const [params, locale] = await Promise.all([searchParams, getRequestLocale()]);
   const channel = parseChannel(params.channel);
-  const parsedQuery = publicCallListQuerySchema.safeParse({
-    page: params.page ?? "1",
-    pageSize: 24,
-    symbol: params.symbol,
-    horizon: params.horizon,
-    riskLevel: params.riskLevel,
-  });
-  const query = parseCallQuery(params);
+  const { parsedQuery, query } = parseCallQuery(params);
   const copy = getMessages(locale).calls;
   const validChannel = !params.channel || params.channel === "PUBLIC" || params.channel === "ALPHA_PLUS";
 
@@ -102,7 +98,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
 
 export default async function MarketPage({ searchParams }: PageProps) {
   const [params, locale, member] = await Promise.all([searchParams, getRequestLocale(), getCurrentMember()]);
-  const query = parseCallQuery(params);
+  const { query } = parseCallQuery(params);
   const channel = parseChannel(params.channel);
   const hasFilters = hasCallFilters(query);
   const memberState = !member ? "guest" : member.hasAlphaPlus ? "vip" : "member";
@@ -125,50 +121,58 @@ export default async function MarketPage({ searchParams }: PageProps) {
           channel={channel}
           messages={copy}
         />
-      <div className="call-tools">
-        <details className="call-filter" open={hasFilters}>
-          <summary>
-            <span className="call-filter__summary-icon" aria-hidden="true">
-              <Image src="/brand/memeland-market-radar.webp" alt="" width={128} height={128} sizes="22px" loading="eager" unoptimized />
-            </span>
-            <span>{copy.filters}</span>
-            {hasFilters ? <span className="call-filter__active">{copy.active}</span> : null}
-            <span className="call-filter__chevron" aria-hidden="true">⌄</span>
-          </summary>
-          <form action={localizePathname("/market", locale)} method="get" className="call-filter__form">
-            <input type="hidden" name="channel" value={channel} />
-            <label>
-              <span>{copy.tokenSymbol}</span>
-              <input className="form-control" type="text" name="symbol" inputMode="text" autoCapitalize="characters"
-                placeholder={copy.symbolPlaceholder} defaultValue={query.symbol ?? ""} maxLength={24} dir="ltr" />
-            </label>
-            <label>
-              <span>{copy.timeHorizon}</span>
-              <select className="form-control" name="horizon" defaultValue={query.horizon ?? ""}>
-                <option value="">{copy.allHorizons}</option>
-                <option value="SHORT_TERM">{copy.shortTerm}</option>
-                <option value="MID_TERM">{copy.midTerm}</option>
-              </select>
-            </label>
-            <label>
-              <span>{copy.riskLevel}</span>
-              <select className="form-control" name="riskLevel" defaultValue={query.riskLevel ?? ""}>
-                <option value="">{copy.allRiskLevels}</option>
-                <option value="LOW">{copy.low}</option>
-                <option value="MEDIUM">{copy.medium}</option>
-                <option value="HIGH">{copy.high}</option>
-                <option value="EXTREME">{copy.extreme}</option>
-              </select>
-            </label>
-            <div className="call-filter__actions">
-              <button type="submit" className="button-primary">{copy.applyFilters}</button>
-              {hasFilters ? (
-                <Link href={localizePathname("/market", locale) + "?channel=" + channel} className="call-filter__clear">{copy.clear}</Link>
-              ) : null}
-            </div>
-          </form>
-        </details>
-      </div>
+        <div className="call-tools">
+          <details className="call-filter" key={marketHref(query, 1, channel, locale)}>
+            <summary>
+              <span className="call-filter__summary-icon" aria-hidden="true">
+                <Image src="/brand/memeland-market-radar.webp" alt="" width={128} height={128} sizes="22px" loading="eager" unoptimized />
+              </span>
+              <span>{copy.filters}</span>
+              {hasFilters ? <span className="call-filter__active sr-only">{copy.active}</span> : null}
+              <span className="call-filter__chevron" aria-hidden="true">⌄</span>
+            </summary>
+            <form action={localizePathname("/market", locale)} method="get" className="call-filter__form">
+              <input type="hidden" name="channel" value={channel} />
+              <label>
+                <span>{copy.tokenSymbol}</span>
+                <input className="form-control" type="text" name="symbol" inputMode="text" autoCapitalize="characters"
+                  placeholder={copy.symbolPlaceholder} defaultValue={query.symbol ?? ""} maxLength={24} pattern="[A-Za-z0-9][A-Za-z0-9._\-]*" dir="ltr" />
+              </label>
+              <label>
+                <span>{copy.timeHorizon}</span>
+                <select className="form-control" name="horizon" defaultValue={query.horizon ?? ""}>
+                  <option value="">{copy.allHorizons}</option>
+                  <option value="SHORT_TERM">{copy.shortTerm}</option>
+                  <option value="MID_TERM">{copy.midTerm}</option>
+                </select>
+              </label>
+              <label>
+                <span>{copy.riskLevel}</span>
+                <select className="form-control" name="riskLevel" defaultValue={query.riskLevel ?? ""}>
+                  <option value="">{copy.allRiskLevels}</option>
+                  <option value="LOW">{copy.low}</option>
+                  <option value="MEDIUM">{copy.medium}</option>
+                  <option value="HIGH">{copy.high}</option>
+                  <option value="EXTREME">{copy.extreme}</option>
+                </select>
+              </label>
+              <div className="call-filter__actions">
+                <button type="submit" className="button-primary">{copy.applyFilters}</button>
+                {hasFilters ? (
+                  <Link href={localizePathname("/market", locale) + "?channel=" + channel} className="call-filter__clear">{copy.clear}</Link>
+                ) : null}
+              </div>
+            </form>
+          </details>
+        </div>
+        {hasFilters && (
+          <div className="market-selection">
+            {query.symbol && <bdi dir="ltr">{query.symbol}</bdi>}
+            {query.horizon && <span>{query.horizon === "SHORT_TERM" ? copy.shortTerm : copy.midTerm}</span>}
+            {query.riskLevel && <span>{copy.riskLevel} · {copy.risks[query.riskLevel]}</span>}
+            <Link href={localizePathname("/market", locale) + "?channel=" + channel}>{copy.clearFilters} ×</Link>
+          </div>
+        )}
       </div>
 
       <CallDirectoryView
