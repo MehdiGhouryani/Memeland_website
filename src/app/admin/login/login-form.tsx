@@ -40,7 +40,7 @@ export function AdminLoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="panel w-full max-w-md space-y-5 p-8">
+    <form method="post" onSubmit={handleSubmit} className="panel w-full max-w-md space-y-5 p-8">
       <div>
         <label htmlFor="admin-email" className="eyebrow block">EMAIL</label>
         <input
