@@ -230,7 +230,7 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
 .site-nav__links{ display: flex; align-items: center; gap: clamp(18px, 2.8vw, 36px); }
 .site-nav__link{
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   transition: color .18s ease;
 }
 .site-nav__link:hover,  .site-footer__links a:hover{ color: var(--accent); }
