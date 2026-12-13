@@ -49,7 +49,7 @@ const spaceGrotesk = localFont({
 
 const siteUrl = new URL("/", env.APP_URL).toString();
 const siteDescription =
-  "MemeLand brings together public DEX opportunity research and reviewed updates across selected projects.";
+  "MemeLand shares research on DEX markets, project updates and the risks behind them.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.APP_URL),
