@@ -11,8 +11,8 @@ test("About keeps locale-aware metadata, the emblem story and brand principles",
   assert.match(page, /createPageMetadata/);
   assert.match(page, /MemeLandEmblemScene/);
   assert.match(page, /about-principles/);
-  assert.match(messages, /A research-led view of emerging DEX markets\./);
-  assert.match(messages, /نگاهی پژوهش‌محور به بازارهای نوظهور DEX\./);
-  assert.match(messages, /Research before promotion/);
-  assert.match(messages, /پژوهش پیش از ترویج/);
+  assert.match(messages, /We cover DEX markets and new projects\./);
+  assert.match(messages, /بازار DEX و پروژه‌های تازه را بررسی می‌کنیم\./);
+  assert.match(messages, /How we review projects/);
+  assert.match(messages, /چطور پروژه‌ها را بررسی می‌کنیم/);
 });
