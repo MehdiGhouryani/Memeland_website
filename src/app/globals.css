@@ -2649,6 +2649,7 @@ html[data-theme="light"] .admin-header__account .muted{
   .content-editor :is(input:not([type="checkbox"],[type="radio"]),textarea,select){
     min-height:46px; min-width:0; max-width:100%; font-size:16px;
   }
+  .content-editor input[type="search"]{ flex-basis:100%; min-width:min(190px,100%); }
   .content-editor button{ min-height:44px; }
   .content-editor button[type="submit"]{ width:100%; min-height:48px; }
   .content-editor :is([role="alert"],[role="status"]){ line-height:1.6; overflow-wrap:anywhere; }
