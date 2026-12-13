@@ -6,6 +6,7 @@ import { getRequestLocale } from "@/lib/i18n/request";
 import { LOCALE_CONFIG } from "@/lib/i18n/locales";
 import { getThemePreference } from "@/lib/theme";
 import "./globals.css";
+import "../styles/site-footer.css";
 
 const estedad = localFont({
   src: "../../public/fonts/Estedad-Variable.woff2",
