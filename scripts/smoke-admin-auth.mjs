@@ -360,7 +360,7 @@ async function assertAccessiblePage(page, contextLabel) {
     const publicNavigation = document.querySelector(".site-nav")
       ? {
           desktopPrimary: Array.from(document.querySelectorAll(".site-nav__primary > a")).map(normalizePublicPath),
-          desktopUtilities: Array.from(document.querySelectorAll(".site-nav__utilities > a.site-nav__link--utility")).map(normalizePublicPath),
+          desktopUtilities: Array.from(document.querySelectorAll(".site-nav__utilities > a.site-nav__link--member")).map(normalizePublicPath),
           mobilePrimary: Array.from(document.querySelectorAll(".site-mobile-menu__primary > a")).map(normalizePublicPath),
           mobileUtilities: Array.from(document.querySelectorAll(".site-mobile-menu__utility > a")).map(normalizePublicPath),
         }
@@ -384,12 +384,12 @@ async function assertAccessiblePage(page, contextLabel) {
   assert.equal(findings.mainLandmarks, 1, contextLabel + ": expected one main landmark, found " + findings.mainLandmarks);
   assert.equal(findings.h1Count, 1, contextLabel + ": expected one h1, found " + findings.h1Count);
   if (findings.publicNavigation) {
-    const expectedPrimary = ["/about", "/research", "/track-record"];
-    const expectedUtilities = ["/market", "/member/login"];
+    const expectedPrimary = ["/track-record", "/market", "/research", "/about"];
+    const expectedUtilities = ["/member/login"];
     assert.deepEqual(findings.publicNavigation.desktopPrimary, expectedPrimary,
-      contextLabel + ": desktop primary navigation must stay brand-first");
+      contextLabel + ": desktop primary navigation must follow the approved destination order");
     assert.deepEqual(findings.publicNavigation.desktopUtilities, expectedUtilities,
-      contextLabel + ": Market and Member sign-in must remain secondary desktop destinations");
+      contextLabel + ": Member sign-in must remain a secondary desktop utility");
     assert.deepEqual(findings.publicNavigation.mobilePrimary, [],
       contextLabel + ": mobile menu must not duplicate bottom navigation destinations");
     assert.deepEqual(findings.publicNavigation.mobileUtilities, ["/member/login"],
