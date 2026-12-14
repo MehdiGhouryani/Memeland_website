@@ -3052,3 +3052,27 @@ html[dir="rtl"] .home-track-record__content h2{ letter-spacing: normal; }
   .home-hero__actions{ margin-top: 12px; }
   .home-hero__signature{ aspect-ratio: 16 / 9; }
 }
+
+/* Give the narrowest phones enough room for both locales without shrinking the fixed navigation. */
+@media (max-width: 340px) {
+  .home-hero--focused.home-hero--client{
+    gap: 10px;
+    padding-block: 16px 8px;
+  }
+  .home-hero__copy > .eyebrow{ margin-bottom: 6px; }
+  .home-hero--focused .home-hero__title{
+    font-size: 26px;
+    line-height: 1.16;
+  }
+  html[dir="rtl"] .home-hero--focused .home-hero__title{ font-size: 25px; }
+  .home-hero--focused .home-hero__description{
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .home-hero__actions{ margin-top: 10px; }
+  .home-hero__signature{
+    width: min(100%, 260px);
+    justify-self: center;
+  }
+}
