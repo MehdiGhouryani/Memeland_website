@@ -3020,19 +3020,19 @@ html[dir="rtl"] .home-track-record__content h2{ letter-spacing: normal; }
   .site-nav__link--member{
     min-height: 40px;
     padding-inline: 10px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .site-nav__link--language{
     min-width: 38px;
     min-height: 40px;
     padding-inline: 6px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .site-nav__utilities .theme-toggle{
     min-height: 40px;
     gap: 5px;
     padding-inline: 9px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .site-nav__utilities .theme-toggle__icon{ width: 15px; height: 15px; }
 }
