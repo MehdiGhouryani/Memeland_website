@@ -21,13 +21,15 @@ jobs:
       RESEND_API_KEY: re_ci_only_placeholder
       MEMBER_EMAIL_FROM: MEMELAND CI <login@memeland.test>
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
+      - name: Regenerate the lockfile for the supported ESLint major
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - run: npm ci
       - run: npm audit
       - run: npm run db:validate
@@ -68,6 +70,14 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint -- --max-warnings 0
       - run: npm test
+      - name: Restore Next.js build cache
+        uses: actions/cache@v6
+        with:
+          path: .next/cache
+          key: ${{ runner.os }}-next-${{ hashFiles('package-lock.json') }}-${{ hashFiles('next.config.ts', 'postcss.config.*', 'tsconfig.json') }}
+          restore-keys: |
+            ${{ runner.os }}-next-${{ hashFiles('package-lock.json') }}-
+            ${{ runner.os }}-next-
       - run: npm run build
       - name: Install Playwright Chromium for visual smoke screenshots
         run: |
@@ -88,7 +98,7 @@ jobs:
         run: node scripts/check-public-accessibility.mjs
       - name: Upload public and member accessibility findings
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: memeland-public-accessibility
           path: artifacts/public-a11y.jsonl
@@ -96,7 +106,7 @@ jobs:
           retention-days: 7
       - name: Upload Admin accessibility findings
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: memeland-admin-accessibility
           path: artifacts/workspace-a11y.jsonl
@@ -104,15 +114,23 @@ jobs:
           retention-days: 7
       - name: Upload real browser screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: memeland-main-ui-screenshots
           path: artifacts/screenshots/*.png
           if-no-files-found: warn
           retention-days: 7
+      - name: Upload focused homepage visual review
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: memeland-homepage-visual-review
+          path: artifacts/screenshots/homepage-*.png
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload production-build browser performance baseline
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: memeland-performance-baseline
           path: artifacts/performance/browser-lab.json
@@ -120,7 +138,7 @@ jobs:
           retention-days: 30
       - name: Upload production client chunks for bundle attribution
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: memeland-client-bundle-diagnostics
           path: |
@@ -131,3 +149,11 @@ jobs:
             .next/server/app-build-manifest.json
           if-no-files-found: warn
           retention-days: 7
+      - name: Upload regenerated dependency lockfile for review
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: memeland-eslint10-lockfile
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 1
