@@ -3050,5 +3050,5 @@ html[dir="rtl"] .home-track-record__content h2{ letter-spacing: normal; }
     line-height: 1.85;
   }
   .home-hero__actions{ margin-top: 14px; }
-  .home-hero__signature{ aspect-ratio: 1.85; }
+  .home-hero__signature{ aspect-ratio: 16 / 9; }
 }
