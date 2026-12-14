@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-15  
 **Repository:** `MehdiGhouryani/Memeland_website`  
 **Default branch:** `main`
-**Latest live verification:** 2026-12-15, after PR #49 merge; `main` = `b605f1a`.
+**Latest live verification:** 2026-12-15; `main` = `08a34aa` (documentation-only follow-up; application/dependency code tested at `b605f1a`).
 
 This document records repository mechanics and GitHub settings only. Product scope, implementation order and the current project task remain authoritative in [PROJECT.md](../PROJECT.md).
 
@@ -47,7 +47,7 @@ The repository currently has **49 branches**: `main`, 43 historical cleanup cand
 | Delete head branches after merge | Disabled |
 | Merge methods | Squash, merge commit and rebase all enabled |
 | Published releases / tags | 0 / 0 |
-| Latest main CI | Run [49406336684](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49406336684), still running at last check |
+| Latest main CI | Run [49406336684](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49406336684), testing `b605f1a`; `main` has since received a documentation-only `[skip ci]` commit `08a34aa` |
 
 The repository has 43 historical branches that are safe cleanup candidates, plus the merged Dependabot branch `dependabot/npm_and_yarn/dotenv-18.0.10`. Preserve `feat/light-theme-rebased`: a fresh comparison against current `main` shows **7 commits ahead, 251 behind, and changes in 7 files**. The earlier conclusion that it was a duplicate was not safe; do not delete it before its theme and Admin/Auth changes are reviewed and either merged or explicitly rejected.
 
@@ -60,15 +60,15 @@ The Dependabot configuration added in commit `33fb739` opened four dependency PR
 | [#49](https://github.com/MehdiGhouryani/Memeland_website/pull/49) | dotenv 17.4.2 → 18.0.10 (major) | Merged after usage review and full CI; commit `b605f1a` |
 | [#50](https://github.com/MehdiGhouryani/Memeland_website/pull/50) | TypeScript 5.9.3 → 7.0.2 (major) | CI failed at `npm ci` due to ESLint peer range |
 
-PR #50 failed at `npm ci`: the current `eslint-config-next@16.5.0` declares an optional TypeScript peer range `>=4.8.4 <6.1.0`, which conflicts with TypeScript 7.0.2. A blocking explanation was added to PR #50. Do not merge it until the ESLint/TypeScript toolchain has compatible peer ranges and the full CI suite passes.
+PR #50 failed at `npm ci`: the current `eslint-config-next@16.5.1` also declares an optional TypeScript peer range `>=4.8.4 <6.1.0`, which conflicts with TypeScript 7.0.2. The failing PR branch was based on 16.5.0, but the updated main version retains the same upper bound. A blocking explanation was added to PR #50. Do not merge it until the ESLint/TypeScript toolchain has compatible peer ranges and the full CI suite passes.
 
 The repository-maintenance and CI configuration commit `33fb739` passed [CI run 49399529142](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49399529142): 55 successful steps, 275/275 tests, zero reported npm audit vulnerabilities, production build, Admin/Auth + Member OTP browser smoke, both accessibility matrices, and all six expected evidence artifacts. Documentation-only commits after `33fb739` are skipped by CI and do not change application code or workflow behavior.
 
 Do not merge any of these PRs solely because Dependabot opened them. Wait for the full CI pipeline, review changelogs and compatibility, and keep major updates separate from patch updates. Only the grouped minor/patch PR #47 was merged after its full CI run passed (55 steps, 275 tests and all browser/accessibility checks). No major dependency update was merged. The PR #47 head branch is no longer present; automatic deletion remains disabled at repository level.
 
-PR #48 completed all 55 CI steps successfully (275 tests, production build, browser and accessibility coverage), but remains open because the project runtime and CI are pinned to Node 22 while the proposed typings target Node 26. PR #49 was reviewed against actual repository usage and merged by squash as `b605f1a`; its `dotenv/config` usage is limited to standard environment loading, and no vault-specific configuration was found. PR #50 fails `npm ci` because `eslint-config-next@16.5.0` declares TypeScript `<6.1.0`; do not bypass this with `--force` or `--legacy-peer-deps`. PR #51 (`@types/better-sqlite3` 9.6.0) has green CI but is a major type-definition update; review its API surface before merging. The PR #49 branch remains in GitHub because auto-delete is off.
+PR #48 completed all 55 CI steps successfully (275 tests, production build, browser and accessibility coverage), but remains open because the project runtime and CI are pinned to Node 22 while the proposed typings target Node 26. PR #49 was reviewed against actual repository usage and merged by squash as `b605f1a`; its `dotenv/config` usage is limited to standard environment loading, and no vault-specific configuration was found. PR #50 fails `npm ci` because `eslint-config-next`'s current 16.5.1 peer range still requires TypeScript `<6.1.0`; do not bypass this with `--force` or `--legacy-peer-deps`. PR #51 (`@types/better-sqlite3` 9.6.0) has green CI but is a major type-definition update; review its API surface before merging. The PR #49 branch remains in GitHub because auto-delete is off.
 
-The post-merge main workflow [run 49406336684](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49406336684) is validating commit `b605f1a`. It had passed database validation, migration deployment, drift checks and encrypted backup/restore; TypeScript was still running at the last check. Do not call this run green until it completes.
+The post-merge main workflow [run 49406336684](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49406336684) validates commit `b605f1a`. The current `main` head `08a34aa` adds only documentation corrections and is marked `[skip ci]`; no application or dependency code changed after the tested commit. At the last check, run 49406336684 had passed database validation, migration deployment, drift checks and encrypted backup/restore, and was still running the Admin/Auth browser smoke. Do not call this run green until it completes.
 
 ## Branch inventory and cleanup decision
 
