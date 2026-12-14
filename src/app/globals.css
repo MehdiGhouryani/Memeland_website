@@ -1889,6 +1889,7 @@ html{
 @media (max-width: 600px) {
   :root{ --page-gutter: 16px; }
   .site-nav{ gap: 12px; }
+  .brand-mark{ width: 34px; height: 34px; }
   .brand-lockup{ gap: 8px; }
     .brand-wordmark{ letter-spacing: .18em; }
   .page-intro{ padding-block: 42px 58px; }
