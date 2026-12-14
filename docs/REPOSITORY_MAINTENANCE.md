@@ -33,7 +33,7 @@ The connected GitHub integration can inspect repository metadata and branch refs
 
 At audit time there were 44 non-main branches. They were compared with `main` and cross-checked against their pull requests.
 
-### Safe cleanup candidates — 43 branches
+### Safe cleanup candidates — 44 branches
 
 **1. Branches whose pull requests were merged — 38**
 
@@ -133,4 +133,4 @@ The `phase1/sqlite-mvp` head exactly matched the head of merged PR #15; earlier 
 
 ## Current completion boundary
 
-The repository-side maintenance files and templates are committed on `main`. The audited branch inventory is complete. Automatic branch deletion, merge-strategy settings, main ruleset/protection and the 44 branch deletions require owner action in GitHub Settings/Branches because the connected integration does not expose those write operations.
+The repository-side maintenance files and templates are committed on `main`. The audited branch inventory is complete. [Issue #46](https://github.com/MehdiGhouryani/Memeland_website/issues/46) tracks the remaining owner actions. Automatic branch deletion, merge-strategy settings, main ruleset/protection and the 44 branch deletions require owner action in GitHub Settings/Branches because the connected integration does not expose those write operations.

@@ -677,6 +677,6 @@ The owner has authorized direct implementation on `main`. Scope is frozen: impro
 
 ### Immediate next task
 
-Complete the owner-only GitHub housekeeping listed in [docs/REPOSITORY_MAINTENANCE.md](docs/REPOSITORY_MAINTENANCE.md): enable automatic deletion of merged head branches, select the intended merge strategy, protect `main` against force-push/deletion without blocking the owner's authorized direct commits, and remove the 44 audited non-main branches after final confirmation. Then continue manual accessibility and host acceptance using the release ledger. No host, DNS, real email or production deployment is approved by local test results.
+Complete the owner-only GitHub housekeeping listed in [docs/REPOSITORY_MAINTENANCE.md](docs/REPOSITORY_MAINTENANCE.md): enable automatic deletion of merged head branches, select the intended merge strategy, protect `main` against force-push/deletion without blocking the owner's authorized direct commits, and remove the 44 audited non-main branches after final confirmation (tracked in [GitHub issue #46](https://github.com/MehdiGhouryani/Memeland_website/issues/46)). Then continue manual accessibility and host acceptance using the release ledger. No host, DNS, real email or production deployment is approved by local test results.
 
 **Maintenance rule:** update this file in place, replace stale facts, keep one immediate next task, and do not append a chronological diary or create a competing roadmap.
