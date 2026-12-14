@@ -39,7 +39,7 @@ async function worker() {
     const index = nextIndex++;
     const entry = files[index];
     const sourcePath = join(inputDirectory, entry.name);
-    const outputPath = join(outputDirectory, entry.name.replace(/\\.png$/i, ".webp"));
+    const outputPath = join(outputDirectory, entry.name.replace(/\.png$/i, ".webp"));
     const sourceInfo = await stat(sourcePath);
     const result = await sharp(sourcePath)
       .webp({ quality: 94, effort: 5, smartSubsample: true })
