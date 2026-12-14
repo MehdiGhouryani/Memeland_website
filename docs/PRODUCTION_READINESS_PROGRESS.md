@@ -1,6 +1,16 @@
-# Release evidence and defect ledger · 2026-12-12
+# Release evidence and defect ledger · 2026-12-15
 
-**Decision: HOLD.** The local production build has been exercised with isolated fixtures. No live deployment, DNS, production database or email provider change was made.
+**Decision: HOLD.** Homepage visual scope is closed on the tested commit `699b8e0`. No live deployment, DNS, production database or email provider change was made. Production sign-off remains blocked by manual accessibility review, independent security review and host/operations evidence.
+
+## Homepage visual close-out — 2026-12-15
+
+- Replaced the previous DEX-style frog artwork at `public/brand/memeland-hero-frog.webp` with the owner-approved 896×504 WebP (28,546 bytes): relaxed green mascot, purple hoodie, illustrative meme-coin characters and floating island. It keeps the existing 16:9 image slot; the palette is designed to sit on both light and dark page themes. No wordmark, product copy, market data or CTA is embedded; the real site `BrandMark` remains the primary brand identity.
+- [CI run 49392984658](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49392984658) tested `699b8e01b01e964f4a6fd08947bf6ece3b4dce00` and completed successfully: 275/275 tests, zero npm audit vulnerabilities, TypeScript, ESLint, production build, authenticated browser smoke and accessibility checks all passed. Next.js and npm caches were restored successfully.
+- The homepage visual archive contains 16 real Chromium screenshots: Persian/English × light/dark × 320, 360, 390 and 1440px. The public/member and Admin accessibility archives each contain 128 samples with zero findings in the selected axe rules. This is automated coverage, not a full WCAG certification or manual assistive-technology review.
+- The browser lab covered 19 routes (12 desktop, 7 mobile). Home LCP/CLS: Persian desktop 124ms/0.003, English desktop 124ms/0, Persian mobile 1,024ms/0.004, English mobile 972ms/0. The optimized hero image transferred 27.8KB desktop and 17.7KB mobile. These are synthetic CI measurements, not field Core Web Vitals.
+- The screenshot environment uses synthetic CI seed content. Text such as “CI Project Workflow Coverage” in the updates section is test data, not evidence that the same content exists in Production.
+- Remaining non-blocking dependency warnings: `prebuild-install@7.1.3` is deprecated; `eslint-plugin-import@2.32.0`, `eslint-plugin-jsx-a11y@6.10.2` and `eslint-plugin-react@7.37.5` do not yet declare ESLint 10 in their peer ranges. Lint passes, but the peer compatibility should be resolved with supported plugin releases or a supported ESLint major rather than silencing the warnings.
+- No VPS, DNS, HTTPS, production database or email provider changes were made. Homepage visual close-out does not change the overall release HOLD decision.
 
 ## Defects
 
@@ -117,7 +127,7 @@ The original Inter file remains available for 1,658 additional code points. Mixe
 | A · repository | PARTIAL | Route inventory and fixes published. No exhaustive module-by-module or independent security sign-off. Preserve unmerged branches. |
 | B · UI | PARTIAL | Run manual screen-reader checks in both languages, keyboard order, 200% zoom, high contrast and complex backgrounds on supported devices. Automated checks target the OWNER workspace, public pages, login recovery and member accounts. Manual review across roles is pending. |
 | C · workflows | TESTED | Local role, entitlement and content smoke passed. Complete human acceptance of workflows on staging including expired OTP, provider errors and unsaved form history transitions. |
-| D · engineering | BLOCKED | Require a green run on the exact release commit, review all five artifacts and obtain independent application security review before sign-off. |
+| D · engineering | PARTIAL | CI is green on tested commit `699b8e0` and the six evidence artifacts are available. Independent application security review remains required before sign-off. |
 | E · operations | BLOCKED | Select a host, provision persistent disk and off-host storage. Exercise timed backup, independent restore, alert routing, rollback and traffic drain on the actual host. Agree recovery objectives and run representative load tests. |
 | F · release | BLOCKED | Configure domain, HTTPS and secrets outside Git, verify real email delivery and approve legal, contact and editorial copy. Recheck canonical and sitemap hosts. Do not publish performance claims until the owner approves evidence and methodology. |
 | Real-user performance | NOT APPLICABLE locally | Collect field INP and other Web Vitals only after authorized rollout and sufficient traffic. |
