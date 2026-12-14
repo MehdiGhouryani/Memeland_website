@@ -1,0 +1,36 @@
+name: Refresh ESLint lockfile
+on:
+  push:
+    branches: [main]
+    paths:
+      - package.json
+      - .github/workflows/refresh-eslint-lockfile.yml
+permissions:
+  contents: write
+concurrency:
+  group: refresh-eslint-lockfile
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Regenerate the npm lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Commit the reviewed ESLint 10 dependency graph
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "package-lock.json is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "chore: refresh npm lockfile for ESLint 10"
+          git push origin HEAD:main
