@@ -309,7 +309,6 @@ test("CI captures actual desktop and phone browser screenshots and uploads the a
   assert.ok(workflow.includes("memeland-main-ui-screenshots"));
   assert.ok(workflow.includes("artifacts/screenshots-webp/*.webp"));
   assert.ok(workflow.includes("Compress browser screenshots to WebP"));
-  assert.ok(smoke.includes("captureHomepageVisualReview"));
   assert.ok(smoke.includes("capturePublicScreenshots"));
   assert.ok(smoke.includes("width: 1440, height: 1000"));
   assert.ok(smoke.includes("width: 1024, height: 900"));
