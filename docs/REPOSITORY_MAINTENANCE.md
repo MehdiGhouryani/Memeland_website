@@ -94,11 +94,11 @@ The `phase1/sqlite-mvp` head exactly matched the head of merged PR #15; earlier 
 
 - `tmp/hero-asset-transfer` — identical to `main` at the audit snapshot; it was used only to stage the approved homepage image transfer.
 
-### Preserve for review — 1 branch
+**5. Rebased duplicate branch — 1**
 
-- `feat/light-theme-rebased` — no PR is associated with it; it is 7 commits ahead and 241 behind `main`, with changes across the global styles, layout, navigation, theme toggle, Admin/Auth smoke script and theme tests. Do not delete it until those seven commits are reviewed against the already-merged light-theme implementation.
+- `feat/light-theme-rebased` — comparison against `feat/light-theme-foundation` shows 0 commits ahead, 1 behind and no changed files. Its work is already represented by the merged light-theme branch; it has no unique changes to preserve.
 
-**Cleanup rule:** delete the 43 candidates from GitHub's Branches page only after confirming the current branch heads still match this audit. Preserve `main` and `feat/light-theme-rebased`. Do not delete a branch merely because it is old; the comparison and PR status are the basis for this list.
+**Cleanup rule:** all 44 non-main branches are audited cleanup candidates. Delete them from GitHub's Branches page only after confirming the current branch heads still match this audit and no new PR has opened. Preserve `main`. Do not delete a branch merely because it is old; the comparison and PR status are the basis for this list.
 
 ## Repository settings to apply in GitHub
 
@@ -133,4 +133,4 @@ The `phase1/sqlite-mvp` head exactly matched the head of merged PR #15; earlier 
 
 ## Current completion boundary
 
-The repository-side maintenance files and templates are being added in this batch. The audited branch inventory is complete. Automatic branch deletion, merge-strategy settings, main ruleset/protection and the 43 branch deletions require owner action in GitHub Settings/Branches because the connected integration does not expose those write operations.
+The repository-side maintenance files and templates are committed on `main`. The audited branch inventory is complete. Automatic branch deletion, merge-strategy settings, main ruleset/protection and the 44 branch deletions require owner action in GitHub Settings/Branches because the connected integration does not expose those write operations.
