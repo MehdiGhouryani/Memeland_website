@@ -3040,15 +3040,15 @@ html[dir="rtl"] .home-track-record__content h2{ letter-spacing: normal; }
 /* Keep the first principles heading clear of the fixed mobile navigation on first paint. */
 @media (max-width: 600px) {
   .home-hero--focused.home-hero--client{
-    gap: 14px;
-    padding-block: 20px 16px;
+    gap: 12px;
+    padding-block: 18px 12px;
   }
-  .home-hero__copy > .eyebrow{ margin-bottom: 10px; }
+  .home-hero__copy > .eyebrow{ margin-bottom: 8px; }
   .home-hero--focused .home-hero__description{
-    margin-top: 12px;
+    margin-top: 10px;
     font-size: 13px;
-    line-height: 1.85;
+    line-height: 1.8;
   }
-  .home-hero__actions{ margin-top: 14px; }
+  .home-hero__actions{ margin-top: 12px; }
   .home-hero__signature{ aspect-ratio: 16 / 9; }
 }
