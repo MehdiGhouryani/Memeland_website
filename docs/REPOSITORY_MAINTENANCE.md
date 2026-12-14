@@ -3,12 +3,15 @@
 **Audit date:** 2026-12-15  
 **Repository:** `MehdiGhouryani/Memeland_website`  
 **Default branch:** `main`
+**Latest live verification:** 2026-12-15, after PR #49 merge; `main` = `b605f1a`.
 
 This document records repository mechanics and GitHub settings only. Product scope, implementation order and the current project task remain authoritative in [PROJECT.md](../PROJECT.md).
 
 ## Verified snapshot
 
-The following was read from GitHub before this maintenance batch:
+### Original baseline snapshot
+
+The following was read from GitHub before the maintenance batch (historical baseline, not current state):
 
 | Item | Observed state |
 |---|---|
@@ -30,16 +33,32 @@ The most recent successful CI run at audit time was [run 49392984658](https://gi
 
 The connected GitHub integration can inspect repository metadata and branch refs, but it does not expose branch deletion or repository-settings write actions in this session. A branch-protection detail read also returned an access-denied response. The settings and branch deletions below therefore remain explicit owner actions; they have not been silently represented as completed.
 
-## Dependabot follow-up after the audit
+## Latest verified repository state — 2026-12-15
 
-The Dependabot configuration added in commit `33fb739` immediately opened four dependency PRs and four active bot branches. The repository initially had 49 branches after Dependabot opened four PRs. PR #47 has since been merged and its head branch disappeared from the branch list. The current repository has 48 branches: `main`, the 44 historical cleanup candidates listed below, and three active Dependabot branches for PRs #48–#50. These active branches are not part of the stale-branch cleanup.
+The repository currently has **49 branches**: `main`, 43 historical cleanup candidates, the preserved `feat/light-theme-rebased` branch, and four Dependabot branch refs. PR #47 and PR #49 are merged; PR #47's head branch disappeared, but PR #49's branch remains because automatic head-branch deletion is disabled. PRs #48, #50 and #51 remain open. Thus there are **three active Dependabot branches** and **one merged Dependabot branch awaiting deletion**.
+
+| Setting / status | Current verified value |
+|---|---|
+| Default branch | `main` (`b605f1a`) |
+| Branch count | 49 |
+| Open PRs | #48, #50, #51 |
+| Open housekeeping issue | #46 |
+| Main branch protection | Disabled (`protected: false`) |
+| Delete head branches after merge | Disabled |
+| Merge methods | Squash, merge commit and rebase all enabled |
+| Published releases / tags | 0 / 0 |
+| Latest main CI | Run [49406336684](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49406336684), still running at last check |
+
+The repository has 43 historical branches that are safe cleanup candidates, plus the merged Dependabot branch `dependabot/npm_and_yarn/dotenv-18.0.10`. Preserve `feat/light-theme-rebased`: a fresh comparison against current `main` shows **7 commits ahead, 251 behind, and changes in 7 files**. The earlier conclusion that it was a duplicate was not safe; do not delete it before its theme and Admin/Auth changes are reviewed and either merged or explicitly rejected.
+
+The Dependabot configuration added in commit `33fb739` opened four dependency PRs. PR #47 and PR #49 have since been merged. PRs #48, #50 and #51 remain active and are excluded from cleanup.
 
 | PR | Proposed update | Status at last check |
 |---|---|---|
 | [#47](https://github.com/MehdiGhouryani/Memeland_website/pull/47) | Next.js 16.5.0 → 16.5.1, Better Auth 1.7.29 → 1.7.30, eslint-config-next 16.5.0 → 16.5.1 | Merged by squash after full CI success; commit `bcc65cd` |
-| [#48](https://github.com/MehdiGhouryani/Memeland_website/pull/48) | @types/node 22.20.7 → 26.6.12 (major) | Full CI green; held because runtime remains Node 22 |
-| [#49](https://github.com/MehdiGhouryani/Memeland_website/pull/49) | dotenv 17.4.2 → 18.0.10 (major) | Full CI green; held for import/config behavior review |
-| [#50](https://github.com/MehdiGhouryani/Memeland_website/pull/50) | TypeScript 5.9.3 → 7.0.2 (major) | CI failed |
+| [#48](https://github.com/MehdiGhouryani/Memeland_website/pull/48) | @types/node 22.20.7 → 26.6.12 (major) | CI green; held because project runtime remains Node 22 |
+| [#49](https://github.com/MehdiGhouryani/Memeland_website/pull/49) | dotenv 17.4.2 → 18.0.10 (major) | Merged after usage review and full CI; commit `b605f1a` |
+| [#50](https://github.com/MehdiGhouryani/Memeland_website/pull/50) | TypeScript 5.9.3 → 7.0.2 (major) | CI failed at `npm ci` due to ESLint peer range |
 
 PR #50 failed at `npm ci`: the current `eslint-config-next@16.5.0` declares an optional TypeScript peer range `>=4.8.4 <6.1.0`, which conflicts with TypeScript 7.0.2. A blocking explanation was added to PR #50. Do not merge it until the ESLint/TypeScript toolchain has compatible peer ranges and the full CI suite passes.
 
@@ -47,13 +66,15 @@ The repository-maintenance and CI configuration commit `33fb739` passed [CI run 
 
 Do not merge any of these PRs solely because Dependabot opened them. Wait for the full CI pipeline, review changelogs and compatibility, and keep major updates separate from patch updates. Only the grouped minor/patch PR #47 was merged after its full CI run passed (55 steps, 275 tests and all browser/accessibility checks). No major dependency update was merged. The PR #47 head branch is no longer present; automatic deletion remains disabled at repository level.
 
-PRs #48 and #49 each completed all 55 CI steps successfully (275 tests, production build, browser and accessibility coverage). They remain open because CI success does not settle the Node runtime/typings mismatch or dotenv's changed `dotenv/config` quiet behavior. A review note was added to each PR. PR #50 also has a review comment documenting its peer-dependency failure. After merging #47, [CI run 49401593081](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49401593081) is validating the new main commit `bcc65cd`; it was still running the authenticated browser smoke at last check.
+PR #48 completed all 55 CI steps successfully (275 tests, production build, browser and accessibility coverage), but remains open because the project runtime and CI are pinned to Node 22 while the proposed typings target Node 26. PR #49 was reviewed against actual repository usage and merged by squash as `b605f1a`; its `dotenv/config` usage is limited to standard environment loading, and no vault-specific configuration was found. PR #50 fails `npm ci` because `eslint-config-next@16.5.0` declares TypeScript `<6.1.0`; do not bypass this with `--force` or `--legacy-peer-deps`. PR #51 (`@types/better-sqlite3` 9.6.0) has green CI but is a major type-definition update; review its API surface before merging. The PR #49 branch remains in GitHub because auto-delete is off.
+
+The post-merge main workflow [run 49406336684](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49406336684) is validating commit `b605f1a`. It had passed database validation, migration deployment, drift checks and encrypted backup/restore; TypeScript was still running at the last check. Do not call this run green until it completes.
 
 ## Branch inventory and cleanup decision
 
 At audit time there were 44 non-main branches. They were compared with `main` and cross-checked against their pull requests.
 
-### Safe cleanup candidates — 44 branches
+### Safe cleanup candidates — 43 historical branches
 
 **1. Branches whose pull requests were merged — 38**
 
@@ -114,11 +135,11 @@ The `phase1/sqlite-mvp` head exactly matched the head of merged PR #15; earlier 
 
 - `tmp/hero-asset-transfer` — identical to `main` at the audit snapshot; it was used only to stage the approved homepage image transfer.
 
-**5. Rebased duplicate branch — 1**
+**Preserve — do not delete:** `feat/light-theme-rebased`. A fresh compare against current `main` shows 7 commits ahead, 251 behind and changes in `scripts/smoke-admin-auth.mjs`, `src/app/globals.css`, `src/app/layout.tsx`, `src/components/admin-header.tsx`, `src/components/site-header.tsx`, `src/components/theme-toggle.tsx`, and `tests/theme-contracts.test.mjs`. This branch contains unique, unreviewed work; assess its commits and reconcile them with current main before deciding whether to merge or discard it.
 
-- `feat/light-theme-rebased` — comparison against `feat/light-theme-foundation` shows 0 commits ahead, 1 behind and no changed files. Its work is already represented by the merged light-theme branch; it has no unique changes to preserve.
+**Additional cleanup candidate:** `dependabot/npm_and_yarn/dotenv-18.0.10` — PR #49 is merged as `b605f1a`, but the branch still exists because automatic deletion is disabled.
 
-**Cleanup rule:** all 44 non-main branches are audited cleanup candidates. Delete them from GitHub's Branches page only after confirming the current branch heads still match this audit and no new PR has opened. Preserve `main`. Do not delete a branch merely because it is old; the comparison and PR status are the basis for this list.
+**Cleanup rule:** delete only the 43 historical candidates listed above plus the merged PR #49 Dependabot branch, after rechecking their current heads and confirming no new PR or unique work exists. Preserve `main`, `feat/light-theme-rebased`, and active Dependabot branches for PRs #48, #50 and #51.
 
 ## Repository settings to apply in GitHub
 
@@ -153,4 +174,4 @@ The `phase1/sqlite-mvp` head exactly matched the head of merged PR #15; earlier 
 
 ## Current completion boundary
 
-The repository-side maintenance files and templates are committed on `main`. The audited branch inventory is complete. [Issue #46](https://github.com/MehdiGhouryani/Memeland_website/issues/46) tracks the remaining owner actions. Automatic branch deletion, merge-strategy settings, main ruleset/protection and the 44 branch deletions require owner action in GitHub Settings/Branches because the connected integration does not expose those write operations.
+The repository-side maintenance files and templates are committed on `main`. The 43 historical cleanup candidates and merged Dependabot branch #49 are identified; `feat/light-theme-rebased` is explicitly preserved pending review. [Issue #46](https://github.com/MehdiGhouryani/Memeland_website/issues/46) tracks the remaining owner actions. Automatic branch deletion, merge-strategy settings, main ruleset/protection and branch deletion require owner action in GitHub Settings/Branches because the connected integration does not expose those write operations.
