@@ -110,12 +110,15 @@ jobs:
           path: artifacts/workspace-a11y.jsonl
           if-no-files-found: error
           retention-days: 7
+      - name: Compress browser screenshots to WebP
+        if: always()
+        run: node scripts/compress-screenshots.mjs
       - name: Upload real browser screenshots
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: memeland-main-ui-screenshots
-          path: artifacts/screenshots/*.png
+          path: artifacts/screenshots-webp/*.webp
           if-no-files-found: warn
           retention-days: 7
       - name: Upload focused homepage visual review
