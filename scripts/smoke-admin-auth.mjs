@@ -5100,7 +5100,7 @@ try {
   });
   assert.equal(profileAfterRevoke.status, 200);
   const revokedProfileHtml = await profileAfterRevoke.text();
-  assert.match(revokedProfileHtml, /دسترسی آلفا پلاس فعال ندارید|NO ACTIVE ALPHA PLUS ACCESS/);
+  assert.match(revokedProfileHtml, /دسترسی آلفا پلاس برای شما فعال نیست|NO ACTIVE ALPHA PLUS ACCESS/);
   const revokedEnglishProfileResponse = await fetch(localOrigin + "/en/member", {
     headers: memberEnglishRequestHeaders,
     redirect: "manual",
