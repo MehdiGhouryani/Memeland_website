@@ -32,11 +32,11 @@ The connected GitHub integration can inspect repository metadata and branch refs
 
 ## Dependabot follow-up after the audit
 
-The Dependabot configuration added in commit `33fb739` immediately opened four dependency PRs and four active bot branches. The current repository has 49 branches: `main`, the 44 historical cleanup candidates listed below, and these four active Dependabot branches. They are not part of the stale-branch cleanup and must remain until their PRs are reviewed.
+The Dependabot configuration added in commit `33fb739` immediately opened four dependency PRs and four active bot branches. The repository initially had 49 branches after Dependabot opened four PRs. PR #47 has since been merged and its head branch disappeared from the branch list. The current repository has 48 branches: `main`, the 44 historical cleanup candidates listed below, and three active Dependabot branches for PRs #48–#50. These active branches are not part of the stale-branch cleanup.
 
 | PR | Proposed update | Status at last check |
 |---|---|---|
-| [#47](https://github.com/MehdiGhouryani/Memeland_website/pull/47) | Next.js 16.5.0 → 16.5.1, Better Auth 1.7.29 → 1.7.30, eslint-config-next 16.5.0 → 16.5.1 | CI running |
+| [#47](https://github.com/MehdiGhouryani/Memeland_website/pull/47) | Next.js 16.5.0 → 16.5.1, Better Auth 1.7.29 → 1.7.30, eslint-config-next 16.5.0 → 16.5.1 | Merged by squash after full CI success; commit `bcc65cd` |
 | [#48](https://github.com/MehdiGhouryani/Memeland_website/pull/48) | @types/node 22.20.7 → 26.6.12 (major) | CI running |
 | [#49](https://github.com/MehdiGhouryani/Memeland_website/pull/49) | dotenv 17.4.2 → 18.0.10 (major) | CI running |
 | [#50](https://github.com/MehdiGhouryani/Memeland_website/pull/50) | TypeScript 5.9.3 → 7.0.2 (major) | CI failed |
@@ -45,7 +45,7 @@ PR #50 failed at `npm ci`: the current `eslint-config-next@16.5.0` declares an o
 
 The repository-maintenance and CI configuration commit `33fb739` passed [CI run 49399529142](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49399529142): 55 successful steps, 275/275 tests, zero reported npm audit vulnerabilities, production build, Admin/Auth + Member OTP browser smoke, both accessibility matrices, and all six expected evidence artifacts. Documentation-only commits after `33fb739` are skipped by CI and do not change application code or workflow behavior.
 
-Do not merge any of these PRs solely because Dependabot opened them. Wait for the full CI pipeline, review changelogs and compatibility, and keep major updates separate from patch updates. No dependency PR was merged as part of this maintenance batch.
+Do not merge any of these PRs solely because Dependabot opened them. Wait for the full CI pipeline, review changelogs and compatibility, and keep major updates separate from patch updates. Only the grouped minor/patch PR #47 was merged after its full CI run passed (55 steps, 275 tests and all browser/accessibility checks). No major dependency update was merged. The PR #47 head branch is no longer present; automatic deletion remains disabled at repository level.
 
 ## Branch inventory and cleanup decision
 
