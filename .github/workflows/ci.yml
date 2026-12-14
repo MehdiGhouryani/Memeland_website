@@ -4,6 +4,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch: {}
 permissions:
   contents: read
 concurrency:
@@ -12,6 +13,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       DATABASE_URL: file:${{ github.workspace }}/prisma/ci.db
       DATABASE_INTEGRATION_TESTS: "true"

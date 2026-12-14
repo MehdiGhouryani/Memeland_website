@@ -3,7 +3,7 @@
 > **Single source of truth** for ChatGPT, AI coding agents, developers, and future implementation sessions.
 > Read this file before changing the repository. Follow it as an executable project brief, not as optional background reading. Keep it current after every meaningful implementation batch.
 
-**Last verified:** 2026-12-13<br>
+**Last verified:** 2026-12-15<br>
 **Repository:** https://github.com/MehdiGhouryani/Memeland_website  
 **Default branch:** main  
 **Product:** MemeLand — a brand-first DEX research and opportunity-intelligence website, supported by a secure internal content and evidence workspace.
@@ -639,7 +639,9 @@ The owner has authorized direct implementation on `main`. Scope is frozen: impro
 
 ### Main-branch change discipline
 
-- Work in small coherent commits on `main`; verify locally before publishing and inspect exact-head CI before starting a subsequent phase.
+- Work in small coherent commits on `main`; verify locally before publishing and inspect exact-head CI before starting a subsequent phase. The owner-authorized direct-to-main workflow remains in effect; do not silently switch to PR-only development.
+- Follow [CONTRIBUTING.md](./CONTRIBUTING.md) for commit messages, branch naming when branches are needed, PR evidence, and cleanup. Keep `main` as the only canonical implementation branch.
+- Review Dependabot updates weekly. Do not merge dependency updates solely because CI is green; inspect changelogs, peer compatibility, migrations and runtime impact.
 - Keep behavior changes separate from mechanical file moves or formatting. Never force-push over another contributor's work.
 - Perform scoped organization and cleanup in every phase; Phase 5 consolidates remaining cross-cutting organization. Move/delete only after tracing imports, callers, CSS cascade, tests and runtime references. Preserve URLs and public module contracts.
 - Do not mass-rewrite globals.css. Extract styles only when a demonstrated readability/ownership problem is solved without changing cascade behavior. Share UI patterns only where semantics genuinely match.
@@ -649,7 +651,9 @@ The owner has authorized direct implementation on `main`. Scope is frozen: impro
 
 ## 12. Current repository status and immediate next task
 
-**Current release status: HOLD.** The [audit](docs/PRODUCTION_READINESS_AUDIT.md) inventories 47 pages and 51 explicit handlers. The [defect ledger and measured results](docs/PRODUCTION_READINESS_PROGRESS.md) record outstanding human and operational gates. [CI #49194388154](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49194388154) passed on `0f31eaf` with 55 successful steps and 275 tests. Its 128 Admin and 128 public/member accessibility samples reported zero selected-rule findings. The run published six artifacts; synthetic performance data covers 19 routes. These automated results do not replace manual accessibility or host acceptance. Local verification used isolated migrated SQLite and mocked email. Use [the operating guide](ops/README.md) for restore compatibility, service templates, alerts and rollback.
+**Current release status: HOLD.** The [audit](docs/PRODUCTION_READINESS_AUDIT.md) inventories 47 pages and 51 explicit handlers. The [defect ledger and measured results](docs/PRODUCTION_READINESS_PROGRESS.md) record outstanding human and operational gates. [CI #49392984658](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49392984658) passed on application commit `699b8e0` with 275/275 tests, zero reported npm audit vulnerabilities, TypeScript, ESLint, production build, authenticated browser smoke and selected-rule accessibility scans. The run published six artifacts; synthetic performance data covers 19 routes. The homepage review archive contains 16 real Chromium screenshots across Persian/English, light/dark and four viewport widths. These automated results do not replace manual accessibility or host acceptance. Local verification used isolated migrated SQLite and mocked email. Use [the operating guide](ops/README.md) for restore compatibility, service templates, alerts and rollback.
+
+**GitHub maintenance:** [docs/REPOSITORY_MAINTENANCE.md](docs/REPOSITORY_MAINTENANCE.md) records the audited branch inventory and remaining owner-only GitHub settings. At the 2026-12-15 audit, `main` was `c02dc24`; the repository had 45 branches, no open PRs/issues, no protected branches and automatic head-branch deletion disabled. Forty-three branches are cleanup candidates; preserve `feat/light-theme-rebased` until its seven unique commits are reviewed. Do not delete branches without checking the recorded classification.
 
 **Performance:** Space Grotesk is already an ASCII WOFF2 subset. Inter uses a Latin subset with full-script fallback. Cold English homepage fonts fell from 362,780 to 222,916 bytes. At 390px the Opportunity metadata now reserves a separate date row. Throttled mobile Persian Opportunity CLS fell from 0.170 to 0.002 in the local sample. Track actual user experience separately.
 
@@ -673,6 +677,6 @@ The owner has authorized direct implementation on `main`. Scope is frozen: impro
 
 ### Immediate next task
 
-Check CI and artifacts for the selected release SHA. Complete manual accessibility and host acceptance using the open gates in the release ledger. No host, DNS, real email or production deployment is approved by local test results.
+Complete the owner-only GitHub housekeeping listed in [docs/REPOSITORY_MAINTENANCE.md](docs/REPOSITORY_MAINTENANCE.md): enable automatic deletion of merged head branches, select the intended merge strategy, protect `main` against force-push/deletion without blocking the owner's authorized direct commits, and remove only the 43 audited stale branches after final confirmation. Preserve `feat/light-theme-rebased` until its unique work is reviewed. Then continue manual accessibility and host acceptance using the release ledger. No host, DNS, real email or production deployment is approved by local test results.
 
 **Maintenance rule:** update this file in place, replace stale facts, keep one immediate next task, and do not append a chronological diary or create a competing roadmap.

@@ -1,0 +1,136 @@
+# GitHub repository maintenance
+
+**Audit date:** 2026-12-15  
+**Repository:** `MehdiGhouryani/Memeland_website`  
+**Default branch:** `main`
+
+This document records repository mechanics and GitHub settings only. Product scope, implementation order and the current project task remain authoritative in [PROJECT.md](../PROJECT.md).
+
+## Verified snapshot
+
+The following was read from GitHub before this maintenance batch:
+
+| Item | Observed state |
+|---|---|
+| Default branch | `main` |
+| Branches | 45 total, including `main` |
+| Open pull requests | 0 |
+| Open issues | 0 at audit time, before the housekeeping follow-up issue |
+| Published GitHub Releases | 0 |
+| Active workflow files | 1 — `.github/workflows/ci.yml` |
+| Branch protection | GitHub branch listing reported `protected: false` for all 45 branches, including `main` |
+| Delete head branches after merge | Disabled |
+| Merge strategies | Merge commits, rebase and squash all enabled |
+| Auto-merge | Disabled |
+| Workflow permissions | `contents: read` |
+| CI concurrency | Already configured; superseded runs are cancelled |
+
+The most recent successful CI run at audit time was [run 49392984658](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49392984658), testing application commit `699b8e0`. It reported 275/275 passing tests, zero reported npm audit vulnerabilities, successful typecheck/lint/build, authenticated browser smoke and selected-rule accessibility scans. The six evidence artifacts are retained according to the workflow's 7- or 30-day retention policy. These are CI results, not production acceptance.
+
+The connected GitHub integration can inspect repository metadata and branch refs, but it does not expose branch deletion or repository-settings write actions in this session. A branch-protection detail read also returned an access-denied response. The settings and branch deletions below therefore remain explicit owner actions; they have not been silently represented as completed.
+
+## Branch inventory and cleanup decision
+
+At audit time there were 44 non-main branches. They were compared with `main` and cross-checked against their pull requests.
+
+### Safe cleanup candidates — 43 branches
+
+**1. Branches whose pull requests were merged — 38**
+
+These are historical topic branches; their corresponding PRs are closed and merged:
+
+- `architecture/modular-monolith-security-contract`
+- `feat/about-emblem-scene`
+- `feat/admin-inbox-aging-activity`
+- `feat/admin-list-sorting-facets`
+- `feat/admin-operations-inbox`
+- `feat/admin-opportunity-preview`
+- `feat/admin-team-and-sessions`
+- `feat/article-category-localization`
+- `feat/light-theme-foundation`
+- `feat/locale-translation-workflows`
+- `feat/localized-canonical-hreflang`
+- `feat/member-directory-management`
+- `feat/opportunity-revision-restore`
+- `feat/public-listing-canonical-policy`
+- `feat/published-content-lastmod-sitemap`
+- `feat/source-library-search-usage`
+- `feat/source-metadata-audit`
+- `feat/source-usage-cursor-pagination`
+- `feat/source-usage-pagination`
+- `feature/admin-auth-core`
+- `feature/admin-rbac-policy`
+- `feature/article-cms-ui-public-pages`
+- `feature/article-workflow-api`
+- `feature/sqlite-backup-restore`
+- `feature/versioned-rich-text`
+- `fix/market-filter-light-theme`
+- `phase1/config-boundary-audit`
+- `phase1/domain-model-contract`
+- `phase1/local-postgres-runbook`
+- `phase1/postgres-domain-foundation`
+- `phase1/prisma7-foundation`
+- `phase1/public-content-boundary`
+- `phase1/sqlite-mvp`
+- `phase1/unicode-localized-slugs`
+- `qa/light-theme-cross-route`
+- `qa/reflow-text-spacing`
+- `qa/wcag-audit`
+- `seo/geo-aeo-foundation`
+
+The `phase1/sqlite-mvp` head exactly matched the head of merged PR #15; earlier PR attempts #11–#14 were closed unmerged. Its final branch state is represented by the merged PR.
+
+**2. Explicitly superseded, closed PR branches — 2**
+
+- `fix/robots-oai-protected-roots` — PR #30 was closed as superseded; its body states that the protected-root rules are already on `main` through PR #29.
+- `ux/homepage-desktop-refresh` — PR #45 was closed as superseded by direct homepage implementation on `main`.
+
+**3. Orphaned branches with no unique commits relative to main — 2**
+
+- `feat/admin-content-sort-controls` — 0 commits ahead, 241 behind.
+- `feature/project-editorial-workflow` — 0 commits ahead, 979 behind.
+
+**4. Temporary transfer branch — 1**
+
+- `tmp/hero-asset-transfer` — identical to `main` at the audit snapshot; it was used only to stage the approved homepage image transfer.
+
+### Preserve for review — 1 branch
+
+- `feat/light-theme-rebased` — no PR is associated with it; it is 7 commits ahead and 241 behind `main`, with changes across the global styles, layout, navigation, theme toggle, Admin/Auth smoke script and theme tests. Do not delete it until those seven commits are reviewed against the already-merged light-theme implementation.
+
+**Cleanup rule:** delete the 43 candidates from GitHub's Branches page only after confirming the current branch heads still match this audit. Preserve `main` and `feat/light-theme-rebased`. Do not delete a branch merely because it is old; the comparison and PR status are the basis for this list.
+
+## Repository settings to apply in GitHub
+
+1. **Automatically delete head branches:** enable it so merged PR branches do not accumulate.
+2. **Merge strategy:** keep squash merge enabled; disable merge commits and rebase merge for a compact, consistent history.
+3. **Protect `main` without changing the owner's current workflow:** prevent force-push and branch deletion. Preserve the owner's explicitly authorized direct commits to `main`; do not enable a PR-only rule unless the owner changes the policy in `PROJECT.md`.
+4. **If the project later moves to PR-only collaboration:** require the `CI / verify` check on PRs targeting `main`, resolve review conversations before merge, and require review appropriate to the number of active maintainers.
+5. **Actions security:** keep the workflow's minimal `contents: read` permission and concurrency cancellation. Do not add repository secrets to CI unless a test genuinely requires them; production credentials must never be used in CI.
+6. **Releases:** create a version tag and GitHub Release only after the production release gates and owner approval are complete. No published GitHub Release existed at audit time.
+
+## Recurring maintenance
+
+### After every implementation batch
+
+- Check the current `main` SHA and latest CI result before editing.
+- Keep commits coherent and use the commit conventions in [CONTRIBUTING.md](../CONTRIBUTING.md).
+- Inspect exact-head CI before beginning the next batch.
+- Update [PROJECT.md](../PROJECT.md) in place with verified status and one immediate next task.
+- Keep local databases, secrets, browser output, screenshots and build artifacts out of commits.
+
+### Weekly
+
+- Review Dependabot npm and GitHub Actions updates.
+- Read changelogs and check peer compatibility, lockfile changes, Prisma/SQLite impact and CI before merging.
+- Do not auto-merge major dependency changes.
+
+### Monthly
+
+- Review open PRs/issues, failed Actions runs, stale branches, labels and release status.
+- Delete merged/superseded branches after verifying the PR state and current head.
+- Confirm that the documented branch policy and GitHub settings still match the actual repository.
+
+## Current completion boundary
+
+The repository-side maintenance files and templates are being added in this batch. The audited branch inventory is complete. Automatic branch deletion, merge-strategy settings, main ruleset/protection and the 43 branch deletions require owner action in GitHub Settings/Branches because the connected integration does not expose those write operations.
