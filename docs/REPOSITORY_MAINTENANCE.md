@@ -37,8 +37,8 @@ The Dependabot configuration added in commit `33fb739` immediately opened four d
 | PR | Proposed update | Status at last check |
 |---|---|---|
 | [#47](https://github.com/MehdiGhouryani/Memeland_website/pull/47) | Next.js 16.5.0 → 16.5.1, Better Auth 1.7.29 → 1.7.30, eslint-config-next 16.5.0 → 16.5.1 | Merged by squash after full CI success; commit `bcc65cd` |
-| [#48](https://github.com/MehdiGhouryani/Memeland_website/pull/48) | @types/node 22.20.7 → 26.6.12 (major) | CI running |
-| [#49](https://github.com/MehdiGhouryani/Memeland_website/pull/49) | dotenv 17.4.2 → 18.0.10 (major) | CI running |
+| [#48](https://github.com/MehdiGhouryani/Memeland_website/pull/48) | @types/node 22.20.7 → 26.6.12 (major) | Full CI green; held because runtime remains Node 22 |
+| [#49](https://github.com/MehdiGhouryani/Memeland_website/pull/49) | dotenv 17.4.2 → 18.0.10 (major) | Full CI green; held for import/config behavior review |
 | [#50](https://github.com/MehdiGhouryani/Memeland_website/pull/50) | TypeScript 5.9.3 → 7.0.2 (major) | CI failed |
 
 PR #50 failed at `npm ci`: the current `eslint-config-next@16.5.0` declares an optional TypeScript peer range `>=4.8.4 <6.1.0`, which conflicts with TypeScript 7.0.2. A blocking explanation was added to PR #50. Do not merge it until the ESLint/TypeScript toolchain has compatible peer ranges and the full CI suite passes.
@@ -46,6 +46,8 @@ PR #50 failed at `npm ci`: the current `eslint-config-next@16.5.0` declares an o
 The repository-maintenance and CI configuration commit `33fb739` passed [CI run 49399529142](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49399529142): 55 successful steps, 275/275 tests, zero reported npm audit vulnerabilities, production build, Admin/Auth + Member OTP browser smoke, both accessibility matrices, and all six expected evidence artifacts. Documentation-only commits after `33fb739` are skipped by CI and do not change application code or workflow behavior.
 
 Do not merge any of these PRs solely because Dependabot opened them. Wait for the full CI pipeline, review changelogs and compatibility, and keep major updates separate from patch updates. Only the grouped minor/patch PR #47 was merged after its full CI run passed (55 steps, 275 tests and all browser/accessibility checks). No major dependency update was merged. The PR #47 head branch is no longer present; automatic deletion remains disabled at repository level.
+
+PRs #48 and #49 each completed all 55 CI steps successfully (275 tests, production build, browser and accessibility coverage). They remain open because CI success does not settle the Node runtime/typings mismatch or dotenv's changed `dotenv/config` quiet behavior. A review note was added to each PR. PR #50 also has a review comment documenting its peer-dependency failure. After merging #47, [CI run 49401593081](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49401593081) is validating the new main commit `bcc65cd`; it was still running the authenticated browser smoke at last check.
 
 ## Branch inventory and cleanup decision
 
