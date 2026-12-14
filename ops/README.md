@@ -21,3 +21,15 @@ These Linux systemd templates are inactive until installed. Use one VM with a pe
 - Use a dedicated independent mount at /mnt/memeland-backups supporting hard links, owner-only modes and atomic publication. Confirm the backing storage is off-host. Start memeland-backup.service once, verify the new file from a second host, then enable memeland-backup.timer with systemctl enable --now. Connect failed service events and missing snapshots older than 75 minutes to the on-call alert channel and test by unmounting in staging. Check journalctl -u memeland-backup.service for failures.
 - Proposed targets pending owner sign-off are one hour RPO and two hours RTO. Keep hourly copies for 48 hours, daily for 30 days and monthly for 12 months using independent storage lifecycle rules. Retain matching keys separately through expiry. Restore monthly and before migrations into an isolated directory with the release that wrote the backup. Follow the root README and record elapsed restore time, migration status, counts, readiness and read/write verification. Compare with targets. Test replacement keys before retiring previous ones.
 - For live delivery verification use an authorized staging recipient and verified sender. Confirm arrival and sender alignment, localized code, successful single sign-in, expiry, retry behavior and a controlled provider failure. Confirm the message and code stay out of logs. Record timing and outcome only. A mocked provider run cannot approve delivery.
+
+
+## One-time GitHub branch cleanup
+
+The audited repository has zero open PRs. Use the guarded helper from the repository root in Windows PowerShell:
+
+```powershell
+.\ops\cleanup-github-branches.ps1
+.\ops\cleanup-github-branches.ps1 -Apply
+```
+
+The first command is a dry run. The second deletes only 45 allowlisted refs whose current heads still match the audited SHAs and have no open PR. It never deletes `main` or `feat/light-theme-rebased`. Requires GitHub CLI (`gh`) authenticated to the account with repository write access. If a SHA changed or an open PR appears, the script skips that branch. Repository settings remain owner actions in GitHub Settings.
