@@ -287,7 +287,7 @@ test("public and Alpha Plus Calls use separate server-side visibility gates", as
   assert.equal(heroArtwork.toString("ascii", 0, 4), "RIFF");
   assert.equal(heroArtwork.toString("ascii", 8, 12), "WEBP");
   assert.ok(emblem.length > 4_000 && emblem.length < 20_000);
-  assert.ok(heroArtwork.length > 8_000 && heroArtwork.length < 16_000);
+  assert.ok(heroArtwork.length > 20_000 && heroArtwork.length < 32_000);
   await assert.rejects(readFile(join(root, "public/brand/memeland-emblem.svg")));
   await assert.rejects(readFile(join(root, "public/brand/memeland-frog-mascot.svg")));
   assert.ok(browserSmoke.includes("image.naturalWidth > 0 && image.naturalHeight > 0"));
