@@ -28,9 +28,9 @@ test("desktop navigation controls have readable type and practical hit areas", a
   assert.match(css, /\.site-nav__utilities \.theme-toggle\s*\{[\s\S]*?min-height:\s*44px[\s\S]*?font-size:\s*12px/s);
   assert.match(css, /@media \(min-width:\s*851px\) and \(max-width:\s*1100px\)/);
   const compactDesktop = css.slice(css.indexOf("@media (min-width: 851px) and (max-width: 1100px)"));
-  assert.match(compactDesktop, /\.site-nav__primary \.site-nav__link\\s*\\{[\\s\\S]*?font-size:\\s*13px/s);
-  assert.match(compactDesktop, /\.site-nav__link--market\\s*\\{[\\s\\S]*?font-size:\\s*12px/s);
-  assert.match(compactDesktop, /\.site-nav__link--member\\s*\\{[\\s\\S]*?font-size:\\s*12px/s);
-  assert.match(compactDesktop, /\.site-nav__link--language\\s*\\{[\\s\\S]*?font-size:\\s*12px/s);
-  assert.match(compactDesktop, /\.site-nav__utilities \.theme-toggle\\s*\\{[\\s\\S]*?font-size:\\s*12px/s);
+  assert.match(compactDesktop, /\.site-nav__primary \.site-nav__link\s*\{[\s\S]*?font-size:\s*13px/s);
+  assert.match(compactDesktop, /\.site-nav__link--market\s*\{[\s\S]*?font-size:\s*12px/s);
+  assert.match(compactDesktop, /\.site-nav__link--member\s*\{[\s\S]*?font-size:\s*12px/s);
+  assert.match(compactDesktop, /\.site-nav__link--language\s*\{[\s\S]*?font-size:\s*12px/s);
+  assert.match(compactDesktop, /\.site-nav__utilities \.theme-toggle\s*\{[\s\S]*?font-size:\s*12px/s);
 });
