@@ -3073,6 +3073,7 @@ html[dir="rtl"] .home-track-record__content h2{ letter-spacing: normal; }
   .home-hero__actions{ margin-top: 10px; }
   .home-hero__signature{
     width: min(100%, 260px);
+    aspect-ratio: 16 / 9;
     justify-self: center;
   }
 }
