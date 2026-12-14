@@ -14,6 +14,7 @@ import { assertArticleValidation } from "./lib/article-validation-smoke.mjs";
 import { assertCallValidation } from "./lib/call-validation-smoke.mjs";
 import { assertSourceValidation } from "./lib/source-validation-smoke.mjs";
 import { captureBrowserPerformanceBaseline } from "./lib/browser-performance-baseline.mjs";
+import { captureHomepageVisualReview } from "./lib/homepage-visual-smoke.mjs";
 
 const appUrl = process.env.APP_URL ?? "https://memeland.test";
 const host = new URL(appUrl).host;
@@ -858,6 +859,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       { name: "market-private-locked-en", path: "/en/market?channel=ALPHA_PLUS", locale: "en" },
     ]);
     await assertThemeRegressions(browser, localOrigin, outputDirectory);
+    await captureHomepageVisualReview(browser, localOrigin, outputDirectory);
     await assertPublicControlThemes(browser, localOrigin, outputDirectory);
     const themeContext = await browser.newContext({
       viewport: { width: 1440, height: 1000 },
