@@ -17,6 +17,7 @@ The following was read from GitHub before this maintenance batch:
 | Open pull requests | 0 |
 | Open issues | 0 at audit time, before the housekeeping follow-up issue |
 | Published GitHub Releases | 0 |
+| Git tags | 0 |
 | Active workflow files | 1 — `.github/workflows/ci.yml` |
 | Branch protection | GitHub branch listing reported `protected: false` for all 45 branches, including `main` |
 | Delete head branches after merge | Disabled |
@@ -28,6 +29,21 @@ The following was read from GitHub before this maintenance batch:
 The most recent successful CI run at audit time was [run 49392984658](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49392984658), testing application commit `699b8e0`. It reported 275/275 passing tests, zero reported npm audit vulnerabilities, successful typecheck/lint/build, authenticated browser smoke and selected-rule accessibility scans. The six evidence artifacts are retained according to the workflow's 7- or 30-day retention policy. These are CI results, not production acceptance.
 
 The connected GitHub integration can inspect repository metadata and branch refs, but it does not expose branch deletion or repository-settings write actions in this session. A branch-protection detail read also returned an access-denied response. The settings and branch deletions below therefore remain explicit owner actions; they have not been silently represented as completed.
+
+## Dependabot follow-up after the audit
+
+The Dependabot configuration added in commit `33fb739` immediately opened four dependency PRs and four active bot branches. The current repository has 49 branches: `main`, the 44 historical cleanup candidates listed below, and these four active Dependabot branches. They are not part of the stale-branch cleanup and must remain until their PRs are reviewed.
+
+| PR | Proposed update | Status at last check |
+|---|---|---|
+| [#47](https://github.com/MehdiGhouryani/Memeland_website/pull/47) | Next.js 16.5.0 → 16.5.1, Better Auth 1.7.29 → 1.7.30, eslint-config-next 16.5.0 → 16.5.1 | CI running |
+| [#48](https://github.com/MehdiGhouryani/Memeland_website/pull/48) | @types/node 22.20.7 → 26.6.12 (major) | CI running |
+| [#49](https://github.com/MehdiGhouryani/Memeland_website/pull/49) | dotenv 17.4.2 → 18.0.10 (major) | CI running |
+| [#50](https://github.com/MehdiGhouryani/Memeland_website/pull/50) | TypeScript 5.9.3 → 7.0.2 (major) | CI failed |
+
+PR #50 failed at `npm ci`: the current `eslint-config-next@16.5.0` declares an optional TypeScript peer range `>=4.8.4 <6.1.0`, which conflicts with TypeScript 7.0.2. A blocking explanation was added to PR #50. Do not merge it until the ESLint/TypeScript toolchain has compatible peer ranges and the full CI suite passes.
+
+Do not merge any of these PRs solely because Dependabot opened them. Wait for the full CI pipeline, review changelogs and compatibility, and keep major updates separate from patch updates. No dependency PR was merged as part of this maintenance batch.
 
 ## Branch inventory and cleanup decision
 
