@@ -299,7 +299,13 @@ test("CI captures actual desktop and phone browser screenshots and uploads the a
 
   assert.ok(workflow.includes("Install Playwright Chromium for visual smoke screenshots"));
   assert.ok(workflow.includes("Run Admin/Auth smoke test and capture UI screenshots"));
-  assert.ok(workflow.includes("actions/upload-artifact@v4"));
+  assert.ok(workflow.includes("actions/checkout@v7"));
+  assert.ok(workflow.includes("actions/setup-node@v7"));
+  assert.ok(workflow.includes("actions/upload-artifact@v7"));
+  assert.ok(workflow.includes("actions/cache@v6"));
+  assert.ok(workflow.includes("memeland-homepage-visual-review"));
+  assert.ok(workflow.includes(".next/cache"));
+  assert.ok(smoke.includes("captureHomepageVisualReview"));
   assert.ok(workflow.includes("memeland-main-ui-screenshots"));
   assert.ok(smoke.includes("capturePublicScreenshots"));
   assert.ok(smoke.includes("width: 1440, height: 1000"));
