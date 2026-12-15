@@ -127,10 +127,10 @@ export default async function AdminArticleDetailPage({ params }: PageProps) {
             />
             <div className="panel space-y-3 p-5 text-xs">
               <p className="eyebrow">{t("EDITORIAL TIMELINE")}</p>
-              <p className="muted">Submitted: {article.submittedAt ? new Date(article.submittedAt).toLocaleString("en") : "—"}</p>
-              <p className="muted">Approved: {article.approvedAt ? new Date(article.approvedAt).toLocaleString("en") : "—"}</p>
-              <p className="muted">Published: {article.publishedAt ? new Date(article.publishedAt).toLocaleString("en") : "—"}</p>
-              <p className="muted">Archived: {article.archivedAt ? new Date(article.archivedAt).toLocaleString("en") : "—"}</p>
+              <p className="muted">Submitted: {article.submittedAt ? new Date(article.submittedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
+              <p className="muted">Approved: {article.approvedAt ? new Date(article.approvedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
+              <p className="muted">Published: {article.publishedAt ? new Date(article.publishedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
+              <p className="muted">Archived: {article.archivedAt ? new Date(article.archivedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
             </div>
           </aside>
         </div>

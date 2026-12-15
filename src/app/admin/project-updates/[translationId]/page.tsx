@@ -64,7 +64,7 @@ export default async function AdminProjectUpdatePage({ params }: PageProps) {
                         {source.title} ↗
                       </a>
                       {source.publisher ? <p className="muted mt-1 text-xs">{source.publisher}</p> : null}
-                      {source.publishedAt ? <time className="muted mt-1 block text-xs" dateTime={source.publishedAt.toISOString()}>{source.publishedAt.toLocaleDateString("en")}</time> : null}
+                      {source.publishedAt ? <time className="muted mt-1 block text-xs" dateTime={source.publishedAt.toISOString()}>{source.publishedAt.toLocaleDateString(adminLocale === "fa" ? "fa-IR" : "en")}</time> : null}
                     </li>
                   ))}
                 </ul>

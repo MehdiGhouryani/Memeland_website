@@ -22,8 +22,8 @@ type PageProps = {
 export default async function ArticleRevisionComparisonPage({ params }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
-  const locale = (await getRequestAdminLocale()) ?? "en";
-  const t = (value: string) => translateAdminText(locale, value);
+  const adminLocale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(adminLocale, value);
 
   const { translationId, revisionNumber: rawRevisionNumber } = await params;
   const revisionNumber = Number(rawRevisionNumber);
@@ -68,7 +68,7 @@ export default async function ArticleRevisionComparisonPage({ params }: PageProp
             <p className="eyebrow">{t("IMMUTABLE REVISION HISTORY")}</p>
             <h1 className="mt-2 text-2xl font-semibold">{t("Revision comparison")}</h1>
             <p className="muted mt-2 text-xs">
-              Revision {revision.revisionNumber} · editor {revision.editorId} · {new Date(revision.createdAt).toLocaleString("en")}
+              Revision {revision.revisionNumber} · editor {revision.editorId} · {new Date(revision.createdAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en")}
             </p>
           </div>
           <Link href={`/admin/articles/${article.id}`} className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">

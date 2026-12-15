@@ -26,8 +26,8 @@ function displayValue(value: unknown): string {
 export default async function ProjectRevisionComparisonPage({ params }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
-  const locale = (await getRequestAdminLocale()) ?? "en";
-  const t = (value: string) => translateAdminText(locale, value);
+  const adminLocale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(adminLocale, value);
 
   const { translationId, revisionNumber: rawRevisionNumber } = await params;
   const revisionNumber = Number(rawRevisionNumber);
@@ -78,7 +78,7 @@ export default async function ProjectRevisionComparisonPage({ params }: PageProp
             <p className="eyebrow">{t("IMMUTABLE REVISION HISTORY")}</p>
             <h1 className="mt-2 text-2xl font-semibold">{t("Project revision comparison")}</h1>
             <p className="muted mt-2 text-xs">
-              Revision {revision.revisionNumber} · editor {revision.editorId} · {new Date(revision.createdAt).toLocaleString("en")}
+              Revision {revision.revisionNumber} · editor {revision.editorId} · {new Date(revision.createdAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en")}
             </p>
             <p className="muted mt-1 text-xs">{project.name} · {project.locale.toUpperCase()}</p>
           </div>

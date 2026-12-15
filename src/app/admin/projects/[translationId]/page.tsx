@@ -199,10 +199,10 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
             <ProjectWorkflowActions contentId={project.id} contentType="project" status={project.status} authorId={project.author.id} actorId={adminUser.id} role={adminUser.role} />
             <div className="panel space-y-3 p-5 text-xs">
               <p className="eyebrow">{t("EDITORIAL TIMELINE")}</p>
-              <p className="muted">Submitted: {project.submittedAt ? new Date(project.submittedAt).toLocaleString("en") : "—"}</p>
-              <p className="muted">Approved: {project.approvedAt ? new Date(project.approvedAt).toLocaleString("en") : "—"}</p>
-              <p className="muted">Published: {project.publishedAt ? new Date(project.publishedAt).toLocaleString("en") : "—"}</p>
-              <p className="muted">Archived: {project.archivedAt ? new Date(project.archivedAt).toLocaleString("en") : "—"}</p>
+              <p className="muted">Submitted: {project.submittedAt ? new Date(project.submittedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
+              <p className="muted">Approved: {project.approvedAt ? new Date(project.approvedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
+              <p className="muted">Published: {project.publishedAt ? new Date(project.publishedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
+              <p className="muted">Archived: {project.archivedAt ? new Date(project.archivedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
             </div>
           </aside>
         </div>
