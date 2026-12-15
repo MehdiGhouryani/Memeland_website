@@ -40,7 +40,7 @@ export function ArticleCategoryTranslationForm({
       });
       const result = await response.json().catch(() => null);
       if (!response.ok) {
-        setError(result?.message ?? "Category translation could not be created.");
+        setError(t(result?.message ?? "Category translation could not be created."));
         return;
       }
       setLabel("");

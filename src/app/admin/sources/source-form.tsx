@@ -63,7 +63,7 @@ export function SourceReferenceForm() {
       });
       const result = await response.json().catch(() => null);
       if (!response.ok) {
-        setError(result?.message ?? "The source could not be saved.");
+        setError(t(result?.message ?? "The source could not be saved."));
         setFieldErrors(sourceValidationErrors(result));
         return;
       }

@@ -73,7 +73,7 @@ export function SourceReferenceMetadataForm({ source }: { source: SourceMetadata
       });
       const result = await response.json().catch(() => null);
       if (!response.ok) {
-        setError(result?.message ?? "The Source metadata could not be updated.");
+        setError(t(result?.message ?? "The Source metadata could not be updated."));
         setFieldErrors(sourceValidationErrors(result));
         return;
       }
