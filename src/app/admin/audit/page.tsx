@@ -161,34 +161,34 @@ export default async function AdminAuditPage({ searchParams }: PageProps) {
               <article key={event.id} className="panel grid gap-4 p-4 md:grid-cols-[minmax(0,1.7fr)_minmax(170px,.8fr)_minmax(170px,.8fr)] md:items-center md:p-5">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-semibold">{humanize(event.action)}</h2>
+                    <h2 className="font-semibold">{t(humanize(event.action))}</h2>
                     <span className="rounded-full border border-[var(--line)] px-2 py-1 text-[10px] text-[var(--muted)]">
-                      {event.actorType}
+                      {t(event.actorType)}
                     </span>
                   </div>
                   <p className="muted mt-2 break-all text-xs">
-                    {event.targetType ? humanize(event.targetType) : "No target"}
+                    {event.targetType ? t(humanize(event.targetType)) : t("No target")}
                     {event.targetId ? <><span className="mx-2">·</span><code>{event.targetId}</code></> : null}
                   </p>
                   {event.metadataSummary ? <p className="mt-2 text-xs leading-6 text-[var(--muted)]">{event.metadataSummary}</p> : null}
-                  {event.correlationId ? <p className="muted mt-2 break-all font-mono text-[10px]">Trace: {event.correlationId}</p> : null}
+                  {event.correlationId ? <p className="muted mt-2 break-all font-mono text-[10px]">{t("Trace")}: {event.correlationId}</p> : null}
                 </div>
                 <div className="min-w-0">
                   <p className="muted text-[10px] uppercase tracking-wider">{t("Performed by")}</p>
                   <p className="mt-1 truncate text-sm">
                     {event.actorType === "SYSTEM"
-                      ? "System"
+                      ? t("System")
                       : event.actorType === "ANONYMOUS"
-                        ? "Anonymous"
-                        : event.actorName ?? "Former admin"}
+                        ? t("Anonymous")
+                        : event.actorName ?? t("Former admin")}
                   </p>
                 </div>
                 <div className="md:text-right">
-                  <p className="muted text-[10px] uppercase tracking-wider">Recorded at (UTC)</p>
+                  <p className="muted text-[10px] uppercase tracking-wider">{t("Recorded at (UTC)")}</p>
                   <time className="mt-1 block text-xs tabular-nums" dateTime={event.occurredAt}>
                     {formatDate(adminLocale, event.occurredAt, { dateStyle: "medium", timeStyle: "short" })}
                   </time>
-                  <p className="muted mt-1 text-[10px]">Schema v{event.schemaVersion}</p>
+                  <p className="muted mt-1 text-[10px]">{t("Schema")} v{event.schemaVersion}</p>
                 </div>
               </article>
             ))}
@@ -197,7 +197,7 @@ export default async function AdminAuditPage({ searchParams }: PageProps) {
 
         {result.totalCount > result.pageSize ? (
           <nav className="mt-8 flex flex-wrap items-center justify-between gap-4" aria-label={t("Audit log pagination")}>
-            <span className="muted text-xs">Page {result.page} of {pageCount}</span>
+            <span className="muted text-xs">{t("Page")} {result.page} {t("of")} {pageCount}</span>
             <div className="flex items-center gap-3">
               {result.page > 1 ? (
                 <Link href={pageHref(result.page - 1)} rel="prev" className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold hover:border-[var(--accent)]">
