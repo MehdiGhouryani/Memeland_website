@@ -29,7 +29,7 @@ export function AdminLanguageToggle({ initialLocale }: { initialLocale: Supporte
   return (
     <button
       type="button"
-      className="theme-toggle admin-language-toggle"
+      className="admin-language-toggle"
       aria-label={label}
       title={label}
       onClick={toggleLanguage}

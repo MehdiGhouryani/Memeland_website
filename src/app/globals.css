@@ -159,7 +159,8 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   font-feature-settings: "tnum" 1;
 }
 
-.theme-toggle{
+.theme-toggle,
+.admin-language-toggle{
   min-height: 36px;
   display: inline-flex;
   align-items: center;
@@ -175,7 +176,8 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   cursor: pointer;
   transition: color .18s ease, border-color .18s ease, background .18s ease;
 }
-.theme-toggle:hover{
+.theme-toggle:hover,
+.admin-language-toggle:hover{
   border-color: var(--accent-strong);
   background: var(--surface-raised);
   color: var(--text);
@@ -2296,7 +2298,7 @@ html[data-theme="light"] .home-hero__signature{
 html[data-theme="light"] .research-article__body pre{
   color: var(--text);
 }
-html[data-theme="light"] .theme-toggle{
+html[data-theme="light"] :is(.theme-toggle, .admin-language-toggle){
   background: rgba(255, 255, 255, .35);
 }
 html[data-theme="light"] .admin-header__account .muted{
