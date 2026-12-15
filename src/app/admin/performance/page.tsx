@@ -98,9 +98,9 @@ export default async function AdminPerformancePage({ searchParams }: PageProps) 
 
         {result.items.length === 0 ? (
           <section className="panel p-8 md:p-12" aria-labelledby="performance-empty-title">
-            <p className="eyebrow">{filterQuery ? "NO MATCHING RECORDS" : "NO STORED RECORDS"}</p>
+            <p className="eyebrow">{t(filterQuery ? "NO MATCHING RECORDS" : "NO STORED RECORDS")}</p>
             <h2 id="performance-empty-title" className="mt-4 text-xl font-semibold">
-              {filterQuery ? "No records match these filters." : "There are no accessible performance records yet."}
+              {t(filterQuery ? "No records match these filters." : "There are no accessible performance records yet.")}
             </h2>
             <p className="muted mt-3 max-w-2xl text-sm leading-7">
               {t("This inventory is read-only. Record creation, calculations, approvals and public reporting remain separate implementation gates.")}
@@ -112,28 +112,28 @@ export default async function AdminPerformancePage({ searchParams }: PageProps) 
               <article key={record.id} className="admin-performance__record panel">
                 <div className="admin-performance__record-heading">
                   <div className="min-w-0">
-                    <p className="eyebrow">{DIRECTION_LABELS[record.direction] ?? record.direction} · {record.timeframe}</p>
+                    <p className="eyebrow">{t(DIRECTION_LABELS[record.direction] ?? record.direction)} · {t(record.timeframe)}</p>
                     <h2 className="admin-performance__instrument">{record.instrument}</h2>
-                    <p className="muted text-xs">Opened {formatDate(record.openedAt, adminLocale)} · {record.closedAt ? "Closed " + formatDate(record.closedAt, adminLocale) : "Still open in stored data"}</p>
+                    <p className="muted text-xs">{t("Opened")} {formatDate(record.openedAt, adminLocale)} · {record.closedAt ? t("Closed") + " " + formatDate(record.closedAt, adminLocale) : t("Still open in stored data")}</p>
                   </div>
-                  <span className="admin-performance__status">{STATUS_LABELS[record.status] ?? record.status}</span>
+                  <span className="admin-performance__status">{t(STATUS_LABELS[record.status] ?? record.status)}</span>
                 </div>
                 <div className="admin-performance__record-meta">
                   <span>{t("Created by")} <strong>{record.createdBy.displayName}</strong></span>
-                  <span>{t("Reviewer")} <strong>{record.reviewer?.displayName ?? "Not assigned"}</strong></span>
+                  <span>{t("Reviewer")} <strong>{record.reviewer?.displayName ?? t("Not assigned")}</strong></span>
                   <span>{t("Method")} <strong>{record.methodologyVersion}</strong></span>
                   <span>{t("Updated")} <strong>{formatDate(record.updatedAt, adminLocale)}</strong></span>
                 </div>
                 <div className="admin-performance__evidence" aria-label={t("Evidence counts")}>
-                  <span>{record._count.sources} source links</span>
-                  <span>{record._count.observations} observations</span>
-                  <span>{record._count.revisions} revisions</span>
+                  <span>{record._count.sources} {t("source links")}</span>
+                  <span>{record._count.observations} {t("observations")}</span>
+                  <span>{record._count.revisions} {t("revisions")}</span>
                 </div>
                 <div className="mt-4 border-t border-[var(--line)] pt-3">
                   <Link
                     href={`/admin/performance/${encodeURIComponent(record.id)}`}
                     className="text-xs font-semibold text-[var(--accent)] hover:underline"
-                    aria-label={`View evidence details for ${record.instrument}`}
+                    aria-label={t("View evidence details for") + " " + record.instrument}
                   >
                     {t("View evidence details")} <span aria-hidden="true">↗</span>
                   </Link>
