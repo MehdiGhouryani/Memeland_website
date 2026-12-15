@@ -78,6 +78,7 @@ function InlineContentEditor({
   onChange: (content: RichTextInlineNode[]) => void;
   label: string;
 }) {
+  const { t } = useAdminTranslator();
   function updateNode(index: number, next: RichTextInlineNode) {
     onChange(content.map((node, nodeIndex) => nodeIndex === index ? next : node));
   }
@@ -133,7 +134,7 @@ function InlineContentEditor({
                       }}
                       className="accent-[var(--accent)]"
                     />
-                    {mark.label}
+                    {t(mark.label)}
                   </label>
                 ))}
               </div>
@@ -276,7 +277,7 @@ export function RichTextBlockEditor({
               onClick={() => addBlock(type.value)}
               className="min-h-10 rounded-full border border-[var(--line-strong)] px-4 py-2 text-xs font-semibold disabled:opacity-40"
             >
-              + {type.label}
+              + {t(type.label)}
             </button>
           ))}
         </div>

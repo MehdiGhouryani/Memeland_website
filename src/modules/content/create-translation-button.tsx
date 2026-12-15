@@ -71,7 +71,7 @@ export function CreateContentTranslationButton({
               disabled={pending}
               className="mt-2 rounded-lg border border-[var(--line)] form-control px-4 py-3 text-xs"
             >
-              {options.map((locale) => <option key={locale.value} value={locale.value}>{locale.label}</option>)}
+              {options.map((locale) => <option key={locale.value} value={locale.value}>{t(locale.label)}</option>)}
             </select>
           </div>
           <button

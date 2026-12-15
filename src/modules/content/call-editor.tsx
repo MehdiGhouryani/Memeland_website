@@ -401,7 +401,7 @@ export function CallEventEditor({ callId }: { callId: string }) {
       });
       const result = await response.json().catch(() => null);
       if (!response.ok || typeof result?.id !== "string" || !result.id.trim()) {
-        setError(result?.message ?? "The update could not be appended.");
+        setError(t(result?.message ?? "The update could not be appended."));
         return;
       }
       setText("");
@@ -438,7 +438,7 @@ export function CallEventEditor({ callId }: { callId: string }) {
       {dirty ? <p role="status" className="muted text-xs">{t("Unsaved update. Your text is not saved until you append it.")}</p> : null}
       {error ? <p role="alert" tabIndex={-1} className="text-xs text-[var(--danger)]">{error}</p> : null}
       <button type="submit" disabled={pending} className="rounded-full border border-[var(--line-strong)] px-5 py-2 text-xs font-semibold disabled:opacity-50">
-        {pending ? "APPENDING…" : "APPEND EVENT"}
+        {pending ? t("APPENDING…") : t("APPEND EVENT")}
       </button>
     </EditorForm>
   );

@@ -93,6 +93,7 @@ function SourceReferencePicker({
   heading: string;
   description: string;
 }) {
+  const { t } = useAdminTranslator();
   return (
     <section className="rounded-xl border border-[var(--line)] p-5 md:p-6">
       <p className="eyebrow">{t("EVIDENCE")}</p>
