@@ -1,6 +1,7 @@
 import "server-only";
 
 import { NextResponse } from "next/server";
+import { env } from "@/lib/env";
 import { ZodError } from "zod";
 import { AdminAuthenticationError } from "@/lib/admin-session";
 import { AdminAuthorizationError } from "@/modules/identity/permissions";
@@ -23,7 +24,41 @@ class AdminApiInputError extends Error {
   }
 }
 
+function assertAdminRequestOrigin(request: Request): void {
+  const origin = request.headers.get("origin");
+  if (!origin || !URL.canParse(origin)) {
+    throw new AdminApiInputError(403, "UNTRUSTED_ORIGIN", "The request origin is not allowed.");
+  }
+
+  const parsedOrigin = new URL(origin);
+  const expectedOrigin = new URL(env.APP_URL).origin;
+  const isConfiguredOrigin =
+    origin === parsedOrigin.origin &&
+    parsedOrigin.origin === expectedOrigin &&
+    !parsedOrigin.username &&
+    !parsedOrigin.password;
+  const isCiLoopbackOrigin =
+    env.CI === "true" &&
+    env.MEMELAND_CI_TRUST_LOOPBACK_ORIGIN === "1" &&
+    env.APP_URL === "https://memeland.test" &&
+    parsedOrigin.protocol === "http:" &&
+    ["localhost", "127.0.0.1", "[::1]"].includes(parsedOrigin.hostname) &&
+    parsedOrigin.port.length > 0 &&
+    parsedOrigin.origin === origin &&
+    !parsedOrigin.username &&
+    !parsedOrigin.password;
+  const fetchSite = request.headers.get("sec-fetch-site");
+
+  if (
+    (!isConfiguredOrigin && !isCiLoopbackOrigin) ||
+    (fetchSite !== null && fetchSite !== "same-origin")
+  ) {
+    throw new AdminApiInputError(403, "UNTRUSTED_ORIGIN", "The request origin is not allowed.");
+  }
+}
+
 export async function readAdminJsonBody(request: Request): Promise<unknown> {
+  assertAdminRequestOrigin(request);
   const contentType = request.headers.get("content-type")?.split(";")[0]?.trim();
   if (contentType !== "application/json") {
     throw new AdminApiInputError(415, "UNSUPPORTED_MEDIA_TYPE", "Send the request body as application/json.");
@@ -127,8 +162,12 @@ function toAdminApiErrorResponse(error: unknown): NextResponse {
 export async function runAdminApi<T>(
   operation: () => Promise<T>,
   successStatus = 200,
+  request?: Request,
 ): Promise<NextResponse> {
   try {
+    if (request && !["GET", "HEAD", "OPTIONS"].includes(request.method.toUpperCase())) {
+      assertAdminRequestOrigin(request);
+    }
     const data = await operation();
     return NextResponse.json(data, {
       status: successStatus,

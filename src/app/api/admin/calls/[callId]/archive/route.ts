@@ -6,6 +6,6 @@ export const dynamic = "force-dynamic";
 
 type RouteContext = { params: Promise<{ callId: string }> };
 
-export async function POST(_request: Request, context: RouteContext) {
-  return runAdminApi(async () => archiveCall((await context.params).callId));
+export async function POST(request: Request, context: RouteContext) {
+  return runAdminApi(async () => archiveCall((await context.params).callId), 200, request);
 }

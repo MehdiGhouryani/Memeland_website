@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 
 const root = process.cwd();
@@ -17,6 +17,39 @@ test("admin API exposes only route-facing helpers", async () => {
   assert.doesNotMatch(adminApi, /^export function toAdminApiErrorResponse/m);
   assert.match(adminApi, /new AdminApiInputError/);
   assert.ok(adminApi.includes("return toAdminApiErrorResponse(error)"));
+});
+
+test("all state-changing Admin APIs enforce a trusted same-origin request", async () => {
+  const adminApi = await source("src/lib/admin-api.ts");
+  assert.match(adminApi, /function assertAdminRequestOrigin/);
+  assert.match(adminApi, /request\.headers\.get\("origin"\)/);
+  assert.match(adminApi, /new URL\(env\.APP_URL\)\.origin/);
+  assert.match(adminApi, /sec-fetch-site/);
+  assert.match(adminApi, /readAdminJsonBody\(request\)[\s\S]*assertAdminRequestOrigin\(request\)/);
+
+  async function collectRoutes(directory) {
+    const entries = await readdir(join(root, directory), { withFileTypes: true });
+    const nested = await Promise.all(entries.map(async (entry) => {
+      const path = join(directory, entry.name);
+      if (entry.isDirectory()) return collectRoutes(path);
+      return entry.name === "route.ts" ? [path] : [];
+    }));
+    return nested.flat();
+  }
+
+  const routes = await collectRoutes("src/app/api/admin");
+  let bodylessMutations = 0;
+  for (const path of routes) {
+    const route = await source(path);
+    if (!/export async function (POST|PUT|PATCH|DELETE)\s*\(/.test(route)) continue;
+    if (route.includes("readAdminJsonBody(")) continue;
+    bodylessMutations += 1;
+    assert.match(route, /export async function (POST|PUT|PATCH|DELETE)\(request: Request/,
+      path + " must expose its Request to the origin guard");
+    assert.match(route, /runAdminApi\([\s\S]*?,\s*200,\s*request\)/,
+      path + " must pass its Request to runAdminApi");
+  }
+  assert.equal(bodylessMutations, 17, "every bodyless Admin mutation must be covered by the origin guard");
 });
 
 test("MemeLand is the single visible brand name and has a dedicated wordmark font", async () => {

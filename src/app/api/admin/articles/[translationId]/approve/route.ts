@@ -8,9 +8,9 @@ type RouteContext = {
   params: Promise<{ translationId: string }>;
 };
 
-export async function POST(_request: Request, context: RouteContext) {
+export async function POST(request: Request, context: RouteContext) {
   return runAdminApi(async () => {
     const { translationId } = await context.params;
     return approveArticle(translationId);
-  });
+  }, 200, request);
 }

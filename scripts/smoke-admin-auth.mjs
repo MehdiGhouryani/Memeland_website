@@ -4113,6 +4113,64 @@ try {
   );
   assert.equal(anonymousArticleTranslation.status, 401, "Article translation creation must require an Admin session");
 
+  const forgedOriginSubmit = await fetch(
+    `${localOrigin}/api/admin/articles/${createdArticleTranslation.id}/submit`,
+    {
+      method: "POST",
+      headers: { Cookie: cookieHeader, Origin: "https://attacker.example" },
+    },
+  );
+  assert.equal(forgedOriginSubmit.status, 403, "bodyless Admin actions must reject an untrusted Origin");
+  assert.equal((await forgedOriginSubmit.json()).error, "UNTRUSTED_ORIGIN");
+
+  const draftAfterForgedOrigin = await fetch(
+    `${localOrigin}/api/admin/articles/${createdArticleTranslation.id}`,
+    { headers: requestHeaders({ Cookie: cookieHeader }) },
+  );
+  assert.equal((await draftAfterForgedOrigin.json()).status, "DRAFT",
+    "a forged-origin submit must not change the Article workflow state");
+
+  const forgedOriginPatch = await fetch(
+    `${localOrigin}/api/admin/articles/${createdArticleTranslation.id}`,
+    {
+      method: "PATCH",
+      headers: {
+        Cookie: cookieHeader,
+        Origin: "https://attacker.example",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ title: "Forged origin must not save" }),
+    },
+  );
+  assert.equal(forgedOriginPatch.status, 403, "JSON Admin writes must reject an untrusted Origin");
+
+  const articleAfterForgedPatch = await fetch(
+    `${localOrigin}/api/admin/articles/${createdArticleTranslation.id}`,
+    { headers: requestHeaders({ Cookie: cookieHeader }) },
+  );
+  assert.equal((await articleAfterForgedPatch.json()).title, createdArticleTranslation.title,
+    "a forged-origin update must not change the Article draft");
+
+  const sameSiteSubmit = await fetch(
+    `${localOrigin}/api/admin/articles/${createdArticleTranslation.id}/submit`,
+    {
+      method: "POST",
+      headers: {
+        Cookie: cookieHeader,
+        Origin: appUrl,
+        "Sec-Fetch-Site": "same-site",
+      },
+    },
+  );
+  assert.equal(sameSiteSubmit.status, 403, "same-site cross-origin Admin requests must be rejected");
+
+  const draftAfterSameSite = await fetch(
+    `${localOrigin}/api/admin/articles/${createdArticleTranslation.id}`,
+    { headers: requestHeaders({ Cookie: cookieHeader }) },
+  );
+  assert.equal((await draftAfterSameSite.json()).status, "DRAFT",
+    "a same-site cross-origin submit must not change the Article workflow state");
+
   const submitArticleTranslationResponse = await fetch(
     `${localOrigin}/api/admin/articles/${createdArticleTranslation.id}/submit`,
     { method: "POST", headers: requestHeaders({ Cookie: cookieHeader }) },

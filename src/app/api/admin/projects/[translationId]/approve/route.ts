@@ -6,6 +6,6 @@ export const dynamic = "force-dynamic";
 
 type RouteContext = { params: Promise<{ translationId: string }> };
 
-export async function POST(_request: Request, context: RouteContext) {
-  return runAdminApi(async () => approveProject((await context.params).translationId));
+export async function POST(request: Request, context: RouteContext) {
+  return runAdminApi(async () => approveProject((await context.params).translationId), 200, request);
 }

@@ -6,6 +6,6 @@ export const dynamic = "force-dynamic";
 
 type RouteContext = { params: Promise<{ memberId: string }> };
 
-export async function POST(_request: Request, context: RouteContext) {
-  return runAdminApi(async () => revokeAlphaPlusAccess((await context.params).memberId));
+export async function POST(request: Request, context: RouteContext) {
+  return runAdminApi(async () => revokeAlphaPlusAccess((await context.params).memberId), 200, request);
 }
