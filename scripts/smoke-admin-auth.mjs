@@ -1884,6 +1884,10 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       assert.equal(await adminPage.locator("html").getAttribute("dir"), "ltr");
       const persianToggle = adminPage.getByRole("button", { name: "Switch admin language to Persian" });
       assert.equal(await persianToggle.isVisible(), true, "authenticated Admin header must expose a language switcher");
+      await adminContext.setExtraHTTPHeaders({
+        ...adminForwardedHeaders,
+        Cookie: cookieHeader + "; memeland_admin_locale=fa",
+      });
       await persianToggle.click();
       await adminPage.waitForFunction(() =>
         document.documentElement.lang === "fa" && document.documentElement.dir === "rtl",
@@ -1906,6 +1910,10 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         "Admin navigation must use Persian dictionary labels");
       const englishToggle = adminPage.getByRole("button", { name: "تغییر زبان پنل به انگلیسی" });
       assert.equal(await englishToggle.isVisible(), true, "Persian Admin header must expose an English switch");
+      await adminContext.setExtraHTTPHeaders({
+        ...adminForwardedHeaders,
+        Cookie: cookieHeader + "; memeland_admin_locale=en",
+      });
       await englishToggle.click();
       await adminPage.waitForFunction(() =>
         document.documentElement.lang === "en" && document.documentElement.dir === "ltr",
