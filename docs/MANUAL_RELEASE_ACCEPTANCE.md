@@ -1,8 +1,8 @@
 # Manual release acceptance
 
 **Status: NOT STARTED — staging and human sign-off required.**  
-**Tested application code:** `d61435e`  
-**Latest full CI evidence:** [run 49605888568](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49605888568)
+**Tested application code:** `105e5d2`  
+**Latest full CI evidence:** [run 49611921300](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49611921300)
 
 This checklist is for a controlled staging environment with synthetic data. It is not permission to deploy, contact real members, or change production services.
 
