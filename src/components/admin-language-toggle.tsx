@@ -25,12 +25,19 @@ export function AdminLanguageToggle({ initialLocale }: { initialLocale: Supporte
   const label = locale === "en"
     ? messages.language.switchToPersian
     : messages.language.switchToEnglish;
+  const targetLabel = locale === "en"
+    ? messages.language.persianTarget
+    : messages.language.englishTarget;
+  const compactLabel = locale === "en"
+    ? messages.language.persianCompact
+    : messages.language.englishCompact;
+  const accessibleLabel = \`${targetLabel} (${compactLabel}) — ${label}\`;
 
   return (
     <button
       type="button"
       className="admin-language-toggle"
-      aria-label={label}
+      aria-label={accessibleLabel}
       title={label}
       onClick={toggleLanguage}
     >
