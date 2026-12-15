@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminTranslator } from "@/components/admin-locale-provider";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -12,6 +14,7 @@ type Props = {
 };
 
 export function ArticleWorkflowActions({ articleId, status, authorId, actorId, role }: Props) {
+  const { t } = useAdminTranslator();
   const router = useRouter();
   const [reason, setReason] = useState("");
   const [pending, setPending] = useState(false);
@@ -31,12 +34,12 @@ export function ArticleWorkflowActions({ articleId, status, authorId, actorId, r
       });
       const result = await response.json().catch(() => null);
       if (!response.ok) {
-        setError(result?.message ?? "The workflow action could not be completed.");
+        setError(t(result?.message ?? "The workflow action could not be completed."));
         return;
       }
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(t("Network error. Please try again."));
     } finally {
       setPending(false);
     }
@@ -44,10 +47,10 @@ export function ArticleWorkflowActions({ articleId, status, authorId, actorId, r
 
   return (
     <div className="panel space-y-4 p-6" aria-busy={pending}>
-      <p className="eyebrow">WORKFLOW ACTIONS</p>
+      <p className="eyebrow">{t("WORKFLOW ACTIONS")}</p>
       {status === "DRAFT" ? (
         <div>
-          <p className="muted mb-4 text-sm">Private draft. It is not visible on public pages.</p>
+          <p className="muted mb-4 text-sm">{t("Private draft. It is not visible on public pages.")}</p>
           <button type="button" disabled={pending} onClick={() => run("submit")} className="rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:opacity-50">
             {pending ? "SUBMITTING…" : "SUBMIT FOR REVIEW"}
           </button>
@@ -64,10 +67,10 @@ export function ArticleWorkflowActions({ articleId, status, authorId, actorId, r
           )}
           {isOwner ? (
             <div>
-              <label htmlFor="review-reason" className="eyebrow block">REQUEST CHANGES</label>
-              <textarea id="review-reason" rows={3} minLength={10} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm leading-6" placeholder="Explain the correction needed…" />
+              <label htmlFor="review-reason" className="eyebrow block">{t("REQUEST CHANGES")}</label>
+              <textarea id="review-reason" rows={3} minLength={10} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm leading-6" placeholder={t("Explain the correction needed…")} />
               <button type="button" disabled={pending || reason.trim().length < 10} onClick={() => run("request-changes", { reason })} className="mt-3 rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold disabled:opacity-40">
-                RETURN TO AUTHOR
+                {t("RETURN TO AUTHOR")}
               </button>
             </div>
           ) : null}
@@ -75,7 +78,7 @@ export function ArticleWorkflowActions({ articleId, status, authorId, actorId, r
       ) : null}
       {status === "APPROVED" && isOwner ? (
         <div>
-          <p className="muted mb-4 text-sm">Independent review passed. Publishing makes this article public.</p>
+          <p className="muted mb-4 text-sm">{t("Independent review passed. Publishing makes this article public.")}</p>
           <button type="button" disabled={pending} onClick={() => run("publish")} className="rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:opacity-50">
             {pending ? "PUBLISHING…" : "PUBLISH ARTICLE"}
           </button>
@@ -83,14 +86,14 @@ export function ArticleWorkflowActions({ articleId, status, authorId, actorId, r
       ) : null}
       {status === "PUBLISHED" && isOwner ? (
         <div>
-          <p className="muted mb-4 text-sm">Archiving removes this article from public lists and detail routes.</p>
+          <p className="muted mb-4 text-sm">{t("Archiving removes this article from public lists and detail routes.")}</p>
           <button type="button" disabled={pending} onClick={() => { if (window.confirm("Archive this article?")) void run("archive"); }} className="rounded-full border border-[var(--line)] px-6 py-3 text-xs font-semibold disabled:opacity-50">
             {pending ? "ARCHIVING…" : "ARCHIVE ARTICLE"}
           </button>
         </div>
       ) : null}
-      {status === "ARCHIVED" ? <p className="muted text-sm">Archived and no longer public.</p> : null}
-      {pending ? <p role="status" aria-live="polite" className="muted text-xs">Applying workflow action…</p> : null}
+      {status === "ARCHIVED" ? <p className="muted text-sm">{t("Archived and no longer public.")}</p> : null}
+      {pending ? <p role="status" aria-live="polite" className="muted text-xs">{t("Applying workflow action…")}</p> : null}
       {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
     </div>
   );
