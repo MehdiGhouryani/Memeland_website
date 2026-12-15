@@ -2,6 +2,8 @@ import { formatDate } from "@/lib/i18n/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { AdminListFilters } from "@/components/admin-list-filters";
 import { AdminPagination } from "@/components/admin-pagination";
 import { getCurrentAdmin } from "@/lib/admin-session";
@@ -35,6 +37,8 @@ function parsePage(value: string | string[] | undefined): number {
 export default async function AdminArticlesPage({ searchParams }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
+  const locale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(locale, value);
 
   const query = await searchParams;
   const page = parsePage(query.page);
@@ -53,15 +57,15 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
       <section className="container py-14">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
           <div>
-            <p className="eyebrow mb-3">EDITORIAL WORKSPACE</p>
-            <h1 className="section-title">Articles</h1>
-            <p className="muted mt-3 text-sm">Private drafts, review queue and published research.</p>
+            <p className="eyebrow mb-3">{t("EDITORIAL WORKSPACE")}</p>
+            <h1 className="section-title">{t("Articles")}</h1>
+            <p className="muted mt-3 text-sm">{t("Private drafts, review queue and published research.")}</p>
           </div>
           <div className="flex flex-wrap gap-3">
             {adminUser.role === "OWNER" ? (
-              <Link href="/admin/articles/categories" className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">MANAGE CATEGORIES</Link>
+              <Link href="/admin/articles/categories" className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">{t("MANAGE CATEGORIES")}</Link>
             ) : null}
-            <Link href="/admin/articles/new" className="rounded-full action-primary px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)]">NEW ARTICLE</Link>
+            <Link href="/admin/articles/new" className="rounded-full action-primary px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)]">{t("NEW ARTICLE")}</Link>
           </div>
         </div>
         <AdminListFilters
@@ -81,12 +85,12 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
             <p className="eyebrow">{filterActive ? "NO MATCHING ARTICLES" : "NO ARTICLES YET"}</p>
             <h2 className="mt-5 text-2xl">{filterActive ? "No articles match these filters." : "Start with a research draft."}</h2>
             <p className="muted mt-3 max-w-xl text-sm leading-7">{filterActive ? "Adjust the selected filters or clear them to see the full article list." : "Create a private draft, add evidence, and submit it for an independent review before publication."}</p>
-            {filterActive ? <Link href="/admin/articles" className="mt-7 inline-flex rounded-full border border-[var(--line-strong)] px-6 py-3 text-xs font-semibold">CLEAR FILTERS</Link> : <Link href="/admin/articles/new" className="mt-7 inline-flex rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)]">CREATE FIRST DRAFT</Link>}
+            {filterActive ? <Link href="/admin/articles" className="mt-7 inline-flex rounded-full border border-[var(--line-strong)] px-6 py-3 text-xs font-semibold">{t("CLEAR FILTERS")}</Link> : <Link href="/admin/articles/new" className="mt-7 inline-flex rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)]">{t("CREATE FIRST DRAFT")}</Link>}
           </div>
         ) : (
           <div className="overflow-hidden rounded-2xl border border-[var(--line)]">
             <div className="hidden grid-cols-[minmax(0,1.8fr)_130px_160px_120px] gap-4 border-b border-[var(--line)] bg-[var(--surface)] px-6 py-4 text-[10px] tracking-wider text-[var(--muted)] md:grid">
-              <span>ARTICLE</span><span>STATUS</span><span>AUTHOR</span><span>UPDATED</span>
+              <span>{t("ARTICLE")}</span><span>{t("STATUS")}</span><span>{t("AUTHOR")}</span><span>{t("UPDATED")}</span>
             </div>
             <div className="divide-y divide-[var(--line)]">
               {result.items.map((article) => (
@@ -99,10 +103,10 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
                     <p className="truncate font-semibold">{article.title}</p>
                     <p className="muted mt-1 truncate text-xs">/{article.slug} · {article.locale.toUpperCase()}</p>
                   </div>
-                  <span className="w-fit rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wide">{statusLabel[article.status] ?? article.status}</span>
+                  <span className="w-fit rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wide">{t(statusLabel[article.status] ?? article.status)}</span>
                   <span className="muted text-xs">{article.author.displayName}</span>
                   <time className="muted text-xs" dateTime={article.updatedAt}>
-                    {formatDate("en", article.updatedAt)}
+                    {formatDate(locale, article.updatedAt)}
                   </time>
                 </Link>
               ))}

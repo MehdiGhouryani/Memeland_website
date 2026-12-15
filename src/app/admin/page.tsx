@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { getAdminWorkspaceOverview } from "@/modules/identity/admin-overview-service";
 import { hasAdminPermission } from "@/modules/identity/permissions";
@@ -25,11 +27,12 @@ const WORKSPACE_STATUSES = [
   ["Archived", "ARCHIVED"],
 ] as const;
 
-function formatInboxDate(value: string): string {
-  return new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(value));
+function formatInboxDate(value: string, locale: "en" | "fa"): string {
+  return new Intl.DateTimeFormat(locale === "fa" ? "fa-IR" : "en", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(value));
 }
 
-function formatAge(days: number): string {
+function formatAge(days: number, locale: "en" | "fa"): string {
+  if (locale === "fa") return days === 0 ? "امروز" : `${new Intl.NumberFormat("fa-IR").format(days)} روز پیش`;
   if (days === 0) return "Today";
   if (days === 1) return "1 day ago";
   return days + " days ago";
@@ -38,6 +41,8 @@ function formatAge(days: number): string {
 export default async function AdminHomePage() {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
+  const locale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(locale, value);
 
   const overview = await getAdminWorkspaceOverview();
   const activeQueues = overview.queues.filter(
@@ -50,25 +55,25 @@ export default async function AdminHomePage() {
       <section className="container admin-dashboard">
         <header className="admin-dashboard__intro">
           <div>
-            <p className="eyebrow">EDITORIAL WORKSPACE</p>
+            <p className="eyebrow">{t("EDITORIAL WORKSPACE")}</p>
             <h1 className="display max-w-3xl">Welcome, {adminUser.displayName}.</h1>
             <p className="muted mt-3 max-w-2xl text-sm leading-7">
-              Article and project publishing, with independent review and a traceable record of changes.
+              {t("Article and project publishing, with independent review and a traceable record of changes.")}
             </p>
             <p className="muted mt-3 text-xs">
               {overview.scope === "workspace" ? "Workspace-wide content totals." : "Counts include content assigned to your account."}
             </p>
           </div>
-          <nav className="admin-dashboard__actions" aria-label="Create content">
+          <nav className="admin-dashboard__actions" aria-label={t("Create content")}>
             <Link href="/admin/articles/new" className="admin-dashboard__action admin-dashboard__action--primary">
-              New research draft <span aria-hidden="true">↗</span>
+              {t("New research draft")} <span aria-hidden="true">↗</span>
             </Link>
             <Link href="/admin/projects/new" className="admin-dashboard__action">
-              New project draft <span aria-hidden="true">↗</span>
+              {t("New project draft")} <span aria-hidden="true">↗</span>
             </Link>
             {canReadPerformance ? (
               <Link href="/admin/performance" className="admin-dashboard__action">
-                Private evidence ledger <span aria-hidden="true">↗</span>
+                {t("Private evidence ledger")} <span aria-hidden="true">↗</span>
               </Link>
             ) : null}
           </nav>
@@ -77,7 +82,7 @@ export default async function AdminHomePage() {
         <section className="admin-dashboard__section" aria-labelledby="admin-work-queue-title">
           <div className="admin-dashboard__heading">
             <div>
-              <p className="eyebrow">NEXT ACTIONS</p>
+              <p className="eyebrow">{t("NEXT ACTIONS")}</p>
               <h2 id="admin-work-queue-title">{adminUser.role === "OWNER" ? "Operations inbox" : "Your work"}</h2>
               <p className="muted">
                 {adminUser.role === "OWNER"
@@ -85,7 +90,7 @@ export default async function AdminHomePage() {
                   : "Only records authored by your account appear in these queues."}
               </p>
             </div>
-            <span className="muted text-xs">Priority queues · up to eight records each</span>
+            <span className="muted text-xs">{t("Priority queues · up to eight records each")}</span>
           </div>
 
           {activeQueues.length > 0 ? (
@@ -94,10 +99,10 @@ export default async function AdminHomePage() {
                 <section key={queue.key} className="admin-queue panel">
                   <div className="admin-queue__heading">
                     <div className="min-w-0">
-                      <h3>{queue.label}</h3>
-                      <p className="muted">{queue.description}</p>
+                      <h3>{t(queue.label)}</h3>
+                      <p className="muted">{t(queue.description)}</p>
                     </div>
-                    <span className="admin-queue__count">{queue.totalCount.toLocaleString("en-US")}</span>
+                    <span className="admin-queue__count">{queue.totalCount.toLocaleString(locale === "fa" ? "fa-IR" : "en-US")}</span>
                   </div>
                   {queue.items.length > 0 ? (
                     <ul className="admin-queue__items">
@@ -108,7 +113,7 @@ export default async function AdminHomePage() {
                             <span className="muted text-xs">
                               {item.kind + (item.locale ? " · " + item.locale.toUpperCase() : "") + " · " + (ADMIN_INBOX_STATUS_LABELS[item.status] ?? item.status)}
                             </span>
-                            <span className="muted text-xs">{item.authorName} · {formatInboxDate(item.activityAt)}</span>
+                            <span className="muted text-xs">{item.authorName} · {formatInboxDate(item.activityAt, locale)}</span>
                             <span className={item.ageDays >= 7 && ["independent-review", "ready-to-publish", "submitted-work"].includes(queue.key)
                               ? "admin-queue__age admin-queue__age--attention"
                               : "admin-queue__age"}>
@@ -124,9 +129,9 @@ export default async function AdminHomePage() {
                       ))}
                     </ul>
                   ) : (
-                    <p className="admin-queue__empty">No records are available in the current preview.</p>
+                    <p className="admin-queue__empty">{t("No records are available in the current preview.")}</p>
                   )}
-                  <p className="muted text-xs">{queue.orderingNote}</p>
+                  <p className="muted text-xs">{t(queue.orderingNote)}</p>
                   {queue.totalCount > queue.items.length ? (
                     <p className="muted text-xs">Showing {queue.items.length} of {queue.totalCount.toLocaleString("en-US")} records.</p>
                   ) : null}
@@ -135,8 +140,8 @@ export default async function AdminHomePage() {
             </div>
           ) : (
             <div className="admin-dashboard__caught-up panel">
-              <strong>Everything is up to date.</strong>
-              <p className="muted">There are no submitted items waiting in your current work queues.</p>
+              <strong>{t("Everything is up to date.")}</strong>
+              <p className="muted">{t("There are no submitted items waiting in your current work queues.")}</p>
             </div>
           )}
         </section>
@@ -144,10 +149,10 @@ export default async function AdminHomePage() {
         <section className="admin-dashboard__section" aria-labelledby="admin-status-title">
           <div className="admin-dashboard__heading">
             <div>
-              <p className="eyebrow">AT A GLANCE</p>
-              <h2 id="admin-status-title">Content status</h2>
+              <p className="eyebrow">{t("AT A GLANCE")}</p>
+              <h2 id="admin-status-title">{t("Content status")}</h2>
             </div>
-            <span className="muted text-xs">Across visible content records</span>
+            <span className="muted text-xs">{t("Across visible content records")}</span>
           </div>
           <div className="admin-status-grid">
             {[
@@ -167,10 +172,10 @@ export default async function AdminHomePage() {
         <section className="admin-dashboard__section" aria-labelledby="admin-workspaces-title">
           <div className="admin-dashboard__heading">
             <div>
-              <p className="eyebrow">CONTENT OPERATIONS</p>
-              <h2 id="admin-workspaces-title">Workspaces</h2>
+              <p className="eyebrow">{t("CONTENT OPERATIONS")}</p>
+              <h2 id="admin-workspaces-title">{t("Workspaces")}</h2>
             </div>
-            <span className="muted text-xs">Open a list or jump to a status</span>
+            <span className="muted text-xs">{t("Open a list or jump to a status")}</span>
           </div>
           <div className="admin-workspace-list panel">
             {overview.sections.map((section) => (
@@ -183,13 +188,13 @@ export default async function AdminHomePage() {
                   {WORKSPACE_STATUSES.map(([label, status]) => (
                     <Link key={status} href={section.href + "?status=" + status}
                       className="admin-workspace-status">
-                      <span>{label}</span>
+                      <span>{t(label)}</span>
                       <strong>{section.statuses[status]}</strong>
                       <span className="sr-only">{section.label}</span>
                     </Link>
                   ))}
                 </div>
-                <Link href={section.href} className="admin-workspace-row__open">Open <span aria-hidden="true">↗</span></Link>
+                <Link href={section.href} className="admin-workspace-row__open">{t("Open")} <span aria-hidden="true">↗</span></Link>
               </div>
             ))}
           </div>

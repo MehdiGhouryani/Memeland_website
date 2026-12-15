@@ -2,6 +2,8 @@ import { formatDate } from "@/lib/i18n/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { AdminListFilters } from "@/components/admin-list-filters";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { ADMIN_CONTENT_LOCALES, ADMIN_CONTENT_STATUSES, ADMIN_CONTENT_SORTS, ADMIN_CONTENT_SORT_OPTIONS, createAdminFilterQuery, parseAdminQueryValue, parseAdminSearchQuery, parseAdminIdentifierQuery, ADMIN_CONTENT_STATUS_OPTIONS, ADMIN_CONTENT_LOCALE_OPTIONS } from "@/lib/admin-list-query";
@@ -34,6 +36,8 @@ function parsePage(value: string | string[] | undefined): number {
 export default async function AdminProjectsPage({ searchParams }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
+  const locale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(locale, value);
   const query = await searchParams;
   const page = parsePage(query.page);
   const status = parseAdminQueryValue(query.status, ADMIN_CONTENT_STATUSES);
@@ -59,11 +63,11 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
       <section className="container py-14">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
           <div>
-            <p className="eyebrow mb-3">PROJECT WORKSPACE</p>
-            <h1 className="section-title">Projects</h1>
-            <p className="muted mt-3 text-sm">Manage project profiles, supporting research, independent review and approved coverage.</p>
+            <p className="eyebrow mb-3">{t("PROJECT WORKSPACE")}</p>
+            <h1 className="section-title">{t("Projects")}</h1>
+            <p className="muted mt-3 text-sm">{t("Manage project profiles, supporting research, independent review and approved coverage.")}</p>
           </div>
-          <Link href="/admin/projects/new" className="rounded-full action-primary px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)]">NEW PROJECT</Link>
+          <Link href="/admin/projects/new" className="rounded-full action-primary px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)]">{t("NEW PROJECT")}</Link>
         </div>
         <AdminListFilters
           action="/admin/projects"
@@ -79,25 +83,25 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
 
         {result.items.length === 0 ? (
           filterActive ? (
-            <div className="panel p-8"><p className="eyebrow">NO MATCHING PROJECTS</p><p className="muted mt-3 text-sm">Adjust the selected filters or clear them to see the full list.</p><Link href="/admin/projects" className="mt-5 inline-flex rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">CLEAR FILTERS</Link></div>
+            <div className="panel p-8"><p className="eyebrow">{t("NO MATCHING PROJECTS")}</p><p className="muted mt-3 text-sm">{t("Adjust the selected filters or clear them to see the full list.")}</p><Link href="/admin/projects" className="mt-5 inline-flex rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">{t("CLEAR FILTERS")}</Link></div>
           ) : (
           page === 1 ? (
             <div className="panel p-8 md:p-12">
-              <p className="eyebrow">NO PROJECTS YET</p>
-              <h2 className="mt-5 text-2xl">Start with a project draft.</h2>
-              <p className="muted mt-3 max-w-xl text-sm leading-7">Create a project profile and research thesis, document material risks, attach source evidence, and submit it for independent OWNER review.</p>
-              <Link href="/admin/projects/new" className="mt-7 inline-flex rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)]">CREATE FIRST PROJECT</Link>
+              <p className="eyebrow">{t("NO PROJECTS YET")}</p>
+              <h2 className="mt-5 text-2xl">{t("Start with a project draft.")}</h2>
+              <p className="muted mt-3 max-w-xl text-sm leading-7">{t("Create a project profile and research thesis, document material risks, attach source evidence, and submit it for independent OWNER review.")}</p>
+              <Link href="/admin/projects/new" className="mt-7 inline-flex rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)]">{t("CREATE FIRST PROJECT")}</Link>
             </div>
           ) : (
             <div className="panel p-7">
-              <p className="eyebrow">END OF RESULTS</p>
-              <p className="muted mt-3 text-sm">There are no projects on this page.</p>
+              <p className="eyebrow">{t("END OF RESULTS")}</p>
+              <p className="muted mt-3 text-sm">{t("There are no projects on this page.")}</p>
             </div>
           )
         )) : (
           <div className="overflow-hidden rounded-2xl border border-[var(--line)]">
             <div className="hidden grid-cols-[minmax(0,1.8fr)_130px_160px_120px] gap-4 border-b border-[var(--line)] bg-[var(--surface)] px-6 py-4 text-[10px] tracking-wider text-[var(--muted)] md:grid">
-              <span>PROJECT</span><span>STATUS</span><span>AUTHOR</span><span>UPDATED</span>
+              <span>{t("PROJECT")}</span><span>{t("STATUS")}</span><span>{t("AUTHOR")}</span><span>{t("UPDATED")}</span>
             </div>
             <div className="divide-y divide-[var(--line)]">
               {result.items.map((project) => (
@@ -107,23 +111,23 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
                     <p className="muted mt-1 truncate text-xs">/projects/{project.slug} · {project.locale.toUpperCase()}</p>
                     <p className="muted mt-1 truncate text-[10px]">{project.opportunityType === "TOKEN" ? `${project.symbol ?? "Token"} · ${project.chainId ?? "Chain not set"} · ${project.contractAddress ?? "Address not set"}` : project.opportunityType.replaceAll("_", " ")}</p>
                   </div>
-                  <span className="w-fit rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wide">{statusLabel[project.status] ?? project.status}</span>
+                  <span className="w-fit rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wide">{t(statusLabel[project.status] ?? project.status)}</span>
                   <span className="muted text-xs">{project.author.displayName}</span>
-                  <time className="muted text-xs" dateTime={project.updatedAt}>{formatDate("en", project.updatedAt)} UTC</time>
+                  <time className="muted text-xs" dateTime={project.updatedAt}>{formatDate(locale, project.updatedAt)} UTC</time>
                 </Link>
               ))}
             </div>
           </div>
         )}
         {result.items.length > 0 || page > 1 ? (
-          <nav className="mt-8 flex flex-wrap items-center justify-between gap-4" aria-label="Project pagination">
+          <nav className="mt-8 flex flex-wrap items-center justify-between gap-4" aria-label={t("Project pagination")}>
             <p className="muted text-xs">Page {page} · {result.items.length} shown</p>
             <div className="flex items-center gap-3">
               {page > 1 ? (
-                <Link href={projectPageHref(page - 1)} rel="prev" className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold hover:border-[var(--accent)]">PREVIOUS</Link>
+                <Link href={projectPageHref(page - 1)} rel="prev" className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold hover:border-[var(--accent)]">{t("PREVIOUS")}</Link>
               ) : null}
               {result.hasMore ? (
-                <Link href={projectPageHref(page + 1)} rel="next" className="rounded-full action-primary px-5 py-3 text-xs font-bold text-[var(--accent-foreground)]">NEXT</Link>
+                <Link href={projectPageHref(page + 1)} rel="next" className="rounded-full action-primary px-5 py-3 text-xs font-bold text-[var(--accent-foreground)]">{t("NEXT")}</Link>
               ) : null}
             </div>
           </nav>
