@@ -43,3 +43,45 @@ test("Source errors, filter actions and unsaved navigation use the Admin transla
   assert.ok(filters.includes('t("Clear")'));
   assert.ok(guard.includes('translateAdminText(locale, "You have unsaved changes. Leave this page?")'));
 });
+
+
+test("RTL Admin keeps machine values LTR and allows either slug direction", async () => {
+  const fields = {
+  "src/modules/content/article-editor.tsx": {
+    "article-slug": "auto"
+  },
+  "src/modules/content/project-editor.tsx": {
+    "project-slug": "auto",
+    "opportunity-symbol": "ltr",
+    "opportunity-chain": "ltr",
+    "opportunity-contract": "ltr",
+    "opportunity-website": "ltr",
+    "opportunity-dex": "ltr",
+    "opportunity-twitter": "ltr",
+    "opportunity-telegram": "ltr"
+  },
+  "src/modules/content/call-editor.tsx": {
+    "call-slug": "auto",
+    "call-quote-symbol": "ltr",
+    "call-entry-min": "ltr",
+    "call-entry-max": "ltr",
+    "call-targets": "ltr",
+    "call-invalidation": "ltr"
+  },
+  "src/app/admin/sources/source-form.tsx": {
+    "source-url": "ltr"
+  },
+  "src/app/admin/sources/[sourceReferenceId]/source-reference-metadata-form.tsx": {
+    "source-edit-url": "ltr"
+  }
+};
+  for (const [path, ids] of Object.entries(fields)) {
+    const source = await readFile(join(process.cwd(), path), "utf8");
+    for (const [id, direction] of Object.entries(ids)) {
+      assert.ok(source.includes('id="' + id + '" dir="' + direction + '"'), id);
+    }
+  }
+  const rich = await readFile(join(process.cwd(), "src/modules/content/rich-text-block-editor.tsx"), "utf8");
+  assert.ok(rich.includes('dir="ltr" value={node.href}'));
+  assert.ok(rich.includes('dir="ltr" value={block.text}'));
+});

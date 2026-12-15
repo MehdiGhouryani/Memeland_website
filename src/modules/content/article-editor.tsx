@@ -202,7 +202,7 @@ export function ArticleEditor({
       <div>
         <label htmlFor="article-slug" className="eyebrow block">{t("URL SLUG")}</label>
         <input
-          id="article-slug"
+          id="article-slug" dir="auto"
           {...articleValidationProps("slug", fieldErrors)}
           required
           maxLength={180}

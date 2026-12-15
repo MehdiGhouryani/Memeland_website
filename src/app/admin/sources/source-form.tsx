@@ -85,7 +85,7 @@ export function SourceReferenceForm() {
     <form onSubmit={submit} aria-busy={pending} className="panel grid gap-4 p-6 md:grid-cols-2">
       <div className="md:col-span-2">
         <label htmlFor="source-url" className="eyebrow block">{t("CANONICAL URL")}</label>
-        <input id="source-url" type="url" required maxLength={2048} disabled={pending} value={canonicalUrl} {...sourceValidationProps("canonicalUrl", fieldErrors)} onChange={(event) => updateField("canonicalUrl", setCanonicalUrl, event.target.value)} placeholder={t("https://…")} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
+        <input id="source-url" dir="ltr" type="url" required maxLength={2048} disabled={pending} value={canonicalUrl} {...sourceValidationProps("canonicalUrl", fieldErrors)} onChange={(event) => updateField("canonicalUrl", setCanonicalUrl, event.target.value)} placeholder={t("https://…")} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         <SourceFieldError field="canonicalUrl" errors={fieldErrors} />
       </div>
       <div>

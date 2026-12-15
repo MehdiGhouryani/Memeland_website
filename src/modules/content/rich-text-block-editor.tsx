@@ -154,7 +154,7 @@ function InlineContentEditor({
                 <span className="muted">{t("Link URL")}</span>
                 <input
                   maxLength={2_048}
-                  value={node.href}
+                  dir="ltr" value={node.href}
                   onChange={(event) => updateNode(index, { ...node, href: event.target.value })}
                   placeholder={t("https:// or /internal-path")}
                   className="mt-2 min-h-11 w-full rounded-lg border border-[var(--line-strong)] form-control px-3 text-sm"
@@ -361,7 +361,7 @@ export function RichTextBlockEditor({
                 </label>
                 <label className="grid gap-2 text-xs">
                   <span className="muted">{t("Code")}</span>
-                  <textarea rows={8} maxLength={10_000} value={block.text} onChange={(event) => updateBlock(index, { ...block, text: event.target.value })} spellCheck={false} className="w-full rounded-lg border border-[var(--line-strong)] form-control px-3 py-3 font-mono text-xs leading-6" />
+                  <textarea rows={8} maxLength={10_000} dir="ltr" value={block.text} onChange={(event) => updateBlock(index, { ...block, text: event.target.value })} spellCheck={false} className="w-full rounded-lg border border-[var(--line-strong)] form-control px-3 py-3 font-mono text-xs leading-6" />
                 </label>
               </div>
             ) : null}

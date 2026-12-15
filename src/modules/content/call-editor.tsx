@@ -252,7 +252,7 @@ export function CallEditor({
       <CallFieldError field="title" errors={fieldErrors} />
       <div>
         <label htmlFor="call-slug" className="eyebrow block">{t("PUBLIC URL SLUG")}</label>
-        <input id="call-slug" required value={slug} {...callValidationProps("slug", fieldErrors)} onChange={(event) => updateField("slug", editSlug, event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
+        <input id="call-slug" dir="auto" required value={slug} {...callValidationProps("slug", fieldErrors)} onChange={(event) => updateField("slug", editSlug, event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         <CallFieldError field="slug" errors={fieldErrors} />
         <p className="muted mt-2 text-xs">/calls/{slug || "call-slug"}</p>
       </div>
@@ -307,29 +307,29 @@ export function CallEditor({
         <p className="muted mt-2 text-xs">{t("Every price is denominated in the quote asset below. Values are stored as canonical decimal strings and never converted to floating-point numbers.")}</p>
         <div className="mt-5 max-w-sm">
           <label htmlFor="call-quote-symbol" className="eyebrow block">{t("QUOTE ASSET SYMBOL")}</label>
-          <input id="call-quote-symbol" required minLength={2} maxLength={24} value={quoteSymbol} {...callValidationProps("quoteSymbol", fieldErrors)} onChange={(event) => updateField("quoteSymbol", setQuoteSymbol, event.target.value.toUpperCase())} placeholder={t("USDC / SOL / ETH")} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 font-mono text-sm uppercase" />
+          <input id="call-quote-symbol" dir="ltr" required minLength={2} maxLength={24} value={quoteSymbol} {...callValidationProps("quoteSymbol", fieldErrors)} onChange={(event) => updateField("quoteSymbol", setQuoteSymbol, event.target.value.toUpperCase())} placeholder={t("USDC / SOL / ETH")} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 font-mono text-sm uppercase" />
           <CallFieldError field="quoteSymbol" errors={fieldErrors} />
           <p className="muted mt-2 text-[10px]">{t("Example: 0.0000123 USDC per token, or 0.0000123 SOL per token.")}</p>
         </div>
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           <div>
             <label htmlFor="call-entry-min" className="eyebrow block">{t("ENTRY MIN")} · {quoteSymbol || t("QUOTE")}</label>
-            <input id="call-entry-min" required value={entryMin} {...callValidationProps("entryMin", fieldErrors)} onChange={(event) => updateField("entryMin", setEntryMin, event.target.value)} inputMode="decimal" placeholder={t("0.0000123")} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 font-mono text-sm" />
+            <input id="call-entry-min" dir="ltr" required value={entryMin} {...callValidationProps("entryMin", fieldErrors)} onChange={(event) => updateField("entryMin", setEntryMin, event.target.value)} inputMode="decimal" placeholder={t("0.0000123")} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 font-mono text-sm" />
             <CallFieldError field="entryMin" errors={fieldErrors} />
           </div>
           <div>
             <label htmlFor="call-entry-max" className="eyebrow block">{t("ENTRY MAX")} · {quoteSymbol || t("QUOTE")} · {t("OPTIONAL")}</label>
-            <input id="call-entry-max" value={entryMax} {...callValidationProps("entryMax", fieldErrors)} onChange={(event) => updateField("entryMax", setEntryMax, event.target.value)} inputMode="decimal" placeholder={t("0.0000145")} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 font-mono text-sm" />
+            <input id="call-entry-max" dir="ltr" value={entryMax} {...callValidationProps("entryMax", fieldErrors)} onChange={(event) => updateField("entryMax", setEntryMax, event.target.value)} inputMode="decimal" placeholder={t("0.0000145")} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 font-mono text-sm" />
             <CallFieldError field="entryMax" errors={fieldErrors} />
           </div>
           <div>
             <label htmlFor="call-targets" className="eyebrow block">{t("TARGETS")} · {quoteSymbol || t("QUOTE")} · {t("LABEL|PRICE PER LINE")}</label>
-            <textarea id="call-targets" required rows={5} value={targets} {...callValidationProps("targetLevels", fieldErrors)} onChange={(event) => updateField("targetLevels", setTargets, event.target.value)} placeholder={"TP1|0.00002\nTP2|0.00003"} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 font-mono text-sm leading-6" />
+            <textarea id="call-targets" dir="ltr" required rows={5} value={targets} {...callValidationProps("targetLevels", fieldErrors)} onChange={(event) => updateField("targetLevels", setTargets, event.target.value)} placeholder={"TP1|0.00002\nTP2|0.00003"} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 font-mono text-sm leading-6" />
             <CallFieldError field="targetLevels" errors={fieldErrors} />
           </div>
           <div>
             <label htmlFor="call-invalidation" className="eyebrow block">{t("INVALIDATION PRICE")} · {quoteSymbol || t("QUOTE")} · {t("OPTIONAL")}</label>
-            <input id="call-invalidation" value={invalidationPrice} {...callValidationProps("invalidationPrice", fieldErrors)} onChange={(event) => updateField("invalidationPrice", setInvalidationPrice, event.target.value)} inputMode="decimal" placeholder={t("0.000009")} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 font-mono text-sm" />
+            <input id="call-invalidation" dir="ltr" value={invalidationPrice} {...callValidationProps("invalidationPrice", fieldErrors)} onChange={(event) => updateField("invalidationPrice", setInvalidationPrice, event.target.value)} inputMode="decimal" placeholder={t("0.000009")} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 font-mono text-sm" />
             <CallFieldError field="invalidationPrice" errors={fieldErrors} />
           </div>
           <div className="md:col-span-2">

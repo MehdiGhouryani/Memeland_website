@@ -99,7 +99,7 @@ export function SourceReferenceMetadataForm({ source }: { source: SourceMetadata
       <div className="md:col-span-2">
         <label htmlFor="source-edit-url" className="eyebrow block">{t("CANONICAL URL")}</label>
         <input
-          id="source-edit-url"
+          id="source-edit-url" dir="ltr"
           type="url"
           required
           maxLength={2048}
