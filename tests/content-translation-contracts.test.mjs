@@ -45,7 +45,7 @@ test("content translation creation accepts only a supported target locale and no
   }
 });
 
-test("Article and Opportunity translation services create isolated Drafts from published source locales", async () => {
+test("Article versions can be linked before publication; Opportunity translation retains its published-source guard", async () => {
   const [articleService, projectService, articleRoute, projectRoute, button, articlePage, projectPage] = await Promise.all([
     readFile(join(root, "src/modules/content/article-service.ts"), "utf8"),
     readFile(join(root, "src/modules/content/project-service.ts"), "utf8"),
@@ -76,6 +76,18 @@ test("Article and Opportunity translation services create isolated Drafts from p
   assert.ok(button.includes("router.push"));
   assert.ok(articlePage.includes("LANGUAGE VERSIONS"));
   assert.ok(projectPage.includes("LANGUAGE VERSIONS"));
-  assert.ok(articleService.includes('source.status !== "PUBLISHED"'));
+  assert.ok(articleService.includes('source.status !== "PUBLISHED" && source.status !== "DRAFT"'));
   assert.ok(projectService.includes('source.status !== "PUBLISHED"'));
+});
+
+
+test("Article creation chooses content locale and locale-specific categories independently of Admin locale", async () => {
+  const editor = await readFile(join(root, "src/modules/content/article-editor.tsx"), "utf8");
+  const page = await readFile(join(root, "src/app/admin/articles/new/page.tsx"), "utf8");
+  assert.ok(editor.includes('id="article-content-language"'));
+  assert.ok(editor.includes('disabled={Boolean(initial)}'));
+  assert.ok(editor.includes('categoriesByLocale?.[locale]'));
+  assert.ok(editor.includes('...(initial ? {} : { locale })'));
+  assert.ok(page.includes('listArticleCategories("fa")'));
+  assert.ok(page.includes('listArticleCategories("en")'));
 });

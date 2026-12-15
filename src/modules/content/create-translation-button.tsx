@@ -80,7 +80,7 @@ export function CreateContentTranslationButton({
             disabled={!targetLocale || pending}
             className="rounded-full action-primary px-5 py-3 text-[10px] font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-50"
           >
-            {pending ? "CREATING…" : "CREATE DRAFT"}
+            {t(pending ? "CREATING…" : "CREATE DRAFT")}
           </button>
         </>
       ) : (

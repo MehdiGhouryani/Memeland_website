@@ -65,19 +65,22 @@ function ArticleFieldError({ field, errors }: { field: ArticleField; errors: Art
 
 export function ArticleEditor({
   categories,
+  categoriesByLocale,
   sources,
   sourcesHasMore = false,
   initial,
 }: {
   categories: Category[];
+  categoriesByLocale?: Record<"en" | "fa", Category[]>;
   sources: SourceReference[];
   sourcesHasMore?: boolean;
   initial?: InitialArticle;
 }) {
   const { t } = useAdminTranslator();
   const router = useRouter();
-  const locale = initial?.locale ?? "en";
-  const [categoryId, setCategoryId] = useState(initial?.categoryId ?? categories[0]?.id ?? "");
+  const [locale, setLocale] = useState<"en" | "fa">(initial?.locale ?? (categoriesByLocale?.en.length === 0 ? "fa" : "en"));
+  const availableCategories = categoriesByLocale?.[locale] ?? categories;
+  const [categoryId, setCategoryId] = useState(initial?.categoryId ?? availableCategories[0]?.id ?? "");
   const [title, setTitle] = useState(initial?.title ?? "");
   const { slug, editSlug, suggestSlug } = useDraftSlug(initial?.slug);
   const [excerpt, setExcerpt] = useState(initial?.excerpt ?? "");
@@ -100,6 +103,16 @@ export function ArticleEditor({
     });
   }
 
+  function changeContentLocale(next: "en" | "fa") {
+    if (initial || next === locale) return;
+    const nextCategories = categoriesByLocale?.[next] ?? [];
+    setLocale(next);
+    setCategoryId(nextCategories.find((category) => category.id === categoryId)?.id ?? nextCategories[0]?.id ?? "");
+    setError(null);
+    setFieldErrors({});
+    setDirty(true);
+  }
+
   function updateTitle(value: string) {
     setTitle(value);
     clearFieldError("title");
@@ -109,7 +122,7 @@ export function ArticleEditor({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || !availableCategories.some((category) => category.id === categoryId)) return;
     setError(null);
     setFieldErrors({});
     setPending(true);
@@ -166,6 +179,15 @@ export function ArticleEditor({
 
   return (
     <EditorForm onSubmit={submit} pending={pending} error={error}>
+      <section className="space-y-2" aria-labelledby="article-content-language-label">
+        <label id="article-content-language-label" htmlFor="article-content-language" className="eyebrow block">{t("CONTENT LANGUAGE")}</label>
+        <select id="article-content-language" value={locale} disabled={Boolean(initial)} onChange={(event) => changeContentLocale(event.target.value === "fa" ? "fa" : "en")} className="min-h-11 w-full rounded-lg border border-[var(--line)] form-control px-4 text-sm">
+          <option value="en">English</option>
+          <option value="fa">فارسی</option>
+        </select>
+        <p className="muted text-xs leading-6">{t(initial ? "The language of a saved version cannot be changed." : "Choose the language of this article version, independently of the Admin interface. Save it to add the other language as a linked draft.")}</p>
+      </section>
+      {availableCategories.length === 0 ? <p role="status" className="muted text-xs">{t("No categories exist in this content language. Ask an OWNER to add a category translation.")}</p> : null}
       <div>
         <label htmlFor="article-category" className="eyebrow block">{t("CATEGORY")}</label>
         <select
@@ -177,7 +199,7 @@ export function ArticleEditor({
           className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm"
         >
           <option value="" disabled>{t("Select a category")}</option>
-          {categories .map((category) => (
+          {availableCategories.map((category) => (
             <option key={category.id} value={category.id}>{category.label}</option>
           ))}
         </select>
@@ -211,7 +233,7 @@ export function ArticleEditor({
           className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm"
         />
         <ArticleFieldError field="slug" errors={fieldErrors} />
-        <p className="muted mt-2 text-xs">/research/{slug || "article-slug"}</p>
+        <p className="muted mt-2 text-xs" dir="ltr">{locale === "en" ? "/en" : ""}/research/{slug || "article-slug"}</p>
       </div>
 
       <div>
@@ -312,7 +334,7 @@ export function ArticleEditor({
       <div className="flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-6">
         <button
           type="submit"
-          disabled={pending || !categoryId}
+          disabled={pending || !categoryId || !availableCategories.some((category) => category.id === categoryId)}
           className="rounded-full action-primary px-7 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-50"
         >
           {pending ? t("SAVING…") : initial ? t("SAVE DRAFT") : t("CREATE DRAFT")}

@@ -52,19 +52,19 @@ export default async function AdminArticleDetailPage({ params }: PageProps) {
               <p className="eyebrow">{t("LANGUAGE VERSIONS")}</p>
               <p className="muted mt-2 text-xs">{t("Each locale has its own draft, revision history and independent review status.")}</p>
             </div>
-            {article.status === "PUBLISHED" ? (
+            {(article.status === "PUBLISHED" || article.status === "DRAFT") ? (
               <CreateContentTranslationButton contentType="article" translationId={article.id} sourceLocale={article.locale} existingLocales={article.translations.map((translation) => translation.locale)} />
             ) : null}
           </div>
           <div className="flex flex-wrap gap-2">
             {article.translations.map((translation) => (
               <Link key={translation.id} href={`/admin/articles/${translation.id}`} aria-current={translation.id === article.id ? "page" : undefined} className="rounded-full border border-[var(--line)] px-4 py-2 text-[10px] font-semibold">
-                {translation.locale.toUpperCase()} · {translation.status.replaceAll("_", " ")}{translation.id === article.id ? " · CURRENT" : ""}
+                {translation.locale.toUpperCase()} · {t(translation.status.replaceAll("_", " "))}{translation.id === article.id ? " · " + t("CURRENT") : ""}
               </Link>
             ))}
           </div>
         </section>
-        {article.status === "DRAFT" && article.translations.some((translation) => translation.locale !== article.locale && translation.status === "PUBLISHED") ? (
+        {article.status === "DRAFT" && article.translations.some((translation) => translation.locale !== article.locale) ? (
           <p className="mb-6 rounded-lg border border-[var(--line)] p-4 text-xs leading-6">{t("Translation draft template: the source-language text was copied as a starting point. Translate the title, excerpt, body and SEO fields before submitting it for independent review.")}</p>
         ) : null}
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">

@@ -19,8 +19,9 @@ export default async function NewArticlePage() {
   const locale = (await getRequestAdminLocale()) ?? "en";
   const t = (value: string) => translateAdminText(locale, value);
   await requireAdminPermission("articles", "create");
-  const [categories, sourcePage] = await Promise.all([
+  const [englishCategories, persianCategories, sourcePage] = await Promise.all([
     listArticleCategories("en"),
+    listArticleCategories("fa"),
     listSourceOptions({ page: 1, pageSize: 50 }),
   ]);
 
@@ -30,16 +31,16 @@ export default async function NewArticlePage() {
         <Link href="/admin/articles" className="text-xs text-[var(--accent)]">← ARTICLES</Link>
         <p className="eyebrow mb-3 mt-8">{t("PRIVATE EDITORIAL DRAFT")}</p>
         <h1 className="section-title mb-8">{t("New research article")}</h1>
-        {categories.length === 0 ? (
+        {englishCategories.length === 0 && persianCategories.length === 0 ? (
           <div className="panel p-7">
             <h2 className="text-lg">{t("A category is needed first.")}</h2>
-            <p className="muted mt-2 text-sm leading-6">{t("Ask an OWNER to create an English category before drafting the first article.")}</p>
+            <p className="muted mt-2 text-sm leading-6">{t("Ask an OWNER to create a category in the desired content language before drafting the first article.")}</p>
             {adminUser.role === "OWNER" ? (
               <Link href="/admin/articles/categories" className="mt-5 inline-flex rounded-full action-primary px-5 py-3 text-xs font-bold text-[var(--accent-foreground)]">{t("CREATE CATEGORY")}</Link>
             ) : null}
           </div>
         ) : (
-          <ArticleEditor categories={categories} sources={sourcePage.items} sourcesHasMore={sourcePage.hasMore} />
+          <ArticleEditor categories={englishCategories} categoriesByLocale={{ en: englishCategories, fa: persianCategories }} sources={sourcePage.items} sourcesHasMore={sourcePage.hasMore} />
         )}
       </section>
     </main>

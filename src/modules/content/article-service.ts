@@ -489,8 +489,8 @@ export async function createArticleTranslationDraft(translationId: string, input
     });
     if (!source) notFound();
     assertAuthorAccess(actor, source.authorId);
-    if (source.status !== "PUBLISHED") {
-      conflict("Only a published Article translation can be used as the source for another language.");
+    if (source.status !== "PUBLISHED" && source.status !== "DRAFT") {
+      conflict("Only a draft or published Article version can be used to create another language.");
     }
     if (source.locale === parsed.locale) {
       conflict("Choose a different language from the source Article.");
