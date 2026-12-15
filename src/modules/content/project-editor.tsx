@@ -204,7 +204,7 @@ export function ProjectEditor({
       );
       const result = await response.json().catch(() => null);
       if (!response.ok || typeof result?.id !== "string" || !result.id.trim()) {
-        setError(result?.message ?? "The project could not be saved.");
+        setError(t(result?.message ?? "The project could not be saved."));
         setFieldErrors(mapApiValidationIssues(result));
         return;
       }
@@ -418,7 +418,7 @@ export function ProjectUpdateEditor({
       );
       const result = await response.json().catch(() => null);
       if (!response.ok || typeof result?.id !== "string" || !result.id.trim()) {
-        setError(result?.message ?? "The project update could not be saved.");
+        setError(t(result?.message ?? "The project update could not be saved."));
         setFieldErrors(mapApiValidationIssues(result));
         return;
       }

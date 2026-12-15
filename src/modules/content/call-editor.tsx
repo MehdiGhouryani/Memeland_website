@@ -200,7 +200,7 @@ export function CallEditor({
       );
       const result = await response.json().catch(() => null);
       if (!response.ok || typeof result?.id !== "string" || !result.id.trim()) {
-        setError(result?.message ?? "The call could not be saved.");
+        setError(t(result?.message ?? "The call could not be saved."));
         setFieldErrors(mapCallValidationIssues(result));
         return;
       }

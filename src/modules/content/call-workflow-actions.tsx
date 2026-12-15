@@ -33,7 +33,7 @@ export function CallWorkflowActions({
       });
       const result = await response.json().catch(() => null);
       if (!response.ok) {
-        setError(result?.message ?? "The call workflow action failed.");
+        setError(t(result?.message ?? "The call workflow action failed."));
         return;
       }
       setReason("");

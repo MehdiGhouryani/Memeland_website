@@ -42,7 +42,7 @@ export function ProjectWorkflowActions({
       });
       const result = await response.json().catch(() => null);
       if (!response.ok) {
-        setError(result?.message ?? `The ${label} workflow action could not be completed.`);
+        setError(t(result?.message ?? `The ${label} workflow action could not be completed.`));
         return;
       }
       setReason("");
@@ -96,7 +96,7 @@ export function ProjectWorkflowActions({
       {status === "PUBLISHED" && isOwner ? (
         <div>
           <p className="muted mb-4 text-sm">Archiving removes this {label} from public pages.</p>
-          <button type="button" disabled={pending} onClick={() => { if (window.confirm(`Archive this ${label}?`)) void run("archive"); }} className="rounded-full border border-[var(--line)] px-6 py-3 text-xs font-semibold disabled:opacity-50">
+          <button type="button" disabled={pending} onClick={() => { if (window.confirm(t(`Archive this ${label}?`))) void run("archive"); }} className="rounded-full border border-[var(--line)] px-6 py-3 text-xs font-semibold disabled:opacity-50">
             {pending ? "ARCHIVING…" : `ARCHIVE ${contentType === "project" ? "PROJECT" : "UPDATE"}`}
           </button>
         </div>
