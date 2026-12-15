@@ -46,7 +46,7 @@ export default async function AdminCallDetailPage({ params }: PageProps) {
     <main className="min-h-screen">
       <section className="container admin-call-detail py-12">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <Link href="/admin/calls" className="text-xs text-[var(--accent)]">← CALLS & SETUPS</Link>
+          <Link href="/admin/calls" className="text-xs text-[var(--accent)]">{t("← CALLS & SETUPS")}</Link>
           <div className="flex flex-wrap gap-3">
             {canEdit ? <Link href={`/admin/calls/${call.id}/edit`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">{t("EDIT DRAFT")}</Link> : null}
           </div>
@@ -55,23 +55,23 @@ export default async function AdminCallDetailPage({ params }: PageProps) {
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="admin-call-detail__content min-w-0">
             <div className="mb-7 flex flex-wrap items-center gap-3">
-              <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{call.status.replaceAll("_", " ")}</span>
-              <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{call.visibility.replaceAll("_", " ")}</span>
-              <span className="muted text-xs">Setup #{call.setupNumber} · {call.horizon.replaceAll("_", " ")}</span>
+              <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{t(call.status)}</span>
+              <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{t(call.visibility === "ALPHA_PLUS" ? "Alpha Plus" : "Public")}</span>
+              <span className="muted text-xs">{t("Setup")} #{call.setupNumber} · {t(call.horizon === "SHORT_TERM" ? "Short-term" : "Mid-term")}</span>
             </div>
 
             <p className="eyebrow mb-3">{t("CALL / SIGNAL SETUP")}</p>
             <h1 className="section-title admin-call-detail__title">{call.title}</h1>
             <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-[var(--muted)]">
               <span>{call.opportunity.symbol} · {call.opportunity.chainId}</span>
-              <span>{call.deliveryType.replaceAll("_", " ")}</span>
-              <span>Risk: {call.riskLevel}</span>
+              <span>{t(call.deliveryType === "COMMUNITY_CALL" ? "Community call" : "Personal analysis")}</span>
+              <span>{t("Risk")}: {t(call.riskLevel)}</span>
             </div>
             <div className="admin-call-detail__meta mt-7 flex flex-wrap gap-5 border-y border-[var(--line)] py-4 text-xs text-[var(--muted)]">
-              <span>Author: {call.author.displayName}</span>
-              <span>Reviewer: {call.reviewer?.displayName ?? "Not reviewed"}</span>
-              <span>Publisher: {call.publisher?.displayName ?? "Not issued"}</span>
-              <span>{call.revisions.length} {call.revisions.length === 1 ? "revision" : "revisions"}</span>
+              <span>{t("Author")}: {call.author.displayName}</span>
+              <span>{t("Reviewer")}: {call.reviewer?.displayName ?? t("Not reviewed")}</span>
+              <span>{t("Publisher")}: {call.publisher?.displayName ?? t("Not issued")}</span>
+              <span>{call.revisions.length} {t(call.revisions.length === 1 ? "revision" : "revisions")}</span>
             </div>
 
             <section className="mt-9">
@@ -83,11 +83,11 @@ export default async function AdminCallDetailPage({ params }: PageProps) {
               <p className="eyebrow">{t("ISSUED PRICE PLAN")}</p>
               <div className="mt-5 grid gap-5 sm:grid-cols-2">
                 <div>
-                  <p className="muted text-[10px]">ENTRY RANGE · {call.quoteSymbol}</p>
+                  <p className="muted text-[10px]">{t("ENTRY RANGE")} · {call.quoteSymbol}</p>
                   <p className="admin-call-detail__numeric mt-2 font-mono text-lg">{call.entryMin}{call.entryMax ? ` – ${call.entryMax}` : ""}</p>
                 </div>
                 <div>
-                  <p className="muted text-[10px]">INVALIDATION PRICE · {call.quoteSymbol}</p>
+                  <p className="muted text-[10px]">{t("INVALIDATION PRICE")} · {call.quoteSymbol}</p>
                   <p className="admin-call-detail__numeric mt-2 font-mono text-lg">{call.invalidationPrice ?? "Not specified"}</p>
                 </div>
               </div>
