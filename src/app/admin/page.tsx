@@ -56,12 +56,12 @@ export default async function AdminHomePage() {
         <header className="admin-dashboard__intro">
           <div>
             <p className="eyebrow">{t("EDITORIAL WORKSPACE")}</p>
-            <h1 className="display max-w-3xl">Welcome, {adminUser.displayName}.</h1>
+            <h1 className="display max-w-3xl">{t("Welcome")}, {adminUser.displayName}.</h1>
             <p className="muted mt-3 max-w-2xl text-sm leading-7">
               {t("Article and project publishing, with independent review and a traceable record of changes.")}
             </p>
             <p className="muted mt-3 text-xs">
-              {overview.scope === "workspace" ? "Workspace-wide content totals." : "Counts include content assigned to your account."}
+              {t(overview.scope === "workspace" ? "Workspace-wide content totals." : "Counts include content assigned to your account.")}
             </p>
           </div>
           <nav className="admin-dashboard__actions" aria-label={t("Create content")}>
@@ -83,11 +83,11 @@ export default async function AdminHomePage() {
           <div className="admin-dashboard__heading">
             <div>
               <p className="eyebrow">{t("NEXT ACTIONS")}</p>
-              <h2 id="admin-work-queue-title">{adminUser.role === "OWNER" ? "Operations inbox" : "Your work"}</h2>
+              <h2 id="admin-work-queue-title">{t(adminUser.role === "OWNER" ? "Operations inbox" : "Your work")}</h2>
               <p className="muted">
-                {adminUser.role === "OWNER"
+                {t(adminUser.role === "OWNER"
                   ? "Review and publication work stays separate from content totals."
-                  : "Only records authored by your account appear in these queues."}
+                  : "Only records authored by your account appear in these queues.")}
               </p>
             </div>
             <span className="muted text-xs">{t("Priority queues · up to eight records each")}</span>
@@ -108,10 +108,10 @@ export default async function AdminHomePage() {
                     <ul className="admin-queue__items">
                       {queue.items.map((item) => (
                         <li key={item.key}>
-                          <Link href={item.href} aria-label={"Open " + item.kind + ": " + item.title} className="admin-queue__item">
+                          <Link href={item.href} aria-label={t("Open") + " " + t(item.kind) + ": " + item.title} className="admin-queue__item">
                             <span className="admin-queue__item-title">{item.title}</span>
                             <span className="muted text-xs">
-                              {item.kind + (item.locale ? " · " + item.locale.toUpperCase() : "") + " · " + (ADMIN_INBOX_STATUS_LABELS[item.status] ?? item.status)}
+                              {t(item.kind) + (item.locale ? " · " + item.locale.toUpperCase() : "") + " · " + t(ADMIN_INBOX_STATUS_LABELS[item.status] ?? item.status)}
                             </span>
                             <span className="muted text-xs">{item.authorName} · {formatInboxDate(item.activityAt, locale)}</span>
                             <span className={item.ageDays >= 7 && ["independent-review", "ready-to-publish", "submitted-work"].includes(queue.key)
