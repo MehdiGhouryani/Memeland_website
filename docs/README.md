@@ -13,6 +13,7 @@ Use [PROJECT.md](../PROJECT.md) as the single source of truth for product scope,
 
 - [Production readiness audit](./PRODUCTION_READINESS_AUDIT.md) — route, handler and architecture inventory with the original audit baseline.
 - [Production readiness progress](./PRODUCTION_READINESS_PROGRESS.md) — verified defects, test evidence, release gates and outstanding owner actions.
+- [Manual release acceptance](./MANUAL_RELEASE_ACCEPTANCE.md) — staging-only visual, accessibility, workflow, security and recovery sign-off checklist.
 - [Repository maintenance](./REPOSITORY_MAINTENANCE.md) — GitHub branch inventory, repository settings and recurring maintenance procedure.
 - [System design](./system-design.svg) — module boundaries, data model and visual system.
 
