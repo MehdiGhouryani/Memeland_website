@@ -2,6 +2,8 @@ import { formatUtcDateTime } from "@/lib/i18n/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { getAdminArticle } from "@/modules/content/article-service";
 import { RichTextRenderer } from "@/modules/content/rich-text-renderer";
@@ -21,6 +23,8 @@ type PageProps = {
 export default async function AdminArticleDetailPage({ params }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
+  const locale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(locale, value);
   const { translationId } = await params;
   let article;
   try {
@@ -37,16 +41,16 @@ export default async function AdminArticleDetailPage({ params }: PageProps) {
       <section className="container py-12">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <Link href="/admin/articles" className="text-xs text-[var(--accent)]">← ARTICLES</Link>
-          <Link href={`/admin/articles/${article.id}/preview`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">PRIVATE PREVIEW</Link>
+          <Link href={`/admin/articles/${article.id}/preview`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">{t("PRIVATE PREVIEW")}</Link>
           {canEdit ? (
-            <Link href={`/admin/articles/${article.id}/edit`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">EDIT DRAFT</Link>
+            <Link href={`/admin/articles/${article.id}/edit`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">{t("EDIT DRAFT")}</Link>
           ) : null}
         </div>
         <section className="panel mb-8 p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="eyebrow">LANGUAGE VERSIONS</p>
-              <p className="muted mt-2 text-xs">Each locale has its own draft, revision history and independent review status.</p>
+              <p className="eyebrow">{t("LANGUAGE VERSIONS")}</p>
+              <p className="muted mt-2 text-xs">{t("Each locale has its own draft, revision history and independent review status.")}</p>
             </div>
             {article.status === "PUBLISHED" ? (
               <CreateContentTranslationButton contentType="article" translationId={article.id} sourceLocale={article.locale} existingLocales={article.translations.map((translation) => translation.locale)} />
@@ -61,7 +65,7 @@ export default async function AdminArticleDetailPage({ params }: PageProps) {
           </div>
         </section>
         {article.status === "DRAFT" && article.translations.some((translation) => translation.locale !== article.locale && translation.status === "PUBLISHED") ? (
-          <p className="mb-6 rounded-lg border border-[var(--line)] p-4 text-xs leading-6">Translation draft template: the source-language text was copied as a starting point. Translate the title, excerpt, body and SEO fields before submitting it for independent review.</p>
+          <p className="mb-6 rounded-lg border border-[var(--line)] p-4 text-xs leading-6">{t("Translation draft template: the source-language text was copied as a starting point. Translate the title, excerpt, body and SEO fields before submitting it for independent review.")}</p>
         ) : null}
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0">
@@ -82,7 +86,7 @@ export default async function AdminArticleDetailPage({ params }: PageProps) {
             </div>
             {article.sources.length > 0 ? (
               <section className="mt-10 border-t border-[var(--line)] pt-6">
-                <h2 className="text-sm font-semibold">Linked sources</h2>
+                <h2 className="text-sm font-semibold">{t("Linked sources")}</h2>
                 <ul className="mt-4 space-y-3">
                   {article.sources.map((source) => (
                     <li key={source.id}>
@@ -93,7 +97,7 @@ export default async function AdminArticleDetailPage({ params }: PageProps) {
               </section>
             ) : null}
             <section className="mt-10 border-t border-[var(--line)] pt-6">
-              <h2 className="text-sm font-semibold">Revision history</h2>
+              <h2 className="text-sm font-semibold">{t("Revision history")}</h2>
               <ol className="mt-4 space-y-3">
                 {article.revisions.map((revision) => (
                   <li key={revision.revisionNumber} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--line)] p-3 text-xs">
@@ -106,7 +110,7 @@ export default async function AdminArticleDetailPage({ params }: PageProps) {
                       href={`/admin/articles/${article.id}/revisions/${revision.revisionNumber}`}
                       className="rounded-full border border-[var(--line-strong)] px-4 py-2 text-[10px] font-semibold hover:border-[var(--accent)]"
                     >
-                      COMPARE ↗
+                      {t("COMPARE ↗")}
                     </Link>
                   </li>
                 ))}
@@ -122,7 +126,7 @@ export default async function AdminArticleDetailPage({ params }: PageProps) {
               role={adminUser.role}
             />
             <div className="panel space-y-3 p-5 text-xs">
-              <p className="eyebrow">EDITORIAL TIMELINE</p>
+              <p className="eyebrow">{t("EDITORIAL TIMELINE")}</p>
               <p className="muted">Submitted: {article.submittedAt ? new Date(article.submittedAt).toLocaleString("en") : "—"}</p>
               <p className="muted">Approved: {article.approvedAt ? new Date(article.approvedAt).toLocaleString("en") : "—"}</p>
               <p className="muted">Published: {article.publishedAt ? new Date(article.publishedAt).toLocaleString("en") : "—"}</p>

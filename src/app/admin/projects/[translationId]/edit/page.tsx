@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { listSourceOptions } from "@/modules/content/article-service";
 import { getAdminProject } from "@/modules/content/project-service";
@@ -17,6 +19,8 @@ type PageProps = { params: Promise<{ translationId: string }> };
 export default async function EditProjectPage({ params }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
+  const locale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(locale, value);
   const { translationId } = await params;
   let project;
   try {
@@ -35,8 +39,8 @@ export default async function EditProjectPage({ params }: PageProps) {
     <main className="min-h-screen">
       <section className="container max-w-4xl py-14">
         <Link href={`/admin/projects/${translationId}`} className="text-xs text-[var(--accent)]">← PROJECT</Link>
-        <p className="eyebrow mb-3 mt-8">REVISION CONTROLLED</p>
-        <h1 className="section-title mb-8">Edit project draft</h1>
+        <p className="eyebrow mb-3 mt-8">{t("REVISION CONTROLLED")}</p>
+        <h1 className="section-title mb-8">{t("Edit project draft")}</h1>
         <ProjectEditor
           sources={[...availableSources.values()]}
           sourcesHasMore={sources.hasMore}

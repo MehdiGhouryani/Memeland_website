@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { env } from "@/lib/env";
 import { localizePathname } from "@/lib/i18n/locales";
@@ -19,6 +21,8 @@ type PageProps = { params: Promise<{ translationId: string }> };
 export default async function AdminArticlePreviewPage({ params }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
+  const locale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(locale, value);
 
   const { translationId } = await params;
   let article;
@@ -44,16 +48,16 @@ export default async function AdminArticlePreviewPage({ params }: PageProps) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="eyebrow">PRIVATE PREVIEW · {article.status.replaceAll("_", " ")}</p>
-              <h1 className="mt-2 text-xl font-semibold">Article publication preview</h1>
+              <h1 className="mt-2 text-xl font-semibold">{t("Article publication preview")}</h1>
             </div>
-            <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px]">NOINDEX</span>
+            <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px]">{t("NOINDEX")}</span>
           </div>
           <p className="muted text-xs leading-6">
-            This page is private to the authenticated Admin workspace and always noindex. The public URL below is only eligible after this locale is approved and published.
+            {t("This page is private to the authenticated Admin workspace and always noindex. The public URL below is only eligible after this locale is approved and published.")}
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-[var(--line)] p-4">
-              <p className="eyebrow">EXPECTED PUBLIC CANONICAL</p>
+              <p className="eyebrow">{t("EXPECTED PUBLIC CANONICAL")}</p>
               <p className="mt-2 break-all text-xs text-[var(--accent)]">{expectedPublicUrl}</p>
               <p className="muted mt-2 text-[10px]">Locale: {locale.toUpperCase()} · Publication status: {article.status}</p>
             </div>
@@ -73,10 +77,10 @@ export default async function AdminArticlePreviewPage({ params }: PageProps) {
             </p>
           </div>
           <div className="rounded-xl border border-[var(--line)] p-4">
-            <p className="eyebrow">SOCIAL / SEARCH SNIPPET CHECK</p>
+            <p className="eyebrow">{t("SOCIAL / SEARCH SNIPPET CHECK")}</p>
             <p className="mt-2 font-semibold">{seoTitle}</p>
             <p className="muted mt-2 text-xs leading-6">{seoDescription}</p>
-            <p className="muted mt-2 text-[10px]">No page-specific social image is configured in this preview.</p>
+            <p className="muted mt-2 text-[10px]">{t("No page-specific social image is configured in this preview.")}</p>
           </div>
           <Link href={"/admin/articles/" + article.id} className="inline-flex text-xs text-[var(--accent)]">← BACK TO ARTICLE REVIEW</Link>
         </div>

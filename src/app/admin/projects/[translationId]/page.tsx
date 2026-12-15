@@ -2,6 +2,8 @@ import { formatUtcDateTime } from "@/lib/i18n/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { listAdminProjectUpdates, getAdminProject } from "@/modules/content/project-service";
 import { ProjectWorkflowActions } from "@/modules/content/project-workflow-actions";
@@ -23,6 +25,8 @@ function disclosureLines(value: unknown): string[] {
 export default async function AdminProjectDetailPage({ params }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
+  const locale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(locale, value);
   const { translationId } = await params;
   let project;
   try {
@@ -44,21 +48,21 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <Link href="/admin/projects" className="text-xs text-[var(--accent)]">← PROJECTS</Link>
           <div className="flex flex-wrap gap-3">
-            {project.status === "DRAFT" ? <Link href={`/admin/projects/${project.id}/preview`} className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">PREVIEW PUBLIC PAGE</Link> : null}
+            {project.status === "DRAFT" ? <Link href={`/admin/projects/${project.id}/preview`} className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">{t("PREVIEW PUBLIC PAGE")}</Link> : null}
             {project.status === "PUBLISHED" && project.opportunity.opportunityType === "TOKEN" && project.projectStatus !== "ARCHIVED" ? (
-              <Link href={`/admin/calls/new?opportunityId=${encodeURIComponent(project.projectId)}`} className="rounded-full action-primary px-5 py-3 text-xs font-bold text-[var(--accent-foreground)]">CREATE CALL / SETUP</Link>
+              <Link href={`/admin/calls/new?opportunityId=${encodeURIComponent(project.projectId)}`} className="rounded-full action-primary px-5 py-3 text-xs font-bold text-[var(--accent-foreground)]">{t("CREATE CALL / SETUP")}</Link>
             ) : null}
             {project.status !== "ARCHIVED" && project.projectStatus !== "ARCHIVED" ? (
-              <Link href={`/admin/projects/${project.id}/updates/new`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">NEW UPDATE</Link>
+              <Link href={`/admin/projects/${project.id}/updates/new`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">{t("NEW UPDATE")}</Link>
             ) : null}
-            {canEdit ? <Link href={`/admin/projects/${project.id}/edit`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">EDIT DRAFT</Link> : null}
+            {canEdit ? <Link href={`/admin/projects/${project.id}/edit`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">{t("EDIT DRAFT")}</Link> : null}
           </div>
         </div>
         <section className="panel mb-8 p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="eyebrow">LANGUAGE VERSIONS</p>
-              <p className="muted mt-2 text-xs">Each locale has its own draft, revision history and independent review status. Project identity remains shared.</p>
+              <p className="eyebrow">{t("LANGUAGE VERSIONS")}</p>
+              <p className="muted mt-2 text-xs">{t("Each locale has its own draft, revision history and independent review status. Project identity remains shared.")}</p>
             </div>
             {project.status === "PUBLISHED" ? (
               <CreateContentTranslationButton contentType="project" translationId={project.id} sourceLocale={project.locale} existingLocales={project.translations.map((translation) => translation.locale)} />
@@ -81,7 +85,7 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
               <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{project.status.replaceAll("_", " ")}</span>
               <span className="muted text-xs">{project.locale.toUpperCase()} · {project.slug} · {project.projectStatus}</span>
             </div>
-            <p className="eyebrow mb-3">PROJECT PROFILE</p>
+            <p className="eyebrow mb-3">{t("PROJECT PROFILE")}</p>
             <h1 className="section-title">{project.name}</h1>
             <p className="muted mt-5 text-sm leading-7">{project.summary}</p>
             <div className="mt-8 flex flex-wrap gap-5 border-y border-[var(--line)] py-4 text-xs text-[var(--muted)]">
@@ -94,50 +98,50 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
               : null}
             <section className="panel mt-8 p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="eyebrow">PROJECT IDENTITY</p>
+                <p className="eyebrow">{t("PROJECT IDENTITY")}</p>
                 <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{project.opportunity.opportunityType.replaceAll("_", " ")}</span>
               </div>
               {project.opportunity.opportunityType === "TOKEN" ? (
                 <div className="mt-5 grid gap-4 sm:grid-cols-3">
-                  <div><p className="muted text-[10px]">TICKER</p><p className="mt-1 font-semibold">{project.opportunity.symbol ?? "—"}</p></div>
-                  <div><p className="muted text-[10px]">CHAIN</p><p className="mt-1 font-semibold">{project.opportunity.chainId ?? "—"}</p></div>
-                  <div><p className="muted text-[10px]">CONTRACT / MINT</p><code className="mt-1 block break-all text-xs">{project.opportunity.contractAddress ?? "—"}</code></div>
+                  <div><p className="muted text-[10px]">{t("TICKER")}</p><p className="mt-1 font-semibold">{project.opportunity.symbol ?? "—"}</p></div>
+                  <div><p className="muted text-[10px]">{t("CHAIN")}</p><p className="mt-1 font-semibold">{project.opportunity.chainId ?? "—"}</p></div>
+                  <div><p className="muted text-[10px]">{t("CONTRACT / MINT")}</p><code className="mt-1 block break-all text-xs">{project.opportunity.contractAddress ?? "—"}</code></div>
                 </div>
               ) : (
-                <p className="muted mt-4 text-sm">This profile is not classified as a token.</p>
+                <p className="muted mt-4 text-sm">{t("This profile is not classified as a token.")}</p>
               )}
               <div className="mt-5 flex flex-wrap gap-4 border-t border-[var(--line)] pt-4 text-xs">
-                {project.opportunity.websiteUrl ? <a href={project.opportunity.websiteUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">Official website ↗</a> : null}
-                {project.opportunity.dexUrl ? <a href={project.opportunity.dexUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">DEX page ↗</a> : null}
-                {project.opportunity.twitterUrl ? <a href={project.opportunity.twitterUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">X / Twitter ↗</a> : null}
-                {project.opportunity.telegramUrl ? <a href={project.opportunity.telegramUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">Telegram ↗</a> : null}
-                {!project.opportunity.websiteUrl && !project.opportunity.dexUrl && !project.opportunity.twitterUrl && !project.opportunity.telegramUrl ? <span className="muted">No official links recorded.</span> : null}
+                {project.opportunity.websiteUrl ? <a href={project.opportunity.websiteUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">{t("Official website ↗")}</a> : null}
+                {project.opportunity.dexUrl ? <a href={project.opportunity.dexUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">{t("DEX page ↗")}</a> : null}
+                {project.opportunity.twitterUrl ? <a href={project.opportunity.twitterUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">{t("X / Twitter ↗")}</a> : null}
+                {project.opportunity.telegramUrl ? <a href={project.opportunity.telegramUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">{t("Telegram ↗")}</a> : null}
+                {!project.opportunity.websiteUrl && !project.opportunity.dexUrl && !project.opportunity.twitterUrl && !project.opportunity.telegramUrl ? <span className="muted">{t("No official links recorded.")}</span> : null}
               </div>
-              <p className="muted mt-4 text-[10px]">Identity changes are locked after a profile is published.</p>
+              <p className="muted mt-4 text-[10px]">{t("Identity changes are locked after a profile is published.")}</p>
             </section>
             <section className="mt-9">
-              <h2 className="text-sm font-semibold">Project thesis</h2>
+              <h2 className="text-sm font-semibold">{t("Project thesis")}</h2>
               <p className="muted mt-3 whitespace-pre-wrap text-sm leading-7">{project.thesis}</p>
             </section>
             <div className="mt-8 grid gap-5 md:grid-cols-2">
               <section className="panel p-6">
-                <h2 className="text-sm font-semibold">Material risks</h2>
+                <h2 className="text-sm font-semibold">{t("Material risks")}</h2>
                 <ul className="muted mt-4 list-disc space-y-2 pl-5 text-sm leading-6">
                   {risks.map((risk, index) => <li key={index}>{risk}</li>)}
                 </ul>
               </section>
               <section className="panel p-6">
-                <h2 className="text-sm font-semibold">Potential catalysts</h2>
+                <h2 className="text-sm font-semibold">{t("Potential catalysts")}</h2>
                 {catalysts.length > 0 ? (
                   <ul className="muted mt-4 list-disc space-y-2 pl-5 text-sm leading-6">
                     {catalysts.map((item, index) => <li key={index}>{item}</li>)}
                   </ul>
-                ) : <p className="muted mt-4 text-sm">No catalysts recorded.</p>}
+                ) : <p className="muted mt-4 text-sm">{t("No catalysts recorded.")}</p>}
               </section>
             </div>
             {project.sources.length > 0 ? (
               <section className="mt-10 border-t border-[var(--line)] pt-6">
-                <h2 className="text-sm font-semibold">Linked sources</h2>
+                <h2 className="text-sm font-semibold">{t("Linked sources")}</h2>
                 <ul className="mt-4 space-y-3">
                   {project.sources.map((source) => (
                     <li key={source.id}>
@@ -149,11 +153,11 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
             ) : null}
             <section className="mt-10 border-t border-[var(--line)] pt-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-sm font-semibold">Project update history</h2>
+                <h2 className="text-sm font-semibold">{t("Project update history")}</h2>
                 {updates.items.length > 0 ? <span className="muted text-xs">{updates.items.length} update(s)</span> : null}
               </div>
               {updates.items.length === 0 ? (
-                <p className="muted mt-4 text-sm">No updates have been drafted for this opportunity.</p>
+                <p className="muted mt-4 text-sm">{t("No updates have been drafted for this opportunity.")}</p>
               ) : (
                 <ol className="mt-4 divide-y divide-[var(--line)]">
                   {updates.items.map((update) => (
@@ -169,10 +173,10 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
                   ))}
                 </ol>
               )}
-              {updates.hasMore ? <p className="muted mt-3 text-xs">Showing the first 30 updates.</p> : null}
+              {updates.hasMore ? <p className="muted mt-3 text-xs">{t("Showing the first 30 updates.")}</p> : null}
             </section>
             <section className="mt-10 border-t border-[var(--line)] pt-6">
-              <h2 className="text-sm font-semibold">Revision history</h2>
+              <h2 className="text-sm font-semibold">{t("Revision history")}</h2>
               <ol className="mt-4 space-y-3">
                 {project.revisions.map((revision) => (
                   <li key={revision.revisionNumber} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--line)] p-3 text-xs">
@@ -183,7 +187,7 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
                         href={`/admin/projects/${project.id}/revisions/${revision.revisionNumber}`}
                         className="rounded-full border border-[var(--line-strong)] px-4 py-2 text-[10px] font-semibold hover:border-[var(--accent)]"
                       >
-                        COMPARE ↗
+                        {t("COMPARE ↗")}
                       </Link>
                     </div>
                   </li>
@@ -194,7 +198,7 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
           <aside className="space-y-5">
             <ProjectWorkflowActions contentId={project.id} contentType="project" status={project.status} authorId={project.author.id} actorId={adminUser.id} role={adminUser.role} />
             <div className="panel space-y-3 p-5 text-xs">
-              <p className="eyebrow">EDITORIAL TIMELINE</p>
+              <p className="eyebrow">{t("EDITORIAL TIMELINE")}</p>
               <p className="muted">Submitted: {project.submittedAt ? new Date(project.submittedAt).toLocaleString("en") : "—"}</p>
               <p className="muted">Approved: {project.approvedAt ? new Date(project.approvedAt).toLocaleString("en") : "—"}</p>
               <p className="muted">Published: {project.publishedAt ? new Date(project.publishedAt).toLocaleString("en") : "—"}</p>
