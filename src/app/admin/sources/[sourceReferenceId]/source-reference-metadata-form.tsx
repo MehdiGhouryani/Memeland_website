@@ -21,7 +21,7 @@ type SourceMetadata = {
 };
 
 export function SourceReferenceMetadataForm({ source }: { source: SourceMetadata }) {
-  const { locale, t } = useAdminTranslator();
+  const { t } = useAdminTranslator();
   const router = useRouter();
   const [canonicalUrl, setCanonicalUrl] = useState(source.canonicalUrl);
   const [title, setTitle] = useState(source.title);
