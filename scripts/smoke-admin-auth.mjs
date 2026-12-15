@@ -1877,7 +1877,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       return {
         name: pair.slice(0, separator),
         value: pair.slice(separator + 1),
-        url: localOrigin,
+        domain: "localhost",
         path: "/",
         httpOnly: true,
         secure: true,
