@@ -25,7 +25,7 @@ test("all state-changing Admin APIs enforce a trusted same-origin request", asyn
   assert.match(adminApi, /request\.headers\.get\("origin"\)/);
   assert.match(adminApi, /new URL\(env\.APP_URL\)\.origin/);
   assert.match(adminApi, /sec-fetch-site/);
-  assert.match(adminApi, /readAdminJsonBody\(request\)[\s\S]*assertAdminRequestOrigin\(request\)/);
+  assert.match(adminApi, /export async function readAdminJsonBody\(request: Request\): Promise<unknown> \{[\s\S]*assertAdminRequestOrigin\(request\);/);
 
   async function collectRoutes(directory) {
     const entries = await readdir(join(root, directory), { withFileTypes: true });
