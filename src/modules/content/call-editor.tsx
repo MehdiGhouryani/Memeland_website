@@ -359,7 +359,7 @@ export function CallEditor({
       {error ? <p role="alert" tabIndex={-1} className="text-sm text-[var(--danger)]">{error}</p> : null}
       <div className="flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-6">
         <button type="submit" disabled={pending || (!initial && (!projectId || opportunities.length === 0))} className="rounded-full action-primary px-7 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-50">
-          {pending ? "SAVING…" : initial ? "SAVE DRAFT" : "CREATE CALL DRAFT"}
+          {pending ? t("SAVING…") : initial ? t("SAVE DRAFT") : t("CREATE CALL DRAFT")}
         </button>
         <span className="muted text-xs">{t("Every save creates an immutable setup revision.")}</span>
       </div>

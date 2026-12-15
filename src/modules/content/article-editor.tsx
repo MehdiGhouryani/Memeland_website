@@ -314,7 +314,7 @@ export function ArticleEditor({
           disabled={pending || !categoryId}
           className="rounded-full action-primary px-7 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-50"
         >
-          {pending ? "SAVING…" : initial ? "SAVE DRAFT" : "CREATE DRAFT"}
+          {pending ? t("SAVING…") : initial ? t("SAVE DRAFT") : t("CREATE DRAFT")}
         </button>
         <span className="muted text-xs">{t("Saving creates an immutable revision. Before following a link away or refreshing/closing this page, you will be asked to confirm.")}</span>
       </div>

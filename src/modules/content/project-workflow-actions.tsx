@@ -61,7 +61,7 @@ export function ProjectWorkflowActions({
         <div>
           <p className="muted mb-4 text-sm">{t("Private draft. It is not visible on public pages.")}</p>
           <button type="button" disabled={pending} onClick={() => run("submit")} className="rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:opacity-50">
-            {pending ? "SUBMITTING…" : "SUBMIT FOR REVIEW"}
+            {pending ? t("SUBMITTING…") : t("SUBMIT FOR REVIEW")}
           </button>
         </div>
       ) : null}
@@ -69,10 +69,10 @@ export function ProjectWorkflowActions({
         <div className="space-y-4">
           {isOwner && actorId !== authorId ? (
             <button type="button" disabled={pending} onClick={() => run("approve")} className="rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:opacity-50">
-              {pending ? "PROCESSING…" : "APPROVE"}
+              {pending ? t("PROCESSING…") : t("APPROVE")}
             </button>
           ) : (
-            <p className="muted text-sm">{isOwner ? "A different OWNER must approve the author's work." : "Awaiting independent OWNER review."}</p>
+            <p className="muted text-sm">{t(isOwner ? "A different OWNER must approve the author's work." : "Awaiting independent OWNER review.")}</p>
           )}
           {isOwner ? (
             <div>
@@ -87,17 +87,17 @@ export function ProjectWorkflowActions({
       ) : null}
       {status === "APPROVED" && isOwner ? (
         <div>
-          <p className="muted mb-4 text-sm">Independent review passed. Publishing makes this {label} public.</p>
+          <p className="muted mb-4 text-sm">{t("Independent review passed. Publishing makes this")} {t(label)} {t("public.")}</p>
           <button type="button" disabled={pending} onClick={() => run("publish")} className="rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:opacity-50">
-            {pending ? "PUBLISHING…" : `PUBLISH ${contentType === "project" ? "PROJECT" : "UPDATE"}`}
+            {pending ? t("PUBLISHING…") : t(contentType === "project" ? "PUBLISH PROJECT" : "PUBLISH UPDATE")}
           </button>
         </div>
       ) : null}
       {status === "PUBLISHED" && isOwner ? (
         <div>
-          <p className="muted mb-4 text-sm">Archiving removes this {label} from public pages.</p>
-          <button type="button" disabled={pending} onClick={() => { if (window.confirm(t(`Archive this ${label}?`))) void run("archive"); }} className="rounded-full border border-[var(--line)] px-6 py-3 text-xs font-semibold disabled:opacity-50">
-            {pending ? "ARCHIVING…" : `ARCHIVE ${contentType === "project" ? "PROJECT" : "UPDATE"}`}
+          <p className="muted mb-4 text-sm">{t("Archiving removes this")} {t(label)} {t("from public pages.")}</p>
+          <button type="button" disabled={pending} onClick={() => { if (window.confirm(t(label === "project" ? "Archive this project?" : "Archive this project update?"))) void run("archive"); }} className="rounded-full border border-[var(--line)] px-6 py-3 text-xs font-semibold disabled:opacity-50">
+            {pending ? t("ARCHIVING…") : t(contentType === "project" ? "ARCHIVE PROJECT" : "ARCHIVE UPDATE")}
           </button>
         </div>
       ) : null}

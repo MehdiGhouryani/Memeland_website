@@ -344,7 +344,7 @@ export function ProjectEditor({
       <FieldError field="_form" errors={fieldErrors} />
       <div className="flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-6">
         <button type="submit" disabled={pending || !name.trim() || !slug.trim()} className="rounded-full action-primary px-7 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-50">
-          {pending ? "SAVING…" : initial ? "SAVE DRAFT" : "CREATE DRAFT"}
+          {pending ? t("SAVING…") : initial ? t("SAVE DRAFT") : t("CREATE DRAFT")}
         </button>
         <span className="muted text-xs">{t("Every save creates an immutable revision. Risk disclosures are required.")}</span>
       </div>
@@ -478,7 +478,7 @@ export function ProjectUpdateEditor({
       <FieldError field="_form" errors={fieldErrors} />
       <div className="flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-6">
         <button type="submit" disabled={pending || !title.trim()} className="rounded-full action-primary px-7 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-50">
-          {pending ? "SAVING…" : initial ? "SAVE DRAFT" : "CREATE UPDATE"}
+          {pending ? t("SAVING…") : initial ? t("SAVE DRAFT") : t("CREATE UPDATE")}
         </button>
         <span className="muted text-xs">{t("Saving creates an immutable revision. Before following a link away or refreshing/closing this page, you will be asked to confirm.")}</span>
       </div>

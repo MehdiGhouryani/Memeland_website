@@ -52,7 +52,7 @@ export function ArticleWorkflowActions({ articleId, status, authorId, actorId, r
         <div>
           <p className="muted mb-4 text-sm">{t("Private draft. It is not visible on public pages.")}</p>
           <button type="button" disabled={pending} onClick={() => run("submit")} className="rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:opacity-50">
-            {pending ? "SUBMITTING…" : "SUBMIT FOR REVIEW"}
+            {pending ? t("SUBMITTING…") : t("SUBMIT FOR REVIEW")}
           </button>
         </div>
       ) : null}
@@ -60,10 +60,10 @@ export function ArticleWorkflowActions({ articleId, status, authorId, actorId, r
         <div className="space-y-4">
           {isOwner && actorId !== authorId ? (
             <button type="button" disabled={pending} onClick={() => run("approve")} className="rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:opacity-50">
-              {pending ? "PROCESSING…" : "APPROVE"}
+              {pending ? t("PROCESSING…") : t("APPROVE")}
             </button>
           ) : (
-            <p className="muted text-sm">{isOwner ? "A different OWNER must approve the author's work." : "Awaiting independent OWNER review."}</p>
+            <p className="muted text-sm">{t(isOwner ? "A different OWNER must approve the author's work." : "Awaiting independent OWNER review.")}</p>
           )}
           {isOwner ? (
             <div>
@@ -80,15 +80,15 @@ export function ArticleWorkflowActions({ articleId, status, authorId, actorId, r
         <div>
           <p className="muted mb-4 text-sm">{t("Independent review passed. Publishing makes this article public.")}</p>
           <button type="button" disabled={pending} onClick={() => run("publish")} className="rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:opacity-50">
-            {pending ? "PUBLISHING…" : "PUBLISH ARTICLE"}
+            {pending ? t("PUBLISHING…") : t("PUBLISH ARTICLE")}
           </button>
         </div>
       ) : null}
       {status === "PUBLISHED" && isOwner ? (
         <div>
           <p className="muted mb-4 text-sm">{t("Archiving removes this article from public lists and detail routes.")}</p>
-          <button type="button" disabled={pending} onClick={() => { if (window.confirm("Archive this article?")) void run("archive"); }} className="rounded-full border border-[var(--line)] px-6 py-3 text-xs font-semibold disabled:opacity-50">
-            {pending ? "ARCHIVING…" : "ARCHIVE ARTICLE"}
+          <button type="button" disabled={pending} onClick={() => { if (window.confirm(t("Archive this article?"))) void run("archive"); }} className="rounded-full border border-[var(--line)] px-6 py-3 text-xs font-semibold disabled:opacity-50">
+            {pending ? t("ARCHIVING…") : t("ARCHIVE ARTICLE")}
           </button>
         </div>
       ) : null}
