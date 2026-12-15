@@ -273,7 +273,11 @@ Roles are OWNER, EDITOR, and ANALYST. Use deny-by-default authorization and enfo
 - Legacy /fa/* aliases redirect to the unprefixed Persian canonical route.
 - Locale is derived from the canonical request path. The proxy must overwrite the internal locale header; an incoming client header must never select or override locale.
 - Preserve the current path when switching language if an equivalent localized route exists.
-- Admin routes remain English/LTR.
+- The Admin UI has an independent English/Persian preference, stored in a cookie scoped to `/admin`; English is the default and Persian uses semantic RTL.
+- The Admin locale is injected by the Proxy through a separate request-only header. The Proxy must delete any incoming copy of that header before setting it from the validated preference cookie.
+- The public request locale and CMS/editorial content locale remain independent of the Admin UI preference. Admin data queries, published translations, canonical URLs, metadata and authentication must not depend on the UI language.
+- Set the document `lang` and `dir` from the active UI locale. The Admin preference must never alter public routes or public content language.
+- Keep Admin strings in a separate typed, namespaced Persian/English dictionary; do not mix Admin UI labels with editorial translation.
 - Set document lang and dir correctly. Persian is semantic RTL; English is LTR. Never simulate direction by reversing DOM order.
 - Use CSS logical properties rather than physical left/right declarations.
 - Isolate tickers, URLs, wallet/contract addresses, symbols, and numeric values with dir="ltr" or a bidi-isolation element where needed.
@@ -624,7 +628,7 @@ For visual changes, use the actual browser at desktop, tablet, and narrow/mobile
 
 ## 11. MVP delivery roadmap — approved maintenance phases
 
-The owner has authorized direct implementation on `main`. Scope is frozen: improve infrastructure, existing UX/UI, typography, responsive sizing, theme completeness, file organization and release readiness. Do not add routes, workflows, dashboards, Settings, payment/member capabilities, market integrations or performance figures.
+The owner has authorized direct implementation on `main`. Existing release-readiness scope remains focused on infrastructure, UX/UI, typography, responsive sizing, theme completeness, file organization and release readiness. The separately authorized Admin localization rollout below is the only added product scope; do not add unrelated routes, workflows, dashboards, Settings, payment/member capabilities, market integrations or performance figures.
 
 | Phase | Work | Exit gate |
 |---|---|---|
@@ -636,6 +640,19 @@ The owner has authorized direct implementation on `main`. Scope is frozen: impro
 | 5 — Organization and measured optimization | Finish justified file/module/style/test organization; remove only proven unused code; optimize measured font/image/runtime bottlenecks. | Behavior and security contracts stay intact; improvements have evidence. |
 | 6 — Release QA | Exercise existing routes, roles, themes, locales, keyboard, zoom and failure states; resolve local auth-smoke reproducibility. | Required tests/build/CI pass; manual/unverified checks are explicit. |
 | 7 — Deployment rehearsal | Verify host/domain/TLS, one persistent SQLite instance, production secrets, migrations/recovery, off-instance backups/restore, real OTP delivery and operational logs. | Production-shaped deployment and recovery are verified. |
+
+### Owner-authorized Admin localization rollout
+
+The owner has authorized a bilingual Admin interface without changing public localization, editorial content, authorization or database behavior.
+
+| Phase | Work | Exit gate |
+|---|---|---|
+| 1 — Locale foundation | Separate Admin locale cookie/request header, semantic document language and direction, reusable switcher, typed Admin dictionary, localized login and navigation shell. | Preference persists across Admin routes and sign-in; public locale and auth contracts remain unchanged. |
+| 2 — Core workspace | Translate dashboard, shared lists, filters, pagination, empty states and detail-page framing. | English/Persian content and RTL layout work in both themes and responsive sizes. |
+| 3 — Editorial workflows | Translate Article, Project, Update, Call, Source and Category forms, editors, validation and workflow actions. | Save, review, publish, revision and error states remain behaviorally identical. |
+| 4 — Governance | Translate member, team, sessions, audit and private evidence screens while preserving identifiers and source data direction. | Role/ownership boundaries and private evidence behavior remain unchanged. |
+| 5 — RTL and accessibility | Review tables, menus, dates, mixed-direction values, keyboard, screen readers and mobile layouts. | No clipping, overflow, bidi corruption or inaccessible controls in both languages. |
+| 6 — Regression and handoff | Run full tests/build and authenticated browser coverage for both locales, themes and viewports; update this contract. | CI passes and remaining manual checks are explicitly recorded. |
 
 ### Main-branch change discipline
 
@@ -653,13 +670,13 @@ The owner has authorized direct implementation on `main`. Scope is frozen: impro
 
 **Current release status: HOLD.** The [audit](docs/PRODUCTION_READINESS_AUDIT.md) inventories 47 pages and 51 explicit handlers. The [defect ledger and measured results](docs/PRODUCTION_READINESS_PROGRESS.md) record the remaining human, security and operational gates. Latest full CI [run 49611921300](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49611921300) passed on test commit `39703d0` and verifies security fix `105e5d2`: 55/55 steps, 276/276 tests, zero npm audit vulnerabilities, database validation/deploy/drift checks, encrypted backup-restore verification, typecheck, lint, production build, Admin/Auth + Member OTP E2E, and 256 accessibility samples with zero findings in selected axe rules. Forged-origin JSON writes, bodyless Admin actions and same-site cross-origin actions are rejected without state changes; all 17 bodyless mutation routes are covered. CI produced 463 compressed browser screenshots, 16 homepage review images and a 19-route performance baseline. Automated scans and synthetic fixtures do not replace manual accessibility, independent security review or staging acceptance. Local verification used an isolated migrated SQLite database and mocked email. Use [the operating guide](ops/README.md) for restore compatibility, service templates, alerts and rollback.
 
-**GitHub maintenance:** [docs/REPOSITORY_MAINTENANCE.md](docs/REPOSITORY_MAINTENANCE.md) is the source for Git housekeeping. Cleanup is complete: 45 SHA-verified stale refs were deleted, the superseded Light Theme branch was reviewed and retired, zero open PRs remain, and `main` is the only branch. The latest product-code commit is `105e5d2` (Admin API origin/CSRF hardening); subsequent commits are test and release-evidence documentation only. GitHub settings are still pending: `main` is unprotected, automatic head-branch deletion is disabled, and merge, rebase and squash are all enabled. The owner must apply the settings listed in Issue #46.
+**GitHub maintenance:** [docs/REPOSITORY_MAINTENANCE.md](docs/REPOSITORY_MAINTENANCE.md) is the source for Git housekeeping. Cleanup is complete: 45 SHA-verified stale refs were deleted, the superseded Light Theme branch was reviewed and retired, zero open PRs remain, and `main` is the only branch. Before Admin localization, the latest product-code commit was `105e5d2` (Admin API origin/CSRF hardening); the current owner-authorized Admin locale foundation is the next product-code change and requires exact-head CI verification. GitHub settings are still pending: `main` is unprotected, automatic head-branch deletion is disabled, and merge, rebase and squash are all enabled. The owner must apply the settings listed in Issue #46.
 
 **Dependency maintenance:** PRs #47 (Next.js/Better Auth patch), #49 (dotenv 18) and #51 (@types/better-sqlite3 9.6.0) were merged after CI and compatibility review. PR #48 (Node 26 typings) and #50 (TypeScript 7) were closed without merging because they do not match the current Node 22 runtime / ESLint peer range. No PRs remain open.
 
 **Repository CI after the maintenance commit:** [run 49399529142](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49399529142) passed on commit `33fb739` with 55 successful steps, 275/275 tests, zero reported npm audit vulnerabilities, production build, Admin/Auth + Member OTP browser smoke, both accessibility matrices and all six evidence artifacts. Documentation-only follow-up commits are marked `[skip ci]`; no application code changed after the tested commit.
 
-**Latest CI:** main run [49611921300](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49611921300) passed all 55 steps on test commit `39703d0`, verifying product/security fix `105e5d2`: 276/276 tests, database/restore checks, build, authenticated E2E including origin rejection and six evidence artifacts. The earlier housekeeping-only run [49605888568](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49605888568) also passed. The temporary cleanup workflows were removed after execution and made no product-code changes. The first branch-cleanup run reported a failure only in its final newline-format assertion after all 45 deletes; direct GitHub API verification confirmed the expected branch set. The Light Theme retirement workflow passed.
+**Latest previously verified CI (before Admin localization):** main run [49611921300](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49611921300) passed all 55 steps on test commit `39703d0`, verifying product/security fix `105e5d2`: 276/276 tests, database/restore checks, build, authenticated E2E including origin rejection and six evidence artifacts. The Admin locale foundation is a subsequent product-code change; its exact-head CI result is pending. The earlier housekeeping-only run [49605888568](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49605888568) also passed. The temporary cleanup workflows were removed after execution and made no product-code changes. The first branch-cleanup run reported a failure only in its final newline-format assertion after all 45 deletes; direct GitHub API verification confirmed the expected branch set. The Light Theme retirement workflow passed.
 
 **Performance:** Space Grotesk is already an ASCII WOFF2 subset. Inter uses a Latin subset with full-script fallback. Cold English homepage fonts fell from 362,780 to 222,916 bytes. At 390px the Opportunity metadata now reserves a separate date row. Throttled mobile Persian Opportunity CLS fell from 0.170 to 0.002 in the local sample. Track actual user experience separately.
 
@@ -674,6 +691,8 @@ The owner has authorized direct implementation on `main`. Scope is frozen: impro
 - **Phase 3 — interaction and validation slices:** Member OTP digit normalization, focus movement and error recovery; mobile navigation Escape/focus restoration; Member sign-out retry and session revocation; Article, Call, Opportunity and Source field-level validation; shared unsaved-change protection; and the shared evidence picker are implemented and covered by authenticated browser checks. The evidence picker retains selected sources, starts with eight items, supports server-side search and pagination, and keeps already-attached evidence visible on edit routes.
 - **Source and Project Update consistency:** Source create/edit now clear stale field and form-level errors on correction; both routes verify rejected-input preservation and cancel/accept behavior for same-origin links. Project Update create/edit now share the same server-validation recovery coverage, preserve rich-text and selected evidence after rejection, clear stale form-level errors, and guard duplicate submissions. Rich-text and evidence groups expose their validation messages through `aria-describedby`.
 
+**Admin localization status:** Phase 1 code is committed for verification: the Admin preference is isolated to `/admin`, the Proxy overwrites its internal header, the root document follows the selected language and direction, and the login/shared navigation shell use the independent typed dictionary. Authenticated browser coverage now exercises Persian/English switching and route persistence. Exact-head CI is pending. The full dashboard, CMS pages, editors, governance screens and RTL review remain in subsequent phases.
+
 **Current verified UX state:**
 - Article, Opportunity and Call browser validation checks verify that correcting a field clears its stale form-level alert; Call also verifies unrelated field errors remain visible.
 - Shared `useUnsavedChanges` guards browser unloads and same-origin anchor navigation. The Article, Source and Project Update browser smoke checks exercise cancelling internal navigation and verify unsaved values remain intact; Source and Project Update also verify accepting navigation.
@@ -682,6 +701,8 @@ The owner has authorized direct implementation on `main`. Scope is frozen: impro
 - Mobile Opportunity source search remains readable with a compact eight-source default. CSS cleanup remains non-semantic and whitespace-only; do not merge theme/breakpoint overrides blindly.
 
 ### Immediate next task
+
+The next implementation task is Admin localization Phase 2: translate the dashboard and shared list/filter/pagination/empty-state components, then add Persian/English browser coverage for those routes. Phase 1 code is committed; expand the translation surface only after its exact-head CI run passes.
 
 Repository cleanup is complete; do not rerun the one-time branch scripts. The remaining repository action is owner-only GitHub configuration: enable automatic deletion of merged branches, disable merge commits and rebase so Squash is the only merge method, and add a `main` ruleset blocking force-push and branch deletion while preserving authorized direct pushes. Track this in [Issue #46](https://github.com/MehdiGhouryani/Memeland_website). The next release work after those settings is to execute the [manual release acceptance checklist](docs/MANUAL_RELEASE_ACCEPTANCE.md): accessibility/keyboard/screen-reader review, independent application security review and human workflow acceptance on staging. Host selection, persistent storage, off-host backup/restore, domain/TLS, production secrets and real OTP delivery remain release blockers. No VPS, DNS, production database, email provider or deployment changes have been made.
 

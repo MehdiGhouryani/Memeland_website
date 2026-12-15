@@ -181,6 +181,9 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
   color: var(--text);
 }
 .theme-toggle__icon{ width: 16px; height: 16px; flex: none; }
+.admin-language-toggle{ font-family: var(--font-inter-latin), var(--font-estedad), sans-serif; }
+.admin-language-toggle__short{ display: none; }
+html[dir="rtl"] .admin-header__mobile-menu > summary{ letter-spacing: normal; }
 .site-mobile-menu__panel .theme-toggle{
   width: 100%;
   justify-content: flex-start;
@@ -461,6 +464,8 @@ html[dir="rtl"] :is([dir="ltr"], .font-numeric){
     margin-inline: auto;
   }
   .admin-header__account{ gap: 8px; }
+  .admin-language-toggle__full{ display: none; }
+  .admin-language-toggle__short{ display: inline; }
 
   .site-nav__links{ display: none; }
   .home-hero{ grid-template-columns: 1fr; gap: 42px; padding-block: 72px; }

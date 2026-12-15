@@ -26,7 +26,7 @@ test("private Performance inventory requires permission and scopes Analyst recor
   assert.match(page, /Public reporting remains blocked/);
   assert.doesNotMatch(page, /grossReturnPct|netReturnPct|feesPct|ROI|P&L/);
   assert.match(header, /hasAdminPermission\(role, "performance", "readPrivate"\)/);
-  assert.match(header, /href: "\/admin\/performance", label: "Performance ledger"/);
+  assert.match(header, /href: "\/admin\/performance", label: messages\.navigation\.performance/);
   assert.match(dashboard, /hasAdminPermission\(adminUser\.role, "performance", "readPrivate"\)/);
   assert.match(dashboard, /href="\/admin\/performance"/);
 });

@@ -470,9 +470,9 @@ test("Admin navigation groups Content and OWNER controls while retaining route-a
   assert.doesNotMatch(header, /<summary[^>]*aria-label=/);
   assert.match(header, /admin-nav-menu__current/);
   assert.match(header, /<details className="admin-header__mobile-menu">/);
-  assert.match(header, /<summary>ADMIN MENU<\/summary>/);
+  assert.match(header, /<summary>\{messages\.navigation\.adminMenu\}<\/summary>/);
   assert.match(header, /role === "OWNER"/);
-  assert.match(header, /Content navigation/);
+  assert.match(header, /messages\.navigation\.contentNavigation/);
 });
 
 
@@ -481,7 +481,7 @@ test("Performance ledger is offered only through the private read-permission bou
   const dashboard = await source("src/app/admin/page.tsx");
   const route = await source("src/app/admin/performance/page.tsx");
   assert.match(header, /hasAdminPermission\(role, "performance", "readPrivate"\)/);
-  assert.match(header, /Performance ledger/);
+  assert.match(header, /messages\.navigation\.performance/);
   assert.match(dashboard, /canReadPerformance/);
   assert.match(route, /notFound\(\)/);
   assert.match(route, /index: false, follow: false, noarchive: true/);

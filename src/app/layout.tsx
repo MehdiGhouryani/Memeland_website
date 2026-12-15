@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { JsonLd } from "@/components/json-ld";
 import { env } from "@/lib/env";
-import { getRequestLocale } from "@/lib/i18n/request";
+import { getRequestAdminLocale, getRequestLocale } from "@/lib/i18n/request";
 import { LOCALE_CONFIG } from "@/lib/i18n/locales";
 import { getThemePreference } from "@/lib/theme";
 import "./globals.css";
@@ -79,9 +79,12 @@ export const metadata: Metadata = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const locale = await getRequestLocale();
-  const localeConfig = LOCALE_CONFIG[locale];
-  const theme = await getThemePreference();
+  const [locale, adminLocale, theme] = await Promise.all([
+    getRequestLocale(),
+    getRequestAdminLocale(),
+    getThemePreference(),
+  ]);
+  const documentLocaleConfig = LOCALE_CONFIG[adminLocale ?? locale];
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -106,7 +109,7 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang={localeConfig.htmlLang} dir={localeConfig.direction} data-theme={theme} className={`${estedad.variable} ${interLatin.variable} ${inter.variable} ${spaceGrotesk.variable}`}>
+    <html lang={documentLocaleConfig.htmlLang} dir={documentLocaleConfig.direction} data-theme={theme} className={`${estedad.variable} ${interLatin.variable} ${inter.variable} ${spaceGrotesk.variable}`}>
       <body>
         <JsonLd data={structuredData} />
         {children}

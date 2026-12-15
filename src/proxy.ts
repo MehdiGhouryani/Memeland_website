@@ -8,6 +8,11 @@ import {
   stripLocalePrefix,
 } from "./lib/i18n/locales";
 import { readTrustedLocale, signLocale } from "./lib/i18n/trusted-locale";
+import {
+  ADMIN_LOCALE_COOKIE_NAME,
+  ADMIN_LOCALE_HEADER_NAME,
+  resolveAdminLocale,
+} from "./lib/i18n/admin-locale";
 
 function createContentSecurityPolicy(nonce: string): string {
   const isDevelopment = env.NODE_ENV === "development";
@@ -67,6 +72,13 @@ export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(LOCALE_HEADER_NAME, locale);
   requestHeaders.set(LOCALE_SIGNATURE_HEADER_NAME, signLocale(locale));
+  requestHeaders.delete(ADMIN_LOCALE_HEADER_NAME);
+  if (isAdminPath) {
+    requestHeaders.set(
+      ADMIN_LOCALE_HEADER_NAME,
+      resolveAdminLocale(request.cookies.get(ADMIN_LOCALE_COOKIE_NAME)?.value),
+    );
+  }
   requestHeaders.set("x-nonce", nonce);
   // Next.js reads the request CSP header and attaches the nonce to its own inline scripts/styles.
   requestHeaders.set("Content-Security-Policy", contentSecurityPolicy);

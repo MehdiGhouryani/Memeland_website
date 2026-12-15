@@ -81,7 +81,7 @@ test("public and admin mobile menus use native disclosure controls with named su
   assert.match(menu, /<summary ref=\{toggle\} className="site-mobile-menu__toggle">/);
   assert.match(menu, /<span className="sr-only">\{label\}<\/span>/);
   assert.match(adminHeader, /<details className="admin-header__mobile-menu">/);
-  assert.match(adminHeader, /<summary>ADMIN MENU<\/summary>/);
+  assert.match(adminHeader, /<summary>\{messages\.navigation\.adminMenu\}<\/summary>/);
   assert.match(adminHeader, /aria-current=\{active \? "page" : undefined\}/);
   assert.match(smoke, /page\.keyboard\.press\("Tab"\)/);
   assert.match(smoke, /page\.keyboard\.press\("Enter"\)/);

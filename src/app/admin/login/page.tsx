@@ -5,7 +5,10 @@ import { BrandMark, BrandWordmark } from "@/components/brand-mark";
 import { AdminLoginForm } from "./login-form";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { AdminLanguageToggle } from "@/components/admin-language-toggle";
 import { getThemePreference } from "@/lib/theme";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { getAdminMessages } from "@/lib/i18n/admin-messages";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -15,7 +18,12 @@ export const metadata: Metadata = {
 
 export default async function AdminLoginPage() {
   if (await getCurrentAdmin()) redirect("/admin");
-  const initialTheme = await getThemePreference();
+  const [initialTheme, requestedLocale] = await Promise.all([
+    getThemePreference(),
+    getRequestAdminLocale(),
+  ]);
+  const locale = requestedLocale ?? "en";
+  const messages = getAdminMessages(locale);
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-6 py-16">
@@ -26,14 +34,17 @@ export default async function AdminLoginPage() {
             <BrandMark />
             <BrandWordmark />
           </Link>
-          <ThemeToggle locale="en" initialTheme={initialTheme} />
+          <div className="flex items-center gap-2">
+            <AdminLanguageToggle initialLocale={locale} />
+            <ThemeToggle locale={locale} initialTheme={initialTheme} />
+          </div>
         </div>
-        <p className="eyebrow mb-4">RESTRICTED ACCESS</p>
-        <h1 className="display text-5xl">Welcome back.</h1>
+        <p className="eyebrow mb-4">{messages.login.eyebrow}</p>
+        <h1 className="display text-5xl">{messages.login.title}</h1>
         <p className="muted mb-8 mt-4 text-sm leading-7">
-          Sign in to the MemeLand editorial workspace.
+          {messages.login.description}
         </p>
-        <AdminLoginForm />
+        <AdminLoginForm locale={locale} />
       </section>
     </main>
   );
