@@ -1872,7 +1872,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       extraHTTPHeaders: adminForwardedHeaders,
     });
     const adminOrigin = new URL(localOrigin);
-    await adminContext.addCookies(cookieHeader.split(/;\\s*/).map((pair) => {
+    await adminContext.addCookies(cookieHeader.split(/;\s*/).map((pair) => {
       const separator = pair.indexOf("=");
       assert.ok(separator > 0, "Admin session cookie must be valid");
       return {
