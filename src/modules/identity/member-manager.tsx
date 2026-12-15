@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminTranslator } from "@/components/admin-locale-provider";
+
 import { formatUtcDateTime } from "@/lib/i18n/format";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
@@ -34,6 +36,7 @@ export function MemberManager({
   directoryFilters,
   directoryPagination,
 }: MemberManagerProps) {
+  const { locale, t } = useAdminTranslator();
   const router = useRouter();
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteName, setInviteName] = useState("");
@@ -106,7 +109,7 @@ export function MemberManager({
       setNotice("Alpha Plus access has been granted to the invited member.");
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(t("Network error. Please try again."));
     } finally {
       setAction(null);
     }
@@ -137,19 +140,19 @@ export function MemberManager({
     <div className="space-y-10">
       <form onSubmit={invite} aria-busy={action === "invite"} onChange={() => { setInviteError(null); setInviteNotice(null); }} className="panel grid gap-4 p-6 md:grid-cols-2 md:p-8">
         <div className="md:col-span-2">
-          <p className="eyebrow">INVITATION-ONLY MEMBER</p>
-          <h2 className="mt-2 text-xl font-semibold">Create a member account</h2>
+          <p className="eyebrow">{t("INVITATION-ONLY MEMBER")}</p>
+          <h2 className="mt-2 text-xl font-semibold">{t("Create a member account")}</h2>
           <p className="muted mt-2 text-sm leading-6">
-            Only this pre-approved email address can request a sign-in code. Creating the account does not grant VIP access.
+            {t("Only this pre-approved email address can request a sign-in code. Creating the account does not grant VIP access.")}
           </p>
         </div>
         <label className="block">
-          <span className="eyebrow">DISPLAY NAME</span>
+          <span className="eyebrow">{t("DISPLAY NAME")}</span>
           <input required maxLength={80} readOnly={action === "invite"} value={inviteName} onChange={(event) => setInviteName(event.target.value)}
             className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         </label>
         <label className="block">
-          <span className="eyebrow">EMAIL</span>
+          <span className="eyebrow">{t("EMAIL")}</span>
           <input required type="email" maxLength={254} autoComplete="email" readOnly={action === "invite"} value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)}
             className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         </label>
@@ -165,14 +168,14 @@ export function MemberManager({
 
       <form onSubmit={submit} aria-busy={action === "grant"} onChange={() => { setError(null); setNotice(null); }} className="panel grid gap-4 p-6 md:grid-cols-2 md:p-8">
         <div className="md:col-span-2">
-          <p className="eyebrow">ALPHA PLUS ENTITLEMENT</p>
-          <h2 className="mt-2 text-xl font-semibold">Grant VIP access</h2>
+          <p className="eyebrow">{t("ALPHA PLUS ENTITLEMENT")}</p>
+          <h2 className="mt-2 text-xl font-semibold">{t("Grant VIP access")}</h2>
           <p className="muted mt-2 text-sm leading-6">
-            Only an invited member account can receive VIP. Create the member in the invitation form above first. Leaving expiry empty grants ongoing access until revoked.
+            {t("Only an invited member account can receive VIP. Create the member in the invitation form above first. Leaving expiry empty grants ongoing access until revoked.")}
           </p>
         </div>
         <label className="block md:col-span-2">
-          <span className="eyebrow">INVITED MEMBER EMAIL</span>
+          <span className="eyebrow">{t("INVITED MEMBER EMAIL")}</span>
           <input required type="email" maxLength={254} autoComplete="email" readOnly={action === "grant"} value={email} onChange={(event) => setEmail(event.target.value)}
             className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         </label>
@@ -194,8 +197,8 @@ export function MemberManager({
       <section>
         <div className="mb-4 flex items-end justify-between gap-4">
           <div>
-            <p className="eyebrow">MEMBER DIRECTORY</p>
-            <h2 className="mt-2 text-xl font-semibold">Member accounts</h2>
+            <p className="eyebrow">{t("MEMBER DIRECTORY")}</p>
+            <h2 className="mt-2 text-xl font-semibold">{t("Member accounts")}</h2>
           </div>
           <span className="muted text-xs">{totalCount.toLocaleString("en-US")} total · {members.length} on this page</span>
         </div>
@@ -220,16 +223,16 @@ export function MemberManager({
                   <p className="muted mt-1 break-all text-xs">{member.email}</p>
                   <div className="mt-3 flex flex-wrap items-center gap-3 text-[10px]">
                     <span className={member.alphaPlusStatus === "ACTIVE" ? "text-[var(--accent)]" : "muted"}>
-                      {statusLabel[member.alphaPlusStatus]}
+                      {t(statusLabel[member.alphaPlusStatus])}
                     </span>
                     {member.alphaPlusExpiresAt ? (
                       <time className="muted" dateTime={member.alphaPlusExpiresAt}>
-                        Expires {formatUtcDateTime(member.alphaPlusExpiresAt)}
+                        Expires {formatUtcDateTime(member.alphaPlusExpiresAt, locale)}
                       </time>
                     ) : member.alphaPlusStatus === "ACTIVE" ? (
-                      <span className="muted">No expiry</span>
+                      <span className="muted">{t("No expiry")}</span>
                     ) : null}
-                    {!member.isActive ? <span className="text-[var(--danger)]">Account disabled</span> : null}
+                    {!member.isActive ? <span className="text-[var(--danger)]">{t("Account disabled")}</span> : null}
                   </div>
                 </div>
                 {member.alphaPlusStatus === "ACTIVE" ? (
@@ -237,7 +240,7 @@ export function MemberManager({
                     <summary
                       className="member-revoke-confirmation__trigger w-fit cursor-pointer rounded-full border border-red-400/40 px-4 py-2 text-xs text-[var(--danger)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                     >
-                      REVOKE VIP
+                      {t("REVOKE VIP")}
                     </summary>
                     <div className="member-revoke-confirmation__panel mt-3 max-w-sm rounded-xl border border-red-400/30 bg-[var(--surface-raised)] p-4"
                       role="group"
@@ -247,12 +250,12 @@ export function MemberManager({
                         Revoke Alpha Plus for {member.displayName}?
                       </p>
                       <p className="muted mt-2 text-xs leading-6">
-                        This removes Alpha Plus access immediately and records the change in the audit log.
+                        {t("This removes Alpha Plus access immediately and records the change in the audit log.")}
                       </p>
                       <div className="mt-4 flex flex-wrap gap-2">
                         <button type="button" disabled={pending} onClick={() => void revoke(member.id)}
                           className="min-h-10 rounded-full bg-red-500/15 px-4 text-xs font-bold text-[var(--danger)] disabled:opacity-60">
-                          CONFIRM REVOKE
+                          {t("CONFIRM REVOKE")}
                         </button>
                         <button type="button" disabled={pending}
                           onClick={(event) => {
@@ -260,7 +263,7 @@ export function MemberManager({
                             if (details) details.open = false;
                           }}
                           className="min-h-10 rounded-full border border-[var(--line-strong)] px-4 text-xs font-semibold disabled:opacity-60">
-                          KEEP ACCESS
+                          {t("KEEP ACCESS")}
                         </button>
                       </div>
                     </div>

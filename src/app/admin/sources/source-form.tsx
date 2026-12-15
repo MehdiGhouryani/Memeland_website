@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminTranslator } from "@/components/admin-locale-provider";
+
 import { useState, type FormEvent } from "react";
 import { useUnsavedChanges } from "@/modules/content/use-unsaved-changes";
 import { useRouter } from "next/navigation";
@@ -11,6 +13,7 @@ import {
 } from "@/modules/content/source-form-validation";
 
 export function SourceReferenceForm() {
+  const { locale, t } = useAdminTranslator();
   const router = useRouter();
   const [canonicalUrl, setCanonicalUrl] = useState("");
   const [title, setTitle] = useState("");
@@ -69,10 +72,10 @@ export function SourceReferenceForm() {
       setPublisher("");
       setPublishedAt("");
       setDirty(false);
-      setSuccess("Source added to the evidence library.");
+      setSuccess(t("Source added to the evidence library."));
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(t("Network error. Please try again."));
     } finally {
       setPending(false);
     }
@@ -81,28 +84,28 @@ export function SourceReferenceForm() {
   return (
     <form onSubmit={submit} aria-busy={pending} className="panel grid gap-4 p-6 md:grid-cols-2">
       <div className="md:col-span-2">
-        <label htmlFor="source-url" className="eyebrow block">CANONICAL URL</label>
-        <input id="source-url" type="url" required maxLength={2048} disabled={pending} value={canonicalUrl} {...sourceValidationProps("canonicalUrl", fieldErrors)} onChange={(event) => updateField("canonicalUrl", setCanonicalUrl, event.target.value)} placeholder="https://…" className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
+        <label htmlFor="source-url" className="eyebrow block">{t("CANONICAL URL")}</label>
+        <input id="source-url" type="url" required maxLength={2048} disabled={pending} value={canonicalUrl} {...sourceValidationProps("canonicalUrl", fieldErrors)} onChange={(event) => updateField("canonicalUrl", setCanonicalUrl, event.target.value)} placeholder={t("https://…")} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         <SourceFieldError field="canonicalUrl" errors={fieldErrors} />
       </div>
       <div>
-        <label htmlFor="source-title" className="eyebrow block">SOURCE TITLE</label>
+        <label htmlFor="source-title" className="eyebrow block">{t("SOURCE TITLE")}</label>
         <input id="source-title" required minLength={2} maxLength={180} disabled={pending} value={title} {...sourceValidationProps("title", fieldErrors)} onChange={(event) => updateField("title", setTitle, event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         <SourceFieldError field="title" errors={fieldErrors} />
       </div>
       <div>
-        <label htmlFor="source-publisher" className="eyebrow block">PUBLISHER</label>
+        <label htmlFor="source-publisher" className="eyebrow block">{t("PUBLISHER")}</label>
         <input id="source-publisher" maxLength={120} disabled={pending} value={publisher} {...sourceValidationProps("publisher", fieldErrors)} onChange={(event) => updateField("publisher", setPublisher, event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         <SourceFieldError field="publisher" errors={fieldErrors} />
       </div>
       <div>
-        <label htmlFor="source-date" className="eyebrow block">PUBLICATION DATE</label>
+        <label htmlFor="source-date" className="eyebrow block">{t("PUBLICATION DATE")}</label>
         <input id="source-date" type="date" disabled={pending} value={publishedAt} {...sourceValidationProps("publishedAt", fieldErrors)} onChange={(event) => updateField("publishedAt", setPublishedAt, event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         <SourceFieldError field="publishedAt" errors={fieldErrors} />
       </div>
       <div className="md:col-span-2 space-y-2">
         <SourceFieldError field="_form" errors={fieldErrors} />
-        {dirty ? <p role="status" className="muted text-xs">Unsaved changes. Your source is not saved until you choose Add source.</p> : null}
+        {dirty ? <p role="status" className="muted text-xs">{t("Unsaved changes. Your source is not saved until you choose Add source.")}</p> : null}
         {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
         {success ? <p role="status" className="text-sm text-[var(--success)]">{success}</p> : null}
       </div>

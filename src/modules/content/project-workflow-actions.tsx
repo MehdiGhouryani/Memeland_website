@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminTranslator } from "@/components/admin-locale-provider";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -18,6 +20,7 @@ export function ProjectWorkflowActions({
   actorId: string;
   role: string;
 }) {
+  const { locale, t } = useAdminTranslator();
   const router = useRouter();
   const [reason, setReason] = useState("");
   const [pending, setPending] = useState(false);
@@ -45,7 +48,7 @@ export function ProjectWorkflowActions({
       setReason("");
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(t("Network error. Please try again."));
     } finally {
       setPending(false);
     }
@@ -53,10 +56,10 @@ export function ProjectWorkflowActions({
 
   return (
     <div className="panel space-y-4 p-6" aria-busy={pending}>
-      <p className="eyebrow">WORKFLOW ACTIONS</p>
+      <p className="eyebrow">{t("WORKFLOW ACTIONS")}</p>
       {status === "DRAFT" ? (
         <div>
-          <p className="muted mb-4 text-sm">Private draft. It is not visible on public pages.</p>
+          <p className="muted mb-4 text-sm">{t("Private draft. It is not visible on public pages.")}</p>
           <button type="button" disabled={pending} onClick={() => run("submit")} className="rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:opacity-50">
             {pending ? "SUBMITTING…" : "SUBMIT FOR REVIEW"}
           </button>
@@ -73,10 +76,10 @@ export function ProjectWorkflowActions({
           )}
           {isOwner ? (
             <div>
-              <label htmlFor="project-review-reason" className="eyebrow block">REQUEST CHANGES</label>
-              <textarea id="project-review-reason" rows={3} minLength={10} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm leading-6" placeholder="Explain the correction needed…" />
+              <label htmlFor="project-review-reason" className="eyebrow block">{t("REQUEST CHANGES")}</label>
+              <textarea id="project-review-reason" rows={3} minLength={10} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm leading-6" placeholder={t("Explain the correction needed…")} />
               <button type="button" disabled={pending || reason.trim().length < 10} onClick={() => run("request-changes", { reason })} className="mt-3 rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold disabled:opacity-40">
-                RETURN TO AUTHOR
+                {t("RETURN TO AUTHOR")}
               </button>
             </div>
           ) : null}
@@ -98,8 +101,8 @@ export function ProjectWorkflowActions({
           </button>
         </div>
       ) : null}
-      {status === "ARCHIVED" ? <p className="muted text-sm">Archived and no longer public.</p> : null}
-      {pending ? <p role="status" aria-live="polite" className="muted text-xs">Applying workflow action…</p> : null}
+      {status === "ARCHIVED" ? <p className="muted text-sm">{t("Archived and no longer public.")}</p> : null}
+      {pending ? <p role="status" aria-live="polite" className="muted text-xs">{t("Applying workflow action…")}</p> : null}
       {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
     </div>
   );

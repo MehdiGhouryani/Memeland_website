@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminTranslator } from "@/components/admin-locale-provider";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -20,6 +22,7 @@ export function RevisionRestoreButton({
   revisionNumber: number;
   canRestore: boolean;
 }) {
+  const { locale, t } = useAdminTranslator();
   const router = useRouter();
   const path = `/admin/${resource}/${encodeURIComponent(translationId)}`;
   const [pending, setPending] = useState(false);
@@ -45,7 +48,7 @@ export function RevisionRestoreButton({
       router.replace(path);
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(t("Network error. Please try again."));
     } finally {
       setPending(false);
     }
@@ -61,7 +64,7 @@ export function RevisionRestoreButton({
       >
         {pending ? "RESTORING…" : `RESTORE REVISION ${revisionNumber}`}
       </button>
-      {!canRestore ? <p className="muted text-xs">{unavailable[resource]}</p> : null}
+      {!canRestore ? <p className="muted text-xs">{t(unavailable[resource])}</p> : null}
       {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
     </div>
   );

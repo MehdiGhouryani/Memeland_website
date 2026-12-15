@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminTranslator } from "@/components/admin-locale-provider";
+
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -21,6 +23,7 @@ export function CreateContentTranslationButton({
   sourceLocale: string;
   existingLocales: string[];
 }) {
+  const { locale, t } = useAdminTranslator();
   const router = useRouter();
   const options = useMemo(
     () => locales.filter((locale) => locale.value !== sourceLocale && !existingLocales.includes(locale.value)),
@@ -49,7 +52,7 @@ export function CreateContentTranslationButton({
       router.push(`/admin/${resource}/${result.id}`);
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(t("Network error. Please try again."));
     } finally {
       setPending(false);
     }
@@ -60,7 +63,7 @@ export function CreateContentTranslationButton({
       {options.length > 0 ? (
         <>
           <div>
-            <label htmlFor={`translation-locale-${translationId}`} className="eyebrow block">CREATE LANGUAGE DRAFT</label>
+            <label htmlFor={`translation-locale-${translationId}`} className="eyebrow block">{t("CREATE LANGUAGE DRAFT")}</label>
             <select
               id={`translation-locale-${translationId}`}
               value={targetLocale}
@@ -81,7 +84,7 @@ export function CreateContentTranslationButton({
           </button>
         </>
       ) : (
-        <p className="muted text-xs">Every supported language already has a translation record.</p>
+        <p className="muted text-xs">{t("Every supported language already has a translation record.")}</p>
       )}
       {error ? <p role="alert" className="w-full text-xs text-[var(--danger)]">{error}</p> : null}
     </div>
