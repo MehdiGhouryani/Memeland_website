@@ -139,6 +139,12 @@ test("Admin client editors use the shared locale state", async () => {
     "src/modules/content/revision-restore-button.tsx",
     "src/modules/content/create-translation-button.tsx",
     "src/modules/content/source-reference-list.tsx",
+    "src/app/admin/articles/[translationId]/workflow-actions.tsx",
+    "src/app/admin/sources/source-form.tsx",
+    "src/app/admin/sources/[sourceReferenceId]/source-reference-metadata-form.tsx",
+    "src/app/admin/articles/categories/category-form.tsx",
+    "src/app/admin/articles/categories/category-translation-form.tsx",
+    "src/components/admin-sign-out-button.tsx",
     "src/modules/identity/member-manager.tsx",
     "src/modules/identity/admin-team-manager.tsx",
     "src/modules/identity/admin-team-sessions-manager.tsx",
@@ -147,4 +153,11 @@ test("Admin client editors use the shared locale state", async () => {
     const component = await source(path);
     assert.match(component, /useAdminTranslator/, path + " must use the Admin locale context");
   }
+});
+
+
+test("Admin review feedback uses the selected Admin locale", async () => {
+  const feedback = await source("src/components/admin-review-feedback.tsx");
+  assert.match(feedback, /getRequestAdminLocale/);
+  assert.match(feedback, /translateAdminText/);
 });
