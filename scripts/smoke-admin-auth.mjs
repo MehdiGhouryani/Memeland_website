@@ -3621,6 +3621,13 @@ try {
       timeout: 60000,
     });
     assert.ok(articleEditorResponse?.ok(), "OWNER must be able to open the Article block editor");
+    const contentLocale = articleEditorPage.locator("#article-content-language");
+    assert.equal(await contentLocale.inputValue(), "en");
+    await contentLocale.selectOption("fa");
+    assert.equal(await articleEditorPage.locator("#article-category option:checked").textContent(), "پژوهش");
+    assert.equal(await articleEditorPage.locator("html").getAttribute("lang"), "en", "content language must not switch Admin UI");
+    await contentLocale.selectOption("en");
+    assert.equal(await articleEditorPage.locator("#article-category option:checked").textContent(), "Research");
     assert.equal(await articleEditorPage.locator('[aria-label="Content block 1"]').count(), 1);
     await articleEditorPage.getByRole("button", { name: "+ Heading", exact: true }).click();
     assert.equal(await articleEditorPage.locator('[aria-label="Content block 2"]').count(), 1);
@@ -3686,6 +3693,23 @@ try {
   );
   const createdDraft = JSON.parse(createDraftResponseText);
   assert.equal(createdDraft.status, "DRAFT");
+  const persianFirstResponse = await fetch(localOrigin + "/api/admin/articles", {
+    method: "POST", headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({ ...draftPayload, locale: "fa", slug: "ci-persian-first-draft", title: "پیش‌نویس پژوهشی فارسی برای آزمون", excerpt: "این پیش‌نویس برای آزمون انتخاب زبان مقاله و نسخه‌های مرتبط ایجاد شده است.", body: { schemaVersion: 1, blocks: [{ type: "paragraph", content: [{ type: "text", text: "متن پژوهشی نمونه برای آزمون." }] }] } }),
+  });
+  assert.equal(persianFirstResponse.status, 201, "Persian-first Article draft must be supported");
+  const persianFirst = await persianFirstResponse.json();
+  assert.equal(persianFirst.locale, "fa");
+  const linkedEnglishResponse = await fetch(localOrigin + "/api/admin/articles/" + persianFirst.id + "/translations", {
+    method: "POST", headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({ locale: "en" }),
+  });
+  assert.equal(linkedEnglishResponse.status, 201, "A second language can be drafted before publication");
+  const linkedEnglish = await linkedEnglishResponse.json();
+  assert.equal(linkedEnglish.articleId, persianFirst.articleId);
+  assert.equal(linkedEnglish.locale, "en");
+  assert.equal(linkedEnglish.status, "DRAFT");
+
   await checkWorkspace(localOrigin, host, cookieHeader, [
     `/admin/articles/${createdDraft.id}`,
     `/admin/articles/${createdDraft.id}/edit`,
