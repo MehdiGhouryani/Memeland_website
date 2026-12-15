@@ -2,6 +2,8 @@ import { formatDate } from "@/lib/i18n/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { AdminListFilters } from "@/components/admin-list-filters";
 import { AdminPagination } from "@/components/admin-pagination";
 import { getCurrentAdmin } from "@/lib/admin-session";
@@ -35,6 +37,8 @@ function parsePage(value: string | string[] | undefined): number {
 export default async function AdminCallsPage({ searchParams }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
+  const locale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(locale, value);
   const query = await searchParams;
   const page = parsePage(query.page);
   const status = parseAdminQueryValue(query.status, ADMIN_CONTENT_STATUSES);
@@ -61,11 +65,11 @@ export default async function AdminCallsPage({ searchParams }: PageProps) {
       <section className="container py-14">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
           <div>
-            <p className="eyebrow mb-3">SETUP MANAGEMENT</p>
-            <h1 className="section-title">Calls & Setups</h1>
-            <p className="muted mt-3 text-sm">Each setup is a separate, timestamped trading record linked to a token project.</p>
+            <p className="eyebrow mb-3">{t("SETUP MANAGEMENT")}</p>
+            <h1 className="section-title">{t("Calls & Setups")}</h1>
+            <p className="muted mt-3 text-sm">{t("Each setup is a separate, timestamped trading record linked to a token project.")}</p>
           </div>
-          <Link href="/admin/calls/new" className="rounded-full action-primary px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)]">NEW CALL / SETUP</Link>
+          <Link href="/admin/calls/new" className="rounded-full action-primary px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)]">{t("NEW CALL / SETUP")}</Link>
         </div>
         <AdminListFilters
           action="/admin/calls"
@@ -86,18 +90,18 @@ export default async function AdminCallsPage({ searchParams }: PageProps) {
             <h2 className="mt-5 text-2xl">{filterActive ? "No calls match these filters." : "Create the first setup from a verified token project."}</h2>
             <p className="muted mt-3 max-w-2xl text-sm leading-7">{filterActive ? "Adjust the selected filters or clear them to see the full Call list." : "A call has its own entry plan, target levels, invalidation, horizon and audience. Publishing is gated by independent OWNER review."}</p>
             {filterActive ? (
-              <Link href="/admin/calls" className="mt-6 inline-flex rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">CLEAR FILTERS</Link>
+              <Link href="/admin/calls" className="mt-6 inline-flex rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">{t("CLEAR FILTERS")}</Link>
             ) : (
               <div className="mt-7 flex flex-wrap gap-3">
-                <Link href="/admin/calls/new" className="button-primary">CREATE CALL DRAFT ↗</Link>
-                <Link href="/admin/projects" className="button-secondary">MANAGE PROJECTS</Link>
+                <Link href="/admin/calls/new" className="button-primary">{t("CREATE CALL DRAFT ↗")}</Link>
+                <Link href="/admin/projects" className="button-secondary">{t("MANAGE PROJECTS")}</Link>
               </div>
             )}
           </div>
         ) : (
           <div className="overflow-hidden rounded-2xl border border-[var(--line)]">
             <div className="hidden grid-cols-[minmax(0,1.8fr)_100px_130px_120px_100px] gap-4 border-b border-[var(--line)] bg-[var(--surface)] px-6 py-4 text-[10px] tracking-wider text-[var(--muted)] md:grid">
-              <span>CALL / PROJECT</span><span>SETUP</span><span>STATUS</span><span>VISIBILITY</span><span>UPDATED</span>
+              <span>{t("CALL / PROJECT")}</span><span>{t("SETUP")}</span><span>{t("STATUS")}</span><span>{t("VISIBILITY")}</span><span>{t("UPDATED")}</span>
             </div>
             <div className="divide-y divide-[var(--line)]">
               {result.items.map((call) => (
@@ -107,9 +111,9 @@ export default async function AdminCallsPage({ searchParams }: PageProps) {
                     <p className="muted mt-1 truncate text-xs">{call.opportunity.symbol ?? call.opportunity.name} · {call.opportunity.chainId ?? "Chain pending"} · {call.deliveryType.replaceAll("_", " ")} · quote: {call.quoteSymbol}</p>
                   </div>
                   <span className="text-xs">#{call.setupNumber} · {call.horizon.replaceAll("_", " ")}</span>
-                  <span className="w-fit rounded-full border border-[var(--line)] px-3 py-1 text-[10px]">{statusLabel[call.status] ?? call.status}</span>
+                  <span className="w-fit rounded-full border border-[var(--line)] px-3 py-1 text-[10px]">{t(statusLabel[call.status] ?? call.status)}</span>
                   <span className="muted text-xs">{call.visibility === "ALPHA_PLUS" ? "Alpha Plus" : "Public"}</span>
-                  <time className="muted text-xs" dateTime={call.updatedAt}>{formatDate("en", call.updatedAt)}</time>
+                  <time className="muted text-xs" dateTime={call.updatedAt}>{formatDate(locale, call.updatedAt)}</time>
                 </Link>
               ))}
             </div>

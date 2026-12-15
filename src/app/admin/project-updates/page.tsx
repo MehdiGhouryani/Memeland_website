@@ -2,6 +2,8 @@ import { formatDate } from "@/lib/i18n/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { AdminListFilters } from "@/components/admin-list-filters";
 import { AdminPagination } from "@/components/admin-pagination";
 import { getCurrentAdmin } from "@/lib/admin-session";
@@ -35,6 +37,8 @@ function parsePage(value: string | string[] | undefined): number {
 export default async function AdminProjectUpdatesPage({ searchParams }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
+  const locale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(locale, value);
 
   const query = await searchParams;
   const page = parsePage(query.page);
@@ -57,14 +61,14 @@ export default async function AdminProjectUpdatesPage({ searchParams }: PageProp
       <section className="container py-14">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
           <div>
-            <p className="eyebrow mb-3">EDITORIAL HISTORY</p>
-            <h1 className="section-title">Project updates</h1>
+            <p className="eyebrow mb-3">{t("EDITORIAL HISTORY")}</p>
+            <h1 className="section-title">{t("Project updates")}</h1>
             <p className="muted mt-3 max-w-xl text-sm leading-7">
-              Review the dated updates attached to project profiles. Each update keeps its own evidence, review status and publication history.
+              {t("Review the dated updates attached to project profiles. Each update keeps its own evidence, review status and publication history.")}
             </p>
           </div>
           <Link href="/admin/projects" className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">
-            OPEN PROJECTS
+            {t("OPEN PROJECTS")}
           </Link>
         </div>
         <AdminListFilters
@@ -98,7 +102,7 @@ export default async function AdminProjectUpdatesPage({ searchParams }: PageProp
         ) : (
           <div className="overflow-hidden rounded-2xl border border-[var(--line)]">
             <div className="hidden grid-cols-[minmax(0,1.8fr)_130px_160px_120px] gap-4 border-b border-[var(--line)] bg-[var(--surface)] px-6 py-4 text-[10px] tracking-wider text-[var(--muted)] md:grid">
-              <span>UPDATE</span><span>STATUS</span><span>AUTHOR</span><span>UPDATED</span>
+              <span>{t("UPDATE")}</span><span>{t("STATUS")}</span><span>{t("AUTHOR")}</span><span>{t("UPDATED")}</span>
             </div>
             <div className="divide-y divide-[var(--line)]">
               {result.items.map((update) => (
@@ -114,11 +118,11 @@ export default async function AdminProjectUpdatesPage({ searchParams }: PageProp
                     </p>
                   </div>
                   <span className="w-fit rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wide">
-                    {statusLabel[update.status] ?? update.status}
+                    {t(statusLabel[update.status] ?? update.status)}
                   </span>
                   <span className="muted text-xs">{update.author.displayName}</span>
                   <time className="muted text-xs" dateTime={update.updatedAt}>
-                    {formatDate("en", update.updatedAt)}
+                    {formatDate(locale, update.updatedAt)}
                   </time>
                 </Link>
               ))}

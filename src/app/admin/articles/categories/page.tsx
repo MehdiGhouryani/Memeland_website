@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 import Link from "next/link";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { listAdminArticleCategories } from "@/modules/content/article-service";
@@ -20,6 +22,8 @@ const supportedLocales = [
 export default async function ArticleCategoriesPage() {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
+  const locale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(locale, value);
   if (adminUser.role !== "OWNER") redirect("/admin/articles");
   const categories = await listAdminArticleCategories();
 
@@ -28,8 +32,8 @@ export default async function ArticleCategoriesPage() {
       <section className="container py-14">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
           <div>
-            <p className="eyebrow mb-3">EDITORIAL TAXONOMY</p>
-            <h1 className="section-title">Article categories</h1>
+            <p className="eyebrow mb-3">{t("EDITORIAL TAXONOMY")}</p>
+            <h1 className="section-title">{t("Article categories")}</h1>
             <p className="muted mt-3 max-w-xl text-sm leading-7">
               A stable category key is shared across locales. Each language keeps its own display name and URL slug, so translated Articles can use localized categories without duplicating taxonomy records.
             </p>
@@ -39,12 +43,12 @@ export default async function ArticleCategoriesPage() {
 
         <div className="mb-12">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg">Category translations</h2>
-            <p className="muted text-xs">English and فارسی · one stable category identity</p>
+            <h2 className="text-lg">{t("Category translations")}</h2>
+            <p className="muted text-xs">{t("English and فارسی · one stable category identity")}</p>
           </div>
           {categories.length === 0 ? (
             <div className="panel p-6">
-              <p className="muted text-sm">No categories yet. Add one below, then add its translations.</p>
+              <p className="muted text-sm">{t("No categories yet. Add one below, then add its translations.")}</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -73,7 +77,7 @@ export default async function ArticleCategoriesPage() {
                     {missingLocales.length > 0 ? (
                       <ArticleCategoryTranslationForm categoryId={category.id} availableLocales={missingLocales.map((locale) => ({ value: locale.value, label: locale.label }))} />
                     ) : (
-                      <p className="muted mt-4 text-xs">All supported category translations are present.</p>
+                      <p className="muted mt-4 text-xs">{t("All supported category translations are present.")}</p>
                     )}
                   </article>
                 );
@@ -82,7 +86,7 @@ export default async function ArticleCategoriesPage() {
           )}
         </div>
 
-        <h2 className="mb-4 text-lg">Add English category</h2>
+        <h2 className="mb-4 text-lg">{t("Add English category")}</h2>
         <ArticleCategoryForm />
       </section>
     </main>
