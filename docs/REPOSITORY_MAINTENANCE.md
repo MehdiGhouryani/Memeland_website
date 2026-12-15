@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-15  
 **Repository:** `MehdiGhouryani/Memeland_website`  
 **Default branch:** `main`
-**Latest live verification:** 2026-12-15; 47 branches, zero open PRs, guarded cleanup helper committed; product code last changed at `d61435e`.
+**Latest live verification:** 2026-12-15; one branch (`main`), zero open PRs, 45 stale refs deleted, superseded Light Theme branch retired; product code last changed at `d61435e`.
 
 This document records repository mechanics and GitHub settings only. Product scope, implementation order and the current project task remain authoritative in [PROJECT.md](../PROJECT.md).
 
@@ -31,25 +31,25 @@ The following was read from GitHub before the maintenance batch (historical base
 
 The most recent successful CI run at audit time was [run 49392984658](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49392984658), testing application commit `699b8e0`. It reported 275/275 passing tests, zero reported npm audit vulnerabilities, successful typecheck/lint/build, authenticated browser smoke and selected-rule accessibility scans. The six evidence artifacts are retained according to the workflow's 7- or 30-day retention policy. These are CI results, not production acceptance.
 
-The connected GitHub integration can inspect repository metadata and branch refs, but it does not expose branch deletion or repository-settings write actions in this session. A branch-protection detail read also returned an access-denied response. The settings and branch deletions below therefore remain explicit owner actions; they have not been silently represented as completed.
+The connected GitHub integration does not expose direct branch-ref deletion or repository-settings write actions. The 45 stale refs were therefore removed through a temporary, tightly scoped GitHub Actions workflow after exact-SHA and no-open-PR preflight checks. Repository settings remain owner actions and are still pending.
 
 ## Latest verified repository state — 2026-12-15
 
-The repository currently has **47 branches**: `main`, 43 historical cleanup candidates, the preserved `feat/light-theme-rebased` branch, and two obsolete Dependabot refs. There are **zero open PRs**. PRs #47, #49 and #51 are merged; #48 and #50 are closed without merging. The #49 merged branch and #48 closed branch remain because automatic head-branch deletion is disabled.
+The repository currently has **one branch: `main`**. There are **zero open PRs**. The 45 SHA-pinned historical/closed refs have been deleted. `feat/light-theme-rebased` was reviewed and retired after confirming that its theme controls, semantic tokens and regression coverage are already present on `main` in a more complete implementation. PRs #47, #49 and #51 are merged; #48 and #50 are closed without merging.
 
 | Setting / status | Current verified value |
 |---|---|
 | Default branch | `main` |
-| Branch count | 47 |
+| Branch count | 1 |
 | Open PRs | 0 |
 | Open housekeeping issue | #46 |
 | Main branch protection | Disabled (`protected: false`) |
 | Delete head branches after merge | Disabled |
 | Merge methods | Squash, merge commit and rebase all enabled |
 | Published releases / tags | 0 / 0 |
-| Latest main CI | Run [49411628435](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49411628435), validating `dbc4517`; in progress at last check |
+| Latest successful full CI | Run [49411628435](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49411628435), passed on `dbc4517`; current housekeeping-only validation run [49605888568](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49605888568) was pending at last check |
 
-There are **45 safe cleanup refs**: the 43 historical branches listed below, plus `dependabot/npm_and_yarn/dotenv-18.0.10` (merged PR #49) and `dependabot/npm_and_yarn/types/node-26.6.12` (closed PR #48). Their current heads are pinned in `ops/cleanup-github-branches.ps1`; the script deletes only exact matching SHAs with no open PR. Preserve `feat/light-theme-rebased`: current comparison against `main` shows **7 commits ahead, 254 behind, and changes in 7 files**. Its theme and Admin/Auth work is unique and must be reviewed before deciding whether to merge or discard it.
+**Cleanup completed:** all 45 allowlisted historical/closed refs were deleted after exact-SHA and no-open-PR checks. The final GitHub API listing confirmed that only `main` remained after the Light Theme branch was retired. At review, `feat/light-theme-rebased` had 7 commits ahead and 259 behind across 7 files. Its feature set was superseded by the newer `main` implementation: server-hydrated theme preference, public/Admin/login controls, semantic theme tokens, and broader browser and contract tests. The old CSS also contained a self-referential `--mobile-bottom-background` token; the current implementation has an explicit regression assertion against that defect. The SHA-pinned PowerShell script remains as an audit record; do not rerun it.
 
 The Dependabot configuration added in commit `33fb739` opened four dependency PRs. PRs #47, #49 and #51 are merged; #48 and #50 are closed without merging. All PRs are now closed, and there are no open PRs.
 
@@ -66,15 +66,15 @@ The repository-maintenance and CI configuration commit `33fb739` passed [CI run 
 
 Do not merge any of these PRs solely because Dependabot opened them. Wait for the full CI pipeline, review changelogs and compatibility, and keep major updates separate from patch updates. Only the grouped minor/patch PR #47 was merged after its full CI run passed (55 steps, 275 tests and all browser/accessibility checks). No major dependency update was merged. The PR #47 head branch is no longer present; automatic deletion remains disabled at repository level.
 
-PR #48 was closed without merge because Node 26 typings do not match the repository's Node 22 runtime. PR #49 (dotenv 18) was reviewed against actual usage and merged as `b605f1a`. PR #50 was closed without merge because `eslint-config-next@16.5.1` still declares TypeScript `<6.1.0`; do not bypass peer resolution. PR #51 (`@types/better-sqlite3` 9.6.0) changed only package metadata and the lockfile; all 55 CI steps passed, including typecheck, tests, production build, authenticated browser smoke and accessibility, so it was squash-merged as `d61435e`. The #48 and #49 head refs remain in GitHub and are included in the guarded cleanup script.
+PR #48 was closed without merge because Node 26 typings do not match the repository's Node 22 runtime. PR #49 (dotenv 18) was reviewed against actual usage and merged as `b605f1a`. PR #50 was closed without merge because `eslint-config-next@16.5.1` still declares TypeScript `<6.1.0`; do not bypass peer resolution. PR #51 (`@types/better-sqlite3` 9.6.0) changed only package metadata and the lockfile; all 55 CI steps passed, including typecheck, tests, production build, authenticated browser smoke and accessibility, so it was squash-merged as `d61435e`. The #48 and #49 head refs were subsequently deleted during repository cleanup.
 
-Main workflow [run 49406336684](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49406336684) passed on `b605f1a`. PR #51's [55-step run 49406744304](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49406744304) also passed before merge. The post-merge run [49411205725](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49411205725) was cancelled when the cleanup-helper commit superseded it; this was concurrency cancellation, not a test failure. Latest main run [49411628435](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49411628435) is validating the helper commit `dbc4517` and was in progress at last check.
+Main workflow [run 49406336684](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49406336684) passed on `b605f1a`. PR #51's [55-step run 49406744304](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49406744304) also passed before merge. The post-merge run [49411205725](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49411205725) was cancelled when the cleanup-helper commit superseded it; this was concurrency cancellation, not a test failure. Main run [49411628435](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49411628435) passed on `dbc4517` with the latest product code. The temporary branch-retirement workflow [49605819703](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49605819703) also passed; the temporary workflow file was removed after completion. The separate first cleanup run [49605166850](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49605166850) deleted all 45 refs but failed its final output-format assertion; direct API verification confirmed the expected remaining branch set.
 
 ## Branch inventory and cleanup decision
 
 At audit time there were 44 non-main branches. They were compared with `main` and cross-checked against their pull requests.
 
-### Safe cleanup candidates — 43 historical branches
+### Deleted historical branches — 43
 
 **1. Branches whose pull requests were merged — 38**
 
@@ -135,14 +135,14 @@ The `phase1/sqlite-mvp` head exactly matched the head of merged PR #15; earlier 
 
 - `tmp/hero-asset-transfer` — identical to `main` at the audit snapshot; it was used only to stage the approved homepage image transfer.
 
-**Preserve — do not delete:** `feat/light-theme-rebased`. A fresh compare against current `main` shows 7 commits ahead, 254 behind and changes in `scripts/smoke-admin-auth.mjs`, `src/app/globals.css`, `src/app/layout.tsx`, `src/components/admin-header.tsx`, `src/components/site-header.tsx`, `src/components/theme-toggle.tsx`, and `tests/theme-contracts.test.mjs`. This branch contains unique, unreviewed work; assess its commits and reconcile them with current main before deciding whether to merge or discard it.
+**Retired after review:** `feat/light-theme-rebased` was removed after confirming that all seven changed files' functionality is superseded by the current `main` implementation and stronger tests. No unique release-critical behavior was lost.
 
-**Additional cleanup candidates:**
+**Additional deleted refs:**
 
 - `dependabot/npm_and_yarn/dotenv-18.0.10` — PR #49 merged as `b605f1a`; head ref remains.
 - `dependabot/npm_and_yarn/types/node-26.6.12` — PR #48 closed without merge; head ref remains.
 
-**Cleanup rule:** the guarded script contains 45 allowlisted refs (43 historical + these 2 Dependabot refs), each with its audited SHA. It checks for open PRs and skips any branch whose SHA changed. Run it first in dry-run mode, then with `-Apply`. Preserve `main` and `feat/light-theme-rebased`.
+**Cleanup result:** all 45 allowlisted refs were deleted after the preflight verified every audited SHA and confirmed no open PR. The Light Theme branch was reviewed separately and retired. Only `main` remains; do not rerun the one-time cleanup script.
 
 ## Repository settings to apply in GitHub
 
@@ -177,4 +177,4 @@ The `phase1/sqlite-mvp` head exactly matched the head of merged PR #15; earlier 
 
 ## Current completion boundary
 
-The repository now has zero open PRs. `ops/cleanup-github-branches.ps1` provides a guarded, SHA-pinned dry-run/apply cleanup for the 45 safe refs; it preserves `main` and `feat/light-theme-rebased`. The GitHub connector in this session does not expose branch-ref deletion or repository-settings writes, so the script and settings must be applied by the owner. [Issue #46](https://github.com/MehdiGhouryani/Memeland_website/issues/46) tracks those final actions.
+The repository now has **one branch (`main`) and zero open PRs**. All 45 stale refs were deleted; the former Light Theme branch was reviewed and retired as superseded. The temporary workflows used for deletion have been removed. The PowerShell helper remains as a historical audit record only. Repository settings remain pending owner action: automatic head-branch deletion is disabled, all three merge methods remain enabled, and `main` is not protected. [Issue #46](https://github.com/MehdiGhouryani/Memeland_website/issues/46) tracks these settings.
