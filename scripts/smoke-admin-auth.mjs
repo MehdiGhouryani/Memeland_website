@@ -1947,6 +1947,16 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
           assert.equal(await adminPage.locator("html").getAttribute("dir"), "rtl");
           assert.equal(await adminPage.getByRole("heading", { name: route.heading, exact: true }).count(), 1);
           if (route.selector) assert.equal(await adminPage.locator(route.selector).count(), 1);
+          assert.ok(await adminPage.evaluate(() =>
+            document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2
+          ), "Persian Admin page must not overflow horizontally: " + route.path + " at " + viewport.width);
+          if (route.path === "/admin/projects/new") {
+            assert.equal(await adminPage.locator("#project-slug").getAttribute("dir"), "auto");
+          }
+          if (route.path === "/admin/calls/new" && await adminPage.locator("#call-entry-min").count()) {
+            assert.equal(await adminPage.locator("#call-entry-min").evaluate(el => getComputedStyle(el).direction), "ltr");
+            assert.equal(await adminPage.locator("#call-targets").evaluate(el => getComputedStyle(el).direction), "ltr");
+          }
           if (route.path === "/admin/articles/new" && await adminPage.locator("#article-title").count()) {
             assert.equal(await adminPage.getByRole("group", { name: "محتوای مقاله", exact: true }).count(), 1);
             assert.equal(await adminPage.getByRole("button", { name: "+ پیوند", exact: true }).count(), 1);
