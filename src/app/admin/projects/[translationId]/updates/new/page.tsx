@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { getCurrentAdmin, requireAdminPermission } from "@/lib/admin-session";
 import { getAdminProject } from "@/modules/content/project-service";
 import { listSourceOptions } from "@/modules/content/article-service";
@@ -17,6 +19,8 @@ type PageProps = { params: Promise<{ translationId: string }> };
 export default async function NewProjectUpdatePage({ params }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
+  const locale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(locale, value);
   await requireAdminPermission("projects", "create");
   const { translationId } = await params;
   let project;
@@ -32,8 +36,8 @@ export default async function NewProjectUpdatePage({ params }: PageProps) {
     <main className="min-h-screen">
       <section className="container max-w-4xl py-14">
         <Link href={`/admin/projects/${translationId}`} className="text-xs text-[var(--accent)]">← PROJECT</Link>
-        <p className="eyebrow mb-3 mt-8">PROJECT UPDATE HISTORY</p>
-        <h1 className="section-title mb-3">New project update</h1>
+        <p className="eyebrow mb-3 mt-8">{t("PROJECT UPDATE HISTORY")}</p>
+        <h1 className="section-title mb-3">{t("New project update")}</h1>
         <p className="muted mb-8 text-sm">{project.name} · {project.locale.toUpperCase()}</p>
         <ProjectUpdateEditor projectTranslationId={translationId} sources={sources.items} sourcesHasMore={sources.hasMore} />
       </section>

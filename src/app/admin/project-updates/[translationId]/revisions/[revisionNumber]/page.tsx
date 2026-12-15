@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { getAdminProjectUpdate, getAdminProjectUpdateRevision } from "@/modules/content/project-service";
 import { RichTextRenderer } from "@/modules/content/rich-text-renderer";
@@ -20,6 +22,8 @@ type PageProps = {
 export default async function ProjectUpdateRevisionComparisonPage({ params }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
+  const locale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(locale, value);
 
   const { translationId, revisionNumber: rawRevisionNumber } = await params;
   const revisionNumber = Number(rawRevisionNumber);
@@ -56,21 +60,21 @@ export default async function ProjectUpdateRevisionComparisonPage({ params }: Pa
       <section className="container max-w-7xl py-10">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="eyebrow">IMMUTABLE REVISION HISTORY</p>
-            <h1 className="mt-2 text-2xl font-semibold">Revision comparison</h1>
+            <p className="eyebrow">{t("IMMUTABLE REVISION HISTORY")}</p>
+            <h1 className="mt-2 text-2xl font-semibold">{t("Revision comparison")}</h1>
             <p className="muted mt-2 text-xs">
               Project Update revision {revision.revisionNumber} · editor {revision.editorId} · {new Date(revision.createdAt).toLocaleString("en")}
             </p>
             {update.project ? <p className="muted mt-1 text-xs">{update.project.name}</p> : null}
           </div>
           <Link href={`/admin/project-updates/${update.id}`} className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">
-            BACK TO UPDATE
+            {t("BACK TO UPDATE")}
           </Link>
         </div>
 
         <div className="panel mb-7 flex flex-wrap items-center justify-between gap-4 p-5">
           <div>
-            <p className="eyebrow">RESTORE POLICY</p>
+            <p className="eyebrow">{t("RESTORE POLICY")}</p>
             <p className="muted mt-2 max-w-2xl text-xs leading-6">
               Restoring a historical version never edits or deletes an existing revision. It creates a new revision from the selected snapshot and is available only while this Update is a draft and its parent Project is accessible.
             </p>
@@ -85,7 +89,7 @@ export default async function ProjectUpdateRevisionComparisonPage({ params }: Pa
 
         <section className="panel mb-7 overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] p-5">
-            <h2 className="font-semibold">Field comparison</h2>
+            <h2 className="font-semibold">{t("Field comparison")}</h2>
             <span className="muted text-xs">{changedCount} of {rows.length} fields differ</span>
           </div>
           <div className="divide-y divide-[var(--line)]">
@@ -93,11 +97,11 @@ export default async function ProjectUpdateRevisionComparisonPage({ params }: Pa
               <div key={row.label} className="grid gap-3 p-5 md:grid-cols-[170px_minmax(0,1fr)_minmax(0,1fr)]">
                 <p className="eyebrow">{row.label}</p>
                 <div className="min-w-0">
-                  <p className="muted mb-2 text-[10px]">SELECTED REVISION</p>
+                  <p className="muted mb-2 text-[10px]">{t("SELECTED REVISION")}</p>
                   <p className="break-words text-sm">{row.before}</p>
                 </div>
                 <div className="min-w-0">
-                  <p className="muted mb-2 text-[10px]">CURRENT DRAFT</p>
+                  <p className="muted mb-2 text-[10px]">{t("CURRENT DRAFT")}</p>
                   <p className="break-words text-sm">{row.after}</p>
                 </div>
               </div>
@@ -114,7 +118,7 @@ export default async function ProjectUpdateRevisionComparisonPage({ params }: Pa
             </div>
           </section>
           <section className="panel min-w-0 p-5">
-            <p className="eyebrow">CURRENT DRAFT</p>
+            <p className="eyebrow">{t("CURRENT DRAFT")}</p>
             <h2 className="mt-2 text-lg font-semibold">{update.title}</h2>
             <div className="article-copy mt-6 text-sm leading-8">
               <RichTextRenderer document={currentBody.data} />

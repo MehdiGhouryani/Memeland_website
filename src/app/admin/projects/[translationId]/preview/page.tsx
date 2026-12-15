@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { PageFrame } from "@/components/page-frame";
 import { OpportunityDetailContent } from "@/components/opportunity-detail-content";
 import { getCurrentAdmin } from "@/lib/admin-session";
@@ -17,6 +19,8 @@ type PageProps = { params: Promise<{ translationId: string }> };
 export default async function AdminProjectPreviewPage({ params }: PageProps) {
   const admin = await getCurrentAdmin();
   if (!admin) redirect("/admin/login");
+  const locale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(locale, value);
   const { translationId } = await params;
   let draft;
   try {
@@ -52,7 +56,7 @@ export default async function AdminProjectPreviewPage({ params }: PageProps) {
       compact>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--accent)]/40 bg-[var(--panel)] p-4 text-xs">
         <span className="font-semibold tracking-wide text-[var(--accent)]">PRIVATE PREVIEW · {draft.status}</span>
-        <a href={`/admin/projects/${draft.id}`} className="text-[var(--accent)] hover:underline">Back to CMS ↗</a>
+        <a href={`/admin/projects/${draft.id}`} className="text-[var(--accent)] hover:underline">{t("Back to CMS ↗")}</a>
       </div>
       <OpportunityDetailContent project={previewProject} calls={[]} locale={locale} />
     </PageFrame>
