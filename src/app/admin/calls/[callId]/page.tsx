@@ -88,7 +88,7 @@ export default async function AdminCallDetailPage({ params }: PageProps) {
                 </div>
                 <div>
                   <p className="muted text-[10px]">{t("INVALIDATION PRICE")} · {call.quoteSymbol}</p>
-                  <p className="admin-call-detail__numeric mt-2 font-mono text-lg">{call.invalidationPrice ?? "Not specified"}</p>
+                  <p className="admin-call-detail__numeric mt-2 font-mono text-lg">{call.invalidationPrice ?? t("Not specified")}</p>
                 </div>
               </div>
               <div className="mt-6 border-t border-[var(--line)] pt-5">
@@ -96,11 +96,11 @@ export default async function AdminCallDetailPage({ params }: PageProps) {
                 <p className="admin-call-detail__prose mt-2 whitespace-pre-wrap text-sm leading-6">{call.invalidationRule}</p>
               </div>
               <div className="mt-6 border-t border-[var(--line)] pt-5">
-                <p className="muted text-[10px]">TARGET LEVELS · {call.quoteSymbol}</p>
+                <p className="muted text-[10px]">{t("TARGET LEVELS")} · {call.quoteSymbol}</p>
                 <ol className="mt-3 space-y-3">
                   {Array.isArray(call.targetLevels) ? call.targetLevels.map((target, index) => (
                     <li key={index} className="admin-call-detail__target-row flex min-w-0 items-center justify-between gap-4 text-sm">
-                      <span className="admin-call-detail__target-label">{typeof target === "object" && target && "label" in target ? String(target.label) : `Target ${index + 1}`}</span>
+                      <span className="admin-call-detail__target-label">{typeof target === "object" && target && "label" in target ? String(target.label) : `${t("Target")} ${index + 1}`}</span>
                       <code className="admin-call-detail__target-price">{typeof target === "object" && target && "price" in target ? String(target.price) : "—"}</code>
                     </li>
                   )) : null}
@@ -124,7 +124,7 @@ export default async function AdminCallDetailPage({ params }: PageProps) {
             <section className="mt-10 border-t border-[var(--line)] pt-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-sm font-semibold">{t("Append-only live activity")}</h2>
-                <span className="muted text-xs">{call.events.length} event(s)</span>
+                <span className="muted text-xs">{call.events.length} {t(call.events.length === 1 ? "event" : "events")}</span>
               </div>
               {call.events.length === 0 ? (
                 <p className="muted mt-4 text-sm">{t("No live updates have been appended.")}</p>
@@ -134,8 +134,8 @@ export default async function AdminCallDetailPage({ params }: PageProps) {
                     <li key={event.id} className="border-l border-[var(--accent)]/40 pl-5">
                       <div className="admin-call-detail__event-meta flex flex-wrap items-center gap-3 text-[10px] text-[var(--muted)]">
                         <time dateTime={event.occurredAt}>{formatUtcDate(event.occurredAt, adminLocale)}</time>
-                        <span>{event.eventType.replaceAll("_", " ")}</span>
-                        <span>By {event.author.displayName}</span>
+                        <span>{t(event.eventType)}</span>
+                        <span>{t("By")} {event.author.displayName}</span>
                       </div>
                       <RichTextRenderer document={event.body} className="article-copy mt-3 space-y-3 text-sm leading-7" />
                     </li>
@@ -155,10 +155,10 @@ export default async function AdminCallDetailPage({ params }: PageProps) {
             {canAppendEvent ? <CallEventEditor callId={call.id} /> : null}
             <div className="admin-call-detail__lifecycle panel space-y-3 p-5 text-xs">
               <p className="eyebrow">{t("LIFECYCLE TIMELINE")}</p>
-              <p className="muted">Submitted: {call.submittedAt ? <time dateTime={call.submittedAt}>{formatUtcDate(call.submittedAt, adminLocale)}</time> : "—"}</p>
-              <p className="muted">Approved: {call.approvedAt ? <time dateTime={call.approvedAt}>{formatUtcDate(call.approvedAt, adminLocale)}</time> : "—"}</p>
-              <p className="muted">Issued: {call.issuedAt ? <time dateTime={call.issuedAt}>{formatUtcDate(call.issuedAt, adminLocale)}</time> : "—"}</p>
-              <p className="muted">Archived: {call.archivedAt ? <time dateTime={call.archivedAt}>{formatUtcDate(call.archivedAt, adminLocale)}</time> : "—"}</p>
+              <p className="muted">{t("Submitted")}: {call.submittedAt ? <time dateTime={call.submittedAt}>{formatUtcDate(call.submittedAt, adminLocale)}</time> : "—"}</p>
+              <p className="muted">{t("Approved")}: {call.approvedAt ? <time dateTime={call.approvedAt}>{formatUtcDate(call.approvedAt, adminLocale)}</time> : "—"}</p>
+              <p className="muted">{t("Issued")}: {call.issuedAt ? <time dateTime={call.issuedAt}>{formatUtcDate(call.issuedAt, adminLocale)}</time> : "—"}</p>
+              <p className="muted">{t("Archived")}: {call.archivedAt ? <time dateTime={call.archivedAt}>{formatUtcDate(call.archivedAt, adminLocale)}</time> : "—"}</p>
             </div>
           </aside>
         </div>
