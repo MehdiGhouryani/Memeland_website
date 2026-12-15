@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { AdminListFilters } from "@/components/admin-list-filters";
 import { AdminPagination } from "@/components/admin-pagination";
 import { getCurrentAdmin } from "@/lib/admin-session";
@@ -60,6 +62,8 @@ function formatDate(value: Date | null): string {
 export default async function AdminPerformancePage({ searchParams }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
+  const locale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(locale, value);
   if (!hasAdminPermission(adminUser.role, "performance", "readPrivate")) notFound();
 
   const params = await searchParams;
@@ -74,14 +78,14 @@ export default async function AdminPerformancePage({ searchParams }: PageProps) 
       <section className="container py-14">
         <header className="admin-performance__intro">
           <div>
-            <p className="eyebrow mb-3">PRIVATE EVIDENCE INVENTORY</p>
-            <h1 className="section-title">Performance records</h1>
+            <p className="eyebrow mb-3">{t("PRIVATE EVIDENCE INVENTORY")}</p>
+            <h1 className="section-title">{t("Performance records")}</h1>
             <p className="muted mt-3 max-w-3xl text-sm leading-7">
-              A restricted inventory of stored records, their review state and supporting evidence. This page does not calculate or display returns.
+              {t("A restricted inventory of stored records, their review state and supporting evidence. This page does not calculate or display returns.")}
             </p>
           </div>
           <p className="admin-performance__notice">
-            Public reporting remains blocked until the methodology, record classes and evidence requirements receive Owner approval.
+            {t("Public reporting remains blocked until the methodology, record classes and evidence requirements receive Owner approval.")}
           </p>
         </header>
 
@@ -99,11 +103,11 @@ export default async function AdminPerformancePage({ searchParams }: PageProps) 
               {filterQuery ? "No records match these filters." : "There are no accessible performance records yet."}
             </h2>
             <p className="muted mt-3 max-w-2xl text-sm leading-7">
-              This inventory is read-only. Record creation, calculations, approvals and public reporting remain separate implementation gates.
+              {t("This inventory is read-only. Record creation, calculations, approvals and public reporting remain separate implementation gates.")}
             </p>
           </section>
         ) : (
-          <section className="admin-performance__list" aria-label="Performance records">
+          <section className="admin-performance__list" aria-label={t("Performance records")}>
             {result.items.map((record) => (
               <article key={record.id} className="admin-performance__record panel">
                 <div className="admin-performance__record-heading">
@@ -115,12 +119,12 @@ export default async function AdminPerformancePage({ searchParams }: PageProps) 
                   <span className="admin-performance__status">{STATUS_LABELS[record.status] ?? record.status}</span>
                 </div>
                 <div className="admin-performance__record-meta">
-                  <span>Created by <strong>{record.createdBy.displayName}</strong></span>
-                  <span>Reviewer <strong>{record.reviewer?.displayName ?? "Not assigned"}</strong></span>
-                  <span>Method <strong>{record.methodologyVersion}</strong></span>
-                  <span>Updated <strong>{formatDate(record.updatedAt)}</strong></span>
+                  <span>{t("Created by")} <strong>{record.createdBy.displayName}</strong></span>
+                  <span>{t("Reviewer")} <strong>{record.reviewer?.displayName ?? "Not assigned"}</strong></span>
+                  <span>{t("Method")} <strong>{record.methodologyVersion}</strong></span>
+                  <span>{t("Updated")} <strong>{formatDate(record.updatedAt)}</strong></span>
                 </div>
-                <div className="admin-performance__evidence" aria-label="Evidence counts">
+                <div className="admin-performance__evidence" aria-label={t("Evidence counts")}>
                   <span>{record._count.sources} source links</span>
                   <span>{record._count.observations} observations</span>
                   <span>{record._count.revisions} revisions</span>
@@ -131,7 +135,7 @@ export default async function AdminPerformancePage({ searchParams }: PageProps) 
                     className="text-xs font-semibold text-[var(--accent)] hover:underline"
                     aria-label={`View evidence details for ${record.instrument}`}
                   >
-                    View evidence details <span aria-hidden="true">↗</span>
+                    {t("View evidence details")} <span aria-hidden="true">↗</span>
                   </Link>
                 </div>
               </article>

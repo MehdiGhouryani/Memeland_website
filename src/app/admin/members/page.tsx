@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { AdminListFilters } from "@/components/admin-list-filters";
 import { AdminPagination } from "@/components/admin-pagination";
 import { createAdminFilterQuery, parseAdminQueryValue, parseAdminSearchQuery } from "@/lib/admin-list-query";
@@ -45,6 +47,8 @@ function parsePage(value: string | string[] | undefined): number {
 export default async function AdminMembersPage({ searchParams }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
+  const locale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(locale, value);
   if (adminUser.role !== "OWNER") notFound();
 
   const query = await searchParams;
@@ -57,10 +61,10 @@ export default async function AdminMembersPage({ searchParams }: PageProps) {
   return (
     <main className="min-h-screen">
       <section className="container max-w-5xl py-14">
-        <p className="eyebrow mb-3">OWNER-ONLY ACCESS CONTROL</p>
-        <h1 className="section-title">Members & Alpha Plus</h1>
+        <p className="eyebrow mb-3">{t("OWNER-ONLY ACCESS CONTROL")}</p>
+        <h1 className="section-title">{t("Members & Alpha Plus")}</h1>
         <p className="muted mb-8 mt-3 max-w-2xl text-sm leading-7">
-          Create approved member accounts, grant or revoke Alpha Plus, and optionally set an expiry. Members cannot self-register or assign their own access.
+          {t("Create approved member accounts, grant or revoke Alpha Plus, and optionally set an expiry. Members cannot self-register or assign their own access.")}
         </p>
         <MemberManager
           members={result.items}

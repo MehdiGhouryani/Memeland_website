@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { AdminListFilters } from "@/components/admin-list-filters";
 import { AdminPagination } from "@/components/admin-pagination";
 import { getCurrentAdmin } from "@/lib/admin-session";
@@ -44,6 +46,8 @@ function parsePage(value: string | string[] | undefined): number {
 export default async function AdminTeamPage({ searchParams }: PageProps) {
   const actor = await getCurrentAdmin();
   if (!actor) redirect("/admin/login");
+  const locale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(locale, value);
   if (actor.role !== "OWNER") notFound();
 
   const query = await searchParams;
@@ -58,11 +62,10 @@ export default async function AdminTeamPage({ searchParams }: PageProps) {
     <main className="min-h-screen">
       <section className="container max-w-6xl py-14">
         <div className="mb-10">
-          <p className="eyebrow mb-3">OWNER-ONLY · ACCESS GOVERNANCE</p>
-          <h1 className="section-title">Admin team</h1>
+          <p className="eyebrow mb-3">{t("OWNER-ONLY · ACCESS GOVERNANCE")}</p>
+          <h1 className="section-title">{t("Admin team")}</h1>
           <p className="muted mt-3 max-w-3xl text-sm leading-7">
-            Create team accounts, assign OWNER / EDITOR / ANALYST roles, deactivate accounts and inspect or revoke sessions.
-            Every account and session change is recorded in the audit log.
+            {t("Create team accounts, assign OWNER / EDITOR / ANALYST roles, deactivate accounts and inspect or revoke sessions. Every account and session change is recorded in the audit log.")}
           </p>
         </div>
         <AdminListFilters

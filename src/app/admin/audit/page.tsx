@@ -2,6 +2,8 @@ import { formatDate } from "@/lib/i18n/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { hasAdminPermission } from "@/modules/identity/permissions";
 import { listAdminAuditEvents } from "@/modules/identity/audit-service";
@@ -43,6 +45,8 @@ function humanize(value: string): string {
 export default async function AdminAuditPage({ searchParams }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
+  const locale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(locale, value);
   if (!hasAdminPermission(adminUser.role, "audit", "read")) redirect("/admin");
 
   const params = await searchParams;
@@ -74,10 +78,10 @@ export default async function AdminAuditPage({ searchParams }: PageProps) {
       <section className="container py-14">
         <div className="mb-9 flex flex-wrap items-end justify-between gap-5">
           <div>
-            <p className="eyebrow mb-3">OWNER ONLY · READ ONLY</p>
-            <h1 className="section-title">Audit log</h1>
+            <p className="eyebrow mb-3">{t("OWNER ONLY · READ ONLY")}</p>
+            <h1 className="section-title">{t("Audit log")}</h1>
             <p className="muted mt-3 max-w-2xl text-sm leading-7">
-              A searchable history of administrative and system activity. Entries are read-only and are never edited from this workspace.
+              {t("A searchable history of administrative and system activity. Entries are read-only and are never edited from this workspace.")}
             </p>
           </div>
           <Link href="/admin" className="text-xs text-[var(--accent)]">← Admin workspace</Link>
@@ -86,39 +90,39 @@ export default async function AdminAuditPage({ searchParams }: PageProps) {
         <div className="panel mb-8 p-5 md:p-6">
           <form method="get" action="/admin/audit" className="grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(220px,1.4fr)_repeat(3,minmax(150px,1fr))_auto] md:items-end">
             <label className="grid gap-2 text-xs">
-              <span className="muted">Search events</span>
+              <span className="muted">{t("Search events")}</span>
               <input
                 type="search"
                 name="q"
                 minLength={2}
                 maxLength={100}
                 defaultValue={result.filters.q}
-                placeholder="Action, target ID, correlation ID or admin"
+                placeholder={t("Action, target ID, correlation ID or admin")}
                 className="min-h-11 w-full rounded-xl border border-[var(--line-strong)] form-control px-3 text-sm text-[var(--text)]"
               />
             </label>
             <label className="grid gap-2 text-xs">
-              <span className="muted">Action</span>
+              <span className="muted">{t("Action")}</span>
               <select name="action" defaultValue={result.filters.action} className="min-h-11 rounded-xl border border-[var(--line-strong)] form-control px-3 text-sm text-[var(--text)]">
-                <option value="">All actions</option>
+                <option value="">{t("All actions")}</option>
                 {result.options.actions.map((action) => (
                   <option key={action} value={action}>{humanize(action)}</option>
                 ))}
               </select>
             </label>
             <label className="grid gap-2 text-xs">
-              <span className="muted">Administrator</span>
+              <span className="muted">{t("Administrator")}</span>
               <select name="actorId" defaultValue={result.filters.actorId} className="min-h-11 rounded-xl border border-[var(--line-strong)] form-control px-3 text-sm text-[var(--text)]">
-                <option value="">All administrators</option>
+                <option value="">{t("All administrators")}</option>
                 {result.options.actors.map((actor) => (
                   <option key={actor.id} value={actor.id}>{actor.displayName}</option>
                 ))}
               </select>
             </label>
             <label className="grid gap-2 text-xs">
-              <span className="muted">Target type</span>
+              <span className="muted">{t("Target type")}</span>
               <select name="targetType" defaultValue={result.filters.targetType} className="min-h-11 rounded-xl border border-[var(--line-strong)] form-control px-3 text-sm text-[var(--text)]">
-                <option value="">All targets</option>
+                <option value="">{t("All targets")}</option>
                 {result.options.targetTypes.map((targetType) => (
                   <option key={targetType} value={targetType}>{humanize(targetType)}</option>
                 ))}
@@ -126,17 +130,17 @@ export default async function AdminAuditPage({ searchParams }: PageProps) {
             </label>
             <div className="flex items-center gap-3 md:col-span-2 xl:col-span-1">
               <button type="submit" className="min-h-11 flex-1 rounded-full action-primary px-5 text-xs font-bold text-[var(--accent-foreground)]">
-                Apply filters
+                {t("Apply filters")}
               </button>
               <Link href="/admin/audit" className="text-xs text-[var(--muted)] hover:text-[var(--text)]">
-                Clear
+                {t("Clear")}
               </Link>
             </div>
           </form>
         </div>
 
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold">Activity history</h2>
+          <h2 className="text-sm font-semibold">{t("Activity history")}</h2>
           <p className="muted text-xs">
             {result.totalCount.toLocaleString("en")} events · Page {result.page} of {pageCount}
           </p>
@@ -144,11 +148,11 @@ export default async function AdminAuditPage({ searchParams }: PageProps) {
 
         {result.items.length === 0 ? (
           <div className="panel p-8 md:p-12">
-            <p className="eyebrow">NO MATCHING EVENTS</p>
-            <h2 className="mt-4 text-xl font-semibold">No activity matches these filters.</h2>
-            <p className="muted mt-2 text-sm">Try a different search or clear the filters to see the full history.</p>
+            <p className="eyebrow">{t("NO MATCHING EVENTS")}</p>
+            <h2 className="mt-4 text-xl font-semibold">{t("No activity matches these filters.")}</h2>
+            <p className="muted mt-2 text-sm">{t("Try a different search or clear the filters to see the full history.")}</p>
             <Link href="/admin/audit" className="mt-6 inline-flex rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">
-              Clear filters
+              {t("Clear filters")}
             </Link>
           </div>
         ) : (
@@ -170,7 +174,7 @@ export default async function AdminAuditPage({ searchParams }: PageProps) {
                   {event.correlationId ? <p className="muted mt-2 break-all font-mono text-[10px]">Trace: {event.correlationId}</p> : null}
                 </div>
                 <div className="min-w-0">
-                  <p className="muted text-[10px] uppercase tracking-wider">Performed by</p>
+                  <p className="muted text-[10px] uppercase tracking-wider">{t("Performed by")}</p>
                   <p className="mt-1 truncate text-sm">
                     {event.actorType === "SYSTEM"
                       ? "System"
@@ -182,7 +186,7 @@ export default async function AdminAuditPage({ searchParams }: PageProps) {
                 <div className="md:text-right">
                   <p className="muted text-[10px] uppercase tracking-wider">Recorded at (UTC)</p>
                   <time className="mt-1 block text-xs tabular-nums" dateTime={event.occurredAt}>
-                    {formatDate("en", event.occurredAt, { dateStyle: "medium", timeStyle: "short" })}
+                    {formatDate(locale, event.occurredAt, { dateStyle: "medium", timeStyle: "short" })}
                   </time>
                   <p className="muted mt-1 text-[10px]">Schema v{event.schemaVersion}</p>
                 </div>
@@ -192,17 +196,17 @@ export default async function AdminAuditPage({ searchParams }: PageProps) {
         )}
 
         {result.totalCount > result.pageSize ? (
-          <nav className="mt-8 flex flex-wrap items-center justify-between gap-4" aria-label="Audit log pagination">
+          <nav className="mt-8 flex flex-wrap items-center justify-between gap-4" aria-label={t("Audit log pagination")}>
             <span className="muted text-xs">Page {result.page} of {pageCount}</span>
             <div className="flex items-center gap-3">
               {result.page > 1 ? (
                 <Link href={pageHref(result.page - 1)} rel="prev" className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold hover:border-[var(--accent)]">
-                  Previous
+                  {t("Previous")}
                 </Link>
               ) : null}
               {result.hasMore ? (
                 <Link href={pageHref(result.page + 1)} rel="next" className="rounded-full action-primary px-5 py-3 text-xs font-bold text-[var(--accent-foreground)]">
-                  Next
+                  {t("Next")}
                 </Link>
               ) : null}
             </div>
