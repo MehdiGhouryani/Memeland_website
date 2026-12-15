@@ -31,7 +31,7 @@ export function AdminLanguageToggle({ initialLocale }: { initialLocale: Supporte
   const compactLabel = locale === "en"
     ? messages.language.persianCompact
     : messages.language.englishCompact;
-  const accessibleLabel = \`${targetLabel} (${compactLabel}) — ${label}\`;
+  const accessibleLabel = targetLabel + " (" + compactLabel + ") — " + label;
 
   return (
     <button
