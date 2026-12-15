@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminTranslator } from "@/components/admin-locale-provider";
+
 import { useState, type FormEvent } from "react";
 import { EditorForm, useDraftSlug } from "./editor-form";
 import { useUnsavedChanges } from "./use-unsaved-changes";
@@ -113,6 +115,7 @@ export function CallEditor({
   allowAlphaPlus: boolean;
   initialProjectId?: string;
 }) {
+  const { locale, t } = useAdminTranslator();
   const router = useRouter();
   const [projectId, setProjectId] = useState(
     initial?.projectId ??
@@ -205,7 +208,7 @@ export function CallEditor({
       router.replace(`/admin/calls/${result.id}`);
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(t("Network error. Please try again."));
     } finally {
       setPending(false);
     }
@@ -215,39 +218,39 @@ export function CallEditor({
     <EditorForm onSubmit={submit} pending={pending} error={error}>
       {!initial ? (
         <div>
-          <label htmlFor="call-opportunity" className="eyebrow block">TOKEN PROJECT</label>
+          <label htmlFor="call-opportunity" className="eyebrow block">{t("TOKEN PROJECT")}</label>
           <select id="call-opportunity" required value={projectId} {...callValidationProps("projectId", fieldErrors)} onChange={(event) => updateField("projectId", setProjectId, event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm">
-            <option value="">Select a verified token project</option>
-            {opportunities.map((item) => (
-              <option key={item.projectId} value={item.projectId}>
+            <option value="">{t("Select a verified token project")}</option>
+            {opportunities .map((item) => (
+            <option key={item.projectId} value={item.projectId}>
                 {item.symbol ? `${item.symbol} · ` : ""}{item.name} · {item.chainId}
               </option>
             ))}
           </select>
           <CallFieldError field="projectId" errors={fieldErrors} />
-          {opportunities.length === 0 ? <p className="muted mt-2 text-xs">Publish a verified TOKEN project before creating a trading call.</p> : null}
+          {opportunities.length === 0 ? <p className="muted mt-2 text-xs">{t("Publish a verified TOKEN project before creating a trading call.")}</p> : null}
           <div className="mt-4">
-            <label htmlFor="call-setup-number" className="eyebrow block">SETUP NUMBER</label>
+            <label htmlFor="call-setup-number" className="eyebrow block">{t("SETUP NUMBER")}</label>
             <input id="call-setup-number" required type="number" min={1} max={10000} step={1} value={setupNumber} {...callValidationProps("setupNumber", fieldErrors)} onChange={(event) => updateField("setupNumber", setSetupNumber, event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
             <CallFieldError field="setupNumber" errors={fieldErrors} />
-            <p className="muted mt-1 text-[10px]">Each project can have multiple independent setups.</p>
+            <p className="muted mt-1 text-[10px]">{t("Each project can have multiple independent setups.")}</p>
           </div>
         </div>
       ) : (
         <div className="rounded-lg border border-[var(--line)] p-4">
-          <p className="eyebrow">PROJECT / SETUP</p>
+          <p className="eyebrow">{t("PROJECT / SETUP")}</p>
           <p className="mt-2 text-sm font-semibold">Setup #{initial.setupNumber}</p>
           <p className="muted mt-1 text-xs">{opportunities.find((item) => item.projectId === initial.projectId)?.name ?? "Linked token project"}</p>
         </div>
       )}
 
       <div>
-        <label htmlFor="call-title" className="eyebrow block">CALL TITLE</label>
+        <label htmlFor="call-title" className="eyebrow block">{t("CALL TITLE")}</label>
         <input id="call-title" required minLength={8} maxLength={180} value={title} {...callValidationProps("title", fieldErrors)} onChange={(event) => updateTitle(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
       </div>
       <CallFieldError field="title" errors={fieldErrors} />
       <div>
-        <label htmlFor="call-slug" className="eyebrow block">PUBLIC URL SLUG</label>
+        <label htmlFor="call-slug" className="eyebrow block">{t("PUBLIC URL SLUG")}</label>
         <input id="call-slug" required value={slug} {...callValidationProps("slug", fieldErrors)} onChange={(event) => updateField("slug", editSlug, event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         <CallFieldError field="slug" errors={fieldErrors} />
         <p className="muted mt-2 text-xs">/calls/{slug || "call-slug"}</p>
@@ -255,67 +258,67 @@ export function CallEditor({
 
       <div className="grid gap-5 md:grid-cols-3">
         <div>
-          <label htmlFor="call-delivery" className="eyebrow block">DELIVERY TYPE</label>
+          <label htmlFor="call-delivery" className="eyebrow block">{t("DELIVERY TYPE")}</label>
           <select id="call-delivery" value={deliveryType} {...callValidationProps("deliveryType", fieldErrors)} onChange={(event) => updateField("deliveryType", setDeliveryType, event.target.value as InitialCall["deliveryType"])} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm">
-            <option value="COMMUNITY_CALL">Community call</option>
-            <option value="PERSONAL_ANALYSIS">Personal analysis</option>
+            <option value="COMMUNITY_CALL">{t("Community call")}</option>
+            <option value="PERSONAL_ANALYSIS">{t("Personal analysis")}</option>
           </select>
           <CallFieldError field="deliveryType" errors={fieldErrors} />
         </div>
         <div>
-          <label htmlFor="call-horizon" className="eyebrow block">TRADING HORIZON</label>
+          <label htmlFor="call-horizon" className="eyebrow block">{t("TRADING HORIZON")}</label>
           <select id="call-horizon" value={horizon} {...callValidationProps("horizon", fieldErrors)} onChange={(event) => updateField("horizon", setHorizon, event.target.value as InitialCall["horizon"])} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm">
-            <option value="SHORT_TERM">Short-term</option>
-            <option value="MID_TERM">Mid-term</option>
+            <option value="SHORT_TERM">{t("Short-term")}</option>
+            <option value="MID_TERM">{t("Mid-term")}</option>
           </select>
           <CallFieldError field="horizon" errors={fieldErrors} />
         </div>
         <div>
-          <label htmlFor="call-risk" className="eyebrow block">RISK LEVEL</label>
+          <label htmlFor="call-risk" className="eyebrow block">{t("RISK LEVEL")}</label>
           <select id="call-risk" value={riskLevel} {...callValidationProps("riskLevel", fieldErrors)} onChange={(event) => updateField("riskLevel", setRiskLevel, event.target.value as InitialCall["riskLevel"])} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm">
-            <option value="LOW">Low</option>
-            <option value="MEDIUM">Medium</option>
-            <option value="HIGH">High</option>
-            <option value="EXTREME">Extreme</option>
+            <option value="LOW">{t("Low")}</option>
+            <option value="MEDIUM">{t("Medium")}</option>
+            <option value="HIGH">{t("High")}</option>
+            <option value="EXTREME">{t("Extreme")}</option>
           </select>
           <CallFieldError field="riskLevel" errors={fieldErrors} />
         </div>
       </div>
 
       <div>
-        <label htmlFor="call-visibility" className="eyebrow block">AUDIENCE VISIBILITY</label>
+        <label htmlFor="call-visibility" className="eyebrow block">{t("AUDIENCE VISIBILITY")}</label>
         <select id="call-visibility" disabled={!allowAlphaPlus} value={visibility} {...callValidationProps("visibility", fieldErrors)} onChange={(event) => updateField("visibility", setVisibility, event.target.value as CallVisibility)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm disabled:opacity-60">
-          <option value="PUBLIC">Public</option>
-          {allowAlphaPlus ? <option value="ALPHA_PLUS">Alpha Plus</option> : null}
+          <option value="PUBLIC">{t("Public")}</option>
+          {allowAlphaPlus ? <option value="ALPHA_PLUS">{t("Alpha Plus")}</option> : null}
         </select>
         <CallFieldError field="visibility" errors={fieldErrors} />
-        <p className="muted mt-2 text-xs">Alpha Plus calls are excluded from public pages, search data and sitemap. Only an OWNER may assign this visibility.</p>
+        <p className="muted mt-2 text-xs">{t("Alpha Plus calls are excluded from public pages, search data and sitemap. Only an OWNER may assign this visibility.")}</p>
       </div>
 
       <div>
-        <label htmlFor="call-thesis" className="eyebrow block">ORIGINAL SETUP THESIS</label>
+        <label htmlFor="call-thesis" className="eyebrow block">{t("ORIGINAL SETUP THESIS")}</label>
         <textarea id="call-thesis" required minLength={40} maxLength={12000} rows={8} value={thesis} {...callValidationProps("thesis", fieldErrors)} onChange={(event) => updateField("thesis", setThesis, event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm leading-7" />
       </div>
 
       <CallFieldError field="thesis" errors={fieldErrors} />
       <section className="rounded-xl border border-[var(--line)] p-5 md:p-6">
-        <p className="eyebrow">PRICE PLAN</p>
-        <p className="muted mt-2 text-xs">Every price is denominated in the quote asset below. Values are stored as canonical decimal strings and never converted to floating-point numbers.</p>
+        <p className="eyebrow">{t("PRICE PLAN")}</p>
+        <p className="muted mt-2 text-xs">{t("Every price is denominated in the quote asset below. Values are stored as canonical decimal strings and never converted to floating-point numbers.")}</p>
         <div className="mt-5 max-w-sm">
-          <label htmlFor="call-quote-symbol" className="eyebrow block">QUOTE ASSET SYMBOL</label>
-          <input id="call-quote-symbol" required minLength={2} maxLength={24} value={quoteSymbol} {...callValidationProps("quoteSymbol", fieldErrors)} onChange={(event) => updateField("quoteSymbol", setQuoteSymbol, event.target.value.toUpperCase())} placeholder="USDC / SOL / ETH" className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 font-mono text-sm uppercase" />
+          <label htmlFor="call-quote-symbol" className="eyebrow block">{t("QUOTE ASSET SYMBOL")}</label>
+          <input id="call-quote-symbol" required minLength={2} maxLength={24} value={quoteSymbol} {...callValidationProps("quoteSymbol", fieldErrors)} onChange={(event) => updateField("quoteSymbol", setQuoteSymbol, event.target.value.toUpperCase())} placeholder={t("USDC / SOL / ETH")} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 font-mono text-sm uppercase" />
           <CallFieldError field="quoteSymbol" errors={fieldErrors} />
-          <p className="muted mt-2 text-[10px]">Example: 0.0000123 USDC per token, or 0.0000123 SOL per token.</p>
+          <p className="muted mt-2 text-[10px]">{t("Example: 0.0000123 USDC per token, or 0.0000123 SOL per token.")}</p>
         </div>
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           <div>
             <label htmlFor="call-entry-min" className="eyebrow block">ENTRY MIN · {quoteSymbol || "QUOTE"}</label>
-            <input id="call-entry-min" required value={entryMin} {...callValidationProps("entryMin", fieldErrors)} onChange={(event) => updateField("entryMin", setEntryMin, event.target.value)} inputMode="decimal" placeholder="0.0000123" className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 font-mono text-sm" />
+            <input id="call-entry-min" required value={entryMin} {...callValidationProps("entryMin", fieldErrors)} onChange={(event) => updateField("entryMin", setEntryMin, event.target.value)} inputMode="decimal" placeholder={t("0.0000123")} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 font-mono text-sm" />
             <CallFieldError field="entryMin" errors={fieldErrors} />
           </div>
           <div>
             <label htmlFor="call-entry-max" className="eyebrow block">ENTRY MAX · {quoteSymbol || "QUOTE"} · OPTIONAL</label>
-            <input id="call-entry-max" value={entryMax} {...callValidationProps("entryMax", fieldErrors)} onChange={(event) => updateField("entryMax", setEntryMax, event.target.value)} inputMode="decimal" placeholder="0.0000145" className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 font-mono text-sm" />
+            <input id="call-entry-max" value={entryMax} {...callValidationProps("entryMax", fieldErrors)} onChange={(event) => updateField("entryMax", setEntryMax, event.target.value)} inputMode="decimal" placeholder={t("0.0000145")} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 font-mono text-sm" />
             <CallFieldError field="entryMax" errors={fieldErrors} />
           </div>
           <div>
@@ -325,22 +328,22 @@ export function CallEditor({
           </div>
           <div>
             <label htmlFor="call-invalidation" className="eyebrow block">INVALIDATION PRICE · {quoteSymbol || "QUOTE"} · OPTIONAL</label>
-            <input id="call-invalidation" value={invalidationPrice} {...callValidationProps("invalidationPrice", fieldErrors)} onChange={(event) => updateField("invalidationPrice", setInvalidationPrice, event.target.value)} inputMode="decimal" placeholder="0.000009" className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 font-mono text-sm" />
+            <input id="call-invalidation" value={invalidationPrice} {...callValidationProps("invalidationPrice", fieldErrors)} onChange={(event) => updateField("invalidationPrice", setInvalidationPrice, event.target.value)} inputMode="decimal" placeholder={t("0.000009")} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 font-mono text-sm" />
             <CallFieldError field="invalidationPrice" errors={fieldErrors} />
           </div>
           <div className="md:col-span-2">
-            <label htmlFor="call-invalidation-rule" className="eyebrow block">INVALIDATION CONDITION · REQUIRED</label>
-            <textarea id="call-invalidation-rule" required minLength={20} maxLength={2000} rows={4} value={invalidationRule} {...callValidationProps("invalidationRule", fieldErrors)} onChange={(event) => updateField("invalidationRule", setInvalidationRule, event.target.value)} placeholder="Example: A 15-minute close below the prior range low invalidates this setup; re-evaluate only after a reclaim with confirmed liquidity." className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm leading-6" />
+            <label htmlFor="call-invalidation-rule" className="eyebrow block">{t("INVALIDATION CONDITION · REQUIRED")}</label>
+            <textarea id="call-invalidation-rule" required minLength={20} maxLength={2000} rows={4} value={invalidationRule} {...callValidationProps("invalidationRule", fieldErrors)} onChange={(event) => updateField("invalidationRule", setInvalidationRule, event.target.value)} placeholder={t("Example: A 15-minute close below the prior range low invalidates this setup; re-evaluate only after a reclaim with confirmed liquidity.")} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm leading-6" />
             <CallFieldError field="invalidationRule" errors={fieldErrors} />
-            <p className="muted mt-2 text-xs">Explain what observation invalidates the original thesis, even when no fixed stop price is set.</p>
+            <p className="muted mt-2 text-xs">{t("Explain what observation invalidates the original thesis, even when no fixed stop price is set.")}</p>
           </div>
         </div>
       </section>
 
       <section>
-        <p className="eyebrow">SOURCE EVIDENCE</p>
+        <p className="eyebrow">{t("SOURCE EVIDENCE")}</p>
         {sources.length === 0 ? (
-          <p className="muted text-xs">No source references registered yet.</p>
+          <p className="muted text-xs">{t("No source references registered yet.")}</p>
         ) : (
           <SourceReferenceList
             sources={sources}
@@ -352,13 +355,13 @@ export function CallEditor({
         <CallFieldError field="sourceReferenceIds" errors={fieldErrors} />
       </section>
 
-      {dirty ? <p role="status" className="muted text-xs">Unsaved changes. Your edits are not saved until you choose Save draft.</p> : null}
+      {dirty ? <p role="status" className="muted text-xs">{t("Unsaved changes. Your edits are not saved until you choose Save draft.")}</p> : null}
       {error ? <p role="alert" tabIndex={-1} className="text-sm text-[var(--danger)]">{error}</p> : null}
       <div className="flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-6">
         <button type="submit" disabled={pending || (!initial && (!projectId || opportunities.length === 0))} className="rounded-full action-primary px-7 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-50">
           {pending ? "SAVING…" : initial ? "SAVE DRAFT" : "CREATE CALL DRAFT"}
         </button>
-        <span className="muted text-xs">Every save creates an immutable setup revision.</span>
+        <span className="muted text-xs">{t("Every save creates an immutable setup revision.")}</span>
       </div>
     </EditorForm>
   );
@@ -377,7 +380,7 @@ export function CallEventEditor({ callId }: { callId: string }) {
     if (pending) return;
     const paragraph = text.trim();
     if (!paragraph) {
-      setError("Write an update before appending it.");
+      setError(t("Write an update before appending it."));
       return;
     }
     setPending(true);
@@ -404,7 +407,7 @@ export function CallEventEditor({ callId }: { callId: string }) {
       setDirty(false);
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(t("Network error. Please try again."));
     } finally {
       setPending(false);
     }
@@ -412,26 +415,26 @@ export function CallEventEditor({ callId }: { callId: string }) {
 
   return (
     <EditorForm onSubmit={submit} pending={pending} error={error} compact>
-      <p className="eyebrow">APPEND LIVE UPDATE</p>
-      <p className="muted text-xs">This adds a permanent timeline event. It does not change the issued entry, targets or invalidation.</p>
+      <p className="eyebrow">{t("APPEND LIVE UPDATE")}</p>
+      <p className="muted text-xs">{t("This adds a permanent timeline event. It does not change the issued entry, targets or invalidation.")}</p>
       <div className="space-y-2">
-        <label htmlFor="call-event-type" className="eyebrow block">UPDATE TYPE</label>
+        <label htmlFor="call-event-type" className="eyebrow block">{t("UPDATE TYPE")}</label>
         <select id="call-event-type" value={eventType} onChange={(event) => { setEventType(event.target.value); setError(null); setDirty(true); }} className="w-full rounded-lg border border-[var(--line)] form-control px-3 py-2 text-sm">
-          <option value="COMMENTARY">Commentary</option>
-          <option value="ENTRY_FILLED">Entry filled</option>
-          <option value="TARGET_REACHED">Target reached</option>
-          <option value="STOP_HIT">Stop / invalidation</option>
-          <option value="PARTIAL_EXIT">Partial exit</option>
-          <option value="CLOSED">Call closed</option>
-          <option value="AMENDMENT">Amendment note</option>
-          <option value="NOTE">Other note</option>
+          <option value="COMMENTARY">{t("Commentary")}</option>
+          <option value="ENTRY_FILLED">{t("Entry filled")}</option>
+          <option value="TARGET_REACHED">{t("Target reached")}</option>
+          <option value="STOP_HIT">{t("Stop / invalidation")}</option>
+          <option value="PARTIAL_EXIT">{t("Partial exit")}</option>
+          <option value="CLOSED">{t("Call closed")}</option>
+          <option value="AMENDMENT">{t("Amendment note")}</option>
+          <option value="NOTE">{t("Other note")}</option>
         </select>
       </div>
       <div className="space-y-2">
-        <label htmlFor="call-event-text" className="eyebrow block">UPDATE DETAILS</label>
-        <textarea id="call-event-text" required rows={4} value={text} onChange={(event) => { setText(event.target.value); setError(null); setDirty(true); }} placeholder="Write the timestamped update and its context…" className="w-full rounded-lg border border-[var(--line)] form-control px-3 py-2 text-sm leading-6" />
+        <label htmlFor="call-event-text" className="eyebrow block">{t("UPDATE DETAILS")}</label>
+        <textarea id="call-event-text" required rows={4} value={text} onChange={(event) => { setText(event.target.value); setError(null); setDirty(true); }} placeholder={t("Write the timestamped update and its context…")} className="w-full rounded-lg border border-[var(--line)] form-control px-3 py-2 text-sm leading-6" />
       </div>
-      {dirty ? <p role="status" className="muted text-xs">Unsaved update. Your text is not saved until you append it.</p> : null}
+      {dirty ? <p role="status" className="muted text-xs">{t("Unsaved update. Your text is not saved until you append it.")}</p> : null}
       {error ? <p role="alert" tabIndex={-1} className="text-xs text-[var(--danger)]">{error}</p> : null}
       <button type="submit" disabled={pending} className="rounded-full border border-[var(--line-strong)] px-5 py-2 text-xs font-semibold disabled:opacity-50">
         {pending ? "APPENDING…" : "APPEND EVENT"}

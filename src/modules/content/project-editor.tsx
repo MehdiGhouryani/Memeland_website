@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminTranslator } from "@/components/admin-locale-provider";
+
 import { useState, type FormEvent } from "react";
 import { EditorForm, useDraftSlug } from "./editor-form";
 import { useUnsavedChanges } from "./use-unsaved-changes";
@@ -93,11 +95,11 @@ function SourceReferencePicker({
 }) {
   return (
     <section className="rounded-xl border border-[var(--line)] p-5 md:p-6">
-      <p className="eyebrow">EVIDENCE</p>
+      <p className="eyebrow">{t("EVIDENCE")}</p>
       <h2 className="mt-2 text-base font-semibold">{heading}</h2>
       <p className="muted mt-2 text-xs leading-6">{description}</p>
       {sources.length === 0 && !hasMore ? (
-        <p className="muted mt-3 text-xs">No references registered yet. You can save the draft and manage sources separately.</p>
+        <p className="muted mt-3 text-xs">{t("No references registered yet. You can save the draft and manage sources separately.")}</p>
       ) : (
         <SourceReferenceList
           sources={sources}
@@ -119,6 +121,7 @@ export function ProjectEditor({
   sourcesHasMore?: boolean;
   initial?: InitialProject;
 }) {
+  const { locale, t } = useAdminTranslator();
   const router = useRouter();
   const [name, setName] = useState(initial?.name ?? "");
   const { slug, editSlug, suggestSlug } = useDraftSlug(initial?.slug);
@@ -208,7 +211,7 @@ export function ProjectEditor({
       router.replace(`/admin/projects/${result.id}`);
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(t("Network error. Please try again."));
     } finally {
       setPending(false);
     }
@@ -220,96 +223,96 @@ export function ProjectEditor({
       setDirty(true);
     }}>
       <div>
-        <label htmlFor="project-name" className="eyebrow block">PROJECT NAME</label>
+        <label htmlFor="project-name" className="eyebrow block">{t("PROJECT NAME")}</label>
         <input id="project-name" required minLength={3} maxLength={140} value={name} onChange={(event) => updateName(event.target.value)} {...validationProps("name", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         <FieldError field="name" errors={fieldErrors} />
       </div>
       <section className="rounded-xl border border-[var(--line)] p-5 md:p-6">
-        <p className="eyebrow">PROJECT IDENTITY</p>
-        <h2 className="mt-2 text-base font-semibold">Classify the project</h2>
+        <p className="eyebrow">{t("PROJECT IDENTITY")}</p>
+        <h2 className="mt-2 text-base font-semibold">{t("Classify the project")}</h2>
         <p className="muted mt-2 text-xs leading-6">
-          Legacy research profiles stay unclassified until reviewed. A token profile requires a ticker, canonical chain identifier and contract address.
+          {t("Legacy research profiles stay unclassified until reviewed. A token profile requires a ticker, canonical chain identifier and contract address.")}
         </p>
         <div className="mt-5">
-          <label htmlFor="opportunity-type" className="eyebrow block">PROJECT TYPE</label>
+          <label htmlFor="opportunity-type" className="eyebrow block">{t("PROJECT TYPE")}</label>
           <select id="opportunity-type" value={opportunityType} onChange={(event) => { setOpportunityType(event.target.value as OpportunityType); clearFieldError("opportunity.opportunityType"); clearFieldError("opportunity"); }} {...validationProps("opportunity.opportunityType", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm">
-            <option value="UNCLASSIFIED">Unclassified legacy profile</option>
-            <option value="TOKEN">Token</option>
-            <option value="PROTOCOL">Protocol</option>
-            <option value="PRODUCT">Product</option>
-            <option value="NARRATIVE">Narrative</option>
+            <option value="UNCLASSIFIED">{t("Unclassified legacy profile")}</option>
+            <option value="TOKEN">{t("Token")}</option>
+            <option value="PROTOCOL">{t("Protocol")}</option>
+            <option value="PRODUCT">{t("Product")}</option>
+            <option value="NARRATIVE">{t("Narrative")}</option>
           </select>
           <FieldError field="opportunity" errors={fieldErrors} />
           <FieldError field="opportunity.opportunityType" errors={fieldErrors} />
         </div>
         <div className="mt-5 grid gap-5 md:grid-cols-3">
           <div>
-            <label htmlFor="opportunity-symbol" className="eyebrow block">TICKER / SYMBOL</label>
-            <input id="opportunity-symbol" value={symbol} onChange={(event) => { setSymbol(event.target.value.toUpperCase()); clearFieldError("opportunity.symbol"); }} required={opportunityType === "TOKEN"} maxLength={24} placeholder="MEME" {...validationProps("opportunity.symbol", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm uppercase" />
+            <label htmlFor="opportunity-symbol" className="eyebrow block">{t("TICKER / SYMBOL")}</label>
+            <input id="opportunity-symbol" value={symbol} onChange={(event) => { setSymbol(event.target.value.toUpperCase()); clearFieldError("opportunity.symbol"); }} required={opportunityType === "TOKEN"} maxLength={24} placeholder={t("MEME")} {...validationProps("opportunity.symbol", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm uppercase" />
             <FieldError field="opportunity.symbol" errors={fieldErrors} />
           </div>
           <div>
-            <label htmlFor="opportunity-chain" className="eyebrow block">CHAIN IDENTIFIER</label>
-            <input id="opportunity-chain" value={chainId} onChange={(event) => { setChainId(event.target.value.toLowerCase()); clearFieldError("opportunity.chainId"); }} required={opportunityType === "TOKEN"} maxLength={64} placeholder="eip155:1 / solana:mainnet" {...validationProps("opportunity.chainId", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
+            <label htmlFor="opportunity-chain" className="eyebrow block">{t("CHAIN IDENTIFIER")}</label>
+            <input id="opportunity-chain" value={chainId} onChange={(event) => { setChainId(event.target.value.toLowerCase()); clearFieldError("opportunity.chainId"); }} required={opportunityType === "TOKEN"} maxLength={64} placeholder={t("eip155:1 / solana:mainnet")} {...validationProps("opportunity.chainId", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
             <FieldError field="opportunity.chainId" errors={fieldErrors} />
           </div>
           <div>
-            <label htmlFor="opportunity-contract" className="eyebrow block">CONTRACT / MINT ADDRESS</label>
-            <input id="opportunity-contract" value={contractAddress} onChange={(event) => { setContractAddress(event.target.value); clearFieldError("opportunity.contractAddress"); }} required={opportunityType === "TOKEN"} maxLength={160} placeholder="Chain-native address" {...validationProps("opportunity.contractAddress", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
+            <label htmlFor="opportunity-contract" className="eyebrow block">{t("CONTRACT / MINT ADDRESS")}</label>
+            <input id="opportunity-contract" value={contractAddress} onChange={(event) => { setContractAddress(event.target.value); clearFieldError("opportunity.contractAddress"); }} required={opportunityType === "TOKEN"} maxLength={160} placeholder={t("Chain-native address")} {...validationProps("opportunity.contractAddress", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
             <FieldError field="opportunity.contractAddress" errors={fieldErrors} />
           </div>
         </div>
         <div className="mt-6 border-t border-[var(--line)] pt-5">
-          <p className="eyebrow">REFERENCE LINKS</p>
-          <p className="muted mt-2 text-xs">Only add links that have been checked as official. Every URL must use public HTTP or HTTPS and must not contain embedded credentials.</p>
+          <p className="eyebrow">{t("REFERENCE LINKS")}</p>
+          <p className="muted mt-2 text-xs">{t("Only add links that have been checked as official. Every URL must use public HTTP or HTTPS and must not contain embedded credentials.")}</p>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <div>
-              <label htmlFor="opportunity-website" className="eyebrow block">OFFICIAL WEBSITE</label>
-              <input id="opportunity-website" type="url" maxLength={2048} value={websiteUrl} onChange={(event) => { setWebsiteUrl(event.target.value); clearFieldError("opportunity.websiteUrl"); }} placeholder="https://" {...validationProps("opportunity.websiteUrl", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
+              <label htmlFor="opportunity-website" className="eyebrow block">{t("OFFICIAL WEBSITE")}</label>
+              <input id="opportunity-website" type="url" maxLength={2048} value={websiteUrl} onChange={(event) => { setWebsiteUrl(event.target.value); clearFieldError("opportunity.websiteUrl"); }} placeholder={t("https://")} {...validationProps("opportunity.websiteUrl", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
               <FieldError field="opportunity.websiteUrl" errors={fieldErrors} />
             </div>
             <div>
-              <label htmlFor="opportunity-dex" className="eyebrow block">DEX / TRADING PAGE</label>
-              <input id="opportunity-dex" type="url" maxLength={2048} value={dexUrl} onChange={(event) => { setDexUrl(event.target.value); clearFieldError("opportunity.dexUrl"); }} placeholder="https://" {...validationProps("opportunity.dexUrl", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
+              <label htmlFor="opportunity-dex" className="eyebrow block">{t("DEX / TRADING PAGE")}</label>
+              <input id="opportunity-dex" type="url" maxLength={2048} value={dexUrl} onChange={(event) => { setDexUrl(event.target.value); clearFieldError("opportunity.dexUrl"); }} placeholder={t("https://")} {...validationProps("opportunity.dexUrl", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
               <FieldError field="opportunity.dexUrl" errors={fieldErrors} />
             </div>
             <div>
-              <label htmlFor="opportunity-twitter" className="eyebrow block">OFFICIAL X / TWITTER</label>
-              <input id="opportunity-twitter" type="url" maxLength={2048} value={twitterUrl} onChange={(event) => { setTwitterUrl(event.target.value); clearFieldError("opportunity.twitterUrl"); }} placeholder="https://" {...validationProps("opportunity.twitterUrl", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
+              <label htmlFor="opportunity-twitter" className="eyebrow block">{t("OFFICIAL X / TWITTER")}</label>
+              <input id="opportunity-twitter" type="url" maxLength={2048} value={twitterUrl} onChange={(event) => { setTwitterUrl(event.target.value); clearFieldError("opportunity.twitterUrl"); }} placeholder={t("https://")} {...validationProps("opportunity.twitterUrl", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
               <FieldError field="opportunity.twitterUrl" errors={fieldErrors} />
             </div>
             <div>
-              <label htmlFor="opportunity-telegram" className="eyebrow block">OFFICIAL TELEGRAM</label>
-              <input id="opportunity-telegram" type="url" maxLength={2048} value={telegramUrl} onChange={(event) => { setTelegramUrl(event.target.value); clearFieldError("opportunity.telegramUrl"); }} placeholder="https://" {...validationProps("opportunity.telegramUrl", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
+              <label htmlFor="opportunity-telegram" className="eyebrow block">{t("OFFICIAL TELEGRAM")}</label>
+              <input id="opportunity-telegram" type="url" maxLength={2048} value={telegramUrl} onChange={(event) => { setTelegramUrl(event.target.value); clearFieldError("opportunity.telegramUrl"); }} placeholder={t("https://")} {...validationProps("opportunity.telegramUrl", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
               <FieldError field="opportunity.telegramUrl" errors={fieldErrors} />
             </div>
           </div>
         </div>
       </section>
       <div>
-        <label htmlFor="project-slug" className="eyebrow block">URL SLUG</label>
+        <label htmlFor="project-slug" className="eyebrow block">{t("URL SLUG")}</label>
         <input id="project-slug" required maxLength={180} value={slug} onChange={(event) => { editSlug(event.target.value); clearFieldError("slug"); }} {...validationProps("slug", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         <FieldError field="slug" errors={fieldErrors} />
         <p className="muted mt-2 text-xs">/projects/{slug || "project-slug"}</p>
       </div>
       <div>
-        <label htmlFor="project-summary" className="eyebrow block">PUBLIC SUMMARY</label>
+        <label htmlFor="project-summary" className="eyebrow block">{t("PUBLIC SUMMARY")}</label>
         <textarea id="project-summary" required minLength={30} maxLength={600} rows={3} value={summary} onChange={(event) => { setSummary(event.target.value); clearFieldError("summary"); }} {...validationProps("summary", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm leading-6" />
         <FieldError field="summary" errors={fieldErrors} />
       </div>
       <div>
-        <label htmlFor="project-thesis" className="eyebrow block">PROJECT THESIS</label>
+        <label htmlFor="project-thesis" className="eyebrow block">{t("PROJECT THESIS")}</label>
         <textarea id="project-thesis" required minLength={80} maxLength={12000} rows={12} value={thesis} onChange={(event) => { setThesis(event.target.value); clearFieldError("thesis"); }} {...validationProps("thesis", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm leading-7" />
         <FieldError field="thesis" errors={fieldErrors} />
       </div>
       <div className="grid gap-5 md:grid-cols-2">
         <div>
-          <label htmlFor="project-risks" className="eyebrow block">MATERIAL RISKS · ONE PER LINE</label>
+          <label htmlFor="project-risks" className="eyebrow block">{t("MATERIAL RISKS · ONE PER LINE")}</label>
           <textarea id="project-risks" required rows={7} value={risks} onChange={(event) => { setRisks(event.target.value); clearFieldError("risks"); }} {...validationProps("risks", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm leading-6" />
           <FieldError field="risks" errors={fieldErrors} />
         </div>
         <div>
-          <label htmlFor="project-catalysts" className="eyebrow block">POTENTIAL CATALYSTS · ONE PER LINE</label>
+          <label htmlFor="project-catalysts" className="eyebrow block">{t("POTENTIAL CATALYSTS · ONE PER LINE")}</label>
           <textarea id="project-catalysts" rows={7} value={catalysts} onChange={(event) => { setCatalysts(event.target.value); clearFieldError("catalysts"); }} {...validationProps("catalysts", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm leading-6" />
           <FieldError field="catalysts" errors={fieldErrors} />
         </div>
@@ -325,12 +328,12 @@ export function ProjectEditor({
       <FieldError field="sourceReferenceIds" errors={fieldErrors} />
       <div className="grid gap-5 md:grid-cols-2">
         <div>
-          <label htmlFor="project-seo-title" className="eyebrow block">SEO TITLE</label>
+          <label htmlFor="project-seo-title" className="eyebrow block">{t("SEO TITLE")}</label>
           <input id="project-seo-title" maxLength={70} value={seoTitle} onChange={(event) => { setSeoTitle(event.target.value); clearFieldError("seoTitle"); }} {...validationProps("seoTitle", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
           <FieldError field="seoTitle" errors={fieldErrors} />
         </div>
         <div>
-          <label htmlFor="project-seo-description" className="eyebrow block">SEO DESCRIPTION</label>
+          <label htmlFor="project-seo-description" className="eyebrow block">{t("SEO DESCRIPTION")}</label>
           <textarea id="project-seo-description" rows={2} maxLength={160} value={seoDescription} onChange={(event) => { setSeoDescription(event.target.value); clearFieldError("seoDescription"); }} {...validationProps("seoDescription", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm leading-6" />
           <FieldError field="seoDescription" errors={fieldErrors} />
         </div>
@@ -342,7 +345,7 @@ export function ProjectEditor({
         <button type="submit" disabled={pending || !name.trim() || !slug.trim()} className="rounded-full action-primary px-7 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-50">
           {pending ? "SAVING…" : initial ? "SAVE DRAFT" : "CREATE DRAFT"}
         </button>
-        <span className="muted text-xs">Every save creates an immutable revision. Risk disclosures are required.</span>
+        <span className="muted text-xs">{t("Every save creates an immutable revision. Risk disclosures are required.")}</span>
       </div>
     </EditorForm>
   );
@@ -421,7 +424,7 @@ export function ProjectUpdateEditor({
       router.replace(`/admin/project-updates/${result.id}`);
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(t("Network error. Please try again."));
     } finally {
       setPending(false);
     }
@@ -430,13 +433,13 @@ export function ProjectUpdateEditor({
   return (
     <EditorForm onSubmit={submit} pending={pending} error={error}>
       <div>
-        <label htmlFor="project-update-title" className="eyebrow block">UPDATE TITLE</label>
+        <label htmlFor="project-update-title" className="eyebrow block">{t("UPDATE TITLE")}</label>
         <input id="project-update-title" required minLength={8} maxLength={180} value={title} onChange={(event) => { setTitle(event.target.value); clearUpdateFieldError("title"); setDirty(true); }} {...validationProps("title", fieldErrors)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         <FieldError field="title" errors={fieldErrors} />
       </div>
       <div
         role="group"
-        aria-label="Project update content"
+        aria-label={t("Project update content")}
         aria-describedby={fieldErrors.body?.length ? fieldErrorId("body") : undefined}
       >
         <RichTextBlockEditor
@@ -455,7 +458,7 @@ export function ProjectUpdateEditor({
       </div>
       <div
         role="group"
-        aria-label="Project update source references"
+        aria-label={t("Project update source references")}
         aria-describedby={fieldErrors.sourceReferenceIds?.length ? fieldErrorId("sourceReferenceIds") : undefined}
       >
         <SourceReferencePicker
@@ -468,14 +471,14 @@ export function ProjectUpdateEditor({
         />
         <FieldError field="sourceReferenceIds" errors={fieldErrors} />
       </div>
-      {dirty ? <p role="status" className="muted text-xs">Unsaved changes. Your edits are not saved until you choose Save draft.</p> : null}
+      {dirty ? <p role="status" className="muted text-xs">{t("Unsaved changes. Your edits are not saved until you choose Save draft.")}</p> : null}
       {error ? <p role="alert" tabIndex={-1} className="text-sm text-[var(--danger)]">{error}</p> : null}
       <FieldError field="_form" errors={fieldErrors} />
       <div className="flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-6">
         <button type="submit" disabled={pending || !title.trim()} className="rounded-full action-primary px-7 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-50">
           {pending ? "SAVING…" : initial ? "SAVE DRAFT" : "CREATE UPDATE"}
         </button>
-        <span className="muted text-xs">Saving creates an immutable revision. Before following a link away or refreshing/closing this page, you will be asked to confirm.</span>
+        <span className="muted text-xs">{t("Saving creates an immutable revision. Before following a link away or refreshing/closing this page, you will be asked to confirm.")}</span>
       </div>
     </EditorForm>
   );

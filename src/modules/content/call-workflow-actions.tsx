@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminTranslator } from "@/components/admin-locale-provider";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -14,6 +16,7 @@ export function CallWorkflowActions({
   isOwner: boolean;
   canEdit: boolean;
 }) {
+  const { locale, t } = useAdminTranslator();
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +39,7 @@ export function CallWorkflowActions({
       setReason("");
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(t("Network error. Please try again."));
     } finally {
       setPending(false);
     }
@@ -44,40 +47,40 @@ export function CallWorkflowActions({
 
   return (
     <div className="panel space-y-4 p-5" aria-busy={pending}>
-      <p className="eyebrow">CALL WORKFLOW</p>
+      <p className="eyebrow">{t("CALL WORKFLOW")}</p>
       {status === "DRAFT" && canEdit ? (
         <button type="button" disabled={pending} onClick={() => run("submit")} className="w-full rounded-full action-primary px-5 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:opacity-50">
-          SUBMIT FOR OWNER REVIEW
+          {t("SUBMIT FOR OWNER REVIEW")}
         </button>
       ) : null}
       {status === "IN_REVIEW" && isOwner ? (
         <>
           <button type="button" disabled={pending} onClick={() => run("approve")} className="w-full rounded-full action-primary px-5 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:opacity-50">
-            APPROVE CALL
+            {t("APPROVE CALL")}
           </button>
           <div className="space-y-2 border-t border-[var(--line)] pt-4">
-            <label htmlFor="call-request-changes" className="eyebrow block">REQUEST CHANGES · REQUIRED REASON</label>
+            <label htmlFor="call-request-changes" className="eyebrow block">{t("REQUEST CHANGES · REQUIRED REASON")}</label>
             <textarea id="call-request-changes" rows={3} minLength={10} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} className="w-full rounded-lg border border-[var(--line)] form-control px-3 py-2 text-xs leading-5" />
             <button type="button" disabled={pending || reason.trim().length < 10} onClick={() => run("request-changes", { reason })} className="w-full rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold disabled:opacity-50">
-              REQUEST CHANGES
+              {t("REQUEST CHANGES")}
             </button>
           </div>
         </>
       ) : null}
       {status === "APPROVED" && isOwner ? (
         <button type="button" disabled={pending} onClick={() => run("publish")} className="w-full rounded-full action-primary px-5 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:opacity-50">
-          ISSUE / PUBLISH CALL
+          {t("ISSUE / PUBLISH CALL")}
         </button>
       ) : null}
       {status === "PUBLISHED" && isOwner ? (
         <button type="button" disabled={pending} onClick={() => run("archive")} className="w-full rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold disabled:opacity-50">
-          ARCHIVE CALL
+          {t("ARCHIVE CALL")}
         </button>
       ) : null}
       <p className="muted text-xs leading-5">
-        Issued setup terms are immutable. Later market commentary and changes must be appended to the live event timeline.
+        {t("Issued setup terms are immutable. Later market commentary and changes must be appended to the live event timeline.")}
       </p>
-      {pending ? <p role="status" aria-live="polite" className="muted text-xs">Applying workflow action…</p> : null}
+      {pending ? <p role="status" aria-live="polite" className="muted text-xs">{t("Applying workflow action…")}</p> : null}
       {error ? <p role="alert" className="text-xs text-[var(--danger)]">{error}</p> : null}
     </div>
   );

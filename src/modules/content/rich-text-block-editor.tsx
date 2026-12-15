@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminTranslator } from "@/components/admin-locale-provider";
+
 import { RichTextBlock, RichTextInlineNode, richTextDocumentSchema } from "./contracts";
 import { RichTextRenderer } from "./rich-text-renderer";
 
@@ -51,6 +53,7 @@ function createBlock(type: BlockType, previousText = ""): RichTextBlock {
   const content: RichTextInlineNode[] = [{ type: "text", text }];
 
   switch (type) {
+  const { locale, t } = useAdminTranslator();
     case "paragraph":
       return { type, content };
     case "heading":
@@ -148,12 +151,12 @@ function InlineContentEditor({
                 />
               </label>
               <label className="block text-xs">
-                <span className="muted">Link URL</span>
+                <span className="muted">{t("Link URL")}</span>
                 <input
                   maxLength={2_048}
                   value={node.href}
                   onChange={(event) => updateNode(index, { ...node, href: event.target.value })}
-                  placeholder="https:// or /internal-path"
+                  placeholder={t("https:// or /internal-path")}
                   className="mt-2 min-h-11 w-full rounded-lg border border-[var(--line-strong)] form-control px-3 text-sm"
                 />
               </label>
@@ -161,7 +164,7 @@ function InlineContentEditor({
           )}
           {content.length > 1 ? (
             <button type="button" onClick={() => removeNode(index)} className="mt-3 text-xs text-[var(--danger)] hover:underline">
-              Remove segment
+              {t("Remove segment")}
             </button>
           ) : null}
         </div>
@@ -300,15 +303,15 @@ export function RichTextBlockEditor({
                     onChange={(event) => updateBlock(index, { ...block, level: Number(event.target.value) as 2 | 3 })}
                     className="min-h-9 rounded-lg border border-[var(--line-strong)] form-control px-3 text-xs"
                   >
-                    <option value={2}>H2</option>
-                    <option value={3}>H3</option>
+                    <option value={2}>{t("H2")}</option>
+                    <option value={3}>{t("H3")}</option>
                   </select>
                 ) : null}
               </div>
               <div className="flex items-center gap-2">
                 <button type="button" disabled={index === 0} onClick={() => moveBlock(index, -1)} className="rounded-lg border border-[var(--line)] px-3 py-2 text-xs disabled:opacity-30" aria-label={"Move block " + (index + 1) + " up"}>↑</button>
                 <button type="button" disabled={index === blocks.length - 1} onClick={() => moveBlock(index, 1)} className="rounded-lg border border-[var(--line)] px-3 py-2 text-xs disabled:opacity-30" aria-label={"Move block " + (index + 1) + " down"}>↓</button>
-                <button type="button" onClick={() => removeBlock(index)} className="rounded-lg border border-red-400/40 px-3 py-2 text-xs text-[var(--danger)]">Remove</button>
+                <button type="button" onClick={() => removeBlock(index)} className="rounded-lg border border-red-400/40 px-3 py-2 text-xs text-[var(--danger)]">{t("Remove")}</button>
               </div>
             </div>
 
@@ -327,7 +330,7 @@ export function RichTextBlockEditor({
                     <div className="mb-2 flex items-center justify-between gap-3">
                       <span className="muted text-xs">ITEM {itemIndex + 1}</span>
                       {block.items.length > 1 ? (
-                        <button type="button" onClick={() => removeListItem(index, itemIndex)} className="text-xs text-[var(--danger)] hover:underline">Remove item</button>
+                        <button type="button" onClick={() => removeListItem(index, itemIndex)} className="text-xs text-[var(--danger)] hover:underline">{t("Remove item")}</button>
                       ) : null}
                     </div>
                     <InlineContentEditor
@@ -346,7 +349,7 @@ export function RichTextBlockEditor({
             {block.type === "codeBlock" ? (
               <div className="space-y-3">
                 <label className="grid gap-2 text-xs sm:max-w-xs">
-                  <span className="muted">Code language</span>
+                  <span className="muted">{t("Code language")}</span>
                   <select
                     value={block.language ?? "text"}
                     onChange={(event) => updateBlock(index, { ...block, language: event.target.value as "text" | "json" | "javascript" | "typescript" | "bash" | "sql" })}
@@ -356,13 +359,13 @@ export function RichTextBlockEditor({
                   </select>
                 </label>
                 <label className="grid gap-2 text-xs">
-                  <span className="muted">Code</span>
+                  <span className="muted">{t("Code")}</span>
                   <textarea rows={8} maxLength={10_000} value={block.text} onChange={(event) => updateBlock(index, { ...block, text: event.target.value })} spellCheck={false} className="w-full rounded-lg border border-[var(--line-strong)] form-control px-3 py-3 font-mono text-xs leading-6" />
                 </label>
               </div>
             ) : null}
 
-            {block.type === "divider" ? <p className="muted text-xs">A horizontal divider will appear in the preview.</p> : null}
+            {block.type === "divider" ? <p className="muted text-xs">{t("A horizontal divider will appear in the preview.")}</p> : null}
           </section>
         ))}
       </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminTranslator } from "@/components/admin-locale-provider";
+
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { EditorForm, useDraftSlug } from "./editor-form";
@@ -71,6 +73,7 @@ export function ArticleEditor({
   sourcesHasMore?: boolean;
   initial?: InitialArticle;
 }) {
+  const { locale, t } = useAdminTranslator();
   const router = useRouter();
   const locale = initial?.locale ?? "en";
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? categories[0]?.id ?? "");
@@ -116,7 +119,7 @@ export function ArticleEditor({
     });
     if (!parsedBody.success) {
       const message = parsedBody.error.issues[0]?.message ?? "Review the article content blocks before saving.";
-      setError("Review the article content blocks before saving.");
+      setError(t("Review the article content blocks before saving."));
       setFieldErrors({ body: [message] });
       setPending(false);
       return;
@@ -154,7 +157,7 @@ export function ArticleEditor({
       router.replace("/admin/articles/" + result.id);
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(t("Network error. Please try again."));
     } finally {
       setPending(false);
     }
@@ -163,7 +166,7 @@ export function ArticleEditor({
   return (
     <EditorForm onSubmit={submit} pending={pending} error={error}>
       <div>
-        <label htmlFor="article-category" className="eyebrow block">CATEGORY</label>
+        <label htmlFor="article-category" className="eyebrow block">{t("CATEGORY")}</label>
         <select
           id="article-category"
           {...articleValidationProps("categoryId", fieldErrors)}
@@ -172,8 +175,8 @@ export function ArticleEditor({
           onChange={(event) => { setCategoryId(event.target.value); clearFieldError("categoryId"); setDirty(true); }}
           className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm"
         >
-          <option value="" disabled>Select a category</option>
-          {categories.map((category) => (
+          <option value="" disabled>{t("Select a category")}</option>
+          {categories .map((category) => (
             <option key={category.id} value={category.id}>{category.label}</option>
           ))}
         </select>
@@ -181,7 +184,7 @@ export function ArticleEditor({
       </div>
 
       <div>
-        <label htmlFor="article-title" className="eyebrow block">TITLE</label>
+        <label htmlFor="article-title" className="eyebrow block">{t("TITLE")}</label>
         <input
           id="article-title"
           {...articleValidationProps("title", fieldErrors)}
@@ -196,7 +199,7 @@ export function ArticleEditor({
       </div>
 
       <div>
-        <label htmlFor="article-slug" className="eyebrow block">URL SLUG</label>
+        <label htmlFor="article-slug" className="eyebrow block">{t("URL SLUG")}</label>
         <input
           id="article-slug"
           {...articleValidationProps("slug", fieldErrors)}
@@ -211,7 +214,7 @@ export function ArticleEditor({
       </div>
 
       <div>
-        <label htmlFor="article-excerpt" className="eyebrow block">SUMMARY</label>
+        <label htmlFor="article-excerpt" className="eyebrow block">{t("SUMMARY")}</label>
         <textarea
           id="article-excerpt"
           {...articleValidationProps("excerpt", fieldErrors)}
@@ -226,7 +229,7 @@ export function ArticleEditor({
         <ArticleFieldError field="excerpt" errors={fieldErrors} />
       </div>
 
-      <div role="group" aria-label="Article content" aria-describedby={fieldErrors.body?.length ? articleErrorId("body") : undefined}>
+      <div role="group" aria-label={t("Article content")} aria-describedby={fieldErrors.body?.length ? articleErrorId("body") : undefined}>
         <RichTextBlockEditor
           blocks={blocks}
           onChange={(next) => { setBlocks(next); clearFieldError("body"); setDirty(true); }}
@@ -239,8 +242,8 @@ export function ArticleEditor({
         <ArticleFieldError field="body" errors={fieldErrors} />
       </div>
 
-      <section className="panel space-y-3 p-5" aria-label="Search snippet preview">
-        <p className="eyebrow">SEARCH PREVIEW</p>
+      <section className="panel space-y-3 p-5" aria-label={t("Search snippet preview")}>
+        <p className="eyebrow">{t("SEARCH PREVIEW")}</p>
         <p className="text-sm font-semibold text-[var(--accent)]">{seoTitle.trim() || title || "Article title"}</p>
         <p className="muted text-xs leading-6">{seoDescription.trim() || excerpt || "The article summary will appear here."}</p>
         <div className="flex flex-wrap gap-4 text-[11px] text-[var(--muted)]">
@@ -249,16 +252,16 @@ export function ArticleEditor({
         </div>
       </section>
 
-      <div role="group" aria-label="Attach sources" aria-describedby={fieldErrors.sourceReferenceIds?.length ? articleErrorId("sourceReferenceIds") : undefined}>
+      <div role="group" aria-label={t("Attach sources")} aria-describedby={fieldErrors.sourceReferenceIds?.length ? articleErrorId("sourceReferenceIds") : undefined}>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="eyebrow">EVIDENCE</p>
-            <h2 className="mt-2 text-base font-semibold">Attach sources</h2>
+            <p className="eyebrow">{t("EVIDENCE")}</p>
+            <h2 className="mt-2 text-base font-semibold">{t("Attach sources")}</h2>
           </div>
-          <Link href="/admin/sources" className="text-xs text-[var(--accent)] hover:underline">MANAGE SOURCE LIBRARY ↗</Link>
+          <Link href="/admin/sources" className="text-xs text-[var(--accent)] hover:underline">{t("MANAGE SOURCE LIBRARY ↗")}</Link>
         </div>
         {sources.length === 0 ? (
-          <p className="muted mt-3 text-xs">No references registered yet. You can save the draft without sources and add them later.</p>
+          <p className="muted mt-3 text-xs">{t("No references registered yet. You can save the draft without sources and add them later.")}</p>
         ) : (
           <SourceReferenceList
             sources={sources}
@@ -277,7 +280,7 @@ export function ArticleEditor({
       <ArticleFieldError field="_form" errors={fieldErrors} />
       <div className="grid gap-5 md:grid-cols-2">
         <div>
-          <label htmlFor="article-seo-title" className="eyebrow block">SEO TITLE</label>
+          <label htmlFor="article-seo-title" className="eyebrow block">{t("SEO TITLE")}</label>
           <input
             id="article-seo-title"
             {...articleValidationProps("seoTitle", fieldErrors)}
@@ -289,7 +292,7 @@ export function ArticleEditor({
           <ArticleFieldError field="seoTitle" errors={fieldErrors} />
         </div>
         <div>
-          <label htmlFor="article-seo-description" className="eyebrow block">SEO DESCRIPTION</label>
+          <label htmlFor="article-seo-description" className="eyebrow block">{t("SEO DESCRIPTION")}</label>
           <textarea
             id="article-seo-description"
             {...articleValidationProps("seoDescription", fieldErrors)}
@@ -303,7 +306,7 @@ export function ArticleEditor({
         </div>
       </div>
 
-      {dirty ? <p role="status" className="muted text-xs">Unsaved changes. Your edits are not saved until you choose Save draft.</p> : null}
+      {dirty ? <p role="status" className="muted text-xs">{t("Unsaved changes. Your edits are not saved until you choose Save draft.")}</p> : null}
       {error ? <p role="alert" tabIndex={-1} className="text-sm text-[var(--danger)]">{error}</p> : null}
       <div className="flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-6">
         <button
@@ -313,7 +316,7 @@ export function ArticleEditor({
         >
           {pending ? "SAVING…" : initial ? "SAVE DRAFT" : "CREATE DRAFT"}
         </button>
-        <span className="muted text-xs">Saving creates an immutable revision. Before following a link away or refreshing/closing this page, you will be asked to confirm.</span>
+        <span className="muted text-xs">{t("Saving creates an immutable revision. Before following a link away or refreshing/closing this page, you will be asked to confirm.")}</span>
       </div>
     </EditorForm>
   );
