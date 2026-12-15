@@ -868,6 +868,7 @@ const adminPersianCopy: Readonly<Record<string, string>> = {
   "View evidence details for": "مشاهده جزئیات شواهد برای",
   "revision": "نسخه",
   "event(s)": "رویداد",
+  "Translation draft template: each language requires its own title, excerpt, body and SEO fields. If text was copied from another version, translate it before independent review.": "الگوی پیش‌نویس ترجمه: هر زبان عنوان، خلاصه، متن و فیلدهای سئوی مستقل دارد. اگر متن از نسخه دیگری کپی شده، پیش از بازبینی مستقل آن را ترجمه کنید.",
   "CONTENT LANGUAGE": "زبان محتوا",
   "The language of a saved version cannot be changed.": "زبان نسخه ذخیره‌شده قابل تغییر نیست.",
   "Choose the language of this article version, independently of the Admin interface. Save it to add the other language as a linked draft.": "زبان این نسخه مقاله را مستقل از زبان پنل انتخاب کنید. پس از ذخیره، می‌توانید نسخه زبان دیگر را به‌صورت پیش‌نویس مرتبط بسازید.",

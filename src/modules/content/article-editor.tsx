@@ -209,7 +209,7 @@ export function ArticleEditor({
       <div>
         <label htmlFor="article-title" className="eyebrow block">{t("TITLE")}</label>
         <input
-          id="article-title"
+          id="article-title" lang={locale} dir="auto"
           {...articleValidationProps("title", fieldErrors)}
           required
           minLength={8}
@@ -239,7 +239,7 @@ export function ArticleEditor({
       <div>
         <label htmlFor="article-excerpt" className="eyebrow block">{t("SUMMARY")}</label>
         <textarea
-          id="article-excerpt"
+          id="article-excerpt" lang={locale} dir="auto"
           {...articleValidationProps("excerpt", fieldErrors)}
           required
           minLength={20}
@@ -305,7 +305,7 @@ export function ArticleEditor({
         <div>
           <label htmlFor="article-seo-title" className="eyebrow block">{t("SEO TITLE")}</label>
           <input
-            id="article-seo-title"
+            id="article-seo-title" lang={locale} dir="auto"
             {...articleValidationProps("seoTitle", fieldErrors)}
             maxLength={70}
             value={seoTitle}
@@ -317,7 +317,7 @@ export function ArticleEditor({
         <div>
           <label htmlFor="article-seo-description" className="eyebrow block">{t("SEO DESCRIPTION")}</label>
           <textarea
-            id="article-seo-description"
+            id="article-seo-description" lang={locale} dir="auto"
             {...articleValidationProps("seoDescription", fieldErrors)}
             rows={2}
             maxLength={160}

@@ -65,7 +65,7 @@ export default async function AdminArticleDetailPage({ params }: PageProps) {
           </div>
         </section>
         {article.status === "DRAFT" && article.translations.some((translation) => translation.locale !== article.locale) ? (
-          <p className="mb-6 rounded-lg border border-[var(--line)] p-4 text-xs leading-6">{t("Translation draft template: the source-language text was copied as a starting point. Translate the title, excerpt, body and SEO fields before submitting it for independent review.")}</p>
+          <p className="mb-6 rounded-lg border border-[var(--line)] p-4 text-xs leading-6">{t("Translation draft template: each language requires its own title, excerpt, body and SEO fields. If text was copied from another version, translate it before independent review.")}</p>
         ) : null}
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0">
