@@ -1902,7 +1902,11 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       await assertNonceCsp(adminPage, persianAdminResponse, "Persian Admin locale persistence", seenAdminCspNonces);
       assert.equal(await adminPage.locator("html").getAttribute("lang"), "fa");
       assert.equal(await adminPage.locator("html").getAttribute("dir"), "rtl");
-      assert.equal(await adminPage.getByRole("link", { name: "داشبورد", exact: true }).count(), 1,
+      const persianDashboardLink = await adminPage.locator(".admin-header__mobile-menu").isVisible()
+        ? adminPage.locator('.admin-header__mobile-menu .admin-nav-link[href="/admin"]')
+        : adminPage.locator('.admin-header__desktop-links .admin-nav-link[href="/admin"]');
+      assert.equal(await persianDashboardLink.count(), 1);
+      assert.equal((await persianDashboardLink.textContent())?.trim(), "داشبورد",
         "Admin navigation must use Persian dictionary labels");
       const englishToggle = adminPage.getByRole("button", { name: "تغییر زبان پنل به انگلیسی" });
       assert.equal(await englishToggle.isVisible(), true, "Persian Admin header must expose an English switch");
@@ -1924,6 +1928,11 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       await assertNonceCsp(adminPage, englishAdminResponse, "English Admin locale restoration", seenAdminCspNonces);
       assert.equal(await adminPage.locator("html").getAttribute("lang"), "en");
       assert.equal(await adminPage.locator("html").getAttribute("dir"), "ltr");
+      const englishDashboardLink = await adminPage.locator(".admin-header__mobile-menu").isVisible()
+        ? adminPage.locator('.admin-header__mobile-menu .admin-nav-link[href="/admin"]')
+        : adminPage.locator('.admin-header__desktop-links .admin-nav-link[href="/admin"]');
+      assert.equal((await englishDashboardLink.textContent())?.trim(), "Dashboard",
+        "Admin navigation must restore English dictionary labels");
       await adminPage.evaluate(() => document.fonts.ready);
       assertNoCspViolations(adminCspViolations, "Admin dashboard initial load");
       await adminPage.screenshot({
