@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 
 type Props = {
   page: number;
@@ -8,7 +10,9 @@ type Props = {
   query?: string;
 };
 
-export function AdminPagination({ page, hasMore, basePath, label, query = "" }: Props) {
+export async function AdminPagination({ page, hasMore, basePath, label, query = "" }: Props) {
+  const locale = await getRequestAdminLocale();
+  const t = (value: string) => translateAdminText(locale, value);
   if (page === 1 && !hasMore) return null;
 
   function pageHref(nextPage: number): string {
@@ -20,8 +24,8 @@ export function AdminPagination({ page, hasMore, basePath, label, query = "" }: 
   }
 
   return (
-    <nav className="mt-8 flex flex-wrap items-center justify-between gap-4" aria-label={label}>
-      <span className="muted text-xs">Page {page}</span>
+    <nav className="mt-8 flex flex-wrap items-center justify-between gap-4" aria-label={t(label)}>
+      <span className="muted text-xs">{t("Page")} {page}</span>
       <div className="flex items-center gap-3">
         {page > 1 ? (
           <Link
