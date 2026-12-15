@@ -20,8 +20,8 @@ type PageProps = { params: Promise<{ translationId: string }> };
 export default async function AdminProjectUpdatePreviewPage({ params }: PageProps) {
   const admin = await getCurrentAdmin();
   if (!admin) redirect("/admin/login");
-  const locale = (await getRequestAdminLocale()) ?? "en";
-  const t = (value: string) => translateAdminText(locale, value);
+  const adminLocale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(adminLocale, value);
   const { translationId } = await params;
   let update;
   try {

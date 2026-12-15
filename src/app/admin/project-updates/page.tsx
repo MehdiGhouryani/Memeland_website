@@ -37,8 +37,8 @@ function parsePage(value: string | string[] | undefined): number {
 export default async function AdminProjectUpdatesPage({ searchParams }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
-  const locale = (await getRequestAdminLocale()) ?? "en";
-  const t = (value: string) => translateAdminText(locale, value);
+  const adminLocale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(adminLocale, value);
 
   const query = await searchParams;
   const page = parsePage(query.page);
@@ -122,7 +122,7 @@ export default async function AdminProjectUpdatesPage({ searchParams }: PageProp
                   </span>
                   <span className="muted text-xs">{update.author.displayName}</span>
                   <time className="muted text-xs" dateTime={update.updatedAt}>
-                    {formatDate(locale, update.updatedAt)}
+                    {formatDate(adminLocale, update.updatedAt)}
                   </time>
                 </Link>
               ))}

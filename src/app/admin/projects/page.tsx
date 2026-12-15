@@ -36,8 +36,8 @@ function parsePage(value: string | string[] | undefined): number {
 export default async function AdminProjectsPage({ searchParams }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
-  const locale = (await getRequestAdminLocale()) ?? "en";
-  const t = (value: string) => translateAdminText(locale, value);
+  const adminLocale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(adminLocale, value);
   const query = await searchParams;
   const page = parsePage(query.page);
   const status = parseAdminQueryValue(query.status, ADMIN_CONTENT_STATUSES);
@@ -113,7 +113,7 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
                   </div>
                   <span className="w-fit rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wide">{t(statusLabel[project.status] ?? project.status)}</span>
                   <span className="muted text-xs">{project.author.displayName}</span>
-                  <time className="muted text-xs" dateTime={project.updatedAt}>{formatDate(locale, project.updatedAt)} UTC</time>
+                  <time className="muted text-xs" dateTime={project.updatedAt}>{formatDate(adminLocale, project.updatedAt)} UTC</time>
                 </Link>
               ))}
             </div>
