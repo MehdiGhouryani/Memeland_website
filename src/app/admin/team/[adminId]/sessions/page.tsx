@@ -28,10 +28,10 @@ export default async function AdminTeamSessionsPage({ params }: PageProps) {
   return (
     <main className="min-h-screen">
       <section className="container max-w-5xl py-14">
-        <Link href="/admin/team" className="text-xs font-semibold text-[var(--accent)]">← ADMIN TEAM</Link>
+        <Link href="/admin/team" className="text-xs font-semibold text-[var(--accent)]">{t("← ADMIN TEAM")}</Link>
         <p className="eyebrow mt-8">{t("OWNER-ONLY · SESSION GOVERNANCE")}</p>
         <h1 className="section-title mt-3">{admin.displayName}</h1>
-        <p className="muted mt-3 break-all text-sm">{admin.email} · {admin.role}</p>
+        <p className="muted mt-3 break-all text-sm">{admin.email} · {t(admin.role)}</p>
         <div className="mt-8">
           <AdminTeamSessionsManager admin={admin} currentAdminId={actor.id} />
         </div>

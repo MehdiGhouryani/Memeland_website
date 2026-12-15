@@ -46,7 +46,7 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
     <main className="min-h-screen">
       <section className="container py-12">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <Link href="/admin/projects" className="text-xs text-[var(--accent)]">← PROJECTS</Link>
+          <Link href="/admin/projects" className="text-xs text-[var(--accent)]">{t("← PROJECTS")}</Link>
           <div className="flex flex-wrap gap-3">
             {project.status === "DRAFT" ? <Link href={`/admin/projects/${project.id}/preview`} className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">{t("PREVIEW PUBLIC PAGE")}</Link> : null}
             {project.status === "PUBLISHED" && project.opportunity.opportunityType === "TOKEN" && project.projectStatus !== "ARCHIVED" ? (
@@ -77,21 +77,21 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
           </div>
         </section>
         {project.status === "DRAFT" && project.translations.some((translation) => translation.locale !== project.locale && translation.status === "PUBLISHED") ? (
-          <p className="mb-6 rounded-lg border border-[var(--line)] p-4 text-xs leading-6">Translation draft template: the source-language text was copied as a starting point. Translate the name, summary, thesis, risks, catalysts and SEO fields before submitting it for independent review. Token and protocol identity is shared across locales.</p>
+          <p className="mb-6 rounded-lg border border-[var(--line)] p-4 text-xs leading-6">{t("Translation draft template: the source-language text was copied as a starting point. Translate the name, summary, thesis, risks, catalysts and SEO fields before submitting it for independent review. Token and protocol identity is shared across locales.")}</p>
         ) : null}
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0">
             <div className="mb-7 flex flex-wrap items-center gap-3">
-              <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{project.status.replaceAll("_", " ")}</span>
-              <span className="muted text-xs">{project.locale.toUpperCase()} · {project.slug} · {project.projectStatus}</span>
+              <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{t(project.status.replaceAll("_", " "))}</span>
+              <span className="muted text-xs">{project.locale.toUpperCase()} · {project.slug} · {t(project.projectStatus)}</span>
             </div>
             <p className="eyebrow mb-3">{t("PROJECT PROFILE")}</p>
             <h1 className="section-title">{project.name}</h1>
             <p className="muted mt-5 text-sm leading-7">{project.summary}</p>
             <div className="mt-8 flex flex-wrap gap-5 border-y border-[var(--line)] py-4 text-xs text-[var(--muted)]">
-              <span>Author: {project.author.displayName}</span>
-              <span>Reviewer: {project.reviewer?.displayName ?? "Not reviewed"}</span>
-              <span>{project.revisions.length} recent revisions shown</span>
+              <span>{t("Author")}: {project.author.displayName}</span>
+              <span>{t("Reviewer")}: {project.reviewer?.displayName ?? t("Not reviewed")}</span>
+              <span>{project.revisions.length} {t("recent revisions shown")}</span>
             </div>
             {["DRAFT", "IN_REVIEW"].includes(project.status)
               ? <AdminReviewFeedback feedback={project.latestReviewFeedback} />
@@ -99,7 +99,7 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
             <section className="panel mt-8 p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="eyebrow">{t("PROJECT IDENTITY")}</p>
-                <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{project.opportunity.opportunityType.replaceAll("_", " ")}</span>
+                <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{t(project.opportunity.opportunityType.replaceAll("_", " "))}</span>
               </div>
               {project.opportunity.opportunityType === "TOKEN" ? (
                 <div className="mt-5 grid gap-4 sm:grid-cols-3">
@@ -154,7 +154,7 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
             <section className="mt-10 border-t border-[var(--line)] pt-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-sm font-semibold">{t("Project update history")}</h2>
-                {updates.items.length > 0 ? <span className="muted text-xs">{updates.items.length} update(s)</span> : null}
+                {updates.items.length > 0 ? <span className="muted text-xs">{updates.items.length} {t("update(s)")}</span> : null}
               </div>
               {updates.items.length === 0 ? (
                 <p className="muted mt-4 text-sm">{t("No updates have been drafted for this opportunity.")}</p>
@@ -167,7 +167,7 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
                           <span className="block text-sm font-medium">{update.title}</span>
                           <span className="muted mt-1 block text-xs">{update.author.displayName} · {update.locale.toUpperCase()}</span>
                         </span>
-                        <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px]">{update.status.replaceAll("_", " ")}</span>
+                        <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px]">{t(update.status.replaceAll("_", " "))}</span>
                       </Link>
                     </li>
                   ))}
@@ -180,7 +180,7 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
               <ol className="mt-4 space-y-3">
                 {project.revisions.map((revision) => (
                   <li key={revision.revisionNumber} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--line)] p-3 text-xs">
-                    <span>Revision {revision.revisionNumber} · editor {revision.editorId}</span>
+                    <span>{t("Revision")} {revision.revisionNumber} · editor {revision.editorId}</span>
                     <div className="flex items-center gap-3">
                       <time className="muted" dateTime={revision.createdAt}>{formatUtcDateTime(revision.createdAt, adminLocale)}</time>
                       <Link
@@ -199,10 +199,10 @@ export default async function AdminProjectDetailPage({ params }: PageProps) {
             <ProjectWorkflowActions contentId={project.id} contentType="project" status={project.status} authorId={project.author.id} actorId={adminUser.id} role={adminUser.role} />
             <div className="panel space-y-3 p-5 text-xs">
               <p className="eyebrow">{t("EDITORIAL TIMELINE")}</p>
-              <p className="muted">Submitted: {project.submittedAt ? new Date(project.submittedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
-              <p className="muted">Approved: {project.approvedAt ? new Date(project.approvedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
-              <p className="muted">Published: {project.publishedAt ? new Date(project.publishedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
-              <p className="muted">Archived: {project.archivedAt ? new Date(project.archivedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
+              <p className="muted">{t("Submitted")}: {project.submittedAt ? new Date(project.submittedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
+              <p className="muted">{t("Approved")}: {project.approvedAt ? new Date(project.approvedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
+              <p className="muted">{t("Published")}: {project.publishedAt ? new Date(project.publishedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
+              <p className="muted">{t("Archived")}: {project.archivedAt ? new Date(project.archivedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
             </div>
           </aside>
         </div>

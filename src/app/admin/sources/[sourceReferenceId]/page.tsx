@@ -179,7 +179,7 @@ export default async function AdminSourceUsagePage({ params, searchParams }: Pag
           <div>
             <p className="eyebrow">{t("EVIDENCE LIBRARY · USAGE DISCOVERY")}</p>
             <h1 className="mt-2 text-2xl font-semibold">{source.title}</h1>
-            <p className="muted mt-2 text-xs">{source.publisher ?? "Publisher not recorded"} · {t("Added by")} {source.addedBy?.displayName ?? t("Former admin")}</p>
+            <p className="muted mt-2 text-xs">{source.publisher ?? t("Publisher not recorded")} · {t("Added by")} {source.addedBy?.displayName ?? t("Former admin")}</p>
             <a href={source.canonicalUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block break-all text-xs text-[var(--accent)] hover:underline">{source.canonicalUrl}</a>
             <p className="muted mt-2 text-[10px]">
               {source.publishedAt ? `${t("Published")} ${new Date(source.publishedAt).toLocaleDateString(locale === "fa" ? "fa-IR" : "en")} · ` : ""}

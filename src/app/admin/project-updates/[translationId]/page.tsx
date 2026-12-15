@@ -36,19 +36,19 @@ export default async function AdminProjectUpdatePage({ params }: PageProps) {
     <main className="min-h-screen">
       <section className="container py-12">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <Link href={update.project ? `/admin/projects/${update.project.id}` : "/admin/projects"} className="text-xs text-[var(--accent)]">← PROJECT</Link>
+          <Link href={update.project ? `/admin/projects/${update.project.id}` : "/admin/projects"} className="text-xs text-[var(--accent)]">{t("← PROJECT")}</Link>
           <Link href={`/admin/project-updates/${update.id}/preview`} className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">{t("PREVIEW PUBLIC PAGE")}</Link>
           {canEdit ? <Link href={`/admin/project-updates/${update.id}/edit`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">{t("EDIT DRAFT")}</Link> : null}
         </div>
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0">
-            <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{update.status.replaceAll("_", " ")}</span>
+            <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{t(update.status.replaceAll("_", " "))}</span>
             <p className="eyebrow mb-3 mt-7">{t("PROJECT UPDATE")}</p>
             <h1 className="section-title">{update.title}</h1>
             <div className="mt-6 flex flex-wrap gap-5 border-y border-[var(--line)] py-4 text-xs text-[var(--muted)]">
-              <span>Author: {update.author.displayName}</span>
-              <span>Reviewer: {update.reviewer?.displayName ?? "Not reviewed"}</span>
-              <span>{update.revisions.length} recent revisions shown</span>
+              <span>{t("Author")}: {update.author.displayName}</span>
+              <span>{t("Reviewer")}: {update.reviewer?.displayName ?? t("Not reviewed")}</span>
+              <span>{update.revisions.length} {t("recent revisions shown")}</span>
             </div>
             {["DRAFT", "IN_REVIEW"].includes(update.status)
               ? <AdminReviewFeedback feedback={update.latestReviewFeedback} />
@@ -78,8 +78,8 @@ export default async function AdminProjectUpdatePage({ params }: PageProps) {
                 {update.revisions.map((revision) => (
                   <li key={revision.revisionNumber} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--line)] p-3 text-xs">
                     <div className="min-w-0">
-                      <p className="font-semibold">Revision {revision.revisionNumber}</p>
-                      <p className="muted mt-1">Editor {revision.editorId}</p>
+                      <p className="font-semibold">{t("Revision")} {revision.revisionNumber}</p>
+                      <p className="muted mt-1">{t("Editor")} {revision.editorId}</p>
                       <time className="muted mt-1 block" dateTime={revision.createdAt}>{formatUtcDateTime(revision.createdAt, adminLocale)}</time>
                     </div>
                     <Link
@@ -97,10 +97,10 @@ export default async function AdminProjectUpdatePage({ params }: PageProps) {
             <ProjectWorkflowActions contentId={update.id} contentType="project-update" status={update.status} authorId={update.author.id} actorId={adminUser.id} role={adminUser.role} />
             <div className="panel space-y-3 p-5 text-xs">
               <p className="eyebrow">{t("EDITORIAL TIMELINE")}</p>
-              <p className="muted">Submitted: {update.submittedAt ? new Date(update.submittedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
-              <p className="muted">Approved: {update.approvedAt ? new Date(update.approvedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
-              <p className="muted">Published: {update.publishedAt ? new Date(update.publishedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
-              <p className="muted">Archived: {update.archivedAt ? new Date(update.archivedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
+              <p className="muted">{t("Submitted")}: {update.submittedAt ? new Date(update.submittedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
+              <p className="muted">{t("Approved")}: {update.approvedAt ? new Date(update.approvedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
+              <p className="muted">{t("Published")}: {update.publishedAt ? new Date(update.publishedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
+              <p className="muted">{t("Archived")}: {update.archivedAt ? new Date(update.archivedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
             </div>
           </aside>
         </div>

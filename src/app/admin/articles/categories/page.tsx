@@ -38,7 +38,7 @@ export default async function ArticleCategoriesPage() {
               A stable category key is shared across locales. Each language keeps its own display name and URL slug, so translated Articles can use localized categories without duplicating taxonomy records.
             </p>
           </div>
-          <Link href="/admin/articles" className="text-xs text-[var(--accent)]">← Articles</Link>
+          <Link href="/admin/articles" className="text-xs text-[var(--accent)]">{t("← Articles")}</Link>
         </div>
 
         <div className="mb-12">
@@ -61,9 +61,9 @@ export default async function ArticleCategoriesPage() {
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <p className="font-semibold">{category.key}</p>
-                        <p className="muted mt-1 text-xs">{category.articleCount} articles linked to this category</p>
+                        <p className="muted mt-1 text-xs">{category.articleCount} {t("articles linked to this category")}</p>
                       </div>
-                      <span className="muted text-[10px]">{category.translations.length}/{supportedLocales.length} languages</span>
+                      <span className="muted text-[10px]">{category.translations.length}/{supportedLocales.length} {t("languages")}</span>
                     </div>
                     <div className="mt-4 grid gap-3 sm:grid-cols-2">
                       {category.translations.map((translation) => (

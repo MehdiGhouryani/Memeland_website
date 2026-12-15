@@ -40,7 +40,7 @@ export default async function AdminArticleDetailPage({ params }: PageProps) {
     <main className="min-h-screen">
       <section className="container py-12">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <Link href="/admin/articles" className="text-xs text-[var(--accent)]">← ARTICLES</Link>
+          <Link href="/admin/articles" className="text-xs text-[var(--accent)]">{t("← ARTICLES")}</Link>
           <Link href={`/admin/articles/${article.id}/preview`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">{t("PRIVATE PREVIEW")}</Link>
           {canEdit ? (
             <Link href={`/admin/articles/${article.id}/edit`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">{t("EDIT DRAFT")}</Link>
@@ -70,16 +70,16 @@ export default async function AdminArticleDetailPage({ params }: PageProps) {
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0">
             <div className="mb-7 flex flex-wrap items-center gap-3">
-              <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{article.status.replaceAll("_", " ")}</span>
+              <span className="rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wider">{t(article.status.replaceAll("_", " "))}</span>
               <span className="muted text-xs">{article.locale.toUpperCase()} · {article.slug}</span>
             </div>
-            <p className="eyebrow mb-3">{article.category.label ?? "UNCATEGORIZED"}</p>
+            <p className="eyebrow mb-3">{article.category.label ?? t("UNCATEGORIZED")}</p>
             <h1 className="section-title">{article.title}</h1>
             <p className="muted mt-5 text-sm leading-7">{article.excerpt}</p>
             <div className="mt-8 flex flex-wrap gap-5 border-y border-[var(--line)] py-4 text-xs text-[var(--muted)]">
-              <span>Author: {article.author.displayName}</span>
-              <span>Reviewer: {article.reviewer?.displayName ?? "Not reviewed"}</span>
-              <span>{article.revisions.length} recent revisions shown</span>
+              <span>{t("Author")}: {article.author.displayName}</span>
+              <span>{t("Reviewer")}: {article.reviewer?.displayName ?? t("Not reviewed")}</span>
+              <span>{article.revisions.length} {t("recent revisions shown")}</span>
             </div>
             <div className="mt-10">
               <RichTextRenderer document={article.body} className="article-copy space-y-6 text-sm leading-8" />
@@ -102,8 +102,8 @@ export default async function AdminArticleDetailPage({ params }: PageProps) {
                 {article.revisions.map((revision) => (
                   <li key={revision.revisionNumber} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--line)] p-3 text-xs">
                     <div className="min-w-0">
-                      <p className="font-semibold">Revision {revision.revisionNumber}</p>
-                      <p className="muted mt-1">Editor {revision.editorId}</p>
+                      <p className="font-semibold">{t("Revision")} {revision.revisionNumber}</p>
+                      <p className="muted mt-1">{t("Editor")} {revision.editorId}</p>
                       <time className="muted mt-1 block" dateTime={revision.createdAt}>{formatUtcDateTime(revision.createdAt, adminLocale)}</time>
                     </div>
                     <Link
@@ -127,10 +127,10 @@ export default async function AdminArticleDetailPage({ params }: PageProps) {
             />
             <div className="panel space-y-3 p-5 text-xs">
               <p className="eyebrow">{t("EDITORIAL TIMELINE")}</p>
-              <p className="muted">Submitted: {article.submittedAt ? new Date(article.submittedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
-              <p className="muted">Approved: {article.approvedAt ? new Date(article.approvedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
-              <p className="muted">Published: {article.publishedAt ? new Date(article.publishedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
-              <p className="muted">Archived: {article.archivedAt ? new Date(article.archivedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
+              <p className="muted">{t("Submitted")}: {article.submittedAt ? new Date(article.submittedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
+              <p className="muted">{t("Approved")}: {article.approvedAt ? new Date(article.approvedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
+              <p className="muted">{t("Published")}: {article.publishedAt ? new Date(article.publishedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
+              <p className="muted">{t("Archived")}: {article.archivedAt ? new Date(article.archivedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
             </div>
           </aside>
         </div>
