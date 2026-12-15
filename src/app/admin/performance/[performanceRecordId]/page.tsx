@@ -27,9 +27,9 @@ const DIRECTION_LABELS: Record<string, string> = {
   SHORT: "Short",
 };
 
-function formatUtcDate(value: Date | null): string {
+function formatUtcDate(value: Date | null, locale: "en" | "fa"): string {
   if (!value) return "Not recorded";
-  return new Intl.DateTimeFormat("en", {
+  return new Intl.DateTimeFormat(locale === "fa" ? "fa-IR" : "en", {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "UTC",
@@ -78,13 +78,13 @@ export default async function AdminPerformanceEvidenceDetailPage({ params }: Pag
         <section className="panel p-5 md:p-6" aria-labelledby="performance-record-metadata-title">
           <h2 id="performance-record-metadata-title" className="text-sm font-semibold">{t("Record metadata")}</h2>
           <dl className="admin-performance__detail-grid mt-5">
-            <div><dt>{t("Opened")}</dt><dd>{formatUtcDate(record.openedAt)}</dd></div>
-            <div><dt>{t("Closed")}</dt><dd>{formatUtcDate(record.closedAt)}</dd></div>
+            <div><dt>{t("Opened")}</dt><dd>{formatUtcDate(record.openedAt, adminLocale)}</dd></div>
+            <div><dt>{t("Closed")}</dt><dd>{formatUtcDate(record.closedAt, adminLocale)}</dd></div>
             <div><dt>{t("Methodology version")}</dt><dd>{record.methodologyVersion}</dd></div>
             <div><dt>{t("Created by")}</dt><dd>{record.createdBy.displayName}</dd></div>
             <div><dt>{t("Reviewer")}</dt><dd>{record.reviewer?.displayName ?? "Not assigned"}</dd></div>
-            <div><dt>{t("Created")}</dt><dd>{formatUtcDate(record.createdAt)}</dd></div>
-            <div><dt>{t("Last updated")}</dt><dd>{formatUtcDate(record.updatedAt)}</dd></div>
+            <div><dt>{t("Created")}</dt><dd>{formatUtcDate(record.createdAt, adminLocale)}</dd></div>
+            <div><dt>{t("Last updated")}</dt><dd>{formatUtcDate(record.updatedAt, adminLocale)}</dd></div>
           </dl>
         </section>
 
