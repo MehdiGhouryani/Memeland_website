@@ -1871,7 +1871,6 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       deviceScaleFactor: 1,
       extraHTTPHeaders: adminForwardedHeaders,
     });
-    const adminOrigin = new URL(localOrigin);
     await adminContext.addCookies(cookieHeader.split(/;\s*/).map((pair) => {
       const separator = pair.indexOf("=");
       assert.ok(separator > 0, "Admin session cookie must be valid");
@@ -1880,7 +1879,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         value: pair.slice(separator + 1),
         url: localOrigin,
         httpOnly: true,
-        secure: adminOrigin.protocol === "https:",
+        secure: true,
         sameSite: "Lax",
       };
     }));
