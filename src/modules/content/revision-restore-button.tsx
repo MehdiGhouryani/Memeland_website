@@ -30,7 +30,7 @@ export function RevisionRestoreButton({
 
   async function restore() {
     if (!canRestore || pending) return;
-    if (!window.confirm(`Restore revision ${revisionNumber} as a new draft revision? Earlier revisions will remain unchanged.`)) return;
+    if (!window.confirm(t("Restore revision") + " " + revisionNumber + t(" as a new draft revision? Earlier revisions will remain unchanged."))) return;
 
     setPending(true);
     setError(null);
@@ -42,7 +42,7 @@ export function RevisionRestoreButton({
       });
       const result = await response.json().catch(() => null);
       if (!response.ok) {
-        setError(result?.message ?? "The revision could not be restored.");
+        setError(t(result?.message ?? "The revision could not be restored."));
         return;
       }
       router.replace(path);

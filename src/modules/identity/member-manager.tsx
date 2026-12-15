@@ -77,7 +77,7 @@ export function MemberManager({
       setInviteNotice("Member account created without VIP access. The invited address can now request an email code.");
       router.refresh();
     } catch {
-      setInviteError("Network error. Please try again.");
+      setInviteError(t("Network error. Please try again."));
     } finally {
       setAction(null);
     }
@@ -101,12 +101,12 @@ export function MemberManager({
       });
       const result = await response.json().catch(() => null);
       if (!response.ok) {
-        setError(result?.message ?? "The VIP access could not be granted.");
+        setError(t(result?.message ?? "The VIP access could not be granted."));
         return;
       }
       setEmail("");
       setExpiresAt("");
-      setNotice("Alpha Plus access has been granted to the invited member.");
+      setNotice(t("Alpha Plus access has been granted to the invited member."));
       router.refresh();
     } catch {
       setError(t("Network error. Please try again."));
@@ -124,13 +124,13 @@ export function MemberManager({
       const response = await fetch("/api/admin/members/" + memberId + "/revoke", { method: "POST" });
       const result = await response.json().catch(() => null);
       if (!response.ok) {
-        setRevokeError(result?.message ?? "The VIP grant could not be revoked.");
+        setRevokeError(t(result?.message ?? "The VIP grant could not be revoked."));
         return;
       }
-      setRevokeNotice("Alpha Plus access has been revoked.");
+      setRevokeNotice(t("Alpha Plus access has been revoked."));
       router.refresh();
     } catch {
-      setRevokeError("Network error. Please try again.");
+      setRevokeError(t("Network error. Please try again."));
     } finally {
       setAction(null);
     }

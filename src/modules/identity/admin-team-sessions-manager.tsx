@@ -45,8 +45,8 @@ export function AdminTeamSessionsManager({
       return;
     }
     const message = action === "revoke-all"
-      ? "Revoke all active sessions for " + admin.email + "?"
-      : "Revoke this session for " + admin.email + "?";
+      ? t("Revoke all active sessions for") + " " + admin.email + "?"
+      : t("Revoke this session for") + " " + admin.email + "?";
     if (!window.confirm(message)) return;
     setPending(true);
     setError(null);
@@ -59,9 +59,9 @@ export function AdminTeamSessionsManager({
       });
       const result = await response.json().catch(() => null);
       if (!response.ok) {
-        setError(result?.message ?? "The session could not be revoked.");
+        setError(t(result?.message ?? "The session could not be revoked."));
       } else {
-        setNotice(action === "revoke-all" ? "All active sessions were revoked." : "The selected session was revoked.");
+        setNotice(t(action === "revoke-all" ? "All active sessions were revoked." : "The selected session was revoked."));
       }
       router.refresh();
     } catch {

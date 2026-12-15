@@ -46,7 +46,7 @@ export function CreateContentTranslationButton({
       });
       const result = await response.json().catch(() => null);
       if (!response.ok) {
-        setError(result?.message ?? "The translation draft could not be created.");
+        setError(t(result?.message ?? "The translation draft could not be created."));
         return;
       }
       router.push(`/admin/${resource}/${result.id}`);

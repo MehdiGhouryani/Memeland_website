@@ -65,7 +65,7 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
       });
       const result = await response.json().catch(() => null);
       if (!response.ok) {
-        setError(result?.message ?? "The administrator account could not be created.");
+        setError(t(result?.message ?? "The administrator account could not be created."));
         return;
       }
       setNotice("Administrator account created for " + result.email + ". Share the temporary password securely outside the website.");
@@ -83,7 +83,7 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
 
   async function changeRole(admin: AdminTeamRow, nextRole: string) {
     if (nextRole === admin.role) return;
-    if (!window.confirm("Change " + admin.email + " from " + admin.role + " to " + nextRole + "? Their existing sessions will be revoked.")) {
+    if (!window.confirm(t("Change role for") + " " + admin.email + " " + t("from") + " " + t(admin.role) + " " + t("to") + " " + t(nextRole) + "? " + t("Their existing sessions will be revoked."))) {
       return;
     }
     setPending(true);
@@ -97,9 +97,9 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
       });
       const result = await response.json().catch(() => null);
       if (!response.ok) {
-        setError(result?.message ?? "The administrator role could not be changed.");
+        setError(t(result?.message ?? "The administrator role could not be changed."));
       } else {
-        setNotice("Administrator role updated. Their previous sessions were revoked.");
+        setNotice(t("Administrator role updated. Their previous sessions were revoked."));
       }
       router.refresh();
     } catch {
@@ -110,13 +110,13 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
   }
 
   async function deactivate(admin: AdminTeamRow) {
-    const reason = window.prompt("Enter the reason for deactivating " + admin.email + ". This reason is recorded in the audit log.");
+    const reason = window.prompt(t("Enter the reason for deactivating") + " " + admin.email + ". " + t("This reason is recorded in the audit log."));
     if (reason === null) return;
     if (reason.trim().length < 3) {
       setError(t("Enter a reason with at least three characters."));
       return;
     }
-    if (!window.confirm("Deactivate " + admin.email + " and revoke all of their sessions?")) return;
+    if (!window.confirm(t("Deactivate") + " " + admin.email + " " + t("and revoke all of their sessions?"))) return;
 
     setPending(true);
     setError(null);
@@ -129,9 +129,9 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
       });
       const result = await response.json().catch(() => null);
       if (!response.ok) {
-        setError(result?.message ?? "The administrator account could not be deactivated.");
+        setError(t(result?.message ?? "The administrator account could not be deactivated."));
       } else {
-        setNotice("Administrator deactivated and all sessions revoked.");
+        setNotice(t("Administrator deactivated and all sessions revoked."));
       }
       router.refresh();
     } catch {
@@ -142,7 +142,7 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
   }
 
   async function reactivate(admin: AdminTeamRow) {
-    if (!window.confirm("Reactivate " + admin.email + "? The administrator will be able to sign in again.")) return;
+    if (!window.confirm(t("Reactivate") + " " + admin.email + "? " + t("The administrator will be able to sign in again."))) return;
     setPending(true);
     setError(null);
     setNotice(null);
@@ -154,9 +154,9 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
       });
       const result = await response.json().catch(() => null);
       if (!response.ok) {
-        setError(result?.message ?? "The administrator account could not be reactivated.");
+        setError(t(result?.message ?? "The administrator account could not be reactivated."));
       } else {
-        setNotice("Administrator reactivated. A new sign-in is required.");
+        setNotice(t("Administrator reactivated. A new sign-in is required."));
       }
       router.refresh();
     } catch {
