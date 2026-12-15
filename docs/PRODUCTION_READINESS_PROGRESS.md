@@ -2,6 +2,14 @@
 
 **Decision: HOLD.** Homepage visual scope is closed on the tested commit `699b8e0`. No live deployment, DNS, production database or email provider change was made. Production sign-off remains blocked by manual accessibility review, independent security review and host/operations evidence.
 
+## Repository housekeeping close-out — 2026-12-15
+
+- Deleted 45 historical/closed branch refs after preflight verified every audited SHA and confirmed zero open PRs. GitHub API verification confirmed that only `main` remained after the cleanup.
+- Reviewed and retired `feat/light-theme-rebased`. Its theme toggle, semantic Light palette, public/Admin controls and test coverage are superseded by the current `main` implementation, which uses a server-hydrated theme preference, includes standalone Admin login coverage and has broader theme/contrast regression checks. The older branch also contained a self-referential CSS token that the current tests explicitly reject.
+- Current repository state: one branch (`main`), zero open PRs. The temporary deletion workflows were removed after execution. The PowerShell cleanup helper is retained as an audit record only.
+- Repository settings are still pending owner action: `main` protection is disabled, automatic head-branch deletion is disabled, and merge commits, rebase and squash remain enabled.
+- Latest full successful CI is [run 49411628435](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49411628435) on `dbc4517`, including the latest product-code commit `d61435e`. The housekeeping-only validation run [49605888568](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49605888568) was pending at the time of this update.
+
 ## Homepage visual close-out — 2026-12-15
 
 - Replaced the previous DEX-style frog artwork at `public/brand/memeland-hero-frog.webp` with the owner-approved 896×504 WebP (28,546 bytes): relaxed green mascot, purple hoodie, illustrative meme-coin characters and floating island. It keeps the existing 16:9 image slot; the palette is designed to sit on both light and dark page themes. No wordmark, product copy, market data or CTA is embedded; the real site `BrandMark` remains the primary brand identity.
@@ -124,10 +132,10 @@ The original Inter file remains available for 1,658 additional code points. Mixe
 
 | Gate | Status | Required evidence or action |
 | --- | --- | --- |
-| A · repository | PARTIAL | Route inventory and fixes published. No exhaustive module-by-module or independent security sign-off. Preserve unmerged branches. |
+| A · repository | PARTIAL | Route inventory and fixes published; all stale refs removed and only `main` remains. No exhaustive module-by-module or independent security sign-off. |
 | B · UI | PARTIAL | Run manual screen-reader checks in both languages, keyboard order, 200% zoom, high contrast and complex backgrounds on supported devices. Automated checks target the OWNER workspace, public pages, login recovery and member accounts. Manual review across roles is pending. |
 | C · workflows | TESTED | Local role, entitlement and content smoke passed. Complete human acceptance of workflows on staging including expired OTP, provider errors and unsaved form history transitions. |
-| D · engineering | PARTIAL | CI is green on tested commit `699b8e0` and the six evidence artifacts are available. Independent application security review remains required before sign-off. |
+| D · engineering | PARTIAL | Full CI passed on `dbc4517` (latest product-code commit `d61435e`): 55 steps, 275/275 tests, typecheck, lint, production build, authenticated browser smoke, both accessibility matrices and six evidence artifacts. Independent application security review remains required before sign-off. |
 | E · operations | BLOCKED | Select a host, provision persistent disk and off-host storage. Exercise timed backup, independent restore, alert routing, rollback and traffic drain on the actual host. Agree recovery objectives and run representative load tests. |
 | F · release | BLOCKED | Configure domain, HTTPS and secrets outside Git, verify real email delivery and approve legal, contact and editorial copy. Recheck canonical and sitemap hosts. Do not publish performance claims until the owner approves evidence and methodology. |
 | Real-user performance | NOT APPLICABLE locally | Collect field INP and other Web Vitals only after authorized rollout and sufficient traffic. |
