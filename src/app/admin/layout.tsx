@@ -3,6 +3,7 @@ import { AdminHeader } from "@/components/admin-header";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { getThemePreference } from "@/lib/theme";
 import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { AdminLocaleProvider } from "@/components/admin-locale-provider";
 
 export const dynamic = "force-dynamic";
 
@@ -15,11 +16,11 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
   const locale = requestedLocale ?? "en";
 
   return (
-    <>
+    <AdminLocaleProvider initialLocale={locale}>
       {adminUser ? (
         <AdminHeader displayName={adminUser.displayName} role={adminUser.role} initialTheme={initialTheme} locale={locale} />
       ) : null}
       {children}
-    </>
+    </AdminLocaleProvider>
   );
 }

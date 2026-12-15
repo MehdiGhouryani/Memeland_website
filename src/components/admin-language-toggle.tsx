@@ -1,14 +1,14 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAdminLocale } from "@/components/admin-locale-provider";
 import { ADMIN_LOCALE_COOKIE_NAME } from "@/lib/i18n/admin-locale";
 import { getAdminMessages } from "@/lib/i18n/admin-messages";
 import type { SupportedLocale } from "@/lib/i18n/locales";
 
 export function AdminLanguageToggle({ initialLocale }: { initialLocale: SupportedLocale }) {
   const router = useRouter();
-  const [locale, setLocale] = useState(initialLocale);
+  const { locale, setLocale } = useAdminLocale();
   const messages = getAdminMessages(locale);
 
   function toggleLanguage() {
