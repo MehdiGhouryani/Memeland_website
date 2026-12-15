@@ -104,7 +104,9 @@ test("admin content lists expose real, bounded pagination for articles, calls an
 
   assert.match(pagination, /rel="prev"/);
   assert.match(pagination, /rel="next"/);
-  assert.match(pagination, /aria-label=\{label\}/);
+  assert.match(pagination, /aria-label=\{t\(label\)\}/);
+  assert.match(pagination, /\{t\("Previous"\)\}/);
+  assert.match(pagination, /\{t\("Next"\)\}/);
   for (const page of [articles, calls, updates]) {
     assert.match(page, /pageSize: 20/);
     assert.match(page, /<AdminPagination/);

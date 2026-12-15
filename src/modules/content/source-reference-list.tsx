@@ -169,7 +169,7 @@ export function SourceReferenceList({
               disabled={disabled || !!loading}
               className="rounded-lg border border-[var(--line-strong)] px-4 py-3 text-xs font-semibold disabled:opacity-50"
             >
-              {loading === "search" ? "SEARCHING…" : "SEARCH"}
+              {t(loading === "search" ? "SEARCHING…" : "SEARCH")}
             </button>
             {query ? (
               <button
@@ -185,7 +185,7 @@ export function SourceReferenceList({
               </button>
             ) : null}
           </div>
-          {activeQuery ? <p className="muted mt-2 text-xs">Results for “{activeQuery}”. Selected sources remain visible.</p> : null}
+          {activeQuery ? <p className="muted mt-2 text-xs">{t("Results for “{query}”. Selected sources remain visible.").replace("{query}", activeQuery)}</p> : null}
         </div>
       ) : null}
       {activeQuery && matchingSources.length === 0 ? (
@@ -218,7 +218,7 @@ export function SourceReferenceList({
           disabled={disabled || !!loading}
           className="mt-4 rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold disabled:opacity-50"
         >
-          SHOW ALL {visibleOptions.length} {activeQuery ? "MATCHING " : ""}SOURCES
+          {t(activeQuery ? "SHOW ALL {count} MATCHING SOURCES" : "SHOW ALL {count} SOURCES").replace("{count}", String(visibleOptions.length))}
         </button>
       ) : null}
       {expanded && visibleOptions.length > 8 ? (
@@ -238,12 +238,12 @@ export function SourceReferenceList({
           disabled={disabled || !!loading}
           className="mt-4 rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold disabled:opacity-50"
         >
-          {loading === "more" ? "LOADING SOURCES…" : activeQuery ? "LOAD MORE SEARCH RESULTS" : "LOAD MORE SOURCES"}
+          {t(loading === "more" ? "LOADING SOURCES…" : activeQuery ? "LOAD MORE SEARCH RESULTS" : "LOAD MORE SOURCES")}
         </button>
       ) : null}
       {loadError ? <p role="alert" className="mt-3 text-xs text-[var(--danger)]">{loadError}</p> : null}
       <p className={selectedIds.length > 0 ? "mt-4 text-xs text-[var(--accent)]" : "muted mt-4 text-xs"}>
-        {selectedIds.length} source{selectedIds.length === 1 ? "" : "s"} selected
+        {t(selectedIds.length === 1 ? "{count} source selected" : "{count} sources selected").replace("{count}", String(selectedIds.length))}
       </p>
     </div>
   );

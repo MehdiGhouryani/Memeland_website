@@ -33,7 +33,7 @@ export async function AdminPagination({ page, hasMore, basePath, label, query = 
             rel="prev"
             className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold hover:border-[var(--accent)]"
           >
-            Previous
+            {t("Previous")}
           </Link>
         ) : null}
         {hasMore ? (
@@ -42,7 +42,7 @@ export async function AdminPagination({ page, hasMore, basePath, label, query = 
             rel="next"
             className="rounded-full action-primary px-5 py-3 text-xs font-bold text-[var(--accent-foreground)]"
           >
-            Next
+            {t("Next")}
           </Link>
         ) : null}
       </div>

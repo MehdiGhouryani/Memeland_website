@@ -67,6 +67,7 @@ test("Admin messages are independent and the login and shared navigation consume
   assert.match(layout, /getRequestAdminLocale/);
   assert.match(layout, /locale=\{locale\}/);
   const provider = await source("src/components/admin-locale-provider.tsx");
+  const toggle = await source("src/components/admin-language-toggle.tsx");
   assert.match(layout, /<AdminLocaleProvider initialLocale=\{locale\}>/);
   assert.match(provider, /createContext<AdminLocaleContextValue \| null>/);
   assert.match(provider, /export function useAdminTranslator/);

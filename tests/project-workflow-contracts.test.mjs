@@ -410,8 +410,8 @@ test("Opportunity editors map API validation issues to fields and paginate evide
   assert.ok(editor.includes('clearUpdateFieldError("body")'));
   assert.match(editor, /async function submit\(event: FormEvent<HTMLFormElement>\) \{\s*event\.preventDefault\(\);\s*if \(pending\) return;/);
   assert.ok(editor.includes('role="group"'));
-  assert.ok(editor.includes('aria-label="Project update content"'));
-  assert.ok(editor.includes('aria-label="Project update source references"'));
+  assert.ok(editor.includes('aria-label={t("Project update content")}'));
+  assert.ok(editor.includes('aria-label={t("Project update source references")}'));
   assert.ok(editor.includes('aria-describedby={fieldErrors.body?.length ? fieldErrorId("body") : undefined}'));
   assert.ok(editor.includes('aria-describedby={fieldErrors.sourceReferenceIds?.length ? fieldErrorId("sourceReferenceIds") : undefined}'));
   assert.ok(editor.includes("delete next._form;"));

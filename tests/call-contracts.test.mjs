@@ -337,10 +337,10 @@ test("published Call detail is covered by the real-browser fixture in both local
   assert.ok(smoke.includes('#call-invalidation-rule'));
   assert.ok(smoke.includes('"timeline", ".call-detail__timeline"'));
   assert.ok(smoke.includes('"sources", ".call-detail__sources"'));
-  assert.ok(adminDetail.includes('call.revisions.length === 1 ? "revision" : "revisions"'));
+  assert.ok(adminDetail.includes('t(call.revisions.length === 1 ? "revision" : "revisions")'));
   assert.ok(adminDetail.includes('timeZone: "UTC"'));
-  assert.ok(adminDetail.includes("formatUtcDate(event.occurredAt)"));
-  assert.ok(adminDetail.includes("formatUtcDate(call.issuedAt)"));
+  assert.ok(adminDetail.includes("formatUtcDate(event.occurredAt, adminLocale)"));
+  assert.ok(adminDetail.includes("formatUtcDate(call.issuedAt, adminLocale)"));
   assert.ok(css.includes(".admin-call-detail__numeric"));
   assert.ok(css.includes(".admin-call-detail__target-price"));
   assert.ok(smoke.includes('getByText("1 revision", { exact: true })'));
