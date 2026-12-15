@@ -73,9 +73,10 @@ function validationProps(field: string, errors: FieldErrors) {
 }
 
 function FieldError({ field, errors }: { field: string; errors: FieldErrors }) {
+  const { t } = useAdminTranslator();
   const messages = errors[field];
   if (!messages?.length) return null;
-  return <p id={fieldErrorId(field)} className="mt-1 text-xs leading-5 text-[var(--danger)]">{messages.join(" ")}</p>;
+  return <p id={fieldErrorId(field)} className="mt-1 text-xs leading-5 text-[var(--danger)]">{messages.map(t).join(" ")}</p>;
 }
 
 function SourceReferencePicker({
@@ -97,8 +98,8 @@ function SourceReferencePicker({
   return (
     <section className="rounded-xl border border-[var(--line)] p-5 md:p-6">
       <p className="eyebrow">{t("EVIDENCE")}</p>
-      <h2 className="mt-2 text-base font-semibold">{heading}</h2>
-      <p className="muted mt-2 text-xs leading-6">{description}</p>
+      <h2 className="mt-2 text-base font-semibold">{t(heading)}</h2>
+      <p className="muted mt-2 text-xs leading-6">{t(description)}</p>
       {sources.length === 0 && !hasMore ? (
         <p className="muted mt-3 text-xs">{t("No references registered yet. You can save the draft and manage sources separately.")}</p>
       ) : (
@@ -339,7 +340,7 @@ export function ProjectEditor({
           <FieldError field="seoDescription" errors={fieldErrors} />
         </div>
       </div>
-      {dirty ? <p role="status" className="muted text-xs">Unsaved changes. Your project is not saved until you choose {initial ? "Save draft" : "Create draft"}.</p> : null}
+      {dirty ? <p role="status" className="muted text-xs">{t(initial ? "Unsaved changes. Your project is not saved until you choose Save draft." : "Unsaved changes. Your project is not saved until you choose Create draft.")}</p> : null}
       {error ? <p role="alert" tabIndex={-1} className="text-sm text-[var(--danger)]">{error}</p> : null}
       <FieldError field="_form" errors={fieldErrors} />
       <div className="flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-6">
@@ -397,7 +398,7 @@ export function ProjectUpdateEditor({
     });
     if (!parsedBody.success) {
       const message = parsedBody.error.issues[0]?.message ?? "Review the update content blocks before saving.";
-      setError(message);
+      setError(t(message));
       setFieldErrors({ body: [message] });
       return;
     }

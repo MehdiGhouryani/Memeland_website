@@ -58,8 +58,9 @@ function articleValidationProps(field: ArticleField, errors: ArticleErrors) {
   return errors[field]?.length ? { "aria-invalid": true as const, "aria-describedby": articleErrorId(field) } : {};
 }
 function ArticleFieldError({ field, errors }: { field: ArticleField; errors: ArticleErrors }) {
+  const { t } = useAdminTranslator();
   const messages = errors[field];
-  return messages?.length ? <p id={articleErrorId(field)} className="mt-1 text-xs leading-5 text-[var(--danger)]">{messages.join(" ")}</p> : null;
+  return messages?.length ? <p id={articleErrorId(field)} className="mt-1 text-xs leading-5 text-[var(--danger)]">{messages.map(t).join(" ")}</p> : null;
 }
 
 export function ArticleEditor({

@@ -133,7 +133,7 @@ export default async function AdminHomePage() {
                   )}
                   <p className="muted text-xs">{t(queue.orderingNote)}</p>
                   {queue.totalCount > queue.items.length ? (
-                    <p className="muted text-xs">Showing {queue.items.length} of {queue.totalCount.toLocaleString("en-US")} records.</p>
+                    <p className="muted text-xs">{t("Showing {count} of {total} records.").replace("{count}", String(queue.items.length)).replace("{total}", queue.totalCount.toLocaleString(locale === "fa" ? "fa-IR" : "en-US"))}</p>
                   ) : null}
                 </section>
               ))}
@@ -162,7 +162,7 @@ export default async function AdminHomePage() {
               ["Published", overview.totals.PUBLISHED],
             ].map(([label, count]) => (
               <div key={label} className="admin-status panel">
-                <p className="muted">{label}</p>
+                <p className="muted">{t(String(label))}</p>
                 <p className="admin-status__value">{count}</p>
               </div>
             ))}
@@ -181,8 +181,8 @@ export default async function AdminHomePage() {
             {overview.sections.map((section) => (
               <div key={section.key} className="admin-workspace-row">
                 <div className="admin-workspace-row__title">
-                  <h3>{section.label}</h3>
-                  <span className="muted">{section.total.toLocaleString("en-US")} records</span>
+                  <h3>{t(section.label)}</h3>
+                  <span className="muted">{section.total.toLocaleString(locale === "fa" ? "fa-IR" : "en-US")} {t("records")}</span>
                 </div>
                 <div className="admin-workspace-row__statuses">
                   {WORKSPACE_STATUSES.map(([label, status]) => (
@@ -190,7 +190,7 @@ export default async function AdminHomePage() {
                       className="admin-workspace-status">
                       <span>{t(label)}</span>
                       <strong>{section.statuses[status]}</strong>
-                      <span className="sr-only">{section.label}</span>
+                      <span className="sr-only">{t(section.label)}</span>
                     </Link>
                   ))}
                 </div>

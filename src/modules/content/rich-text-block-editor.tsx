@@ -105,7 +105,7 @@ function InlineContentEditor({
           {node.type === "text" ? (
             <>
               <label className="block text-xs">
-                <span className="muted">{label} · text {index + 1}</span>
+                <span className="muted">{label} · {t("text")} {index + 1}</span>
                 <textarea
                   rows={3}
                   maxLength={10_000}
@@ -142,7 +142,7 @@ function InlineContentEditor({
           ) : (
             <div className="grid gap-3 md:grid-cols-2">
               <label className="block text-xs">
-                <span className="muted">{label} · link text</span>
+                <span className="muted">{label} · {t("link text")}</span>
                 <input
                   maxLength={2_000}
                   value={node.text}
@@ -171,13 +171,13 @@ function InlineContentEditor({
       ))}
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={content.length >= 60} onClick={addText} className="rounded-full border border-[var(--line-strong)] px-4 py-2 text-xs font-semibold disabled:opacity-40">
-          + Text
+          {t("+ Text")}
         </button>
         <button type="button" disabled={content.length >= 60} onClick={addLink} className="rounded-full border border-[var(--line-strong)] px-4 py-2 text-xs font-semibold disabled:opacity-40">
-          + Link
+          {t("+ Link")}
         </button>
       </div>
-      <p className="muted text-[11px]">Links must be same-site paths, fragments, or public HTTP(S) URLs without credentials.</p>
+      <p className="muted text-[11px]">{t("Links must be same-site paths, fragments, or public HTTP(S) URLs without credentials.")}</p>
     </div>
   );
 }
@@ -260,11 +260,11 @@ export function RichTextBlockEditor({
     <section className="space-y-4" aria-labelledby="rich-text-content-heading">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="eyebrow">{contentLabel.toUpperCase()}</p>
-          <h2 id="rich-text-content-heading" className="mt-2 text-base font-semibold">{heading}</h2>
-          <p className="muted mt-2 max-w-2xl text-xs leading-6">{description}</p>
+          <p className="eyebrow">{t(contentLabel).toUpperCase()}</p>
+          <h2 id="rich-text-content-heading" className="mt-2 text-base font-semibold">{t(heading)}</h2>
+          <p className="muted mt-2 max-w-2xl text-xs leading-6">{t(description)}</p>
         </div>
-        <span className="muted text-xs tabular-nums">{blocks.length} / 120 blocks</span>
+        <span className="muted text-xs tabular-nums">{blocks.length} / 120 {t("blocks")}</span>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--line)] p-3">
@@ -285,21 +285,21 @@ export function RichTextBlockEditor({
 
       <div className="space-y-3">
         {blocks.map((block, index) => (
-          <section key={index} className="rounded-2xl border border-[var(--line)] p-4 md:p-5" aria-label={"Content block " + (index + 1)}>
+          <section key={index} className="rounded-2xl border border-[var(--line)] p-4 md:p-5" aria-label={t("Content block ") + (index + 1)}>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <span className="muted text-xs tabular-nums">BLOCK {index + 1}</span>
+                <span className="muted text-xs tabular-nums">{t("BLOCK")} {index + 1}</span>
                 <select
-                  aria-label={"Block type " + (index + 1)}
+                  aria-label={t("Block type ") + (index + 1)}
                   value={block.type}
                   onChange={(event) => updateBlock(index, createBlock(event.target.value as BlockType, blockText(block)))}
                   className="min-h-9 rounded-lg border border-[var(--line-strong)] form-control px-3 text-xs"
                 >
-                  {BLOCK_TYPES.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}
+                  {BLOCK_TYPES.map((type) => <option key={type.value} value={type.value}>{t(type.label)}</option>)}
                 </select>
                 {block.type === "heading" ? (
                   <select
-                    aria-label={"Heading level " + (index + 1)}
+                    aria-label={t("Heading level ") + (index + 1)}
                     value={block.level}
                     onChange={(event) => updateBlock(index, { ...block, level: Number(event.target.value) as 2 | 3 })}
                     className="min-h-9 rounded-lg border border-[var(--line-strong)] form-control px-3 text-xs"
@@ -310,15 +310,15 @@ export function RichTextBlockEditor({
                 ) : null}
               </div>
               <div className="flex items-center gap-2">
-                <button type="button" disabled={index === 0} onClick={() => moveBlock(index, -1)} className="rounded-lg border border-[var(--line)] px-3 py-2 text-xs disabled:opacity-30" aria-label={"Move block " + (index + 1) + " up"}>↑</button>
-                <button type="button" disabled={index === blocks.length - 1} onClick={() => moveBlock(index, 1)} className="rounded-lg border border-[var(--line)] px-3 py-2 text-xs disabled:opacity-30" aria-label={"Move block " + (index + 1) + " down"}>↓</button>
+                <button type="button" disabled={index === 0} onClick={() => moveBlock(index, -1)} className="rounded-lg border border-[var(--line)] px-3 py-2 text-xs disabled:opacity-30" aria-label={t("Move block {count} up").replace("{count}", String(index + 1))}>↑</button>
+                <button type="button" disabled={index === blocks.length - 1} onClick={() => moveBlock(index, 1)} className="rounded-lg border border-[var(--line)] px-3 py-2 text-xs disabled:opacity-30" aria-label={t("Move block {count} down").replace("{count}", String(index + 1))}>↓</button>
                 <button type="button" onClick={() => removeBlock(index)} className="rounded-lg border border-red-400/40 px-3 py-2 text-xs text-[var(--danger)]">{t("Remove")}</button>
               </div>
             </div>
 
             {block.type === "paragraph" || block.type === "heading" || block.type === "blockquote" ? (
               <InlineContentEditor
-                label={"Block " + (index + 1)}
+                label={t("Block ") + (index + 1)}
                 content={block.content}
                 onChange={(content) => updateInlineBlock(index, content)}
               />
@@ -329,20 +329,20 @@ export function RichTextBlockEditor({
                 {block.items.map((item, itemIndex) => (
                   <div key={itemIndex} className="rounded-xl bg-black/[.12] p-3">
                     <div className="mb-2 flex items-center justify-between gap-3">
-                      <span className="muted text-xs">ITEM {itemIndex + 1}</span>
+                      <span className="muted text-xs">{t("ITEM")} {itemIndex + 1}</span>
                       {block.items.length > 1 ? (
                         <button type="button" onClick={() => removeListItem(index, itemIndex)} className="text-xs text-[var(--danger)] hover:underline">{t("Remove item")}</button>
                       ) : null}
                     </div>
                     <InlineContentEditor
-                      label={"List item " + (itemIndex + 1)}
+                      label={t("List item ") + (itemIndex + 1)}
                       content={item.content}
                       onChange={(content) => updateListItem(index, itemIndex, content)}
                     />
                   </div>
                 ))}
                 <button type="button" disabled={block.items.length >= 60} onClick={() => addListItem(index)} className="rounded-full border border-[var(--line-strong)] px-4 py-2 text-xs font-semibold disabled:opacity-40">
-                  + Add list item
+                  {t("+ Add list item")}
                 </button>
               </div>
             ) : null}
@@ -372,7 +372,7 @@ export function RichTextBlockEditor({
       </div>
 
       <details className="panel p-4">
-        <summary className="min-h-6 cursor-pointer text-sm font-semibold">Preview {contentLabel.toLowerCase()}</summary>
+        <summary className="min-h-6 cursor-pointer text-sm font-semibold">{t("Preview")} {t(contentLabel).toLowerCase()}</summary>
         <div className="article-copy mt-5 space-y-6 text-sm leading-8">
           {previewTitle ? <h2 className="text-xl font-semibold">{previewTitle}</h2> : null}
           {previewSummary ? <p className="muted">{previewSummary}</p> : null}
