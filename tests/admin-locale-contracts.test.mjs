@@ -59,13 +59,18 @@ test("Admin messages are independent and the login and shared navigation consume
     assert.ok(messages.includes(phrase), "missing Admin translation: " + phrase);
   }
   assert.match(header, /getAdminMessages\(locale\)/);
-  assert.match(header, /<AdminLanguageToggle initialLocale=\{locale\} \/>/);
+  assert.match(header, /<AdminLanguageToggle \/>/);
   assert.match(header, /<ThemeToggle locale=\{locale\}/);
-  assert.match(loginPage, /<AdminLanguageToggle initialLocale=\{locale\} \/>/);
+  assert.match(loginPage, /<AdminLanguageToggle \/>/);
   assert.match(loginPage, /<AdminLoginForm locale=\{locale\} \/>/);
   assert.match(loginForm, /getAdminMessages\(locale\)/);
   assert.match(layout, /getRequestAdminLocale/);
   assert.match(layout, /locale=\{locale\}/);
+  const provider = await source("src/components/admin-locale-provider.tsx");
+  assert.match(layout, /<AdminLocaleProvider initialLocale=\{locale\}>/);
+  assert.match(provider, /createContext<AdminLocaleContextValue \| null>/);
+  assert.match(provider, /export function useAdminTranslator/);
+  assert.match(toggle, /setLocale\(nextLocale\)/);
 });
 
 test("Admin locale preference never changes the signed public/content locale", async () => {
@@ -78,4 +83,68 @@ test("Admin locale preference never changes the signed public/content locale", a
   assert.match(request, /readTrustedLocale\(await headers\(\)\)/);
   assert.match(messages, /const messageCatalog = \{/);
   assert.doesNotMatch(messages, /adminMessages/);
+});
+
+
+test("Admin workspace pages use the independent locale for visible copy", async () => {
+  const pages = [
+    "src/app/admin/page.tsx",
+    "src/app/admin/articles/page.tsx",
+    "src/app/admin/articles/new/page.tsx",
+    "src/app/admin/articles/categories/page.tsx",
+    "src/app/admin/projects/page.tsx",
+    "src/app/admin/projects/new/page.tsx",
+    "src/app/admin/project-updates/page.tsx",
+    "src/app/admin/calls/page.tsx",
+    "src/app/admin/calls/new/page.tsx",
+    "src/app/admin/performance/page.tsx",
+    "src/app/admin/performance/[performanceRecordId]/page.tsx",
+    "src/app/admin/sources/page.tsx",
+    "src/app/admin/sources/[sourceReferenceId]/page.tsx",
+    "src/app/admin/audit/page.tsx",
+    "src/app/admin/members/page.tsx",
+    "src/app/admin/team/page.tsx",
+    "src/app/admin/team/[adminId]/sessions/page.tsx",
+    "src/app/admin/articles/[translationId]/page.tsx",
+    "src/app/admin/articles/[translationId]/edit/page.tsx",
+    "src/app/admin/articles/[translationId]/preview/page.tsx",
+    "src/app/admin/articles/[translationId]/revisions/[revisionNumber]/page.tsx",
+    "src/app/admin/projects/[translationId]/page.tsx",
+    "src/app/admin/projects/[translationId]/edit/page.tsx",
+    "src/app/admin/projects/[translationId]/preview/page.tsx",
+    "src/app/admin/projects/[translationId]/revisions/[revisionNumber]/page.tsx",
+    "src/app/admin/projects/[translationId]/updates/new/page.tsx",
+    "src/app/admin/project-updates/[translationId]/page.tsx",
+    "src/app/admin/project-updates/[translationId]/edit/page.tsx",
+    "src/app/admin/project-updates/[translationId]/preview/page.tsx",
+    "src/app/admin/project-updates/[translationId]/revisions/[revisionNumber]/page.tsx",
+    "src/app/admin/calls/[callId]/page.tsx",
+    "src/app/admin/calls/[callId]/edit/page.tsx",
+  ];
+  for (const path of pages) {
+    const page = await source(path);
+    assert.match(page, /getRequestAdminLocale/, path + " must resolve the Admin locale");
+    assert.match(page, /translateAdminText/, path + " must translate static Admin copy");
+  }
+});
+
+test("Admin client editors use the shared locale state", async () => {
+  const paths = [
+    "src/modules/content/article-editor.tsx",
+    "src/modules/content/project-editor.tsx",
+    "src/modules/content/call-editor.tsx",
+    "src/modules/content/rich-text-block-editor.tsx",
+    "src/modules/content/call-workflow-actions.tsx",
+    "src/modules/content/project-workflow-actions.tsx",
+    "src/modules/content/revision-restore-button.tsx",
+    "src/modules/content/create-translation-button.tsx",
+    "src/modules/content/source-reference-list.tsx",
+    "src/modules/identity/member-manager.tsx",
+    "src/modules/identity/admin-team-manager.tsx",
+    "src/modules/identity/admin-team-sessions-manager.tsx",
+  ];
+  for (const path of paths) {
+    const component = await source(path);
+    assert.match(component, /useAdminTranslator/, path + " must use the Admin locale context");
+  }
 });
