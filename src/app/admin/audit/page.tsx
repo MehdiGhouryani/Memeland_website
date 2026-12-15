@@ -45,8 +45,8 @@ function humanize(value: string): string {
 export default async function AdminAuditPage({ searchParams }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
-  const locale = (await getRequestAdminLocale()) ?? "en";
-  const t = (value: string) => translateAdminText(locale, value);
+  const adminLocale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(adminLocale, value);
   if (!hasAdminPermission(adminUser.role, "audit", "read")) redirect("/admin");
 
   const params = await searchParams;
@@ -142,7 +142,7 @@ export default async function AdminAuditPage({ searchParams }: PageProps) {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-sm font-semibold">{t("Activity history")}</h2>
           <p className="muted text-xs">
-            {result.totalCount.toLocaleString("en")} events · Page {result.page} of {pageCount}
+            {result.totalCount.toLocaleString(adminLocale === "fa" ? "fa-IR" : "en-US")} {t("events")} · {t("Page")} {result.page} {t("of")} {pageCount}
           </p>
         </div>
 
@@ -186,7 +186,7 @@ export default async function AdminAuditPage({ searchParams }: PageProps) {
                 <div className="md:text-right">
                   <p className="muted text-[10px] uppercase tracking-wider">Recorded at (UTC)</p>
                   <time className="mt-1 block text-xs tabular-nums" dateTime={event.occurredAt}>
-                    {formatDate(locale, event.occurredAt, { dateStyle: "medium", timeStyle: "short" })}
+                    {formatDate(adminLocale, event.occurredAt, { dateStyle: "medium", timeStyle: "short" })}
                   </time>
                   <p className="muted mt-1 text-[10px]">Schema v{event.schemaVersion}</p>
                 </div>

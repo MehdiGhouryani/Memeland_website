@@ -97,10 +97,10 @@ export default async function AdminProjectUpdatePage({ params }: PageProps) {
             <ProjectWorkflowActions contentId={update.id} contentType="project-update" status={update.status} authorId={update.author.id} actorId={adminUser.id} role={adminUser.role} />
             <div className="panel space-y-3 p-5 text-xs">
               <p className="eyebrow">{t("EDITORIAL TIMELINE")}</p>
-              <p className="muted">Submitted: {update.submittedAt ? new Date(update.submittedAt).toLocaleString("en") : "—"}</p>
-              <p className="muted">Approved: {update.approvedAt ? new Date(update.approvedAt).toLocaleString("en") : "—"}</p>
-              <p className="muted">Published: {update.publishedAt ? new Date(update.publishedAt).toLocaleString("en") : "—"}</p>
-              <p className="muted">Archived: {update.archivedAt ? new Date(update.archivedAt).toLocaleString("en") : "—"}</p>
+              <p className="muted">Submitted: {update.submittedAt ? new Date(update.submittedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
+              <p className="muted">Approved: {update.approvedAt ? new Date(update.approvedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
+              <p className="muted">Published: {update.publishedAt ? new Date(update.publishedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
+              <p className="muted">Archived: {update.archivedAt ? new Date(update.archivedAt).toLocaleString(adminLocale === "fa" ? "fa-IR" : "en") : "—"}</p>
             </div>
           </aside>
         </div>

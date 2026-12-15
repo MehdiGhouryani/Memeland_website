@@ -54,16 +54,16 @@ function parsePage(value: string | string[] | undefined): number {
   return Number.isSafeInteger(page) && page >= 1 ? Math.min(page, 10_000) : 1;
 }
 
-function formatDate(value: Date | null): string {
+function formatDate(value: Date | null, locale: "en" | "fa"): string {
   if (!value) return "Not recorded";
-  return new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" }).format(value);
+  return new Intl.DateTimeFormat(locale === "fa" ? "fa-IR" : "en", { dateStyle: "medium", timeZone: "UTC" }).format(value);
 }
 
 export default async function AdminPerformancePage({ searchParams }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
-  const locale = (await getRequestAdminLocale()) ?? "en";
-  const t = (value: string) => translateAdminText(locale, value);
+  const adminLocale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(adminLocale, value);
   if (!hasAdminPermission(adminUser.role, "performance", "readPrivate")) notFound();
 
   const params = await searchParams;
@@ -114,7 +114,7 @@ export default async function AdminPerformancePage({ searchParams }: PageProps) 
                   <div className="min-w-0">
                     <p className="eyebrow">{DIRECTION_LABELS[record.direction] ?? record.direction} · {record.timeframe}</p>
                     <h2 className="admin-performance__instrument">{record.instrument}</h2>
-                    <p className="muted text-xs">Opened {formatDate(record.openedAt)} · {record.closedAt ? "Closed " + formatDate(record.closedAt) : "Still open in stored data"}</p>
+                    <p className="muted text-xs">Opened {formatDate(record.openedAt, adminLocale)} · {record.closedAt ? "Closed " + formatDate(record.closedAt, adminLocale) : "Still open in stored data"}</p>
                   </div>
                   <span className="admin-performance__status">{STATUS_LABELS[record.status] ?? record.status}</span>
                 </div>
@@ -122,7 +122,7 @@ export default async function AdminPerformancePage({ searchParams }: PageProps) 
                   <span>{t("Created by")} <strong>{record.createdBy.displayName}</strong></span>
                   <span>{t("Reviewer")} <strong>{record.reviewer?.displayName ?? "Not assigned"}</strong></span>
                   <span>{t("Method")} <strong>{record.methodologyVersion}</strong></span>
-                  <span>{t("Updated")} <strong>{formatDate(record.updatedAt)}</strong></span>
+                  <span>{t("Updated")} <strong>{formatDate(record.updatedAt, adminLocale)}</strong></span>
                 </div>
                 <div className="admin-performance__evidence" aria-label={t("Evidence counts")}>
                   <span>{record._count.sources} source links</span>

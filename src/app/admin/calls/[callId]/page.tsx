@@ -17,8 +17,8 @@ export const metadata: Metadata = {
 
 type PageProps = { params: Promise<{ callId: string }> };
 
-function formatUtcDate(value: string): string {
-  return `${new Intl.DateTimeFormat("en", {
+function formatUtcDate(value: string, locale: "en" | "fa"): string {
+  return `${new Intl.DateTimeFormat(locale === "fa" ? "fa-IR" : "en", {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "UTC",
@@ -28,8 +28,8 @@ function formatUtcDate(value: string): string {
 export default async function AdminCallDetailPage({ params }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
-  const locale = (await getRequestAdminLocale()) ?? "en";
-  const t = (value: string) => translateAdminText(locale, value);
+  const adminLocale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(adminLocale, value);
   const { callId } = await params;
   let call;
   try {
@@ -133,7 +133,7 @@ export default async function AdminCallDetailPage({ params }: PageProps) {
                   {call.events.map((event) => (
                     <li key={event.id} className="border-l border-[var(--accent)]/40 pl-5">
                       <div className="admin-call-detail__event-meta flex flex-wrap items-center gap-3 text-[10px] text-[var(--muted)]">
-                        <time dateTime={event.occurredAt}>{formatUtcDate(event.occurredAt)}</time>
+                        <time dateTime={event.occurredAt}>{formatUtcDate(event.occurredAt, adminLocale)}</time>
                         <span>{event.eventType.replaceAll("_", " ")}</span>
                         <span>By {event.author.displayName}</span>
                       </div>
@@ -155,10 +155,10 @@ export default async function AdminCallDetailPage({ params }: PageProps) {
             {canAppendEvent ? <CallEventEditor callId={call.id} /> : null}
             <div className="admin-call-detail__lifecycle panel space-y-3 p-5 text-xs">
               <p className="eyebrow">{t("LIFECYCLE TIMELINE")}</p>
-              <p className="muted">Submitted: {call.submittedAt ? <time dateTime={call.submittedAt}>{formatUtcDate(call.submittedAt)}</time> : "—"}</p>
-              <p className="muted">Approved: {call.approvedAt ? <time dateTime={call.approvedAt}>{formatUtcDate(call.approvedAt)}</time> : "—"}</p>
-              <p className="muted">Issued: {call.issuedAt ? <time dateTime={call.issuedAt}>{formatUtcDate(call.issuedAt)}</time> : "—"}</p>
-              <p className="muted">Archived: {call.archivedAt ? <time dateTime={call.archivedAt}>{formatUtcDate(call.archivedAt)}</time> : "—"}</p>
+              <p className="muted">Submitted: {call.submittedAt ? <time dateTime={call.submittedAt}>{formatUtcDate(call.submittedAt, adminLocale)}</time> : "—"}</p>
+              <p className="muted">Approved: {call.approvedAt ? <time dateTime={call.approvedAt}>{formatUtcDate(call.approvedAt, adminLocale)}</time> : "—"}</p>
+              <p className="muted">Issued: {call.issuedAt ? <time dateTime={call.issuedAt}>{formatUtcDate(call.issuedAt, adminLocale)}</time> : "—"}</p>
+              <p className="muted">Archived: {call.archivedAt ? <time dateTime={call.archivedAt}>{formatUtcDate(call.archivedAt, adminLocale)}</time> : "—"}</p>
             </div>
           </aside>
         </div>

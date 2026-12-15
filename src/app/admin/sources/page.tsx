@@ -29,8 +29,8 @@ function sourcePageHref(page: number, q: string) {
 export default async function AdminSourcesPage({ searchParams }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
-  const locale = (await getRequestAdminLocale()) ?? "en";
-  const t = (value: string) => translateAdminText(locale, value);
+  const adminLocale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(adminLocale, value);
   const params = await searchParams;
   const page = parsePage(params.page);
   const q = params.q?.trim() ?? "";
@@ -90,8 +90,8 @@ export default async function AdminSourcesPage({ searchParams }: PageProps) {
                     <a href={source.canonicalUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--accent)] hover:underline">{source.title}</a>
                     <div className="muted mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
                       {source.publisher ? <span>{source.publisher}</span> : null}
-                      {source.publishedAt ? <time dateTime={source.publishedAt}>{new Date(source.publishedAt).toLocaleDateString("en")}</time> : null}
-                      <span>Added by {source.addedBy?.displayName ?? "Former admin"}</span>
+                      {source.publishedAt ? <time dateTime={source.publishedAt}>{new Date(source.publishedAt).toLocaleDateString(adminLocale === "fa" ? "fa-IR" : "en")}</time> : null}
+                      <span>{t("Added by")} {source.addedBy?.displayName ?? t("Former admin")}</span>
                     </div>
                     <p className="muted mt-2 break-all text-[10px]">{source.canonicalUrl}</p>
                   </div>
