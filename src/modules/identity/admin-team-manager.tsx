@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminTranslator } from "@/components/admin-locale-provider";
+
 import { formatUtcDateTime } from "@/lib/i18n/format";
 import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
@@ -34,6 +36,7 @@ const roleOptions = [
 ] as const;
 
 export function AdminTeamManager({ admins, currentAdminId, totalCount, pagination }: Props) {
+  const { locale, t } = useAdminTranslator();
   const router = useRouter();
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
@@ -72,7 +75,7 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
       setRole("ANALYST");
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(t("Network error. Please try again."));
     } finally {
       setPending(false);
     }
@@ -100,7 +103,7 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
       }
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(t("Network error. Please try again."));
     } finally {
       setPending(false);
     }
@@ -110,7 +113,7 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
     const reason = window.prompt("Enter the reason for deactivating " + admin.email + ". This reason is recorded in the audit log.");
     if (reason === null) return;
     if (reason.trim().length < 3) {
-      setError("Enter a reason with at least three characters.");
+      setError(t("Enter a reason with at least three characters."));
       return;
     }
     if (!window.confirm("Deactivate " + admin.email + " and revoke all of their sessions?")) return;
@@ -132,7 +135,7 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
       }
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(t("Network error. Please try again."));
     } finally {
       setPending(false);
     }
@@ -157,7 +160,7 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
       }
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(t("Network error. Please try again."));
     } finally {
       setPending(false);
     }
@@ -167,29 +170,29 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
     <div className="space-y-8">
       <form onSubmit={createAdmin} className="panel grid gap-4 p-6 md:grid-cols-2 md:p-8">
         <div className="md:col-span-2">
-          <p className="eyebrow">OWNER-ONLY · INVITATION BY ADMIN</p>
-          <h2 className="mt-2 text-xl font-semibold">Add an administrator</h2>
+          <p className="eyebrow">{t("OWNER-ONLY · INVITATION BY ADMIN")}</p>
+          <h2 className="mt-2 text-xl font-semibold">{t("Add an administrator")}</h2>
           <p className="muted mt-2 text-sm leading-6">
-            New team accounts cannot self-register. Set a temporary password and share it through a separate trusted channel.
+            {t("New team accounts cannot self-register. Set a temporary password and share it through a separate trusted channel.")}
           </p>
         </div>
         <label className="grid gap-2 text-xs">
-          <span className="eyebrow">DISPLAY NAME</span>
+          <span className="eyebrow">{t("DISPLAY NAME")}</span>
           <input readOnly={pending} required minLength={1} maxLength={80} value={displayName} onChange={(event) => setDisplayName(event.target.value)}
             autoComplete="name" className="min-h-11 rounded-xl border border-[var(--line)] form-control px-4 text-sm" />
         </label>
         <label className="grid gap-2 text-xs">
-          <span className="eyebrow">EMAIL</span>
+          <span className="eyebrow">{t("EMAIL")}</span>
           <input readOnly={pending} required type="email" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)}
             autoComplete="email" className="min-h-11 rounded-xl border border-[var(--line)] form-control px-4 text-sm" />
         </label>
         <label className="grid gap-2 text-xs">
-          <span className="eyebrow">TEMPORARY PASSWORD</span>
+          <span className="eyebrow">{t("TEMPORARY PASSWORD")}</span>
           <input readOnly={pending} required type="password" minLength={12} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)}
             autoComplete="new-password" className="min-h-11 rounded-xl border border-[var(--line)] form-control px-4 text-sm" />
         </label>
         <label className="grid gap-2 text-xs">
-          <span className="eyebrow">ROLE</span>
+          <span className="eyebrow">{t("ROLE")}</span>
           <select disabled={pending} value={role} onChange={(event) => setRole(event.target.value as (typeof ADMIN_ROLES)[number])}
             className="min-h-11 rounded-xl border border-[var(--line)] form-control px-4 text-sm">
             {roleOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -197,9 +200,9 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
         </label>
         <div className="flex flex-wrap items-center gap-3 md:col-span-2">
           <button type="submit" disabled={pending} className="rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:opacity-50">
-            CREATE ADMIN ACCOUNT
+            {t("CREATE ADMIN ACCOUNT")}
           </button>
-          <span className="muted text-xs">Minimum password length: 12 characters.</span>
+          <span className="muted text-xs">{t("Minimum password length: 12 characters.")}</span>
         </div>
       </form>
 
@@ -208,16 +211,16 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">ADMINISTRATOR ACCESS</p>
-          <h2 className="mt-2 text-xl font-semibold">Team directory</h2>
+          <p className="eyebrow">{t("ADMINISTRATOR ACCESS")}</p>
+          <h2 className="mt-2 text-xl font-semibold">{t("Team directory")}</h2>
         </div>
         <span className="muted text-xs">{totalCount.toLocaleString("en-US")} administrators</span>
       </div>
 
       {admins.length === 0 ? (
         <div className="panel p-8">
-          <p className="eyebrow">NO MATCHING ADMINISTRATORS</p>
-          <p className="muted mt-3 text-sm">Change the filters or create an administrator account.</p>
+          <p className="eyebrow">{t("NO MATCHING ADMINISTRATORS")}</p>
+          <p className="muted mt-3 text-sm">{t("Change the filters or create an administrator account.")}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -228,10 +231,10 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
                 <div className="min-w-0">
                   <p className="font-semibold">{admin.displayName}</p>
                   <p className="muted mt-1 break-all text-xs">{admin.email}</p>
-                  <p className="muted mt-2 text-xs">Added <time dateTime={admin.createdAt}>{formatUtcDateTime(admin.createdAt)}</time></p>
+                  <p className="muted mt-2 text-xs">{t("Added")} <time dateTime={admin.createdAt}>{formatUtcDateTime(admin.createdAt, locale)}</time></p>
                 </div>
                 <div>
-                  <p className="eyebrow">ACCOUNT</p>
+                  <p className="eyebrow">{t("ACCOUNT")}</p>
                   <p className="mt-1 text-sm">{admin.isActive ? "Active" : "Deactivated"}</p>
                   <p className="muted mt-1 text-xs">{admin.activeSessionCount} active sessions</p>
                 </div>
@@ -243,19 +246,19 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
                     {roleOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                   </select>
                   <Link href={"/admin/team/" + admin.id + "/sessions"} className="rounded-full border border-[var(--line)] px-4 py-2.5 text-xs font-semibold">
-                    SESSIONS
+                    {t("SESSIONS")}
                   </Link>
                   {!isSelf && admin.isActive ? (
                     <button type="button" disabled={pending} onClick={() => void deactivate(admin)}
                       className="rounded-full border border-red-500/40 px-4 py-2.5 text-xs font-semibold text-[var(--danger)] disabled:opacity-50">
-                      DEACTIVATE
+                      {t("DEACTIVATE")}
                     </button>
                   ) : !isSelf ? (
                     <button type="button" disabled={pending} onClick={() => void reactivate(admin)}
                       className="rounded-full border border-[var(--line-strong)] px-4 py-2.5 text-xs font-semibold disabled:opacity-50">
-                      REACTIVATE
+                      {t("REACTIVATE")}
                     </button>
-                  ) : <span className="muted text-xs">Current account</span>}
+                  ) : <span className="muted text-xs">{t("Current account")}</span>}
                 </div>
               </article>
             );

@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminTranslator } from "@/components/admin-locale-provider";
+
 import { useEffect, useId, useRef, useState } from "react";
 
 export type SourceReferenceOption = {
@@ -33,6 +35,7 @@ export function SourceReferenceList({
   disabled?: boolean;
   hasMore?: boolean;
 }) {
+  const { locale, t } = useAdminTranslator();
   const searchId = useId();
   const [availableSources, setAvailableSources] = useState(sources);
   const [page, setPage] = useState(1);
@@ -136,10 +139,10 @@ export function SourceReferenceList({
   const showSearch = availableSources.length > 8 || hasMoreSources || Boolean(activeQuery);
 
   return (
-    <div role="group" aria-label="Source references">
+    <div role="group" aria-label={t("Source references")}>
       {showSearch ? (
         <div className="mt-4">
-          <label htmlFor={searchId} className="eyebrow block">SEARCH SOURCES</label>
+          <label htmlFor={searchId} className="eyebrow block">{t("SEARCH SOURCES")}</label>
           <div className="mt-2 flex flex-wrap gap-2">
             <input
               id={searchId}
@@ -155,7 +158,7 @@ export function SourceReferenceList({
                   void fetchSources();
                 }
               }}
-              placeholder="Title or publisher"
+              placeholder={t("Title or publisher")}
               autoComplete="off"
               disabled={disabled}
               className="min-w-[190px] flex-1 rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm"
@@ -178,7 +181,7 @@ export function SourceReferenceList({
                 disabled={disabled}
                 className="rounded-lg border border-[var(--line-strong)] px-4 py-3 text-xs font-semibold disabled:opacity-50"
               >
-                CLEAR
+                {t("CLEAR")}
               </button>
             ) : null}
           </div>
@@ -186,7 +189,7 @@ export function SourceReferenceList({
         </div>
       ) : null}
       {activeQuery && matchingSources.length === 0 ? (
-        <p role="status" className="muted mt-3 text-xs">No sources match this search. Try another title or publisher.</p>
+        <p role="status" className="muted mt-3 text-xs">{t("No sources match this search. Try another title or publisher.")}</p>
       ) : null}
       {visibleSources.length > 0 ? (
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -225,7 +228,7 @@ export function SourceReferenceList({
           disabled={disabled || !!loading}
           className="mt-4 rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold disabled:opacity-50"
         >
-          SHOW FEWER
+          {t("SHOW FEWER")}
         </button>
       ) : null}
       {canLoadMore ? (
