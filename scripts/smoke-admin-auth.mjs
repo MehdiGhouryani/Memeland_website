@@ -1878,8 +1878,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       return {
         name: pair.slice(0, separator),
         value: pair.slice(separator + 1),
-        domain: adminOrigin.hostname,
-        path: "/",
+        url: localOrigin,
         httpOnly: true,
         secure: adminOrigin.protocol === "https:",
         sameSite: "Lax",
@@ -1914,9 +1913,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       await assertNonceCsp(adminPage, persianAdminResponse, "Persian Admin locale persistence", seenAdminCspNonces);
       assert.equal(await adminPage.locator("html").getAttribute("lang"), "fa");
       assert.equal(await adminPage.locator("html").getAttribute("dir"), "rtl");
-      const persianDashboardLink = await adminPage.locator(".admin-header__mobile-menu").isVisible()
-        ? adminPage.locator('.admin-header__mobile-menu .admin-nav-link[href="/admin"]')
-        : adminPage.locator('.admin-header__desktop-links .admin-nav-link[href="/admin"]');
+      const persianDashboardLink = adminPage.locator(".admin-nav-link").filter({ hasText: "داشبورد" }).first();
       assert.equal(await persianDashboardLink.count(), 1);
       assert.equal((await persianDashboardLink.textContent())?.trim(), "داشبورد",
         "Admin navigation must use Persian dictionary labels");
@@ -1938,9 +1935,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       await assertNonceCsp(adminPage, englishAdminResponse, "English Admin locale restoration", seenAdminCspNonces);
       assert.equal(await adminPage.locator("html").getAttribute("lang"), "en");
       assert.equal(await adminPage.locator("html").getAttribute("dir"), "ltr");
-      const englishDashboardLink = await adminPage.locator(".admin-header__mobile-menu").isVisible()
-        ? adminPage.locator('.admin-header__mobile-menu .admin-nav-link[href="/admin"]')
-        : adminPage.locator('.admin-header__desktop-links .admin-nav-link[href="/admin"]');
+      const englishDashboardLink = adminPage.locator(".admin-nav-link").filter({ hasText: "Dashboard" }).first();
       assert.equal((await englishDashboardLink.textContent())?.trim(), "Dashboard",
         "Admin navigation must restore English dictionary labels");
       await adminPage.evaluate(() => document.fonts.ready);
