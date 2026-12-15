@@ -20,7 +20,7 @@ export async function AdminListFilters({
   fields: readonly AdminListFilterField[];
   search?: { label: string; value?: string; placeholder?: string };
 }) {
-  const locale = await getRequestAdminLocale();
+  const locale = (await getRequestAdminLocale()) ?? "en";
   const t = (value: string) => translateAdminText(locale, value);
   return (
     <form

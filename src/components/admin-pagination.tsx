@@ -11,7 +11,7 @@ type Props = {
 };
 
 export async function AdminPagination({ page, hasMore, basePath, label, query = "" }: Props) {
-  const locale = await getRequestAdminLocale();
+  const locale = (await getRequestAdminLocale()) ?? "en";
   const t = (value: string) => translateAdminText(locale, value);
   if (page === 1 && !hasMore) return null;
 

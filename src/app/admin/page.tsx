@@ -118,7 +118,7 @@ export default async function AdminHomePage() {
                               ? "admin-queue__age admin-queue__age--attention"
                               : "admin-queue__age"}>
                               {["independent-review", "ready-to-publish", "submitted-work"].includes(queue.key)
-                                ? "Waiting " + formatAge(item.ageDays)
+                                ? "Waiting " + formatAge(item.ageDays, locale)
                                 : "Updated " + formatAge(item.ageDays)}
                               {item.ageDays >= 7 && ["independent-review", "ready-to-publish", "submitted-work"].includes(queue.key)
                                 ? " · Needs attention"

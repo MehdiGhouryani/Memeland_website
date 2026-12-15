@@ -63,25 +63,29 @@ function UsageSection({
   group,
   sourceReferenceId,
   cursors,
+  locale,
+  t,
 }: {
   group: UsageGroup;
   sourceReferenceId: string;
   cursors: SourceUsageCursors;
+  locale: "en" | "fa";
+  t: (value: string) => string;
 }) {
   return (
     <section id={`usage-${group.id}`} className="panel p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
-          <h2 className="font-semibold">{group.title}</h2>
-          <p className="muted mt-1 text-xs">{group.description}</p>
+          <h2 className="font-semibold">{t(group.title)}</h2>
+          <p className="muted mt-1 text-xs">{t(group.description)}</p>
         </div>
         <span className="muted text-xs">
-          {group.totalCount.toLocaleString("en-US")} visible links · {group.items.length} shown
+          {group.totalCount.toLocaleString(locale === "fa" ? "fa-IR" : "en-US")} {t("visible links")} · {group.items.length} {t("shown")}
         </span>
       </div>
       {group.items.length === 0 ? (
         <p className="muted text-sm">
-          {group.totalCount > 0 ? "No records are available at this cursor." : "No visible usage."}
+          {group.totalCount > 0 ? t("No records are available at this cursor.") : t("No visible usage.")}
         </p>
       ) : (
         <ul className="space-y-3">
@@ -99,14 +103,14 @@ function UsageSection({
       )}
       {(group.hasPrevious || group.hasNext) ? (
         <nav className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--line)] pt-4"
-          aria-label={`${group.title} usage pagination`}>
+          aria-label={`${t(group.title)} ${t("usage pagination")}`}>
           {group.hasPrevious && group.previousCursor ? (
             <Link
               href={sourceUsageCursorHref(sourceReferenceId, group, group.previousCursor, cursors)}
               rel="prev"
               className="rounded-full border border-[var(--line-strong)] px-4 py-2 text-[10px] font-semibold"
             >
-              ← Previous
+              {t("← Previous")}
             </Link>
           ) : <span />}
           <span className="muted text-[10px]">{t("Stable cursor navigation")}</span>
@@ -175,11 +179,11 @@ export default async function AdminSourceUsagePage({ params, searchParams }: Pag
           <div>
             <p className="eyebrow">{t("EVIDENCE LIBRARY · USAGE DISCOVERY")}</p>
             <h1 className="mt-2 text-2xl font-semibold">{source.title}</h1>
-            <p className="muted mt-2 text-xs">{source.publisher ?? "Publisher not recorded"} · Added by {source.addedBy?.displayName ?? "Former admin"}</p>
+            <p className="muted mt-2 text-xs">{source.publisher ?? "Publisher not recorded"} · {t("Added by")} {source.addedBy?.displayName ?? t("Former admin")}</p>
             <a href={source.canonicalUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block break-all text-xs text-[var(--accent)] hover:underline">{source.canonicalUrl}</a>
             <p className="muted mt-2 text-[10px]">
-              {source.publishedAt ? `Published ${new Date(source.publishedAt).toLocaleDateString("en")} · ` : ""}
-              Retrieved {new Date(source.retrievedAt).toLocaleDateString("en")}
+              {source.publishedAt ? `${t("Published")} ${new Date(source.publishedAt).toLocaleDateString(locale === "fa" ? "fa-IR" : "en")} · ` : ""}
+              {t("Retrieved")} {new Date(source.retrievedAt).toLocaleDateString(locale === "fa" ? "fa-IR" : "en")}
             </p>
           </div>
           <Link href="/admin/sources" className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">{t("BACK TO SOURCES")}</Link>
@@ -193,7 +197,7 @@ export default async function AdminSourceUsagePage({ params, searchParams }: Pag
 
         <div className="mb-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {groups.map((group) => (
-            <UsageSection key={group.id} group={group} sourceReferenceId={sourceReferenceId} cursors={cursors} />
+            <UsageSection key={group.id} group={group} sourceReferenceId={sourceReferenceId} cursors={cursors} locale={locale} t={t} />
           ))}
         </div>
       </section>

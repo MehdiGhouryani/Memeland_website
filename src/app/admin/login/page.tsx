@@ -35,7 +35,7 @@ export default async function AdminLoginPage() {
             <BrandWordmark />
           </Link>
           <div className="flex items-center gap-2">
-            <AdminLanguageToggle initialLocale={locale} />
+            <AdminLanguageToggle />
             <ThemeToggle locale={locale} initialTheme={initialTheme} />
           </div>
         </div>
