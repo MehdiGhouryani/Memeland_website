@@ -20,7 +20,7 @@ export function ProjectWorkflowActions({
   actorId: string;
   role: string;
 }) {
-  const { locale, t } = useAdminTranslator();
+  const { t } = useAdminTranslator();
   const router = useRouter();
   const [reason, setReason] = useState("");
   const [pending, setPending] = useState(false);

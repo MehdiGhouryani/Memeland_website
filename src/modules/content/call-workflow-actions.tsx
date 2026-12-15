@@ -16,7 +16,7 @@ export function CallWorkflowActions({
   isOwner: boolean;
   canEdit: boolean;
 }) {
-  const { locale, t } = useAdminTranslator();
+  const { t } = useAdminTranslator();
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);

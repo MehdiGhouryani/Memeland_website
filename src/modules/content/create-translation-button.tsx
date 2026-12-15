@@ -23,7 +23,7 @@ export function CreateContentTranslationButton({
   sourceLocale: string;
   existingLocales: string[];
 }) {
-  const { locale, t } = useAdminTranslator();
+  const { t } = useAdminTranslator();
   const router = useRouter();
   const options = useMemo(
     () => locales.filter((locale) => locale.value !== sourceLocale && !existingLocales.includes(locale.value)),

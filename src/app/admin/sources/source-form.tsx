@@ -13,7 +13,7 @@ import {
 } from "@/modules/content/source-form-validation";
 
 export function SourceReferenceForm() {
-  const { locale, t } = useAdminTranslator();
+  const { t } = useAdminTranslator();
   const router = useRouter();
   const [canonicalUrl, setCanonicalUrl] = useState("");
   const [title, setTitle] = useState("");

@@ -22,7 +22,7 @@ export function RevisionRestoreButton({
   revisionNumber: number;
   canRestore: boolean;
 }) {
-  const { locale, t } = useAdminTranslator();
+  const { t } = useAdminTranslator();
   const router = useRouter();
   const path = `/admin/${resource}/${encodeURIComponent(translationId)}`;
   const [pending, setPending] = useState(false);
