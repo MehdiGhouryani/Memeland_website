@@ -23,13 +23,8 @@ These Linux systemd templates are inactive until installed. Use one VM with a pe
 - For live delivery verification use an authorized staging recipient and verified sender. Confirm arrival and sender alignment, localized code, successful single sign-in, expiry, retry behavior and a controlled provider failure. Confirm the message and code stay out of logs. Record timing and outcome only. A mocked provider run cannot approve delivery.
 
 
-## One-time GitHub branch cleanup
+## GitHub branch cleanup — completed 2026-12-15
 
-The audited repository has zero open PRs. Use the guarded helper from the repository root in Windows PowerShell:
+The one-time cleanup removed all 45 SHA-pinned historical/closed refs after verifying each exact head and confirming no open PR. The Light Theme branch was reviewed and retired because its functionality is already present on `main` in a more complete implementation. The current branch inventory contains only `main`, with zero open PRs. The PowerShell helper remains for audit history; do not rerun it.
 
-```powershell
-.\ops\cleanup-github-branches.ps1
-.\ops\cleanup-github-branches.ps1 -Apply
-```
-
-The first command is a dry run. The second deletes only 45 allowlisted refs whose current heads still match the audited SHAs and have no open PR. It never deletes `main` or `feat/light-theme-rebased`. Requires GitHub CLI (`gh`) authenticated to the account with repository write access. If a SHA changed or an open PR appears, the script skips that branch. Repository settings remain owner actions in GitHub Settings.
+Repository settings still require owner action in GitHub Settings: enable automatic deletion of merged branches, retain Squash only, and add a `main` ruleset that blocks force-push and branch deletion while preserving authorized direct pushes. These settings are separate from the production deployment gates.
