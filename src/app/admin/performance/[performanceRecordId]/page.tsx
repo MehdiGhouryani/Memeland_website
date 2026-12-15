@@ -67,7 +67,7 @@ export default async function AdminPerformanceEvidenceDetailPage({ params }: Pag
             <p className="eyebrow mt-6">{t("PRIVATE EVIDENCE REVIEW")}</p>
             <h1 className="section-title mt-2">{record.instrument}</h1>
             <p className="muted mt-2 text-sm">
-              {DIRECTION_LABELS[record.direction] ?? record.direction} · {record.timeframe} · {STATUS_LABELS[record.status] ?? record.status}
+              {t(DIRECTION_LABELS[record.direction] ?? record.direction)} · {record.timeframe} · {t(STATUS_LABELS[record.status] ?? record.status)}
             </p>
           </div>
           <div className="admin-performance__detail-notice">

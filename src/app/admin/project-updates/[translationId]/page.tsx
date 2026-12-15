@@ -21,8 +21,8 @@ type PageProps = { params: Promise<{ translationId: string }> };
 export default async function AdminProjectUpdatePage({ params }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
-  const locale = (await getRequestAdminLocale()) ?? "en";
-  const t = (value: string) => translateAdminText(locale, value);
+  const adminLocale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(adminLocale, value);
   const { translationId } = await params;
   let update;
   try {
@@ -80,7 +80,7 @@ export default async function AdminProjectUpdatePage({ params }: PageProps) {
                     <div className="min-w-0">
                       <p className="font-semibold">Revision {revision.revisionNumber}</p>
                       <p className="muted mt-1">Editor {revision.editorId}</p>
-                      <time className="muted mt-1 block" dateTime={revision.createdAt}>{formatUtcDateTime(revision.createdAt)}</time>
+                      <time className="muted mt-1 block" dateTime={revision.createdAt}>{formatUtcDateTime(revision.createdAt, adminLocale)}</time>
                     </div>
                     <Link
                       href={`/admin/project-updates/${update.id}/revisions/${revision.revisionNumber}`}
