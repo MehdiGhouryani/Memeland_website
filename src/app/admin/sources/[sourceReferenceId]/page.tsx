@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { getAdminSourceReference } from "@/modules/content/article-service";
 import { SourceReferenceMetadataForm } from "./source-reference-metadata-form";
@@ -107,14 +109,14 @@ function UsageSection({
               ← Previous
             </Link>
           ) : <span />}
-          <span className="muted text-[10px]">Stable cursor navigation</span>
+          <span className="muted text-[10px]">{t("Stable cursor navigation")}</span>
           {group.hasNext && group.nextCursor ? (
             <Link
               href={sourceUsageCursorHref(sourceReferenceId, group, group.nextCursor, cursors)}
               rel="next"
               className="rounded-full border border-[var(--line-strong)] px-4 py-2 text-[10px] font-semibold"
             >
-              Next →
+              {t("Next →")}
             </Link>
           ) : <span />}
         </nav>
@@ -126,6 +128,8 @@ function UsageSection({
 export default async function AdminSourceUsagePage({ params, searchParams }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
+  const locale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(locale, value);
   const [{ sourceReferenceId }, query] = await Promise.all([params, searchParams]);
   const cursors: SourceUsageCursors = {
     articlesCursor: firstQueryValue(query.articlesCursor),
@@ -169,7 +173,7 @@ export default async function AdminSourceUsagePage({ params, searchParams }: Pag
       <section className="container max-w-6xl py-10">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="eyebrow">EVIDENCE LIBRARY · USAGE DISCOVERY</p>
+            <p className="eyebrow">{t("EVIDENCE LIBRARY · USAGE DISCOVERY")}</p>
             <h1 className="mt-2 text-2xl font-semibold">{source.title}</h1>
             <p className="muted mt-2 text-xs">{source.publisher ?? "Publisher not recorded"} · Added by {source.addedBy?.displayName ?? "Former admin"}</p>
             <a href={source.canonicalUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block break-all text-xs text-[var(--accent)] hover:underline">{source.canonicalUrl}</a>
@@ -178,13 +182,13 @@ export default async function AdminSourceUsagePage({ params, searchParams }: Pag
               Retrieved {new Date(source.retrievedAt).toLocaleDateString("en")}
             </p>
           </div>
-          <Link href="/admin/sources" className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">BACK TO SOURCES</Link>
+          <Link href="/admin/sources" className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">{t("BACK TO SOURCES")}</Link>
         </div>
 
         {adminUser.role === "OWNER" ? (
           <SourceReferenceMetadataForm source={source} />
         ) : (
-          <p className="muted mb-7 text-xs">Shared Source metadata corrections are restricted to Owners.</p>
+          <p className="muted mb-7 text-xs">{t("Shared Source metadata corrections are restricted to Owners.")}</p>
         )}
 
         <div className="mb-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

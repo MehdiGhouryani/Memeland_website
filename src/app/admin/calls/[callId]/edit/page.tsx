@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { listSourceOptions } from "@/modules/content/article-service";
 import { getAdminCall } from "@/modules/content/call-service";
@@ -17,6 +19,8 @@ type PageProps = { params: Promise<{ callId: string }> };
 export default async function EditCallPage({ params }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
+  const locale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(locale, value);
   const { callId } = await params;
   let call;
   try {
@@ -44,8 +48,8 @@ export default async function EditCallPage({ params }: PageProps) {
     <main className="min-h-screen">
       <section className="container max-w-4xl py-14">
         <Link href={`/admin/calls/${callId}`} className="text-xs text-[var(--accent)]">← CALL / SETUP</Link>
-        <p className="eyebrow mb-3 mt-8">REVISION CONTROLLED</p>
-        <h1 className="section-title mb-8">Edit call draft</h1>
+        <p className="eyebrow mb-3 mt-8">{t("REVISION CONTROLLED")}</p>
+        <h1 className="section-title mb-8">{t("Edit call draft")}</h1>
         <CallEditor
           opportunities={opportunities}
           sources={[...availableSources.values()]}

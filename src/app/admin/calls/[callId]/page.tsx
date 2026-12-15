@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { getAdminCall } from "@/modules/content/call-service";
 import { CallEventEditor } from "@/modules/content/call-editor";
@@ -26,6 +28,8 @@ function formatUtcDate(value: string): string {
 export default async function AdminCallDetailPage({ params }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
+  const locale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(locale, value);
   const { callId } = await params;
   let call;
   try {
@@ -44,7 +48,7 @@ export default async function AdminCallDetailPage({ params }: PageProps) {
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <Link href="/admin/calls" className="text-xs text-[var(--accent)]">← CALLS & SETUPS</Link>
           <div className="flex flex-wrap gap-3">
-            {canEdit ? <Link href={`/admin/calls/${call.id}/edit`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">EDIT DRAFT</Link> : null}
+            {canEdit ? <Link href={`/admin/calls/${call.id}/edit`} className="rounded-full border border-[var(--line)] px-5 py-3 text-xs font-semibold">{t("EDIT DRAFT")}</Link> : null}
           </div>
         </div>
 
@@ -56,7 +60,7 @@ export default async function AdminCallDetailPage({ params }: PageProps) {
               <span className="muted text-xs">Setup #{call.setupNumber} · {call.horizon.replaceAll("_", " ")}</span>
             </div>
 
-            <p className="eyebrow mb-3">CALL / SIGNAL SETUP</p>
+            <p className="eyebrow mb-3">{t("CALL / SIGNAL SETUP")}</p>
             <h1 className="section-title admin-call-detail__title">{call.title}</h1>
             <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-[var(--muted)]">
               <span>{call.opportunity.symbol} · {call.opportunity.chainId}</span>
@@ -71,12 +75,12 @@ export default async function AdminCallDetailPage({ params }: PageProps) {
             </div>
 
             <section className="mt-9">
-              <h2 className="text-sm font-semibold">Original setup thesis</h2>
+              <h2 className="text-sm font-semibold">{t("Original setup thesis")}</h2>
               <p className="admin-call-detail__prose muted mt-3 whitespace-pre-wrap text-sm leading-7">{call.thesis}</p>
             </section>
 
             <section className="panel mt-8 p-6 md:p-8">
-              <p className="eyebrow">ISSUED PRICE PLAN</p>
+              <p className="eyebrow">{t("ISSUED PRICE PLAN")}</p>
               <div className="mt-5 grid gap-5 sm:grid-cols-2">
                 <div>
                   <p className="muted text-[10px]">ENTRY RANGE · {call.quoteSymbol}</p>
@@ -88,7 +92,7 @@ export default async function AdminCallDetailPage({ params }: PageProps) {
                 </div>
               </div>
               <div className="mt-6 border-t border-[var(--line)] pt-5">
-                <p className="muted text-[10px]">INVALIDATION CONDITION</p>
+                <p className="muted text-[10px]">{t("INVALIDATION CONDITION")}</p>
                 <p className="admin-call-detail__prose mt-2 whitespace-pre-wrap text-sm leading-6">{call.invalidationRule}</p>
               </div>
               <div className="mt-6 border-t border-[var(--line)] pt-5">
@@ -106,7 +110,7 @@ export default async function AdminCallDetailPage({ params }: PageProps) {
 
             {call.sources.length > 0 ? (
               <section className="mt-10 border-t border-[var(--line)] pt-6">
-                <h2 className="text-sm font-semibold">Sources and evidence</h2>
+                <h2 className="text-sm font-semibold">{t("Sources and evidence")}</h2>
                 <ul className="mt-4 space-y-3">
                   {call.sources.map((source) => (
                     <li key={source.id}>
@@ -119,11 +123,11 @@ export default async function AdminCallDetailPage({ params }: PageProps) {
 
             <section className="mt-10 border-t border-[var(--line)] pt-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-sm font-semibold">Append-only live activity</h2>
+                <h2 className="text-sm font-semibold">{t("Append-only live activity")}</h2>
                 <span className="muted text-xs">{call.events.length} event(s)</span>
               </div>
               {call.events.length === 0 ? (
-                <p className="muted mt-4 text-sm">No live updates have been appended.</p>
+                <p className="muted mt-4 text-sm">{t("No live updates have been appended.")}</p>
               ) : (
                 <ol className="mt-5 space-y-6">
                   {call.events.map((event) => (
@@ -150,7 +154,7 @@ export default async function AdminCallDetailPage({ params }: PageProps) {
             />
             {canAppendEvent ? <CallEventEditor callId={call.id} /> : null}
             <div className="admin-call-detail__lifecycle panel space-y-3 p-5 text-xs">
-              <p className="eyebrow">LIFECYCLE TIMELINE</p>
+              <p className="eyebrow">{t("LIFECYCLE TIMELINE")}</p>
               <p className="muted">Submitted: {call.submittedAt ? <time dateTime={call.submittedAt}>{formatUtcDate(call.submittedAt)}</time> : "—"}</p>
               <p className="muted">Approved: {call.approvedAt ? <time dateTime={call.approvedAt}>{formatUtcDate(call.approvedAt)}</time> : "—"}</p>
               <p className="muted">Issued: {call.issuedAt ? <time dateTime={call.issuedAt}>{formatUtcDate(call.issuedAt)}</time> : "—"}</p>
