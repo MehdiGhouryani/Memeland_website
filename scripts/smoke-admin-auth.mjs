@@ -1917,6 +1917,20 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       assert.equal(await persianDashboardLink.count(), 1);
       assert.equal((await persianDashboardLink.textContent())?.trim(), "داشبورد",
         "Admin navigation must use Persian dictionary labels");
+      assert.equal(await adminPage.getByRole("heading", { name: "حساب‌های اعضا", exact: true }).count(), 1);
+      assert.equal(await adminPage.getByRole("button", { name: "ایجاد عضو دعوت‌شده", exact: true }).count(), 1);
+      assert.equal(await adminPage.getByRole("button", { name: "اعطای VIP به عضو دعوت‌شده", exact: true }).count(), 1);
+      await adminPage.screenshot({ path: resolve(outputDirectory, "desktop-admin-members-fa.png"), fullPage: true, animations: "disabled" });
+      const persianTeamResponse = await adminPage.goto(localOrigin + "/admin/team", {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      assert.ok(persianTeamResponse?.ok(), "Persian team directory must retain OWNER access");
+      await assertNonceCsp(adminPage, persianTeamResponse, "Persian team directory", seenAdminCspNonces);
+      assert.equal(await adminPage.locator("html").getAttribute("dir"), "rtl");
+      assert.equal(await adminPage.getByRole("heading", { name: "فهرست تیم", exact: true }).count(), 1);
+      assert.equal(await adminPage.getByRole("button", { name: "ایجاد حساب مدیر", exact: true }).count(), 1);
+      await adminPage.screenshot({ path: resolve(outputDirectory, "desktop-admin-team-fa.png"), fullPage: true, animations: "disabled" });
       const englishToggle = adminPage.getByRole("button", { name: "تغییر زبان پنل به انگلیسی" });
       assert.equal(await englishToggle.isVisible(), true, "Persian Admin header must expose an English switch");
       await englishToggle.click();
