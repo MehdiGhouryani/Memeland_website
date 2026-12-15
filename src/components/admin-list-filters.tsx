@@ -63,10 +63,10 @@ export async function AdminListFilters({
           type="submit"
           className="min-h-11 flex-1 rounded-full action-primary px-5 text-xs font-bold text-[var(--accent-foreground)]"
         >
-          Apply filters
+          {t("Apply filters")}
         </button>
         <Link href={action} className="text-xs text-[var(--muted)] hover:text-[var(--text)]">
-          Clear
+          {t("Clear")}
         </Link>
       </div>
     </form>

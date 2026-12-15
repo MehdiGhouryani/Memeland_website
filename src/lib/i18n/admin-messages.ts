@@ -868,6 +868,30 @@ const adminPersianCopy: Readonly<Record<string, string>> = {
   "View evidence details for": "مشاهده جزئیات شواهد برای",
   "revision": "نسخه",
   "event(s)": "رویداد",
+  "You have unsaved changes. Leave this page?": "تغییرات ذخیره نشده‌اند. از این صفحه خارج می‌شوید؟",
+  "The submitted data is invalid.": "اطلاعات واردشده معتبر نیست.",
+  "Use a ticker symbol without spaces or separators.": "نماد توکن را بدون فاصله یا جداکننده وارد کنید.",
+  "Use an uppercase ticker without spaces.": "نماد را با حروف بزرگ انگلیسی و بدون فاصله وارد کنید.",
+  "Use a canonical lowercase chain identifier.": "شناسه استاندارد شبکه را با حروف کوچک انگلیسی وارد کنید.",
+  "Use a chain-native contract/address format without whitespace.": "نشانی قرارداد را در قالب بومی شبکه و بدون فاصله وارد کنید.",
+  "Token opportunities require a ticker, chain and contract address.": "فرصت‌های توکن به نماد، شبکه و نشانی قرارداد نیاز دارند.",
+  "Use an uppercase quote-asset symbol.": "نماد دارایی مظنه را با حروف بزرگ انگلیسی وارد کنید.",
+  "The maximum entry must be greater than or equal to the minimum entry.": "حداکثر قیمت ورود باید بزرگ‌تر یا مساوی حداقل قیمت ورود باشد.",
+  "Target prices must be unique.": "قیمت اهداف نباید تکراری باشد.",
+  "Source references must be unique.": "منابع نباید تکراری باشند.",
+  "Rich-text documents must be JSON-serializable.": "سند متن ساختاریافته باید به JSON قابل تبدیل باشد.",
+  "Rich-text documents cannot exceed 256 KiB.": "حجم سند متن ساختاریافته نباید از ۲۵۶ کیبی‌بایت بیشتر باشد.",
+  "Use letters or numbers separated by single hyphens.": "از حروف یا اعداد با خط تیره تکی بین بخش‌ها استفاده کنید.",
+  "Slugs must be lowercase.": "حروف شناسه نشانی باید کوچک باشند.",
+  "Links cannot contain leading or trailing whitespace.": "پیوند نباید در ابتدا یا انتها فاصله داشته باشد.",
+  "Text marks cannot be repeated.": "قالب‌بندی متن نباید تکراری باشد.",
+  "Provide at least one field to update.": "حداقل یک فیلد برای به‌روزرسانی وارد کنید.",
+  "Provide at least one Source metadata field to update.": "حداقل یک فیلد فراداده منبع را برای به‌روزرسانی وارد کنید.",
+  "Use lowercase ASCII letters, numbers and single hyphens.": "از حروف کوچک انگلیسی، اعداد و خط تیره تکی استفاده کنید.",
+  "Source URLs must be public HTTP(S) URLs without embedded credentials.": "نشانی منبع باید عمومی و از نوع HTTP(S) و بدون اطلاعات ورود باشد.",
+  "Links must be same-origin paths, non-empty fragments, or public HTTP(S) URLs without credentials.": "پیوند باید مسیر داخلی، شناسه بخش غیرخالی یا نشانی عمومی HTTP(S) بدون اطلاعات ورود باشد.",
+  "Invalid URL": "نشانی اینترنتی نامعتبر است.",
+  "Invalid ISO datetime": "تاریخ و زمان ISO نامعتبر است.",
   "recent revisions shown": "نسخه اخیر نمایش داده شده",
   "UNCATEGORIZED": "بدون دسته‌بندی",
   "update(s)": "به‌روزرسانی",
@@ -927,5 +951,18 @@ const adminPersianCopy: Readonly<Record<string, string>> = {
   "Expires:": "انقضا:",
 };
 export function translateAdminText(locale: SupportedLocale, value: string): string {
-  return locale === "fa" ? adminPersianCopy[value] ?? value : value;
+  if (locale !== "fa") return value;
+  if (Object.hasOwn(adminPersianCopy, value)) return adminPersianCopy[value];
+  // Zod's standard length errors include the actual bound.
+  const limit = /^Too (small|big): expected (string|array|number) to have (>=|<=)(\d+) (characters|items)$/.exec(value);
+  if (limit) {
+    const [, , , operator, count, unit] = limit;
+    const bound = Number(count).toLocaleString("fa-IR");
+    return `مقدار باید ${operator === ">=" ? "حداقل" : "حداکثر"} ${bound} ${unit === "characters" ? "نویسه" : "مورد"} داشته باشد.`;
+  }
+  const numeric = /^Too (small|big): expected number to be (>=|<=)(\d+)$/.exec(value);
+  if (numeric) {
+    return `عدد باید ${numeric[2] === ">=" ? "حداقل" : "حداکثر"} ${Number(numeric[3]).toLocaleString("fa-IR")} باشد.`;
+  }
+  return value;
 }

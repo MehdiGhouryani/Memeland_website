@@ -23,7 +23,7 @@ test("all editorial forms share one beforeunload guard and project drafts are pr
   assert.match(guard, /event\.preventDefault\(\)/);
   assert.match(guard, /event\.returnValue = ""/);
   assert.match(guard, /document\.addEventListener\("click", confirmInternalNavigation, true\)/);
-  assert.match(guard, /window\.confirm\("You have unsaved changes\. Leave this page\?"\)/);
+  assert.match(guard, /window\.confirm\(translateAdminText\(locale, "You have unsaved changes\. Leave this page\?"\)\)/);
   assert.match(guard, /event\.stopImmediatePropagation\(\)/);
 
   for (const editor of editors) {

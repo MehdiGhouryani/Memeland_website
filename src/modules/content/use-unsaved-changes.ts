@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useAdminLocale } from "@/components/admin-locale-provider";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 
 /**
  * Protects dirty editorial forms from document unloads and same-origin link
@@ -8,6 +10,7 @@ import { useEffect, useState } from "react";
  * browser's native navigation behavior.
  */
 export function useUnsavedChanges() {
+  const { locale } = useAdminLocale();
   const [dirty, setDirty] = useState(false);
 
   useEffect(() => {
@@ -47,7 +50,7 @@ export function useUnsavedChanges() {
         destination.search === window.location.search
       ) return;
 
-      if (window.confirm("You have unsaved changes. Leave this page?")) return;
+      if (window.confirm(translateAdminText(locale, "You have unsaved changes. Leave this page?"))) return;
 
       event.preventDefault();
       event.stopPropagation();
@@ -61,7 +64,7 @@ export function useUnsavedChanges() {
       window.removeEventListener("beforeunload", warnBeforeLeave);
       document.removeEventListener("click", confirmInternalNavigation, true);
     };
-  }, [dirty]);
+  }, [dirty, locale]);
 
   return [dirty, setDirty] as const;
 }

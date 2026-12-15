@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminTranslator } from "@/components/admin-locale-provider";
+
 export type SourceField = "canonicalUrl" | "title" | "publisher" | "publishedAt" | "_form";
 export type SourceFieldErrors = Partial<Record<SourceField, string[]>>;
 
@@ -31,7 +33,8 @@ export function sourceValidationProps(field: SourceField, errors: SourceFieldErr
 }
 
 export function SourceFieldError({ field, errors }: { field: SourceField; errors: SourceFieldErrors }) {
+  const { t } = useAdminTranslator();
   const messages = errors[field];
   if (!messages?.length) return null;
-  return <p id={sourceErrorId(field)} className="mt-1 text-xs leading-5 text-[var(--danger)]">{messages.join(" ")}</p>;
+  return <p id={sourceErrorId(field)} className="mt-1 text-xs leading-5 text-[var(--danger)]">{messages.map(t).join(" ")}</p>;
 }
