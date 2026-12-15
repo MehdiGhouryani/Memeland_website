@@ -142,7 +142,7 @@ export function AdminHeader({ displayName, role, initialTheme, locale }: {
 
         <div className="admin-header__account">
           <span className="muted hidden text-xs sm:inline">{displayName} · {role}</span>
-          <AdminLanguageToggle initialLocale={locale} />
+          <AdminLanguageToggle />
           <ThemeToggle locale={locale} initialTheme={initialTheme} />
           <AdminSignOutButton />
         </div>
