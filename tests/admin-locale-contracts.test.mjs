@@ -21,7 +21,7 @@ test("Admin locale preference is isolated from the public locale contract", asyn
   assert.match(proxy, /requestHeaders\.delete\(ADMIN_LOCALE_HEADER_NAME\)/);
   assert.match(proxy, /request\.cookies\.get\(ADMIN_LOCALE_COOKIE_NAME\)/);
   assert.match(proxy, /if \(isAdminPath\)/);
-  assert.match(proxy, /requestHeaders\.set\(ADMIN_LOCALE_HEADER_NAME/);
+  assert.match(proxy, /requestHeaders\.set\(\s*ADMIN_LOCALE_HEADER_NAME/);
   assert.match(request, /getRequestAdminLocale/);
   assert.match(request, /isSupportedLocale\(locale\) \? locale : null/);
   assert.match(rootLayout, /documentLocaleConfig = LOCALE_CONFIG\[adminLocale \?\? locale\]/);

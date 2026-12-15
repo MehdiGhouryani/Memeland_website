@@ -107,7 +107,7 @@ test("Audit Log is exposed only to OWNER and its page redirects other roles", as
 
   assert.match(permissions, /audit: Object\.freeze\(\["read"\]\)/);
   assert.match(header, /role === "OWNER" \? \[/);
-  assert.match(header, /href: "\/admin\/audit", label: "Audit log"/);
+  assert.match(header, /href: "\/admin\/audit", label: messages\.navigation\.auditLog/);
   assert.match(page, /hasAdminPermission\(adminUser\.role, "audit", "read"\)/);
   assert.match(page, /redirect\("\/admin"\)/);
   assert.match(page, /robots: \{ index: false, follow: false \}/);

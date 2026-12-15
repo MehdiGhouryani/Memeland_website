@@ -97,7 +97,7 @@ test("member pages stay private and administration is OWNER-only", async () => {
   const route = await read("src/app/member/page.tsx");
   assert.match(page, /adminUser\.role !== "OWNER"/);
   assert.match(header, /role === "OWNER" \? \[/);
-  assert.match(header, /href: "\/admin\/members", label: "Members \/ VIP"/);
+  assert.match(header, /href: "\/admin\/members", label: messages\.navigation\.members/);
   assert.match(header, /admin-header__desktop-links/);
   assert.match(header, /admin-header__mobile-panel/);
   assert.match(route, /getCurrentMember/);

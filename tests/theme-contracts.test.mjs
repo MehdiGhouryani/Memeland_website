@@ -43,8 +43,8 @@ test("public, authenticated Admin and standalone Admin login expose the shared t
   const toggle = await source("src/components/theme-toggle.tsx");
 
   assert.match(siteHeader, /<ThemeToggle locale=\{locale\} initialTheme=\{initialTheme\} \/>/);
-  assert.match(adminHeader, /<ThemeToggle locale="en" initialTheme=\{initialTheme\} \/>/);
-  assert.match(adminLogin, /<ThemeToggle locale="en" initialTheme=\{initialTheme\} \/>/);
+  assert.match(adminHeader, /<ThemeToggle locale=\{locale\} initialTheme=\{initialTheme\} \/>/);
+  assert.match(adminLogin, /<ThemeToggle locale=\{locale\} initialTheme=\{initialTheme\} \/>/);
   assert.match(toggle, /className="theme-toggle"/);
   assert.match(toggle, /theme-toggle__icon/);
 });

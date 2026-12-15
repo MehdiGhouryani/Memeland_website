@@ -27,7 +27,7 @@ test("Admin team management remains behind OWNER permission checks", async () =>
   assert.match(page, /actor\.role !== "OWNER"/);
   assert.match(sessionsPage, /actor\.role !== "OWNER"/);
   assert.match(permissions, /admins: Object\.freeze\(\[[\s\S]*"create"[\s\S]*"read"[\s\S]*"updateRole"[\s\S]*"deactivate"[\s\S]*"listSessions"[\s\S]*"revokeSessions"/);
-  assert.match(header, /href: "\/admin\/team", label: "Admin team"/);
+  assert.match(header, /href: "\/admin\/team", label: messages\.navigation\.adminTeam/);
 });
 
 test("Admin creation uses Better Auth with request session headers and never audits passwords", async () => {

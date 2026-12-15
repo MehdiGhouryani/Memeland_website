@@ -112,7 +112,7 @@ test("admin content lists expose real, bounded pagination for articles, calls an
   }
   assert.match(updates, /listAdminProjectUpdates/);
   assert.match(header, /\/admin\/project-updates/);
-  assert.match(header, /Project updates/);
+  assert.match(header, /messages\.navigation\.projectUpdates/);
 });
 
 test("project update admin list resolves the related opportunity in the update locale", async () => {
