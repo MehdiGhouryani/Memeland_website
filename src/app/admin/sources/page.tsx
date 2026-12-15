@@ -43,9 +43,9 @@ export default async function AdminSourcesPage({ searchParams }: PageProps) {
           <div>
             <p className="eyebrow mb-3">{t("EVIDENCE LIBRARY")}</p>
             <h1 className="section-title">{t("Sources")}</h1>
-            <p className="muted mt-3 max-w-xl text-sm leading-7">Register primary documents and credible publications once, then attach them to research drafts. Search titles, publishers and canonical links, and inspect where each reference is used.</p>
+            <p className="muted mt-3 max-w-xl text-sm leading-7">{t("Register primary documents and credible publications once, then attach them to research drafts. Search titles, publishers and canonical links, and inspect where each reference is used.")}</p>
           </div>
-          <Link href="/admin/articles" className="text-xs text-[var(--accent)]">← Articles</Link>
+          <Link href="/admin/articles" className="text-xs text-[var(--accent)]">{t("← Articles")}</Link>
         </div>
 
         <div className="mb-12">
@@ -75,11 +75,11 @@ export default async function AdminSourcesPage({ searchParams }: PageProps) {
 
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <h2 className="text-lg">{t("Registered references")}</h2>
-          <p className="muted text-xs">Page {page} · {sources.items.length} sources shown{q ? ` · “${q}”` : ""}</p>
+          <p className="muted text-xs">{t("Page")} {page} · {sources.items.length} {t("sources shown")}{q ? ` · “${q}”` : ""}</p>
         </div>
         {sources.items.length === 0 ? (
           <div className="panel p-6">
-            <p className="muted text-sm">{q ? "No sources match this search." : page === 1 ? "No sources have been registered." : "No references are available on this page."}</p>
+            <p className="muted text-sm">{t(q ? "No sources match this search." : page === 1 ? "No sources have been registered." : "No references are available on this page.")}</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -98,12 +98,12 @@ export default async function AdminSourcesPage({ searchParams }: PageProps) {
                   <Link href={`/admin/sources/${source.id}`} className="rounded-full border border-[var(--line-strong)] px-4 py-2 text-[10px] font-semibold hover:border-[var(--accent)]">{t("VIEW USAGE ↗")}</Link>
                 </div>
                 <div className="muted mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-[var(--line)] pt-3 text-xs" aria-label={t("Visible source usage counts")}>
-                  <span>{source.usage.articles} Articles</span>
-                  <span>{source.usage.opportunities} Projects</span>
-                  <span>{source.usage.updates} Updates</span>
-                  <span>{source.usage.calls} Calls</span>
-                  {adminUser.role !== "EDITOR" ? <span>{source.usage.performance} Performance</span> : null}
-                  <strong className="text-[var(--text)]">{source.usage.total} visible links</strong>
+                  <span>{source.usage.articles} {t("Articles")}</span>
+                  <span>{source.usage.opportunities} {t("Projects")}</span>
+                  <span>{source.usage.updates} {t("Updates")}</span>
+                  <span>{source.usage.calls} {t("Calls")}</span>
+                  {adminUser.role !== "EDITOR" ? <span>{source.usage.performance} {t("Performance")}</span> : null}
+                  <strong className="text-[var(--text)]">{source.usage.total} {t("visible links")}</strong>
                 </div>
               </article>
             ))}
@@ -112,9 +112,9 @@ export default async function AdminSourcesPage({ searchParams }: PageProps) {
         {(page > 1 || sources.hasMore) ? (
           <nav className="mt-8 flex items-center justify-between gap-4" aria-label={t("Source library pagination")}>
             {page > 1
-              ? <Link href={sourcePageHref(page - 1, q)} rel="prev" className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">← Previous</Link>
+              ? <Link href={sourcePageHref(page - 1, q)} rel="prev" className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">{t("← Previous")}</Link>
               : <span />}
-            <span className="muted text-xs">Page {page}</span>
+            <span className="muted text-xs">{t("Page")} {page}</span>
             {sources.hasMore
               ? <Link href={sourcePageHref(page + 1, q)} rel="next" className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">{t("Next →")}</Link>
               : <span />}
