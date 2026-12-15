@@ -109,7 +109,7 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{project.name}</p>
                     <p className="muted mt-1 truncate text-xs">/projects/{project.slug} · {project.locale.toUpperCase()}</p>
-                    <p className="muted mt-1 truncate text-[10px]">{project.opportunityType === "TOKEN" ? `${project.symbol ?? "Token"} · ${project.chainId ?? "Chain not set"} · ${project.contractAddress ?? "Address not set"}` : project.opportunityType.replaceAll("_", " ")}</p>
+                    <p className="muted mt-1 truncate text-[10px]">{project.opportunityType === "TOKEN" ? `${project.symbol ?? t("Token")} · ${project.chainId ?? t("Chain not set")} · ${project.contractAddress ?? t("Address not set")}` : t(project.opportunityType.replaceAll("_", " "))}</p>
                   </div>
                   <span className="w-fit rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wide">{t(statusLabel[project.status] ?? project.status)}</span>
                   <span className="muted text-xs">{project.author.displayName}</span>
@@ -121,7 +121,7 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
         )}
         {result.items.length > 0 || page > 1 ? (
           <nav className="mt-8 flex flex-wrap items-center justify-between gap-4" aria-label={t("Project pagination")}>
-            <p className="muted text-xs">Page {page} · {result.items.length} shown</p>
+            <p className="muted text-xs">{t("Page")} {page} · {result.items.length} {t("shown")}</p>
             <div className="flex items-center gap-3">
               {page > 1 ? (
                 <Link href={projectPageHref(page - 1)} rel="prev" className="rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold hover:border-[var(--accent)]">{t("PREVIOUS")}</Link>
@@ -133,7 +133,7 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
           </nav>
         ) : null}
         <div className="mt-10 flex flex-wrap gap-3">
-          <Link href="/admin/articles" className="text-xs text-[var(--accent)]">← Articles</Link>
+          <Link href="/admin/articles" className="text-xs text-[var(--accent)]">{t("← Articles")}</Link>
         </div>
       </section>
     </main>

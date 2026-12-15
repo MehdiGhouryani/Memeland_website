@@ -84,7 +84,7 @@ export default async function AdminAuditPage({ searchParams }: PageProps) {
               {t("A searchable history of administrative and system activity. Entries are read-only and are never edited from this workspace.")}
             </p>
           </div>
-          <Link href="/admin" className="text-xs text-[var(--accent)]">← Admin workspace</Link>
+          <Link href="/admin" className="text-xs text-[var(--accent)]">{t("← Admin workspace")}</Link>
         </div>
 
         <div className="panel mb-8 p-5 md:p-6">
@@ -106,7 +106,7 @@ export default async function AdminAuditPage({ searchParams }: PageProps) {
               <select name="action" defaultValue={result.filters.action} className="min-h-11 rounded-xl border border-[var(--line-strong)] form-control px-3 text-sm text-[var(--text)]">
                 <option value="">{t("All actions")}</option>
                 {result.options.actions.map((action) => (
-                  <option key={action} value={action}>{humanize(action)}</option>
+                  <option key={action} value={action}>{t(humanize(action))}</option>
                 ))}
               </select>
             </label>
@@ -124,7 +124,7 @@ export default async function AdminAuditPage({ searchParams }: PageProps) {
               <select name="targetType" defaultValue={result.filters.targetType} className="min-h-11 rounded-xl border border-[var(--line-strong)] form-control px-3 text-sm text-[var(--text)]">
                 <option value="">{t("All targets")}</option>
                 {result.options.targetTypes.map((targetType) => (
-                  <option key={targetType} value={targetType}>{humanize(targetType)}</option>
+                  <option key={targetType} value={targetType}>{t(humanize(targetType))}</option>
                 ))}
               </select>
             </label>

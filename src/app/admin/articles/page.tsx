@@ -82,9 +82,9 @@ export default async function AdminArticlesPage({ searchParams }: PageProps) {
 
 {result.items.length === 0 ? (
           <div className="panel p-8 md:p-12">
-            <p className="eyebrow">{filterActive ? "NO MATCHING ARTICLES" : "NO ARTICLES YET"}</p>
-            <h2 className="mt-5 text-2xl">{filterActive ? "No articles match these filters." : "Start with a research draft."}</h2>
-            <p className="muted mt-3 max-w-xl text-sm leading-7">{filterActive ? "Adjust the selected filters or clear them to see the full article list." : "Create a private draft, add evidence, and submit it for an independent review before publication."}</p>
+            <p className="eyebrow">{t(filterActive ? "NO MATCHING ARTICLES" : "NO ARTICLES YET")}</p>
+            <h2 className="mt-5 text-2xl">{t(filterActive ? "No articles match these filters." : "Start with a research draft.")}</h2>
+            <p className="muted mt-3 max-w-xl text-sm leading-7">{t(filterActive ? "Adjust the selected filters or clear them to see the full article list." : "Create a private draft, add evidence, and submit it for an independent review before publication.")}</p>
             {filterActive ? <Link href="/admin/articles" className="mt-7 inline-flex rounded-full border border-[var(--line-strong)] px-6 py-3 text-xs font-semibold">{t("CLEAR FILTERS")}</Link> : <Link href="/admin/articles/new" className="mt-7 inline-flex rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)]">{t("CREATE FIRST DRAFT")}</Link>}
           </div>
         ) : (

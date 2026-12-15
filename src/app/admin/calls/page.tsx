@@ -86,9 +86,9 @@ export default async function AdminCallsPage({ searchParams }: PageProps) {
 
         {result.items.length === 0 ? (
           <div className="panel p-8 md:p-12">
-            <p className="eyebrow">{filterActive ? "NO MATCHING CALLS" : "NO CALLS YET"}</p>
-            <h2 className="mt-5 text-2xl">{filterActive ? "No calls match these filters." : "Create the first setup from a verified token project."}</h2>
-            <p className="muted mt-3 max-w-2xl text-sm leading-7">{filterActive ? "Adjust the selected filters or clear them to see the full Call list." : "A call has its own entry plan, target levels, invalidation, horizon and audience. Publishing is gated by independent OWNER review."}</p>
+            <p className="eyebrow">{t(filterActive ? "NO MATCHING CALLS" : "NO CALLS YET")}</p>
+            <h2 className="mt-5 text-2xl">{t(filterActive ? "No calls match these filters." : "Create the first setup from a verified token project.")}</h2>
+            <p className="muted mt-3 max-w-2xl text-sm leading-7">{t(filterActive ? "Adjust the selected filters or clear them to see the full Call list." : "A call has its own entry plan, target levels, invalidation, horizon and audience. Publishing is gated by independent OWNER review.")}</p>
             {filterActive ? (
               <Link href="/admin/calls" className="mt-6 inline-flex rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold">{t("CLEAR FILTERS")}</Link>
             ) : (
@@ -120,7 +120,7 @@ export default async function AdminCallsPage({ searchParams }: PageProps) {
           </div>
         )}
         <AdminPagination page={page} hasMore={result.hasMore} basePath="/admin/calls" label="Call pagination" query={filterQuery} />
-        <div className="mt-10"><Link href="/admin/projects" className="text-xs text-[var(--accent)]">← PROJECTS</Link></div>
+        <div className="mt-10"><Link href="/admin/projects" className="text-xs text-[var(--accent)]">{t("← PROJECTS")}</Link></div>
       </section>
     </main>
   );

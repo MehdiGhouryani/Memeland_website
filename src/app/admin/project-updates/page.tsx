@@ -86,17 +86,17 @@ export default async function AdminProjectUpdatesPage({ searchParams }: PageProp
 
 {result.items.length === 0 ? (
           <div className="panel p-8 md:p-12">
-            <p className="eyebrow">{filterActive ? "NO MATCHING UPDATES" : page === 1 ? "NO PROJECT UPDATES" : "END OF RESULTS"}</p>
-            <h2 className="mt-5 text-2xl">{filterActive ? "No updates match these filters." : page === 1 ? "Updates start from a project." : "No updates on this page."}</h2>
+            <p className="eyebrow">{t(filterActive ? "NO MATCHING UPDATES" : page === 1 ? "NO PROJECT UPDATES" : "END OF RESULTS")}</p>
+            <h2 className="mt-5 text-2xl">{t(filterActive ? "No updates match these filters." : page === 1 ? "Updates start from a project." : "No updates on this page.")}</h2>
             <p className="muted mt-3 max-w-xl text-sm leading-7">
-              {filterActive
+              {t(filterActive
                 ? "Adjust the selected filters or clear them to see the full update list."
                 : page === 1
                   ? "Open a project and create an update there. This keeps every change connected to its project history."
-                  : "Return to the previous page or choose a project to continue."}
+                  : "Return to the previous page or choose a project to continue.")}
             </p>
             <Link href={filterActive ? "/admin/project-updates" : page === 1 ? "/admin/projects" : "/admin/project-updates?page=" + (page - 1)} className="mt-7 inline-flex rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)]">
-              {filterActive ? "CLEAR FILTERS" : page === 1 ? "VIEW PROJECTS" : "PREVIOUS PAGE"}
+              {t(filterActive ? "CLEAR FILTERS" : page === 1 ? "VIEW PROJECTS" : "PREVIOUS PAGE")}
             </Link>
           </div>
         ) : (
@@ -114,7 +114,7 @@ export default async function AdminProjectUpdatesPage({ searchParams }: PageProp
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{update.title}</p>
                     <p className="muted mt-1 truncate text-xs">
-                      {update.project?.name ?? "Project"} · {update.locale.toUpperCase()} · {update.revisionCount} revisions
+                      {update.project?.name ?? t("Project")} · {update.locale.toUpperCase()} · {update.revisionCount} {t("revisions")}
                     </p>
                   </div>
                   <span className="w-fit rounded-full border border-[var(--line)] px-3 py-1 text-[10px] tracking-wide">
