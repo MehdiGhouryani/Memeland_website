@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { getRequestAdminLocale } from "@/lib/i18n/request";
+import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { hasAdminPermission } from "@/modules/identity/permissions";
 import { getAdminPerformanceEvidenceRecord } from "@/modules/content/performance-admin-service";
@@ -46,6 +48,8 @@ function safeExternalHref(value: string): string | null {
 export default async function AdminPerformanceEvidenceDetailPage({ params }: PageProps) {
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
+  const adminLocale = (await getRequestAdminLocale()) ?? "en";
+  const t = (value: string) => translateAdminText(adminLocale, value);
   if (!hasAdminPermission(adminUser.role, "performance", "readPrivate")) notFound();
 
   const { performanceRecordId } = await params;
@@ -60,27 +64,27 @@ export default async function AdminPerformanceEvidenceDetailPage({ params }: Pag
             <Link href="/admin/performance" className="text-xs text-[var(--accent)] hover:underline">
               ← PERFORMANCE RECORDS
             </Link>
-            <p className="eyebrow mt-6">PRIVATE EVIDENCE REVIEW</p>
+            <p className="eyebrow mt-6">{t("PRIVATE EVIDENCE REVIEW")}</p>
             <h1 className="section-title mt-2">{record.instrument}</h1>
             <p className="muted mt-2 text-sm">
               {DIRECTION_LABELS[record.direction] ?? record.direction} · {record.timeframe} · {STATUS_LABELS[record.status] ?? record.status}
             </p>
           </div>
           <div className="admin-performance__detail-notice">
-            Metadata and provenance only. Raw observation payloads, revision snapshots and financial results are not displayed here.
+            {t("Metadata and provenance only. Raw observation payloads, revision snapshots and financial results are not displayed here.")}
           </div>
         </div>
 
         <section className="panel p-5 md:p-6" aria-labelledby="performance-record-metadata-title">
-          <h2 id="performance-record-metadata-title" className="text-sm font-semibold">Record metadata</h2>
+          <h2 id="performance-record-metadata-title" className="text-sm font-semibold">{t("Record metadata")}</h2>
           <dl className="admin-performance__detail-grid mt-5">
-            <div><dt>Opened</dt><dd>{formatUtcDate(record.openedAt)}</dd></div>
-            <div><dt>Closed</dt><dd>{formatUtcDate(record.closedAt)}</dd></div>
-            <div><dt>Methodology version</dt><dd>{record.methodologyVersion}</dd></div>
-            <div><dt>Created by</dt><dd>{record.createdBy.displayName}</dd></div>
-            <div><dt>Reviewer</dt><dd>{record.reviewer?.displayName ?? "Not assigned"}</dd></div>
-            <div><dt>Created</dt><dd>{formatUtcDate(record.createdAt)}</dd></div>
-            <div><dt>Last updated</dt><dd>{formatUtcDate(record.updatedAt)}</dd></div>
+            <div><dt>{t("Opened")}</dt><dd>{formatUtcDate(record.openedAt)}</dd></div>
+            <div><dt>{t("Closed")}</dt><dd>{formatUtcDate(record.closedAt)}</dd></div>
+            <div><dt>{t("Methodology version")}</dt><dd>{record.methodologyVersion}</dd></div>
+            <div><dt>{t("Created by")}</dt><dd>{record.createdBy.displayName}</dd></div>
+            <div><dt>{t("Reviewer")}</dt><dd>{record.reviewer?.displayName ?? "Not assigned"}</dd></div>
+            <div><dt>{t("Created")}</dt><dd>{formatUtcDate(record.createdAt)}</dd></div>
+            <div><dt>{t("Last updated")}</dt><dd>{formatUtcDate(record.updatedAt)}</dd></div>
           </dl>
         </section>
 
@@ -88,13 +92,13 @@ export default async function AdminPerformanceEvidenceDetailPage({ params }: Pag
           <section className="panel p-5 md:p-6" aria-labelledby="performance-source-title">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="eyebrow">REGISTERED REFERENCES</p>
-                <h2 id="performance-source-title" className="mt-2 text-sm font-semibold">Linked sources</h2>
+                <p className="eyebrow">{t("REGISTERED REFERENCES")}</p>
+                <h2 id="performance-source-title" className="mt-2 text-sm font-semibold">{t("Linked sources")}</h2>
               </div>
               <span className="muted text-xs">{record.sources.length} source link(s)</span>
             </div>
             {record.sources.length === 0 ? (
-              <p className="muted mt-5 text-sm">No source references are linked to this record.</p>
+              <p className="muted mt-5 text-sm">{t("No source references are linked to this record.")}</p>
             ) : (
               <ul className="mt-5 divide-y divide-[var(--line)]">
                 {record.sources.map(({ sourceReference }) => {
@@ -127,13 +131,13 @@ export default async function AdminPerformanceEvidenceDetailPage({ params }: Pag
           <section className="panel p-5 md:p-6" aria-labelledby="performance-observations-title">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="eyebrow">CAPTURED SOURCE SNAPSHOTS</p>
-                <h2 id="performance-observations-title" className="mt-2 text-sm font-semibold">Observation provenance</h2>
+                <p className="eyebrow">{t("CAPTURED SOURCE SNAPSHOTS")}</p>
+                <h2 id="performance-observations-title" className="mt-2 text-sm font-semibold">{t("Observation provenance")}</h2>
               </div>
               <span className="muted text-xs">{record.observations.length} observation(s)</span>
             </div>
             {record.observations.length === 0 ? (
-              <p className="muted mt-5 text-sm">No source observations are attached to this record.</p>
+              <p className="muted mt-5 text-sm">{t("No source observations are attached to this record.")}</p>
             ) : (
               <ol className="mt-5 space-y-4">
                 {record.observations.map((observation) => (
@@ -148,11 +152,11 @@ export default async function AdminPerformanceEvidenceDetailPage({ params }: Pag
                       </span>
                     </div>
                     <dl className="admin-performance__detail-grid mt-4">
-                      <div><dt>Observed</dt><dd>{formatUtcDate(observation.observedAt)}</dd></div>
-                      <div><dt>Captured</dt><dd>{formatUtcDate(observation.createdAt)}</dd></div>
+                      <div><dt>{t("Observed")}</dt><dd>{formatUtcDate(observation.observedAt)}</dd></div>
+                      <div><dt>{t("Captured")}</dt><dd>{formatUtcDate(observation.createdAt)}</dd></div>
                     </dl>
                     <div className="mt-4 border-t border-[var(--line)] pt-3">
-                      <p className="muted text-[10px]">IMMUTABLE PAYLOAD SHA-256</p>
+                      <p className="muted text-[10px]">{t("IMMUTABLE PAYLOAD SHA-256")}</p>
                       <code className="mt-2 block break-all text-[10px] leading-5">{observation.payloadSha256}</code>
                     </div>
                   </li>
@@ -164,13 +168,13 @@ export default async function AdminPerformanceEvidenceDetailPage({ params }: Pag
           <section className="panel p-5 md:p-6" aria-labelledby="performance-revisions-title">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="eyebrow">APPEND-ONLY HISTORY</p>
-                <h2 id="performance-revisions-title" className="mt-2 text-sm font-semibold">Revision metadata</h2>
+                <p className="eyebrow">{t("APPEND-ONLY HISTORY")}</p>
+                <h2 id="performance-revisions-title" className="mt-2 text-sm font-semibold">{t("Revision metadata")}</h2>
               </div>
               <span className="muted text-xs">{record.revisions.length} revision(s)</span>
             </div>
             {record.revisions.length === 0 ? (
-              <p className="muted mt-5 text-sm">No revision metadata has been recorded.</p>
+              <p className="muted mt-5 text-sm">{t("No revision metadata has been recorded.")}</p>
             ) : (
               <ol className="mt-5 divide-y divide-[var(--line)]">
                 {record.revisions.map((revision) => (
