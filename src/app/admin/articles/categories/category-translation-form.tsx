@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminTranslator } from "@/components/admin-locale-provider";
+
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
@@ -12,6 +14,7 @@ export function ArticleCategoryTranslationForm({
   categoryId: string;
   availableLocales: LocaleOption[];
 }) {
+  const { t } = useAdminTranslator();
   const router = useRouter();
   const [locale, setLocale] = useState<string>(availableLocales[0]?.value ?? "");
   const [label, setLabel] = useState("");
@@ -44,7 +47,7 @@ export function ArticleCategoryTranslationForm({
       setSlug("");
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(t("Network error. Please try again."));
     } finally {
       setPending(false);
     }
@@ -54,17 +57,17 @@ export function ArticleCategoryTranslationForm({
   return (
     <form onSubmit={submit} className="mt-4 grid gap-3 rounded-xl border border-[var(--line)] p-4 md:grid-cols-[120px_minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end">
       <div>
-        <label htmlFor={`category-locale-${categoryId}`} className="eyebrow block">LANGUAGE</label>
+        <label htmlFor={`category-locale-${categoryId}`} className="eyebrow block">{t("LANGUAGE")}</label>
         <select id={`category-locale-${categoryId}`} value={locale} onChange={(event) => setLocale(event.target.value)} disabled={pending} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-3 py-3 text-xs">
           {availableLocales.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
       </div>
       <div>
-        <label htmlFor={`category-label-${categoryId}`} className="eyebrow block">TRANSLATED NAME</label>
+        <label htmlFor={`category-label-${categoryId}`} className="eyebrow block">{t("TRANSLATED NAME")}</label>
         <input id={`category-label-${categoryId}`} required minLength={2} maxLength={80} value={label} onChange={(event) => updateLabel(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-3 py-3 text-xs" />
       </div>
       <div>
-        <label htmlFor={`category-slug-${categoryId}`} className="eyebrow block">LOCALE URL SLUG</label>
+        <label htmlFor={`category-slug-${categoryId}`} className="eyebrow block">{t("LOCALE URL SLUG")}</label>
         <input id={`category-slug-${categoryId}`} required maxLength={180} value={slug} onChange={(event) => setSlug(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-3 py-3 text-xs" />
       </div>
       <button type="submit" disabled={pending || !locale} className="rounded-full action-primary px-5 py-3 text-[10px] font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-50">

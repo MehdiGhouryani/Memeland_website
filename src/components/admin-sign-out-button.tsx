@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminTranslator } from "@/components/admin-locale-provider";
+
 import { createAuthClient } from "better-auth/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -7,6 +9,7 @@ import { useState } from "react";
 const authClient = createAuthClient();
 
 export function AdminSignOutButton() {
+  const { t } = useAdminTranslator();
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -17,13 +20,13 @@ export function AdminSignOutButton() {
     try {
       const result = await authClient.signOut();
       if (result.error) {
-        setError("Sign out could not be completed. Please retry.");
+        setError(t("Sign out could not be completed. Please retry."));
         return;
       }
       router.replace("/admin/login");
       router.refresh();
     } catch {
-      setError("Sign out could not be completed. Please retry.");
+      setError(t("Sign out could not be completed. Please retry."));
     } finally {
       setPending(false);
     }

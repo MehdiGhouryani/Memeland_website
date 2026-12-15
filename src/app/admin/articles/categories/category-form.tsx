@@ -1,9 +1,12 @@
 "use client";
 
+import { useAdminTranslator } from "@/components/admin-locale-provider";
+
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
 export function ArticleCategoryForm() {
+  const { t } = useAdminTranslator();
   const router = useRouter();
   const [key, setKey] = useState("");
   const [label, setLabel] = useState("");
@@ -38,7 +41,7 @@ export function ArticleCategoryForm() {
       setSlug("");
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(t("Network error. Please try again."));
     } finally {
       setPending(false);
     }
@@ -47,15 +50,15 @@ export function ArticleCategoryForm() {
   return (
     <form onSubmit={submit} className="panel grid gap-4 p-6 md:grid-cols-2">
       <div>
-        <label htmlFor="category-key" className="eyebrow block">STABLE KEY</label>
-        <input id="category-key" required minLength={2} maxLength={60} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={key} onChange={(event) => setKey(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" placeholder="market-research" />
+        <label htmlFor="category-key" className="eyebrow block">{t("STABLE KEY")}</label>
+        <input id="category-key" required minLength={2} maxLength={60} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={key} onChange={(event) => setKey(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" placeholder={t("market-research")} />
       </div>
       <div>
-        <label htmlFor="category-label" className="eyebrow block">DISPLAY NAME</label>
+        <label htmlFor="category-label" className="eyebrow block">{t("DISPLAY NAME")}</label>
         <input id="category-label" required minLength={2} maxLength={80} value={label} onChange={(event) => updateLabel(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
       </div>
       <div>
-        <label htmlFor="category-slug" className="eyebrow block">URL SLUG</label>
+        <label htmlFor="category-slug" className="eyebrow block">{t("URL SLUG")}</label>
         <input id="category-slug" required maxLength={180} value={slug} onChange={(event) => setSlug(event.target.value)} className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
       </div>
       {error ? <p role="alert" className="text-sm text-[var(--danger)] md:col-span-2">{error}</p> : null}
