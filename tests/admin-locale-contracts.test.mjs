@@ -162,3 +162,25 @@ test("Admin review feedback uses the selected Admin locale", async () => {
   assert.match(feedback, /getRequestAdminLocale/);
   assert.match(feedback, /translateAdminText/);
 });
+
+
+test("Member, team and session management localize controls and dynamic labels", async () => {
+  const messages = await source("src/lib/i18n/admin-messages.ts");
+  const member = await source("src/modules/identity/member-manager.tsx");
+  const team = await source("src/modules/identity/admin-team-manager.tsx");
+  const sessions = await source("src/modules/identity/admin-team-sessions-manager.tsx");
+  for (const [component, keys] of [
+    [member, ["VIP EXPIRY (OPTIONAL)", "Revoke Alpha Plus for {name}?", "{total} total · {count} on this page", "Expires"]],
+    [team, ["{count} administrators", "{count} active sessions", "Role for {email}"]],
+    [sessions, ["Session created", "Last seen:", "Browser:", "Expires:", "Not recorded", "← BACK TO ADMIN TEAM"]],
+  ]) {
+    for (const key of keys) {
+      assert.ok(component.includes("t(" + JSON.stringify(key) + ")"), key);
+      assert.ok(messages.includes(JSON.stringify(key) + ":"), key);
+    }
+  }
+  assert.match(member, /t\(action === "invite" \? "SAVING…" : "CREATE INVITED MEMBER"\)/);
+  assert.match(member, /t\(action === "grant" \? "SAVING…" : "GRANT VIP TO INVITED MEMBER"\)/);
+  assert.match(team, /t\(option\.label\)/);
+  assert.match(team, /t\(admin\.isActive \? "Active" : "Deactivated"\)/);
+});

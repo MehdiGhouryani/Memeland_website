@@ -68,7 +68,7 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
         setError(t(result?.message ?? "The administrator account could not be created."));
         return;
       }
-      setNotice("Administrator account created for " + result.email + ". Share the temporary password securely outside the website.");
+      setNotice(t("Administrator account created for {email}. Share the temporary password securely outside the website.").replace("{email}", () => result.email));
       setDisplayName("");
       setEmail("");
       setPassword("");
@@ -195,7 +195,7 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
           <span className="eyebrow">{t("ROLE")}</span>
           <select disabled={pending} value={role} onChange={(event) => setRole(event.target.value as (typeof ADMIN_ROLES)[number])}
             className="min-h-11 rounded-xl border border-[var(--line)] form-control px-4 text-sm">
-            {roleOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            {roleOptions.map((option) => <option key={option.value} value={option.value}>{t(option.label)}</option>)}
           </select>
         </label>
         <div className="flex flex-wrap items-center gap-3 md:col-span-2">
@@ -214,7 +214,7 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
           <p className="eyebrow">{t("ADMINISTRATOR ACCESS")}</p>
           <h2 className="mt-2 text-xl font-semibold">{t("Team directory")}</h2>
         </div>
-        <span className="muted text-xs">{totalCount.toLocaleString("en-US")} administrators</span>
+        <span className="muted text-xs">{t("{count} administrators").replace("{count}", totalCount.toLocaleString(locale === "fa" ? "fa-IR" : "en-US"))}</span>
       </div>
 
       {admins.length === 0 ? (
@@ -235,15 +235,15 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
                 </div>
                 <div>
                   <p className="eyebrow">{t("ACCOUNT")}</p>
-                  <p className="mt-1 text-sm">{admin.isActive ? "Active" : "Deactivated"}</p>
-                  <p className="muted mt-1 text-xs">{admin.activeSessionCount} active sessions</p>
+                  <p className="mt-1 text-sm">{t(admin.isActive ? "Active" : "Deactivated")}</p>
+                  <p className="muted mt-1 text-xs">{t("{count} active sessions").replace("{count}", admin.activeSessionCount.toLocaleString(locale === "fa" ? "fa-IR" : "en-US"))}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="sr-only" htmlFor={"admin-role-" + admin.id}>Role for {admin.email}</label>
+                  <label className="sr-only" htmlFor={"admin-role-" + admin.id}>{t("Role for {email}").replace("{email}", () => admin.email)}</label>
                   <select id={"admin-role-" + admin.id} disabled={pending || isSelf} value={admin.role}
                     onChange={(event) => void changeRole(admin, event.target.value)}
                     className="min-h-10 rounded-lg border border-[var(--line)] form-control px-3 text-xs">
-                    {roleOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                    {roleOptions.map((option) => <option key={option.value} value={option.value}>{t(option.label)}</option>)}
                   </select>
                   <Link href={"/admin/team/" + admin.id + "/sessions"} className="rounded-full border border-[var(--line)] px-4 py-2.5 text-xs font-semibold">
                     {t("SESSIONS")}

@@ -69,12 +69,12 @@ export function MemberManager({
       });
       const result = await response.json().catch(() => null);
       if (!response.ok) {
-        setInviteError(result?.message ?? "The member invitation could not be created.");
+        setInviteError(t(result?.message ?? "The member invitation could not be created."));
         return;
       }
       setInviteEmail("");
       setInviteName("");
-      setInviteNotice("Member account created without VIP access. The invited address can now request an email code.");
+      setInviteNotice(t("Member account created without VIP access. The invited address can now request an email code."));
       router.refresh();
     } catch {
       setInviteError(t("Network error. Please try again."));
@@ -159,7 +159,7 @@ export function MemberManager({
         <div className="md:col-span-2">
           <button type="submit" disabled={pending}
             className="rounded-full border border-[var(--accent)] px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent)] disabled:opacity-60">
-            {action === "invite" ? "SAVING…" : "CREATE INVITED MEMBER"}
+            {t(action === "invite" ? "SAVING…" : "CREATE INVITED MEMBER")}
           </button>
         </div>
         {inviteError ? <p role="alert" className="text-sm text-[var(--danger)] md:col-span-2">{inviteError}</p> : null}
@@ -180,7 +180,7 @@ export function MemberManager({
             className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         </label>
         <label className="block md:col-span-2">
-          <span className="eyebrow">VIP EXPIRY (OPTIONAL)</span>
+          <span className="eyebrow">{t("VIP EXPIRY (OPTIONAL)")}</span>
           <input type="datetime-local" readOnly={action === "grant"} value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)}
             className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm sm:max-w-sm" />
         </label>
@@ -189,7 +189,7 @@ export function MemberManager({
         <div className="md:col-span-2">
           <button type="submit" disabled={pending}
             className="rounded-full action-primary px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)] disabled:opacity-60">
-            {action === "grant" ? "SAVING…" : "GRANT VIP TO INVITED MEMBER"}
+            {t(action === "grant" ? "SAVING…" : "GRANT VIP TO INVITED MEMBER")}
           </button>
         </div>
       </form>
@@ -200,18 +200,18 @@ export function MemberManager({
             <p className="eyebrow">{t("MEMBER DIRECTORY")}</p>
             <h2 className="mt-2 text-xl font-semibold">{t("Member accounts")}</h2>
           </div>
-          <span className="muted text-xs">{totalCount.toLocaleString("en-US")} total · {members.length} on this page</span>
+          <span className="muted text-xs">{t("{total} total · {count} on this page").replace("{total}", totalCount.toLocaleString(locale === "fa" ? "fa-IR" : "en-US")).replace("{count}", members.length.toLocaleString(locale === "fa" ? "fa-IR" : "en-US"))}</span>
         </div>
         {directoryFilters}
         {revokeError ? <p role="alert" className="mb-4 text-sm text-[var(--danger)]">{revokeError}</p> : null}
         {revokeNotice ? <p role="status" aria-live="polite" className="mb-4 text-sm text-[var(--accent)]">{revokeNotice}</p> : null}
         {members.length === 0 ? (
           <div className="panel p-8">
-            <p className="eyebrow">{totalCount > 0 ? "NO MEMBERS ON THIS PAGE" : "NO MEMBERS YET"}</p>
+            <p className="eyebrow">{t(totalCount > 0 ? "NO MEMBERS ON THIS PAGE" : "NO MEMBERS YET")}</p>
             <p className="muted mt-3 text-sm">
-              {totalCount > 0
+              {t(totalCount > 0
                 ? "This page is outside the current result range. Return to the first page."
-                : "No member accounts have been created or match the current filters."}
+                : "No member accounts have been created or match the current filters.")}
             </p>
           </div>
         ) : (
@@ -227,7 +227,7 @@ export function MemberManager({
                     </span>
                     {member.alphaPlusExpiresAt ? (
                       <time className="muted" dateTime={member.alphaPlusExpiresAt}>
-                        Expires {formatUtcDateTime(member.alphaPlusExpiresAt, locale)}
+                        {t("Expires")} {formatUtcDateTime(member.alphaPlusExpiresAt, locale)}
                       </time>
                     ) : member.alphaPlusStatus === "ACTIVE" ? (
                       <span className="muted">{t("No expiry")}</span>
@@ -247,7 +247,7 @@ export function MemberManager({
                       aria-labelledby={`member-revoke-confirm-title-${member.id}`}
                     >
                       <p id={`member-revoke-confirm-title-${member.id}`} className="text-sm font-semibold">
-                        Revoke Alpha Plus for {member.displayName}?
+                        {t("Revoke Alpha Plus for {name}?").replace("{name}", () => member.displayName)}
                       </p>
                       <p className="muted mt-2 text-xs leading-6">
                         {t("This removes Alpha Plus access immediately and records the change in the audit log.")}

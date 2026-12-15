@@ -868,6 +868,20 @@ const adminPersianCopy: Readonly<Record<string, string>> = {
   "View evidence details for": "مشاهده جزئیات شواهد برای",
   "revision": "نسخه",
   "event(s)": "رویداد",
+  "The member invitation could not be created.": "ایجاد دعوت‌نامه عضو انجام نشد.",
+  "Member account created without VIP access. The invited address can now request an email code.": "حساب عضو بدون دسترسی VIP ایجاد شد. نشانی ایمیل دعوت‌شده اکنون می‌تواند کد ورود درخواست کند.",
+  "{total} total · {count} on this page": "مجموع {total} · {count} در این صفحه",
+  "Expires": "انقضا",
+  "Revoke Alpha Plus for {name}?": "دسترسی Alpha Plus برای {name} لغو شود؟",
+  "Administrator account created for {email}. Share the temporary password securely outside the website.": "حساب مدیریت برای {email} ایجاد شد. گذرواژه موقت را از طریق مسیری امن خارج از وب‌سایت ارسال کنید.",
+  "{count} administrators": "{count} مدیر",
+  "{count} active sessions": "{count} نشست فعال",
+  "Role for {email}": "نقش {email}",
+  "Session created": "ایجاد نشست",
+  "Last seen:": "آخرین فعالیت:",
+  "IP:": "IP:",
+  "Browser:": "مرورگر:",
+  "Expires:": "انقضا:",
 };
 export function translateAdminText(locale: SupportedLocale, value: string): string {
   return locale === "fa" ? adminPersianCopy[value] ?? value : value;
