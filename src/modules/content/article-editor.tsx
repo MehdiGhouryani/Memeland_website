@@ -73,7 +73,7 @@ export function ArticleEditor({
   sourcesHasMore?: boolean;
   initial?: InitialArticle;
 }) {
-  const { locale, t } = useAdminTranslator();
+  const { t } = useAdminTranslator();
   const router = useRouter();
   const locale = initial?.locale ?? "en";
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? categories[0]?.id ?? "");

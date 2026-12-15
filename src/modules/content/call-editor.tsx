@@ -115,7 +115,7 @@ export function CallEditor({
   allowAlphaPlus: boolean;
   initialProjectId?: string;
 }) {
-  const { locale, t } = useAdminTranslator();
+  const { t } = useAdminTranslator();
   const router = useRouter();
   const [projectId, setProjectId] = useState(
     initial?.projectId ??
@@ -368,6 +368,7 @@ export function CallEditor({
 }
 
 export function CallEventEditor({ callId }: { callId: string }) {
+  const { t } = useAdminTranslator();
   const router = useRouter();
   const [eventType, setEventType] = useState("COMMENTARY");
   const [text, setText] = useState("");

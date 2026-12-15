@@ -121,7 +121,7 @@ export function ProjectEditor({
   sourcesHasMore?: boolean;
   initial?: InitialProject;
 }) {
-  const { locale, t } = useAdminTranslator();
+  const { t } = useAdminTranslator();
   const router = useRouter();
   const [name, setName] = useState(initial?.name ?? "");
   const { slug, editSlug, suggestSlug } = useDraftSlug(initial?.slug);
@@ -362,6 +362,7 @@ export function ProjectUpdateEditor({
   sourcesHasMore?: boolean;
   initial?: { id: string; title: string; body: unknown; sourceReferenceIds: string[] };
 }) {
+  const { t } = useAdminTranslator();
   const router = useRouter();
   const [title, setTitle] = useState(initial?.title ?? "");
   const [sourceReferenceIds, setSourceReferenceIds] = useState<string[]>(initial?.sourceReferenceIds ?? []);

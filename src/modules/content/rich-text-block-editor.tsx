@@ -53,7 +53,6 @@ function createBlock(type: BlockType, previousText = ""): RichTextBlock {
   const content: RichTextInlineNode[] = [{ type: "text", text }];
 
   switch (type) {
-  const { locale, t } = useAdminTranslator();
     case "paragraph":
       return { type, content };
     case "heading":
@@ -199,6 +198,7 @@ export function RichTextBlockEditor({
   previewTitle?: string;
   previewSummary?: string;
 }) {
+  const { t } = useAdminTranslator();
   function updateBlock(index: number, next: RichTextBlock) {
     onChange(blocks.map((block, blockIndex) => blockIndex === index ? next : block));
   }

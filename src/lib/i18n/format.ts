@@ -21,8 +21,8 @@ export function formatDate(
   return formatter.format(typeof value === "string" ? new Date(value) : value);
 }
 
-export function formatUtcDateTime(value: string | Date) {
-  return formatDate("en", value, { dateStyle: "medium", timeStyle: "short" }) + " UTC";
+export function formatUtcDateTime(value: string | Date, locale: SupportedLocale = "en") {
+  return formatDate(locale, value, { dateStyle: "medium", timeStyle: "short" }) + " UTC";
 }
 
 const counts: Partial<Record<SupportedLocale, Intl.NumberFormat>> = {};
