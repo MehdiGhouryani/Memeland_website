@@ -1869,8 +1869,22 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
     const adminContext = await browser.newContext({
       viewport: { width: 1440, height: 1000 },
       deviceScaleFactor: 1,
-      extraHTTPHeaders: { ...adminForwardedHeaders, Cookie: cookieHeader },
+      extraHTTPHeaders: adminForwardedHeaders,
     });
+    const adminOrigin = new URL(localOrigin);
+    await adminContext.addCookies(cookieHeader.split(/;\\s*/).map((pair) => {
+      const separator = pair.indexOf("=");
+      assert.ok(separator > 0, "Admin session cookie must be valid");
+      return {
+        name: pair.slice(0, separator),
+        value: pair.slice(separator + 1),
+        domain: adminOrigin.hostname,
+        path: "/",
+        httpOnly: true,
+        secure: adminOrigin.protocol === "https:",
+        sameSite: "Lax",
+      };
+    }));
     const adminPage = await adminContext.newPage();
     const adminCspViolations = collectCspViolations(adminPage);
     const seenAdminCspNonces = new Set();
@@ -1884,10 +1898,6 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       assert.equal(await adminPage.locator("html").getAttribute("dir"), "ltr");
       const persianToggle = adminPage.getByRole("button", { name: "Switch admin language to Persian" });
       assert.equal(await persianToggle.isVisible(), true, "authenticated Admin header must expose a language switcher");
-      await adminContext.setExtraHTTPHeaders({
-        ...adminForwardedHeaders,
-        Cookie: cookieHeader + "; memeland_admin_locale=fa",
-      });
       await persianToggle.click();
       await adminPage.waitForFunction(() =>
         document.documentElement.lang === "fa" && document.documentElement.dir === "rtl",
@@ -1899,6 +1909,8 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         timeout: 60000,
       });
       assert.ok(persianAdminResponse?.ok(), "OWNER must retain access after switching the Admin UI to Persian");
+      assert.equal(new URL(adminPage.url()).pathname, "/admin/members",
+        "Persian Admin navigation must retain the authenticated owner session");
       await assertNonceCsp(adminPage, persianAdminResponse, "Persian Admin locale persistence", seenAdminCspNonces);
       assert.equal(await adminPage.locator("html").getAttribute("lang"), "fa");
       assert.equal(await adminPage.locator("html").getAttribute("dir"), "rtl");
@@ -1910,10 +1922,6 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         "Admin navigation must use Persian dictionary labels");
       const englishToggle = adminPage.getByRole("button", { name: "تغییر زبان پنل به انگلیسی" });
       assert.equal(await englishToggle.isVisible(), true, "Persian Admin header must expose an English switch");
-      await adminContext.setExtraHTTPHeaders({
-        ...adminForwardedHeaders,
-        Cookie: cookieHeader + "; memeland_admin_locale=en",
-      });
       await englishToggle.click();
       await adminPage.waitForFunction(() =>
         document.documentElement.lang === "en" && document.documentElement.dir === "ltr",
@@ -1925,6 +1933,8 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
         timeout: 60000,
       });
       assert.ok(englishAdminResponse?.ok(), "OWNER must retain access after switching back to English");
+      assert.equal(new URL(adminPage.url()).pathname, "/admin",
+        "English Admin navigation must retain the authenticated owner session");
       await assertNonceCsp(adminPage, englishAdminResponse, "English Admin locale restoration", seenAdminCspNonces);
       assert.equal(await adminPage.locator("html").getAttribute("lang"), "en");
       assert.equal(await adminPage.locator("html").getAttribute("dir"), "ltr");
