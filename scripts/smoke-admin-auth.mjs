@@ -1931,6 +1931,31 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       assert.equal(await adminPage.getByRole("heading", { name: "فهرست تیم", exact: true }).count(), 1);
       assert.equal(await adminPage.getByRole("button", { name: "ایجاد حساب مدیر", exact: true }).count(), 1);
       await adminPage.screenshot({ path: resolve(outputDirectory, "desktop-admin-team-fa.png"), fullPage: true, animations: "disabled" });
+      const persianEditorialRoutes = [
+        { path: "/admin", heading: "وضعیت محتوا", selector: ".admin-status-grid", screenshot: "dashboard" },
+        { path: "/admin/articles?q=ci-locale-no-match-987654", heading: "هیچ مقاله‌ای با این فیلترها مطابقت ندارد.", screenshot: "articles-empty" },
+        { path: "/admin/articles/new", heading: "مقاله پژوهشی جدید", screenshot: "article-new" },
+        { path: "/admin/projects/new", heading: "پروژه جدید", selector: "#project-name", screenshot: "project-new" },
+        { path: "/admin/calls/new", heading: "ایجاد کال / موقعیت", screenshot: "call-new" },
+      ];
+      for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
+        await adminPage.setViewportSize(viewport);
+        for (const route of persianEditorialRoutes) {
+          const response = await adminPage.goto(localOrigin + route.path, { waitUntil: "domcontentloaded", timeout: 60000 });
+          assert.ok(response?.ok(), "Persian editorial route must remain accessible: " + route.path);
+          await assertNonceCsp(adminPage, response, "Persian editorial " + route.path, seenAdminCspNonces);
+          assert.equal(await adminPage.locator("html").getAttribute("dir"), "rtl");
+          assert.equal(await adminPage.getByRole("heading", { name: route.heading, exact: true }).count(), 1);
+          if (route.selector) assert.equal(await adminPage.locator(route.selector).count(), 1);
+          if (route.path === "/admin/articles/new" && await adminPage.locator("#article-title").count()) {
+            assert.equal(await adminPage.getByRole("group", { name: "محتوای مقاله", exact: true }).count(), 1);
+            assert.equal(await adminPage.getByRole("button", { name: "+ پیوند", exact: true }).count(), 1);
+            assert.equal(await adminPage.getByRole("combobox", { name: "نوع بلوک 1", exact: true }).count(), 1);
+          }
+          await adminPage.screenshot({ path: resolve(outputDirectory, "admin-fa-" + route.screenshot + "-" + viewport.width + ".png"), fullPage: true, animations: "disabled" });
+        }
+      }
+      await adminPage.setViewportSize({ width: 1440, height: 1000 });
       const englishToggle = adminPage.getByRole("button", { name: "تغییر زبان پنل به انگلیسی" });
       assert.equal(await englishToggle.isVisible(), true, "Persian Admin header must expose an English switch");
       await englishToggle.click();

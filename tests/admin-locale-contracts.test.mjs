@@ -184,3 +184,29 @@ test("Member, team and session management localize controls and dynamic labels",
   assert.match(team, /t\(option\.label\)/);
   assert.match(team, /t\(admin\.isActive \? "Active" : "Deactivated"\)/);
 });
+
+
+test("Admin editorial controls and list empty states use the Persian catalog", async () => {
+  const messages = await source("src/lib/i18n/admin-messages.ts");
+  for (const [path, keys] of [
+    ["src/modules/content/rich-text-block-editor.tsx", ["+ Link", "BLOCK", "ITEM", "Move block {count} up", "Move block {count} down", "Preview"]],
+    ["src/modules/content/call-editor.tsx", ["ENTRY MIN", "ENTRY MAX", "TARGETS", "OPTIONAL"]],
+    ["src/app/admin/page.tsx", ["Showing {count} of {total} records.", "records"]],
+  ]) {
+    const component = await source(path);
+    for (const key of keys) {
+      assert.ok(component.includes("t(" + JSON.stringify(key) + ")"), key);
+      assert.ok(messages.includes(JSON.stringify(key) + ":"), key);
+    }
+  }
+  for (const [path, key] of [
+    ["src/app/admin/articles/page.tsx", "NO MATCHING ARTICLES"],
+    ["src/app/admin/calls/page.tsx", "NO MATCHING CALLS"],
+    ["src/app/admin/project-updates/page.tsx", "NO MATCHING UPDATES"],
+  ]) {
+    assert.ok((await source(path)).includes("t(filterActive ? " + JSON.stringify(key)), key);
+  }
+  const smoke = await source("scripts/smoke-admin-auth.mjs");
+  assert.match(smoke, /persianEditorialRoutes/);
+  assert.match(smoke, /نوع بلوک 1/);
+});
