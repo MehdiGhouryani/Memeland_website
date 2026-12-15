@@ -35,7 +35,7 @@ export function SourceReferenceList({
   disabled?: boolean;
   hasMore?: boolean;
 }) {
-  const { locale, t } = useAdminTranslator();
+  const { t } = useAdminTranslator();
   const searchId = useId();
   const [availableSources, setAvailableSources] = useState(sources);
   const [page, setPage] = useState(1);
@@ -81,7 +81,7 @@ export function SourceReferenceList({
     const term = more ? activeQuery : query.trim();
     if (!more && !term) return clearSearch();
     if (term && (term.length < 2 || term.length > 100)) {
-      setLoadError("Enter 2 to 100 characters to search.");
+      setLoadError(t("Enter 2 to 100 characters to search."));
       return;
     }
 
@@ -98,7 +98,7 @@ export function SourceReferenceList({
       if (controller.signal.aborted) return;
       if (!response.ok || result?.page !== nextPage || typeof result.hasMore !== "boolean" ||
           !Array.isArray(result.items) || !result.items.every(isSourceReference)) {
-        throw new Error(result?.message ?? "Sources could not be loaded. Try again.");
+        throw new Error(t(result?.message ?? "Sources could not be loaded. Try again."));
       }
       const items: SourceReferenceOption[] = result.items;
       if (term) {
@@ -114,7 +114,7 @@ export function SourceReferenceList({
       setExpanded(more);
     } catch (error) {
       if (!controller.signal.aborted) {
-        setLoadError(error instanceof Error ? error.message : "Sources could not be loaded. Try again.");
+        setLoadError(error instanceof Error ? error.message : t("Sources could not be loaded. Try again."));
       }
     } finally {
       if (request.current === controller) {
