@@ -47,7 +47,7 @@ The repository currently has **one branch: `main`**. There are **zero open PRs**
 | Delete head branches after merge | Disabled |
 | Merge methods | Squash, merge commit and rebase all enabled |
 | Published releases / tags | 0 / 0 |
-| Latest successful full CI | Run [49411628435](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49411628435), passed on `dbc4517`; current housekeeping-only validation run [49605888568](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49605888568) was pending at last check |
+| Latest successful full CI | Run [49411628435](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49411628435), passed on `dbc4517`; current housekeeping-only validation run [49605888568](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49605888568) was in progress at last check |
 
 **Cleanup completed:** all 45 allowlisted historical/closed refs were deleted after exact-SHA and no-open-PR checks. The final GitHub API listing confirmed that only `main` remained after the Light Theme branch was retired. At review, `feat/light-theme-rebased` had 7 commits ahead and 259 behind across 7 files. Its feature set was superseded by the newer `main` implementation: server-hydrated theme preference, public/Admin/login controls, semantic theme tokens, and broader browser and contract tests. The old CSS also contained a self-referential `--mobile-bottom-background` token; the current implementation has an explicit regression assertion against that defect. The SHA-pinned PowerShell script remains as an audit record; do not rerun it.
 
