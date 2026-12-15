@@ -40,7 +40,9 @@ test("Admin language switch persists only under /admin and updates semantic docu
   assert.match(toggle, /router\.refresh\(\)/);
   assert.match(toggle, /const targetLabel = locale === "en"/);
   assert.match(toggle, /const compactLabel = locale === "en"/);
-  assert.match(toggle, /aria-label=\{accessibleLabel\}/);
+  assert.doesNotMatch(toggle, /aria-label=/);
+  assert.match(toggle, /className="sr-only">\{label\}<\/span>/);
+  assert.doesNotMatch(toggle, /aria-hidden="true"/);
   assert.match(smoke, /memeland_admin_locale=fa/);
   assert.match(smoke, /memeland_admin_locale=en/);
   assert.match(smoke, /document\.documentElement\.dir === "rtl"/);

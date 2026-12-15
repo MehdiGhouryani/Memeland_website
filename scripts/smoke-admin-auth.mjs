@@ -1869,20 +1869,8 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
     const adminContext = await browser.newContext({
       viewport: { width: 1440, height: 1000 },
       deviceScaleFactor: 1,
-      extraHTTPHeaders: adminForwardedHeaders,
+      extraHTTPHeaders: { ...adminForwardedHeaders, Cookie: cookieHeader },
     });
-    await adminContext.addCookies(cookieHeader.split(/;\s*/).map((pair) => {
-      const separator = pair.indexOf("=");
-      assert.ok(separator > 0, "Admin session cookie must be valid");
-      return {
-        name: pair.slice(0, separator),
-        value: pair.slice(separator + 1),
-        url: localOrigin,
-        httpOnly: true,
-        secure: true,
-        sameSite: "Lax",
-      };
-    }));
     const adminPage = await adminContext.newPage();
     const adminCspViolations = collectCspViolations(adminPage);
     const seenAdminCspNonces = new Set();

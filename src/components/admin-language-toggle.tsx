@@ -31,22 +31,17 @@ export function AdminLanguageToggle({ initialLocale }: { initialLocale: Supporte
   const compactLabel = locale === "en"
     ? messages.language.persianCompact
     : messages.language.englishCompact;
-  const accessibleLabel = targetLabel + " (" + compactLabel + ") — " + label;
 
   return (
     <button
       type="button"
       className="admin-language-toggle"
-      aria-label={accessibleLabel}
       title={label}
       onClick={toggleLanguage}
     >
-      <span className="admin-language-toggle__full" aria-hidden="true">
-        {locale === "en" ? messages.language.persianTarget : messages.language.englishTarget}
-      </span>
-      <span className="admin-language-toggle__short" aria-hidden="true" dir="ltr">
-        {locale === "en" ? messages.language.persianCompact : messages.language.englishCompact}
-      </span>
+      <span className="admin-language-toggle__full">{targetLabel}</span>
+      <span className="admin-language-toggle__short" dir="ltr">{compactLabel}</span>
+      <span className="sr-only">{label}</span>
     </button>
   );
 }
