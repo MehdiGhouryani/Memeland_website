@@ -91,15 +91,12 @@ def main() -> None:
               and controls.feature_key_for_callback("adm_newseason") == "bot.admin.season_controls")
 
         defaults = controls.list_features("all")
-        active = next(x for x in defaults if x["key"] == "bot.main.support")
-        check("قابلیت فعال منو به‌صورت پیش‌فرض روشن و قابل‌نمایش است",
+        active = next(x for x in defaults if x["key"] == "bot.main.active_signals")
+        check("قابلیت عادی به‌صورت پیش‌فرض فعال و قابل‌نمایش است",
               active["visible"] is True and active["enabled"] is True and active["version"] == 0)
-        retired = controls.get_feature_state("bot.main.active_signals")
-        check("فید تکراری تلگرام بازنشسته و غیرفعال است",
-              retired["visible"] is False and retired["enabled"] is False)
 
         updated = controls.update_feature_control(
-            "bot.main.support",
+            "bot.main.active_signals",
             audience="all",
             visible=False,
             updated_by=ADMIN_ID,
@@ -108,15 +105,15 @@ def main() -> None:
         check("تغییر فقط وضعیت نمایش را تغییر می‌دهد",
               updated["visible"] is False and updated["enabled"] is True)
         check("وضعیت بعد از خواندن مجدد از دیتابیس باقی می‌ماند",
-              controls.get_feature_state("bot.main.support")["visible"] is False)
+              controls.get_feature_state("bot.main.active_signals")["visible"] is False)
         check("پنهان‌کردن دکمه مجوز اجرای قابلیت را فعال باقی می‌گذارد",
-              controls.is_enabled("bot.main.support") is True)
+              controls.is_enabled("bot.main.active_signals") is True)
 
-        member_state = controls.get_feature_state("bot.main.support", "member")
+        member_state = controls.get_feature_state("bot.main.active_signals", "member")
         check("مخاطب عضو مقدار سراسری را به ارث می‌برد",
               member_state["visible"] is False and member_state["version"] == 0)
         scoped = controls.update_feature_control(
-            "bot.main.support",
+            "bot.main.active_signals",
             audience="member",
             visible=None,
             enabled=False,
@@ -126,13 +123,13 @@ def main() -> None:
         check("مخاطب فقط فیلد اجرا را override کرده و نمایش را از سراسری می‌گیرد",
               scoped["visible"] is False and scoped["enabled"] is False)
         check("غیرفعال‌سازی قابلیت از گیت سرویس قابل‌خواندن است",
-              controls.is_enabled("bot.main.support", "member") is False)
+              controls.is_enabled("bot.main.active_signals", "member") is False)
         global_update = controls.update_feature_control(
-            "bot.main.support", audience="all", visible=True,
+            "bot.main.active_signals", audience="all", visible=True,
             updated_by=ADMIN_ID, expected_version=1,
         )
         member_after_global_change = controls.get_feature_state(
-            "bot.main.support", "member"
+            "bot.main.active_signals", "member"
         )
         check("تغییر بعدی سراسری به فیلد بدون override مخاطب هم منتقل می‌شود",
               global_update["visible"] is True
@@ -142,18 +139,10 @@ def main() -> None:
         expect_error(
             controls.FeatureControlConflict,
             lambda: controls.update_feature_control(
-                "bot.main.support", audience="all", enabled=False,
+                "bot.main.active_signals", audience="all", enabled=False,
                 updated_by=ADMIN_ID, expected_version=0,
             ),
             "نسخه قدیمی با خطای تعارض رد می‌شود",
-        )
-        expect_error(
-            controls.FeatureControlValidationError,
-            lambda: controls.update_feature_control(
-                "bot.main.active_signals", audience="all", enabled=True,
-                updated_by=ADMIN_ID, expected_version=0,
-            ),
-            "قابلیت بازنشسته دوباره فعال نمی‌شود",
         )
         expect_error(
             controls.FeatureControlValidationError,
