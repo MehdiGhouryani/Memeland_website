@@ -911,14 +911,24 @@ def extend(telegram_id: int, days: int, granted_by: int):
         conn.close()
 
 
-def revoke(telegram_id: int, granted_by: int, reason: Optional[str] = None):
-    """لغو دستی آخرین عضویت فعال کاربر."""
+def revoke(
+    telegram_id: int,
+    granted_by: int,
+    reason: Optional[str] = None,
+    expected_membership_id: Optional[int] = None,
+):
+    """Revoke the latest active period, optionally matching a confirmed period ID."""
     uid = _positive_id(telegram_id, "شناسه کاربر")
     admin_id = _positive_id(granted_by, "شناسه ادمین")
+    expected_id = (
+        _positive_id(expected_membership_id, "شناسه دوره")
+        if expected_membership_id is not None else None
+    )
 
     now_text = _iso(_now())
     conn = get_db()
     try:
+        # Serialize the read/check/write so renewal cannot race the confirmation.
         conn.execute("BEGIN IMMEDIATE")
         _expire_due(conn, telegram_id=uid)
         row = conn.execute(
@@ -929,6 +939,8 @@ def revoke(telegram_id: int, granted_by: int, reason: Optional[str] = None):
         current = _membership_from_row(row)
         if not current:
             raise ValueError("عضویت فعال پیدا نشد.")
+        if expected_id is not None and int(current["id"]) != expected_id:
+            raise ValueError("دوره عضویت تغییر کرده است؛ تأیید تازه لازم است.")
         detail = str(reason).strip()[:500] if reason else "manual revoke"
         conn.execute(
             "UPDATE vip_memberships SET status='revoked', updated_at=? WHERE id=?",

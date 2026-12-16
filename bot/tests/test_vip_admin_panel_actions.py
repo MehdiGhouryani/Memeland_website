@@ -218,7 +218,7 @@ def main() -> None:
             check("متن بعدی پس از خروج از پنل به مرحله تمدید قبلی dispatch نمی‌شود",
                   not unexpected_dispatch)
 
-            # Revoke confirmation executes the shared service and group action.
+            # Destructive confirmation is bound to the exact membership period.
             q = FakeQuery("adm_vip_revoke_960000001")
             update = fake_update(callback=q)
             await vip_handlers.vip_admin_callback(
@@ -230,15 +230,46 @@ def main() -> None:
                 for row in confirmation_markup.inline_keyboard
                 for button in row
             ]
-            check("لغو ابتدا تأیید صریح می‌خواهد",
-                  "adm_vip_revoke_yes_960000001" in confirm_callbacks)
+            old_active = vip.get_active(960000001)
+            old_confirmation = f"adm_vip_revoke_yes_960000001_{old_active['id']}"
+            check("لغو با شناسه دوره مشخص و تأیید صریح محافظت می‌شود",
+                  old_confirmation in confirm_callbacks)
 
-            q = FakeQuery("adm_vip_revoke_yes_960000001")
+            # Renew between rendering the prompt and clicking its old button.
+            newer = vip.extend(960000001, 7, granted_by=ADMIN_ID)
+            q = FakeQuery(old_confirmation)
             update = fake_update(callback=q)
             await vip_handlers.vip_admin_callback(
                 update, context, q, update.effective_user, q.data
             )
-            check("تأیید لغو عضویت فعال را از مخزن مرکزی لغو می‌کند",
+            current = vip.get_active(960000001)
+            check("تأیید قدیمی نمی‌تواند دوره تمدیدشده را لغو کند",
+                  current is not None and current["id"] == newer["id"])
+            check("تأیید قدیمی به‌صورت هشدار رد می‌شود",
+                  q.answers and q.answers[-1][1] is True)
+
+            # A fresh prompt confirms the currently active period.
+            q = FakeQuery("adm_vip_revoke_960000001")
+            update = fake_update(callback=q)
+            await vip_handlers.vip_admin_callback(
+                update, context, q, update.effective_user, q.data
+            )
+            fresh_markup = q.edits[-1][1]["reply_markup"]
+            fresh_callbacks = [
+                button.callback_data
+                for row in fresh_markup.inline_keyboard
+                for button in row
+            ]
+            fresh_confirmation = f"adm_vip_revoke_yes_960000001_{newer['id']}"
+            check("فهرست جدید فقط تأیید دوره فعال را می‌سازد",
+                  fresh_confirmation in fresh_callbacks)
+
+            q = FakeQuery(fresh_confirmation)
+            update = fake_update(callback=q)
+            await vip_handlers.vip_admin_callback(
+                update, context, q, update.effective_user, q.data
+            )
+            check("تأیید جدید دوره مشخص‌شده را لغو می‌کند",
                   vip.get_active(960000001) is None)
             check("پس از لغو، اعلان نتیجه برای مدیر ارسال می‌شود",
                   any("لغو شد" in item["text"] for item in context.bot.sent))
@@ -246,7 +277,8 @@ def main() -> None:
             # Invalid callback payloads must not escape into handler exceptions.
             for data in ("adm_vip_page_-1", "adm_vip_page_nope",
                          "adm_vip_status_unknown", "adm_vip_detail_x",
-                         "adm_vip_revoke_0", "adm_vip_invite_-3"):
+                         "adm_vip_revoke_0", "adm_vip_revoke_yes_960000001",
+                         "adm_vip_revoke_yes_960000001_not-an-id", "adm_vip_invite_-3"):
                 q = FakeQuery(data)
                 update = fake_update(callback=q)
                 await vip_handlers.vip_admin_callback(

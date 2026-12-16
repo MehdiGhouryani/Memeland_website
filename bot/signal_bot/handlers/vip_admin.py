@@ -28,6 +28,26 @@ from signal_bot.handlers.vip_views import (
     build_admin_vip_detail,
 )
 
+
+def _parse_vip_revoke_confirmation(data):
+    """Parse a destructive confirmation bound to one user and one membership."""
+    prefix = "adm_vip_revoke_yes_"
+    if not isinstance(data, str) or not data.startswith(prefix):
+        return None
+    parts = data[len(prefix):].split("_")
+    if len(parts) != 2:
+        return None
+    target_id = _parse_vip_callback_int(
+        "adm_vip_revoke_" + parts[0], "adm_vip_revoke_"
+    )
+    membership_id = _parse_vip_callback_int(
+        "adm_vip_detail_" + parts[1], "adm_vip_detail_"
+    )
+    if target_id is None or membership_id is None:
+        return None
+    return target_id, membership_id
+
+
 _VIP_INPUT_STEPS = frozenset({
     "vip_grant_input",
     "vip_extend_input",
@@ -51,7 +71,7 @@ def _parse_vip_callback_int(data, prefix, maximum=2**63 - 1):
     if not isinstance(data, str) or not data.startswith(prefix):
         return None
     raw = data[len(prefix):]
-    if not raw or not raw.isdecimal() or len(raw) > 19:
+    if not raw or not raw.isascii() or not raw.isdigit() or len(raw) > 19:
         return None
     value = int(raw)
     return value if 1 <= value <= maximum else None
@@ -144,38 +164,72 @@ async def vip_admin_callback(update, context, q, user, data):
             reply_markup=_vip_cancel_markup(), parse_mode=ParseMode.HTML,
         )
     elif data.startswith("adm_vip_revoke_yes_"):
-        target_id = _parse_vip_callback_int(data, "adm_vip_revoke_yes_")
-        if target_id is None:
-            await q.answer("شناسه‌ی کاربر نامعتبر است.", show_alert=True)
+        confirmation = _parse_vip_revoke_confirmation(data)
+        if confirmation is None:
+            await q.answer("تأیید لغو نامعتبر یا قدیمی است.", show_alert=True)
             return
+        target_id, expected_membership_id = confirmation
         try:
             item = vip.revoke(
-                target_id, granted_by=user.id, reason="manual revoke via VIP admin panel"
+                target_id,
+                granted_by=user.id,
+                reason="manual revoke via VIP admin panel",
+                expected_membership_id=expected_membership_id,
             )
-            result = await vip_group.remove_membership(context.bot, item)
-            note = "خروج از گروه انجام شد." if result == "removed" else (
-                "خروج گروهی در صف تلاش مجدد قرار گرفت." if result == "failed"
-                else "وضعیت گروه نیاز به اقدام دیگری ندارد."
+        except ValueError as error:
+            logger.info(
+                "VipPanelRevokeRejected: uid=%s membership=%s actor=%s reason=%s",
+                target_id, expected_membership_id, user.id, error,
             )
-            await q.answer("اشتراک لغو شد.")
-            await _show_admin_vip_list(q, context, page=1)
-            await context.bot.send_message(
-                chat_id=q.message.chat_id,
-                text=f"✅ اشتراک VIP کاربر <code>{target_id}</code> لغو شد. {note}",
-                parse_mode=ParseMode.HTML,
+            await q.answer(
+                "⚠️ این تأیید منقضی شده یا دوره عضویت تغییر کرده است. فهرست را تازه کن.",
+                show_alert=True,
             )
-        except Exception as error:
+            return
+        except Exception:
             logger.exception("VipPanelRevokeFailed")
-            await q.answer(f"لغو ناموفق بود: {str(error)[:150]}", show_alert=True)
+            await q.answer("لغو ناموفق بود؛ خطا در لاگ ثبت شد.", show_alert=True)
+            return
+        try:
+            result = await vip_group.remove_membership(context.bot, item)
+        except Exception:
+            logger.exception("VipPanelRevokeGroupRemovalFailed")
+            result = "failed"
+        note = "خروج از گروه انجام شد." if result == "removed" else (
+            "خروج گروهی در صف تلاش مجدد قرار گرفت." if result == "failed"
+            else "وضعیت گروه نیاز به اقدام دیگری ندارد."
+        )
+        await q.answer("اشتراک VIP لغو شد.")
+        await _show_admin_vip_list(q, context, page=1)
+        await context.bot.send_message(
+            chat_id=q.message.chat_id,
+            text=f"✅ اشتراک VIP کاربر <code>{target_id}</code> لغو شد. {note}",
+            parse_mode=ParseMode.HTML,
+        )
     elif data.startswith("adm_vip_revoke_"):
         target_id = _parse_vip_callback_int(data, "adm_vip_revoke_")
         if target_id is None:
             await q.answer("شناسه‌ی کاربر نامعتبر است.", show_alert=True)
             return
+        try:
+            active_membership = vip.get_active(target_id)
+        except Exception:
+            logger.exception("VipPanelRevokeLookupFailed")
+            await q.answer("دریافت وضعیت اشتراک ناموفق بود.", show_alert=True)
+            return
+        if not active_membership:
+            await q.answer("اشتراک فعال پیدا نشد.", show_alert=True)
+            return
+        membership_id = int(active_membership["id"])
         await q.edit_message_text(
-            f"⚠️ <b>لغو اشتراک VIP</b>\nمطمئنی اشتراک کاربر <code>{target_id}</code> لغو شود؟",
+            f"⚠️ <b>لغو اشتراک VIP</b>\n"
+            f"کاربر <code>{target_id}</code> · دوره <code>#{membership_id}</code>\n"
+            "مطمئنی همین دوره لغو شود؟",
             reply_markup=InlineKeyboardMarkup([[
-                btn("✅ بله، لغو شود", f"adm_vip_revoke_yes_{target_id}"),
+                btn(
+                    "✅ بله، لغو شود",
+                    f"adm_vip_revoke_yes_{target_id}_{membership_id}",
+                ),
                 btn("انصراف", "adm_vip"),
             ]]),
             parse_mode=ParseMode.HTML,
