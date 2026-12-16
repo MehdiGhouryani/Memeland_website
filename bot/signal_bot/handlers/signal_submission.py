@@ -193,7 +193,7 @@ async def submit_signal(q_or_msg, context, user, signal_type: str, *, require_fl
 
     # ── انتشار خودکار برای رول‌های بالا (Guardian و بالاتر — طبق خواسته‌ی
     # کارفرما: «به افراد مشخص دسترسی بدم که تو سهمیه‌شون بدون تأیید ادمین
-    # بذارن»). محدودیت روزانه از قبل (در _check_daily_limit) چک شده؛ اینجا
+    # بذارن»). محدودیت روزانه از قبل در check_daily_limit چک شده؛ اینجا
     # فقط مرحله‌ی بررسی دستی حذف می‌شه، نه خودِ محدودیت.
     role = users_repo.get_role(user.id)
     auto_published = access.is_auto_publish_role(role)
@@ -378,5 +378,5 @@ async def cmd_fullsignal(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # args_text عیناً می‌شه description (متن آزاد تحلیل)، پس یه match هیوریستیک
     # می‌تونست کلمه‌ای مثل "dex" وسط توضیح واقعی کاربر رو اشتباهی به‌عنوان
     # انتخاب کانال بگیره و از description حذفش کنه. با نبود این خط، channel
-    # خودش تو _submit_signal روی DEFAULT_CHANNEL می‌مونه — دقیقاً رفتار قبلی.
+    # خودش تو submit_signal روی DEFAULT_CHANNEL می‌مونه — دقیقاً رفتار قبلی.
     await submit_signal(update.message, context, user, signal_type="full")

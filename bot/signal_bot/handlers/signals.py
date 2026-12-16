@@ -1,36 +1,4 @@
-"""
-دامنه سیگنال: منوی ثبت سیگنال (Full Signal / Fast Call)، سیگنال‌های من، فید عمومی
-سیگنال‌های فعال (بند ۴ و ۶ نیازمندی‌ها)، ثبت سیگنال گروهی از طریق دستور، و
-خودگزارش‌دهی/آپدیت نتیجه توسط خودِ ثبت‌کننده‌ی سیگنال.
-
-پترن ثبت‌نام (CallbackQueryHandler):
-  signals_callback   → ^(menu_mysignals|mysig_open|mysig_approved|mysig_rejected|
-                          menu_signal|sigtype_full|sigtype_fast|ch_.*|menu_activesignals|
-                          fastcall_skipdir|menu_myresults|myresult_.*|selfresult_.*)$
-  direction_callback → ^dir_        (فقط برای فینال‌کردن Fast Call از طریق دکمه در دایرکت)
-
-MessageHandler/CommandHandler جدا (در main.py ثبت می‌شن، نه اینجا):
-  photo_handler      → filters.PHOTO           (عکس در دایرکت؛ اگه کپشنش با
-                                                 /fullsignal شروع بشه، به cmd_fullsignal
-                                                 delegate می‌شه — چون CommandHandler
-                                                 استاندارد کپشن رو چک نمی‌کنه، فقط text)
-  cmd_fastcall       → CommandHandler("fastcall")    (ثبت Fast Call در گروه یا دایرکت)
-  cmd_fullsignal     → CommandHandler("fullsignal")  (ثبت Full Signal متنی در گروه یا دایرکت)
-
-⚠️ نکته معماری مهم: مراحل میانیِ فلوی مکالمه‌ای (منتظر عکس/متن هستیم) در
-context.chat_data ذخیره می‌شن، نه context.user_data. چون user_data بین همه‌ی
-چت‌های یک کاربر (دایرکت + هر گروهی) مشترکه، اگه اونجا ذخیره می‌شد، یک پیام کاملاً
-بی‌ربط در یک گروه دیگه می‌تونست به‌عنوان ادامه‌ی یک فلوی نیمه‌کاره در دایرکت
-اشتباهی پردازش بشه (این باگ واقعی بود، با تست پیدا شد). chat_data این مشکل رو
-از ریشه حل می‌کنه چون مخصوص همون یک چته.
-
-⚠️ نکته‌ی دوم، مرتبط: خودِ chat_data هم بین *کاربرهای مختلفِ همون یک گروه*
-مشترکه (مخصوص چته، نه کاربر). برای همین signals_callback و direction_callback
-(از طریق common.guard_callback و چک صریح خودشون) فقط تو دایرکت جواب می‌دن —
-تا دکمه‌ی یک کاربر تو گروه توسط کاربر دیگه‌ای قابل‌سوءاستفاده نباشه.
-دستورهای گروهی (/fastcall و /fullsignal) اصلاً از این state استفاده نمی‌کنن —
-هر پیام کاملاً مستقل و یک‌مرحله‌ایه، پس همچنان تو گروه هم کار می‌کنن.
-"""
+"""Signal menus, public feed and self-reported results; submission lives in signal_submission."""
 import logging
 
 from telegram import Update
