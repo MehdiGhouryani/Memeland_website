@@ -13,7 +13,7 @@ from signal_bot.keyboards.keyboards import (
     admin_kb, back_main_kb
 )
 from signal_bot.handlers.common import guard_callback
-from signal_bot.handlers import admin_features, admin_signals, admin_broadcast, admin_members
+from signal_bot.handlers import admin_features, admin_signals, admin_broadcast, admin_members, vip_admin
 from signal_bot.logger import logger
 from signal_bot.utils import esc
 
@@ -27,8 +27,7 @@ async def admin_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     # مدیریت اشتراک VIP در همان سرویس مشترک وب‌اپ؛ callbackهای آن از adm_.* عبور می‌کنند.
     if data == "adm_vip" or data.startswith("adm_vip_"):
-        from signal_bot.handlers import vip as vip_handlers
-        await vip_handlers.vip_admin_callback(update, context, q, user, data)
+        await vip_admin.vip_admin_callback(update, context, q, user, data)
         return
 
     # تنظیم دکمه‌ها و قابلیت‌ها: مخصوص شناسه‌های محیطی ADMIN_IDS، نه staff admin.

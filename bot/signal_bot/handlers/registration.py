@@ -1,6 +1,6 @@
 """Telegram handler registration. Keep specific callbacks before fallback."""
 from telegram.ext import CommandHandler, CallbackQueryHandler, MessageHandler, ChatMemberHandler, filters
-from signal_bot.handlers import common, profile, signals, signal_submission, admin, notifications, vip as vip_handlers, operations
+from signal_bot.handlers import common, profile, signals, signal_submission, admin, notifications, vip_commands, vip_admin, operations
 from signal_bot.handlers.text_router import text_handler
 from signal_bot.services import vip_group
 
@@ -15,11 +15,11 @@ def register_handlers(app):
     app.add_handler(CommandHandler("diag", operations.handle_diag_command))
     app.add_handler(CommandHandler("sync_all", operations.handle_sync_all_command))
     app.add_handler(CommandHandler("wipe_sessions", operations.handle_wipe_sessions_command))
-    app.add_handler(CommandHandler("vip_grant", vip_handlers.vip_grant))
-    app.add_handler(CommandHandler("vip_extend", vip_handlers.vip_extend))
-    app.add_handler(CommandHandler("vip_revoke", vip_handlers.vip_revoke))
-    app.add_handler(CommandHandler("vip_list", vip_handlers.vip_list))
-    app.add_handler(CommandHandler("vip_invite", vip_handlers.vip_invite))
+    app.add_handler(CommandHandler("vip_grant", vip_commands.vip_grant))
+    app.add_handler(CommandHandler("vip_extend", vip_commands.vip_extend))
+    app.add_handler(CommandHandler("vip_revoke", vip_commands.vip_revoke))
+    app.add_handler(CommandHandler("vip_list", vip_commands.vip_list))
+    app.add_handler(CommandHandler("vip_invite", vip_commands.vip_invite))
     app.add_handler(
         ChatMemberHandler(
             vip_group.handle_chat_member_update,

@@ -28,18 +28,18 @@
 | P1 — ادغام | انجام شده؛ کد Python در `bot/` و CI مشترک؛ مخزن قدیمی صرفاً مرجع بازگشت |
 | P2.1–2.2 — تحلیل و هسته | هسته از ۴۶۹ به ۷۲ خط تفکیک شد؛ registration، operations و workerها جدا شدند |
 | P2.3 — دسترسی | سیاست ورودی مشترک، private-only و کنترل مراحل متنی/Callback پیاده شده؛ پایه با CI سبز تأیید شده است |
-| P2.4 — بازآرایی ربات | در حال انجام: منوی نقش‌محور، بازنشستگی مسیرهای قدیمی، جداسازی feature controls، VIP views، signal parser، admin signal، broadcast و member workflows |
+| P2.4 — بازآرایی ربات | در حال انجام: منوی نقش‌محور، بازنشستگی مسیرهای قدیمی، تفکیک signal submission و VIP access/commands/admin/views، بازبینی نقش‌ها و stateها |
 | P2.5–2.8 | باقی‌مانده؛ P2.5 مرزهای adapter/API و حذف بک‌اند تکراری است |
 | Compose / استقرار | تعویق صریح؛ Production HOLD |
 
-آخرین نسخه کاملاً سبز: [4656d68](https://github.com/MehdiGhouryani/Memeland_website/commit/4656d683bf8973ff2efd10299d98ffb399174ad0)، [CI 49783148485](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49783148485). اجرای دقیق HEAD موفق شد: Web verification با 55/55 مرحله و Bot Regression با 47 فایل تست. شش artifact شامل اسکرین‌شات مرورگر، گزارش دسترس‌پذیری، Performance Baseline و bundle diagnostics تولید شد. Production دست‌نخورده و HOLD است.
+آخرین نسخه کاملاً سبز: [e1c5689](https://github.com/MehdiGhouryani/Memeland_website/commit/e1c568917654c2829e910075572337c8ebe9c038)، [CI 49786032516](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49786032516). اجرای دقیق HEAD موفق شد: Web verification با 54/54 مرحله و Bot Regression با 47 فایل تست. شش artifact شامل اسکرین‌شات مرورگر، گزارش دسترس‌پذیری، Performance Baseline و bundle diagnostics تولید شد. Production دست‌نخورده و HOLD است.
 
 ربات هنوز بک‌اند انتقالی `bot/signal_bot/site/` و sync مستقیم SQLite دارد. این بخش، سایت جدید نیست. آن را بدون جایگزین امن حذف نکن؛ در معماری نهایی نباید محصول دوم یا مرجع دوم دسترسی باشد.
 
 ## ۴. مسیر عملیاتی ادامه (اولویت‌ها)
 
 1. **P2.3:** ابتدا CI دقیق HEAD؛ سپس تکمیل سیاست دسترسی مشترک. بررسی مسیرهای callback، دستورات، عکس و مراحل متنی؛ بستن callback قدیمی/نامعتبر و جلوگیری از ادامه state منقضی. بررسی `direction_callback`، `fastcall_skipdir`، مسیرهای VIP و نقش‌های قدیمی. رفتار fail-closed و تست عدم دسترسی.
-2. **P2.4 (در حال انجام):** بازآرایی `admin.py`، `signals.py`، `vip.py` بر اساس مسئولیت. منوی اصلی به مسیرهای ضروری محدود شده؛ `admin_features.py`، `admin_signals.py`، `admin_broadcast.py`، `admin_members.py`، `vip_views.py` و `signal_parser.py` جدا شده‌اند. `admin.py` به 157 خط رسیده است. قدم بعد: تکمیل تفکیک `signals.py` و `vip.py` و بازبینی نقش‌ها و stateهای متنی. حفظ دسترسی‌ها و تست‌های رگرسیون الزامی است.
+2. **P2.4 (در حال انجام):** بازآرایی handlerها بر اساس مسئولیت. منوی اصلی نقش‌محور، feature controls، signal parser/submission، admin signals/broadcast/members و VIP views جدا شده‌اند. `admin.py` به 157 خط و `signals.py` به 279 خط رسیده‌اند. در گام بعد VIP به access، commands و admin panel تفکیک شده و سپس مرز نقش‌ها و stateهای متنی بازبینی می‌شوند. حفظ دسترسی‌ها و تست‌های رگرسیون الزامی است.
 3. **P2.5:** تعریف interfaceهای کوچک و جایگزینی بک‌اند قدیمی با adapterهای fail-closed/mock تا آماده‌شدن API سایت. حذف CMS، auth، staff/VIP و Call تکراری به ترتیب وابستگی؛ عدم دسترسی مستقیم ربات به SQLite سایت جدید. تست‌های معتبر انتقالی را تا جایگزینی نگه دار.
 4. **P2.6:** بازنویسی ارتباط سایت و اعلان‌ها: قرارداد ورودی/خروجی versioned، delivery idempotent، retry/backoff، entitlement و opt-out در لحظه dispatch. عدم ارسال واقعی در CI.
 5. **P2.7:** ذخیره‌سازی محدود به نیاز ربات، لاگ تشخیصی کوتاه، خطاهای امن، health/readiness، بررسی وابستگی‌ها و فایل‌های اضافی.
@@ -57,4 +57,4 @@
 
 ## ۶. شروع چت جدید
 
-این فایل و PROJECT.md را بخوان و مخزن main را بازبینی کن. آخرین CI سبز روی 4656d68 است. P2.4 هنوز باز است: ادامه تفکیک signals/vip و بازبینی role/state. پس از پذیرش P2.4 به P2.5 (مرزهای adapter/API) برو. Docker Compose فعلاً ممنوع است. هدف، آماده‌سازی یک ربات کم‌حجم و اصولی برای محصول واحد است، نه ادامه پاک‌سازی بی‌پایان یا بازنویسی ظاهر سایت.
+این فایل و PROJECT.md را بخوان و مخزن main را بازبینی کن. آخرین CI سبز روی e1c5689 است. P2.4 هنوز باز است: تکمیل تفکیک VIP و بازبینی role/state. پس از پذیرش P2.4 به P2.5 (مرزهای adapter/API) برو. Docker Compose فعلاً ممنوع است. هدف، آماده‌سازی یک ربات کم‌حجم و اصولی برای محصول واحد است، نه ادامه پاک‌سازی بی‌پایان یا بازنویسی ظاهر سایت.

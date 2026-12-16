@@ -4,7 +4,7 @@ from telegram import Update
 from telegram.ext import ContextTypes
 from signal_bot.db import users_repo
 from signal_bot.services import bot_policy, conversation_state
-from signal_bot.handlers import signal_submission, admin as admin_handlers, admin_signals, admin_broadcast, admin_members, vip as vip_handlers
+from signal_bot.handlers import signal_submission, admin as admin_handlers, admin_signals, admin_broadcast, admin_members, vip_admin
 
 logger = logging.getLogger(__name__)
 
@@ -18,9 +18,9 @@ STEP_HANDLERS = {
     "find_user":          admin_members.handle_step_find_user,
     "admin_fix_result_id": admin_signals.handle_step_admin_fix_result_id,
     # مدیریت اشتراک VIP از پنل یکپارچه
-    "vip_grant_input": vip_handlers.handle_step_vip_grant,
-    "vip_extend_input": vip_handlers.handle_step_vip_extend,
-    "vip_search_input": vip_handlers.handle_step_vip_search,
+    "vip_grant_input": vip_admin.handle_step_vip_grant,
+    "vip_extend_input": vip_admin.handle_step_vip_extend,
+    "vip_search_input": vip_admin.handle_step_vip_search,
 }
 
 
