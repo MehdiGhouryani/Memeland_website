@@ -76,4 +76,34 @@ with tempfile.TemporaryDirectory(prefix="memeland-bot-policy-") as tmp:
         assert "signal_step" not in context.chat_data
         print("PASS: retired ranking and restricted signal entrypoints")
 
+    async def check_photo_routing():
+        context = SimpleNamespace(bot=SimpleNamespace(username="MemeLandBot"),
+                                  chat_data={"signal_step": "full_content"})
+        message = SimpleNamespace(caption="", reply_text=AsyncMock())
+        update = SimpleNamespace(message=message, effective_user=SimpleNamespace(id=990001),
+                                 effective_chat=SimpleNamespace(type="group"))
+        with patch.object(signal_submission, "cmd_fullsignal", new_callable=AsyncMock) as submit, \
+                patch.object(signal_submission.users_repo, "register_user") as register:
+            for caption in ("", "BTC", "/fullsignal@OtherBot BTC", "/fullsignal@ BTC",
+                            "/fullsignal@MemeLandBot@OtherBot BTC"):
+                message.caption = caption
+                await signal_submission.photo_handler(update, context)
+            update.effective_chat.type = "private"
+            message.caption = "/fullsignal@OtherBot BTC"
+            await signal_submission.photo_handler(update, context)
+            update.message = None
+            await signal_submission.photo_handler(update, context)
+            update.message = message
+            submit.assert_not_awaited()
+            register.assert_not_called()
+            message.reply_text.assert_not_awaited()
+            assert context.chat_data == {"signal_step": "full_content"}
+            update.effective_chat.type = "supergroup"
+            for caption in ("/fullsignal BTC", " /FullSignal@MEMELANDBOT BTC"):
+                message.caption = caption
+                await signal_submission.photo_handler(update, context)
+                submit.assert_awaited_once_with(update, context)
+                submit.reset_mock()
+
+    asyncio.run(check_photo_routing())
     asyncio.run(check())

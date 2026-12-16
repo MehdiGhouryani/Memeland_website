@@ -69,10 +69,20 @@ async def photo_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         اینجا صریحاً تشخیص می‌دیم و به هندلر دستور مربوطه delegate می‌کنیم.)
     ۲) در غیر این صورت → فلوی معمول Full Signal در دایرکت (بر اساس chat_data).
     """
-    caption = update.message.caption or ""
-    first_token = caption.strip().split()[0].lower() if caption.strip() else ""
-    if first_token.split("@")[0] == "/fullsignal":
+    if not update.message or not update.effective_user or not update.effective_chat:
+        return
+    caption = (update.message.caption or "").strip()
+    first_token = caption.split(maxsplit=1)[0].lower() if caption else ""
+    command, addressed, target = first_token.partition("@")
+    if command == "/fullsignal":
+        if addressed:
+            username = getattr(context.bot, "username", None)
+            if not username or target != username.lower():
+                return
         await cmd_fullsignal(update, context)
+        return
+
+    if update.effective_chat.type != "private":
         return
 
     user = update.effective_user
@@ -80,12 +90,6 @@ async def photo_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not bot_policy.can_submit_signal(user.id):
         return
     if users_repo.is_blocked(user.id) and not access.is_admin(user.id):
-        return
-
-    if update.effective_chat.type != "private":
-        # فلوی دکمه‌محور Full Signal دیگه تو گروه اصلاً فعال نمی‌شه (منو فقط
-        # دایرکته)، پس یه عکسِ بی‌ربط تو گروه (بدون کپشن /fullsignal) فقط
-        # نادیده گرفته می‌شه — بدون پاسخ مزاحم به هر عکسی که رد می‌شه.
         return
 
     if (
