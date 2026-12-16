@@ -17,7 +17,7 @@ with tempfile.TemporaryDirectory(prefix="memeland-bot-policy-") as tmp:
     from signal_bot.db import connection
     from signal_bot.site import db as site_db, feature_controls
     from signal_bot.handlers import common, signals, text_router
-    from signal_bot.services import bot_policy
+    from signal_bot.services import bot_policy, conversation_state
     from signal_bot.keyboards.keyboards import main_menu_kb, caller_menu_kb, admin_section_kb
 
     connection.init_db()
@@ -64,7 +64,7 @@ with tempfile.TemporaryDirectory(prefix="memeland-bot-policy-") as tmp:
             await signals._submit_signal(SimpleNamespace(reply_text=AsyncMock()), context, member, "fast")
             insert.assert_not_called()
 
-        context.chat_data["signal_step"] = "fast_coin"
+        conversation_state.start(context.chat_data, "fast_coin", step_key="signal_step", pending_type="fast")
         with patch.dict(text_router.STEP_HANDLERS, {"fast_coin": AsyncMock()}) as handlers:
             await text_router.text_handler(update, context)
             handlers["fast_coin"].assert_not_called()

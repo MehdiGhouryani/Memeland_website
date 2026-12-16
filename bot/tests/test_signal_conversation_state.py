@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Regression coverage for expiring and token-bound signal conversations."""
+import asyncio
+import os
+import sys
+import tempfile
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
+
+TMP = tempfile.TemporaryDirectory(prefix="memeland-signal-flow-")
+os.environ.update(
+    BOT_TOKEN="123456:LOCAL-SIGNAL-FLOW",
+    ADMIN_IDS="777",
+    DB_FILE=str(Path(TMP.name) / "bot.db"),
+    SITE_DB_FILE=str(Path(TMP.name) / "site.db"),
+)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from signal_bot.services import conversation_state
+from signal_bot.handlers import signals
+
+
+class FakeQuery:
+    def __init__(self, data):
+        self.data = data
+        self.from_user = SimpleNamespace(id=777)
+        self.message = SimpleNamespace(chat_id=777)
+        self.answers = []
+        self.edits = []
+
+    async def answer(self, *args, **kwargs):
+        self.answers.append((args, kwargs))
+
+    async def edit_message_text(self, text, **kwargs):
+        self.edits.append((text, kwargs))
+
+
+async def main():
+    state = {}
+    token = conversation_state.start(
+        state, "fast_direction", step_key="signal_step",
+        pending_type="fast", coin="PEPE",
+    )
+    assert conversation_state.is_active(
+        state, "fast_direction", step_key="signal_step", token=token,
+    )
+    assert not conversation_state.is_active(
+        state, "fast_direction", step_key="signal_step",
+        token=token, now=state[conversation_state.STARTED_AT_KEY] + conversation_state.TTL_SECONDS + 1,
+    )
+    assert state == {}
+
+    context = SimpleNamespace(chat_data={})
+    current_token = conversation_state.start(
+        context.chat_data, "fast_direction", step_key="signal_step",
+        pending_type="fast", coin="PEPE",
+    )
+    old_token = "0" * 12
+    q = FakeQuery(f"dir_LONG_{old_token}")
+    update = SimpleNamespace(
+        callback_query=q,
+        effective_chat=SimpleNamespace(type="private"),
+    )
+    submitted = AsyncMock()
+
+    async def guarded(_update, _context):
+        await q.answer()
+        return q, q.from_user, True, False
+
+    old_guard = signals.guard_callback
+    old_submit = signals._submit_signal
+    signals.guard_callback = guarded
+    signals._submit_signal = submitted
+    try:
+        await signals.direction_callback(update, context)
+        assert len(q.answers) == 1
+        assert not submitted.await_count
+        assert context.chat_data[conversation_state.TOKEN_KEY] == current_token
+        assert q.edits and "قدیمی" in q.edits[-1][0]
+
+        q = FakeQuery(f"dir_SHORT_{current_token}")
+        update.callback_query = q
+
+        async def guarded_current(_update, _context):
+            await q.answer()
+            return q, q.from_user, True, False
+
+        signals.guard_callback = guarded_current
+        await signals.direction_callback(update, context)
+        assert len(q.answers) == 1
+        submitted.assert_awaited_once_with(
+            q, context, q.from_user, signal_type="fast", require_flow=True,
+        )
+    finally:
+        signals.guard_callback = old_guard
+        signals._submit_signal = old_submit
+        TMP.cleanup()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+    print("PASS: expired state, stale callback rejection and single callback acknowledgement")

@@ -3,7 +3,7 @@ import logging
 from telegram import Update
 from telegram.ext import ContextTypes
 from signal_bot.db import users_repo
-from signal_bot.services import bot_policy
+from signal_bot.services import bot_policy, conversation_state
 from signal_bot.handlers import signals as signals_handlers, admin as admin_handlers, vip as vip_handlers
 
 logger = logging.getLogger(__name__)
@@ -28,8 +28,11 @@ async def text_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not bot_policy.is_private(update) or not update.effective_user or not update.message:
         return
     user = update.effective_user
-    step = context.chat_data.get("signal_step") or context.chat_data.get("step")
+    had_step = bool(context.chat_data.get("signal_step") or context.chat_data.get("step"))
+    step = conversation_state.active_step(context.chat_data)
     if not step:
+        if had_step:
+            await update.message.reply_text("این مرحله منقضی شده است؛ از منو دوباره شروع کن.")
         return
     if bot_policy.is_blocked(user.id):
         context.chat_data.clear()
@@ -47,4 +50,5 @@ async def text_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text("⏸ این عملیات غیرفعال یا غیرمجاز است. مرحله بسته شد.")
         return
     users_repo.register_user(user.id, user.username, user.full_name)
+    conversation_state.touch(context.chat_data)
     await handler(update, context, user, update.message.text.strip())
