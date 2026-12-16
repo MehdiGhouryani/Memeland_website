@@ -4,7 +4,7 @@ from telegram import Update
 from telegram.ext import ContextTypes
 from signal_bot.db import users_repo
 from signal_bot.services import bot_policy, conversation_state
-from signal_bot.handlers import signals as signals_handlers, admin as admin_handlers, admin_signals, vip as vip_handlers
+from signal_bot.handlers import signals as signals_handlers, admin as admin_handlers, admin_signals, admin_broadcast, vip as vip_handlers
 
 logger = logging.getLogger(__name__)
 
@@ -14,7 +14,7 @@ STEP_HANDLERS = {
     # Fast Call (بند ۴ — بدون Entry/TP)
     "fast_coin":          signals_handlers.handle_step_fast_coin,
     # ادمین
-    "broadcast":          admin_handlers.handle_step_broadcast,
+    "broadcast":          admin_broadcast.handle_step_broadcast,
     "find_user":          admin_handlers.handle_step_find_user,
     "admin_fix_result_id": admin_signals.handle_step_admin_fix_result_id,
     # مدیریت اشتراک VIP از پنل یکپارچه

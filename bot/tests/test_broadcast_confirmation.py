@@ -16,7 +16,7 @@ os.environ["DB_FILE"] = str(Path(TMP.name) / "signals.db")
 os.environ["SITE_DB_FILE"] = str(Path(TMP.name) / "site.db")
 sys.path.insert(0, str(ROOT))
 
-from signal_bot.handlers import admin as admin_handlers
+from signal_bot.handlers import admin as admin_handlers, admin_broadcast
 from signal_bot.db import connection as bot_db, broadcast_repo
 from signal_bot.services import conversation_state
 
@@ -71,11 +71,11 @@ def text_update():
 
 async def main_async() -> None:
     originals = {
-        "admin_ids": admin_handlers.ADMIN_IDS,
+        "admin_ids": admin_broadcast.ADMIN_IDS,
         "guard": admin_handlers.guard_callback,
-        "recipients": admin_handlers.users_repo.list_unblocked_user_ids,
-        "send": admin_handlers.safe_send_message,
-        "insert": admin_handlers.broadcast_repo.insert_broadcast,
+        "recipients": admin_broadcast.users_repo.list_unblocked_user_ids,
+        "send": admin_broadcast.safe_send_message,
+        "insert": admin_broadcast.broadcast_repo.insert_broadcast,
     }
 
     sent_messages = []
@@ -99,11 +99,11 @@ async def main_async() -> None:
 
     try:
         bot_db.init_db()
-        admin_handlers.ADMIN_IDS = [SUPERADMIN_ID]
+        admin_broadcast.ADMIN_IDS = [SUPERADMIN_ID]
         admin_handlers.guard_callback = fake_guard
-        admin_handlers.users_repo.list_unblocked_user_ids = list_recipients
-        admin_handlers.safe_send_message = safe_send
-        admin_handlers.broadcast_repo.insert_broadcast = insert_broadcast
+        admin_broadcast.users_repo.list_unblocked_user_ids = list_recipients
+        admin_broadcast.safe_send_message = safe_send
+        admin_broadcast.broadcast_repo.insert_broadcast = insert_broadcast
 
         context = FakeContext()
 
@@ -126,7 +126,7 @@ async def main_async() -> None:
 
         draft = "هشدار مهم & اطلاعیه <نسخه آزمایشی>"
         update, message = text_update()
-        await admin_handlers.handle_step_broadcast(
+        await admin_broadcast.handle_step_broadcast(
             update, context, SimpleNamespace(id=SUPERADMIN_ID), draft
         )
         check("متن فقط به‌عنوان پیش‌نویس ذخیره می‌شود",
@@ -187,7 +187,7 @@ async def main_async() -> None:
               and "&lt;نسخه آزمایشی&gt;" in sent_messages[0]["text"])
         check("ارسال موفق در تاریخچه broadcast ثبت می‌شود",
               broadcast_rows == [(SUPERADMIN_ID, draft, len(RECIPIENTS))])
-        attempt = broadcast_repo.get_attempt(confirm_token)
+        attempt = admin_broadcast.broadcast_repo.get_attempt(confirm_token)
         check("توکن تأیید پیش از ارسال در SQLite به‌صورت durable قفل و تکمیل شده است",
               attempt is not None
               and attempt["status"] == "completed"
@@ -253,11 +253,11 @@ async def main_async() -> None:
               and not message.replies
               and len(sent_messages) == len(RECIPIENTS))
     finally:
-        admin_handlers.ADMIN_IDS = originals["admin_ids"]
+        admin_broadcast.ADMIN_IDS = originals["admin_ids"]
         admin_handlers.guard_callback = originals["guard"]
-        admin_handlers.users_repo.list_unblocked_user_ids = originals["recipients"]
-        admin_handlers.safe_send_message = originals["send"]
-        admin_handlers.broadcast_repo.insert_broadcast = originals["insert"]
+        admin_broadcast.users_repo.list_unblocked_user_ids = originals["recipients"]
+        admin_broadcast.safe_send_message = originals["send"]
+        admin_broadcast.broadcast_repo.insert_broadcast = originals["insert"]
 
 
 def main() -> None:
