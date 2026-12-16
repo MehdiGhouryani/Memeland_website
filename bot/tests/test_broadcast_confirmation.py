@@ -167,7 +167,7 @@ async def main_async() -> None:
         q = FakeQuery("adm_broadcast")
         await admin_handlers.admin_callback(callback_update(q), context)
         update, message = text_update()
-        await admin_handlers.handle_step_broadcast(
+        await admin_broadcast.handle_step_broadcast(
             update, context, SimpleNamespace(id=SUPERADMIN_ID), draft
         )
 
@@ -223,7 +223,7 @@ async def main_async() -> None:
         # The preview itself must fit Telegram's message length ceiling.
         conversation_state.start(context.chat_data, "broadcast")
         update, message = text_update()
-        await admin_handlers.handle_step_broadcast(
+        await admin_broadcast.handle_step_broadcast(
             update, context, SimpleNamespace(id=SUPERADMIN_ID), "x" * 4000
         )
         check("پیش‌نمایش طولانی قبل از ذخیره state رد می‌شود",
@@ -235,7 +235,7 @@ async def main_async() -> None:
         # HTML expansion is validated before a preview can be confirmed.
         context.chat_data["step"] = "broadcast"
         update, message = text_update()
-        await admin_handlers.handle_step_broadcast(
+        await admin_broadcast.handle_step_broadcast(
             update, context, SimpleNamespace(id=SUPERADMIN_ID), "&" * 1000
         )
         check("متن بیش‌ازحد پس از escape رد می‌شود و نیاز به کوتاه‌سازی دارد",
@@ -249,7 +249,7 @@ async def main_async() -> None:
 
         # Text entry is also superadmin-only, independent of callback UI.
         update, message = text_update()
-        await admin_handlers.handle_step_broadcast(
+        await admin_broadcast.handle_step_broadcast(
             update, context, SimpleNamespace(id=DB_STAFF_ADMIN_ID), "متن غیرمجاز"
         )
         check("ادمین دیتابیسی نمی‌تواند با ارسال متن از مسیر همگانی عبور کند",

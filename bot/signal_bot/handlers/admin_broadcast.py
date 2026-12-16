@@ -165,7 +165,6 @@ async def _dispatch_callback(q, context, user, is_admin, data):
             for key in ("broadcast_draft", "broadcast_recipient_count", "broadcast_token"):
                 context.chat_data.pop(key, None)
 
-        from signal_bot.keyboards.keyboards import admin_section_kb
         await q.edit_message_text(
             result_text,
             reply_markup=admin_section_kb("operations"),
