@@ -38,12 +38,12 @@ def check(name: str, condition: bool) -> None:
 class FakeQuery:
     def __init__(self, data, chat_id=ADMIN_ID):
         self.data = data
-        self.message = SimpleNamespace(chat_id=chat_id)
+        self.message = SimpleNamespace(chat_id=chat_id, reply_text=self.reply_text)
         self.answers = []
         self.edits = []
 
-    async def answer(self, text=None, show_alert=False):
-        self.answers.append((text, show_alert))
+    async def reply_text(self, text):
+        self.answers.append(text)
 
     async def edit_message_text(self, text, **kwargs):
         self.edits.append((text, kwargs))
@@ -142,14 +142,15 @@ def main() -> None:
                   "step" not in context.chat_data)
 
             # Entering the extend form and submitting it creates a new period.
-            q = FakeQuery("adm_vip_extend_960000001")
+            q = FakeQuery(f"adm_vip_extend_960000001_{active['id']}")
             update = fake_update(callback=q)
             await vip_handlers.vip_admin_callback(
                 update, context, q, update.effective_user, q.data
             )
             old_id = context.chat_data.get("vip_target_id")
             check("دکمه تمدید شناسه هدف و مرحله را تنظیم می‌کند",
-                  old_id == 960000001 and context.chat_data.get("step") == "vip_extend_input")
+                  old_id == 960000001 and context.chat_data["vip_period_id"] == active["id"]
+                  and context.chat_data.get("step") == "vip_extend_input")
             update = fake_update()
             await vip_handlers.handle_step_vip_extend(
                 update, context, update.effective_user, "15"
@@ -159,25 +160,25 @@ def main() -> None:
                   renewed is not None and renewed["id"] != active["id"])
             check("پس از تمدید، metadata مرحله و شناسه هدف پاک می‌شوند",
                   not any(key in context.chat_data for key in (
-                      "step", "_conversation_started_at", "_conversation_token", "vip_target_id"
+                      "step", "_conversation_started_at", "_conversation_token", "vip_target_id", "vip_period_id"
                   )))
 
             # Invite button delegates to the shared group lifecycle.
-            q = FakeQuery("adm_vip_invite_960000001")
+            q = FakeQuery(f"adm_vip_invite_960000001_{renewed['id']}")
             update = fake_update(callback=q)
             await vip_handlers.vip_admin_callback(
                 update, context, q, update.effective_user, q.data
             )
             check("دعوت مجدد برای عضویت فعال به سرویس گروه واگذار می‌شود",
-                  q.answers and q.answers[-1][0].startswith("✅"))
+                  q.answers and q.answers[-1].startswith("✅"))
 
             # Any non-form panel action must terminate an unfinished VIP text step.
             for callback_data in (
                 "adm_vip_page_1",
                 "adm_vip_clear",
                 f"adm_vip_detail_{active['id']}",
-                "adm_vip_invite_960000001",
-                "adm_vip_revoke_960000001",
+                f"adm_vip_invite_960000001_{renewed['id']}",
+                f"adm_vip_revoke_960000001_{renewed['id']}",
             ):
                 conversation_state.start(
                     context.chat_data,
@@ -219,7 +220,7 @@ def main() -> None:
                   not unexpected_dispatch)
 
             # Destructive confirmation is bound to the exact membership period.
-            q = FakeQuery("adm_vip_revoke_960000001")
+            q = FakeQuery(f"adm_vip_revoke_960000001_{renewed['id']}")
             update = fake_update(callback=q)
             await vip_handlers.vip_admin_callback(
                 update, context, q, update.effective_user, q.data
@@ -246,10 +247,10 @@ def main() -> None:
             check("تأیید قدیمی نمی‌تواند دوره تمدیدشده را لغو کند",
                   current is not None and current["id"] == newer["id"])
             check("تأیید قدیمی به‌صورت هشدار رد می‌شود",
-                  q.answers and q.answers[-1][1] is True)
+                  q.answers and "منقضی" in q.answers[-1])
 
             # A fresh prompt confirms the currently active period.
-            q = FakeQuery("adm_vip_revoke_960000001")
+            q = FakeQuery(f"adm_vip_revoke_960000001_{newer['id']}")
             update = fake_update(callback=q)
             await vip_handlers.vip_admin_callback(
                 update, context, q, update.effective_user, q.data
@@ -277,7 +278,8 @@ def main() -> None:
             # Invalid callback payloads must not escape into handler exceptions.
             for data in ("adm_vip_page_-1", "adm_vip_page_nope",
                          "adm_vip_status_unknown", "adm_vip_detail_x",
-                         "adm_vip_revoke_0", "adm_vip_revoke_yes_960000001",
+                         "adm_vip_revoke_0", "adm_vip_extend_960000001", "adm_vip_invite_960000001",
+                         "adm_vip_revoke_960000001", "adm_vip_status_bad_active", "adm_vip_revoke_yes_960000001",
                          "adm_vip_revoke_yes_960000001_not-an-id", "adm_vip_invite_-3"):
                 q = FakeQuery(data)
                 update = fake_update(callback=q)
@@ -295,7 +297,7 @@ def main() -> None:
                 update, context, q, update.effective_user, q.data
             )
             check("کاربر غیرادمین از پنل VIP رد می‌شود",
-                  q.answers and "دسترسی" in (q.answers[-1][0] or ""))
+                  q.answers and "دسترسی" in (q.answers[-1] or ""))
 
         asyncio.run(scenarios())
     finally:

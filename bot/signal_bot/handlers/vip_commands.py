@@ -30,9 +30,10 @@ async def vip_grant(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     try:
         telegram_id, days = int(context.args[0]), int(context.args[1])
-        if telegram_id <= 0:
+        if not 0 < telegram_id <= 2**63 - 1:
             raise ValueError("شناسه تلگرام نامعتبر است.")
-        item = vip.grant(telegram_id, days, granted_by=admin_id)
+        item = vip.grant(telegram_id, days, granted_by=admin_id,
+                         message_id=getattr(update.effective_message, "message_id", None))
     except (TypeError, ValueError) as exc:
         await update.effective_message.reply_text(f"⚠️ {exc}")
         return
@@ -60,9 +61,10 @@ async def vip_extend(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     try:
         telegram_id, days = int(context.args[0]), int(context.args[1])
-        if telegram_id <= 0:
+        if not 0 < telegram_id <= 2**63 - 1:
             raise ValueError("شناسه تلگرام نامعتبر است.")
-        item = vip.extend(telegram_id, days, granted_by=admin_id)
+        item = vip.extend(telegram_id, days, granted_by=admin_id,
+                         message_id=getattr(update.effective_message, "message_id", None))
     except (TypeError, ValueError) as exc:
         await update.effective_message.reply_text(f"⚠️ {exc}")
         return
@@ -90,9 +92,10 @@ async def vip_revoke(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     try:
         telegram_id = int(context.args[0])
-        if telegram_id <= 0:
+        if not 0 < telegram_id <= 2**63 - 1:
             raise ValueError("شناسه تلگرام نامعتبر است.")
-        item = vip.revoke(telegram_id, granted_by=admin_id, reason="manual revoke via Telegram")
+        item = vip.revoke(telegram_id, granted_by=admin_id, reason="manual revoke via Telegram",
+                          message_id=getattr(update.effective_message, "message_id", None))
     except (TypeError, ValueError) as exc:
         await update.effective_message.reply_text(f"⚠️ {exc}")
         return
@@ -142,7 +145,7 @@ async def vip_invite(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     try:
         telegram_id = int(context.args[0])
-        if telegram_id <= 0:
+        if not 0 < telegram_id <= 2**63 - 1:
             raise ValueError("شناسه تلگرام نامعتبر است.")
         item = vip.get_active(telegram_id)
         if not item:

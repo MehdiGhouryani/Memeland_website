@@ -46,6 +46,12 @@ This file is the bot-specific checkpoint. [PROJECT.md](PROJECT.md) owns product/
 - `handlers/result_actions.py` verifies the specific event after delivery. A superseded event must not trigger an obsolete owner notification. Reopening from the legacy site clears the bot close time without emitting a return event.
 - Run `tests/test_signal_review_delivery.py` for concurrent decisions, interrupted writes, stale selections, photo feedback and recovery with temporary stores. Telegram sends are mocked.
 
+### VIP period consistency
+
+- The panel renders account and period IDs together for extension, invitation and revocation. Reopen older menus. Extension checks the selected period inside the same SQLite transaction as renewal. A corresponding private Telegram message receipt in `vip_events` prevents reapplying a delivered grant, extension or revoke request. A new message is a new request.
+- Telegram group work is serialized per user within one bot process. The worker rechecks queued removals and notifications against the current period. The recorded second step of group removal is retried in the same configured group even if a newer period exists. Telegram calls and SQLite writes cannot commit atomically.
+- Run `tests/test_vip_period_consistency.py` with the VIP lifecycle, panel, access and expiry suites. These exercise temporary legacy storage with Telegram test doubles. They do not verify Next.js entitlements or a live group.
+
 ## Immediate next work
 
 1. Verify Website Verify and Bot Regression on the current main SHA. Resolve any failures and review outstanding handler, state and permission findings before accepting P2.4.

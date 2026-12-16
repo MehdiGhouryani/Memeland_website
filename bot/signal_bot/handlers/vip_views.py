@@ -25,6 +25,7 @@ VIP_GROUP_LABELS = {
     "unknown": "نامشخص",
 }
 VIP_EVENT_LABELS = {
+    "telegram_request": "پیام مدیریت ثبت شد",
     "granted": "اشتراک اعطا شد",
     "renewed": "اشتراک تمدید شد",
     "revoked": "اشتراک لغو شد",
@@ -39,6 +40,7 @@ VIP_EVENT_LABELS = {
     "rejoined": "ورود مجدد به گروه ثبت شد",
     "left": "کاربر گروه را ترک کرد",
     "removed": "کاربر از گروه حذف شد",
+    "group_unban_pending": "تکمیل خروج از گروه در انتظار اجراست",
 }
 
 
@@ -104,9 +106,9 @@ def build_admin_vip_view(status="all", query="", page=1):
         )])
         if item["status"] == "active":
             rows.append([
-                btn("➕ تمدید", f"adm_vip_extend_{uid}"),
-                btn("✉️ دعوت", f"adm_vip_invite_{uid}"),
-                btn("⛔ لغو", f"adm_vip_revoke_{uid}"),
+                btn("➕ تمدید", f"adm_vip_extend_{uid}_{membership_id}"),
+                btn("✉️ دعوت", f"adm_vip_invite_{uid}_{membership_id}"),
+                btn("⛔ لغو", f"adm_vip_revoke_{uid}_{membership_id}"),
             ])
         lines.append("")
 
@@ -180,11 +182,9 @@ def build_admin_vip_detail(membership_id):
     rows = []
     if item["status"] == "active":
         rows.append([
-            btn("➕ تمدید", f"adm_vip_extend_{uid}"),
-            btn("✉️ ارسال دعوت", f"adm_vip_invite_{uid}"),
-            btn("⛔ لغو اشتراک", f"adm_vip_revoke_{uid}"),
+            btn("➕ تمدید", f"adm_vip_extend_{uid}_{membership_id}"),
+            btn("✉️ ارسال دعوت", f"adm_vip_invite_{uid}_{membership_id}"),
+            btn("⛔ لغو اشتراک", f"adm_vip_revoke_{uid}_{membership_id}"),
         ])
     rows.append([btn("🔙 بازگشت به فهرست", "adm_vip")])
     return "\n".join(lines), InlineKeyboardMarkup(rows)
-
-

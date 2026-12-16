@@ -95,6 +95,10 @@ async def vip_expiry_job(context: ContextTypes.DEFAULT_TYPE):
 
     # عملیات گروهی فقط وقتی VIP_GROUP_ID تنظیم شده باشد انجام می‌شود.
     if vip_group.group_enabled():
+        try:
+            await vip_group.reconcile_group_actions(context.bot)
+        except Exception:
+            logger.exception("VipGroupActionRecoveryFailed")
         for member in pending_group_removals:
             result = await vip_group.remove_membership(context.bot, member)
             if result == "removed":
@@ -138,6 +142,8 @@ async def vip_expiry_job(context: ContextTypes.DEFAULT_TYPE):
         for target_key, chat_id, message_text in targets:
             marker = f"target={target_key}"
             try:
+                if not site_vip.is_latest_period(membership_id, telegram_id, ("active", "expired")):
+                    break
                 if site_vip.has_event(
                     membership_id, "expired_notified", detail=marker
                 ):
@@ -219,6 +225,8 @@ async def vip_expiry_job(context: ContextTypes.DEFAULT_TYPE):
 
         event_name = f"warn_{bucket}d"
         try:
+            if not site_vip.is_latest_period(membership_id, telegram_id, ("active",)):
+                continue
             if site_vip.has_event(membership_id, event_name):
                 continue
 

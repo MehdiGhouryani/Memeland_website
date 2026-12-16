@@ -37,3 +37,4 @@ def _clear_pending_vip_input(context):
     if state and state.get("step") in bot_policy.MEMBERSHIP_STEPS and not state.get("signal_step"):
         conversation_state.finish(state)
         state.pop("vip_target_id", None)
+        state.pop("vip_period_id", None)

@@ -74,9 +74,9 @@ def main() -> None:
               "فعال" in body and "منقضی" in body and "لغوشده" in body)
         check("دکمه‌های جزئیات، تمدید، دعوت و لغو برای عضو فعال ساخته می‌شوند",
               f"adm_vip_detail_{active['id']}" in callback_data
-              and "adm_vip_extend_940000001" in callback_data
-              and "adm_vip_invite_940000001" in callback_data
-              and "adm_vip_revoke_940000001" in callback_data)
+              and f"adm_vip_extend_940000001_{active['id']}" in callback_data
+              and f"adm_vip_invite_940000001_{active['id']}" in callback_data
+              and f"adm_vip_revoke_940000001_{active['id']}" in callback_data)
         check("فیلتر همه‌ی وضعیت‌ها و جست‌وجو در کیبورد هستند",
               "adm_vip_status_all" in callback_data
               and "adm_vip_status_active" in callback_data

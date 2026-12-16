@@ -18,23 +18,31 @@ from signal_bot.handlers.vip_views import (
 # ── پنل یکپارچه‌ی مدیریت اشتراک VIP در بات ──────────────────────────────
 
 
-def _parse_vip_revoke_confirmation(data):
-    """Parse a destructive confirmation bound to one user and one membership."""
-    prefix = "adm_vip_revoke_yes_"
+def _parse_period(data, prefix):
+    """Require both the account and the exact period rendered by the panel."""
     if not isinstance(data, str) or not data.startswith(prefix):
         return None
     parts = data[len(prefix):].split("_")
     if len(parts) != 2:
         return None
-    target_id = _parse_vip_callback_int(
-        "adm_vip_revoke_" + parts[0], "adm_vip_revoke_"
-    )
-    membership_id = _parse_vip_callback_int(
-        "adm_vip_detail_" + parts[1], "adm_vip_detail_"
-    )
-    if target_id is None or membership_id is None:
-        return None
-    return target_id, membership_id
+    uid, mid = (_parse_vip_callback_int(raw, "") for raw in parts)
+    return (uid, mid) if uid and mid else None
+
+
+async def _selected_period(q, data, prefix):
+    pair = _parse_period(data, prefix)
+    if pair:
+        uid, mid = pair
+        try:
+            active = vip.get_active(uid)
+        except Exception:
+            logger.exception("VipPanelLookupFailed")
+            await q.message.reply_text("بررسی دوره ناموفق بود. دوباره تلاش کن.")
+            return None
+        if active and active["id"] == mid:
+            return active
+    await q.message.reply_text("این دکمه قدیمی یا نامعتبر است. فهرست را تازه کن.")
+    return None
 
 
 def _vip_cancel_markup():
@@ -65,11 +73,11 @@ async def _show_admin_vip_list(q, context, *, status=None, query=None, page=None
     try:
         text, keyboard = build_admin_vip_view(status, query, page)
     except ValueError as error:
-        await q.answer(str(error), show_alert=True)
+        await q.message.reply_text(str(error))
         return
     except Exception:
         logger.exception("VipAdminListFailed")
-        await q.answer("❌ دریافت فهرست VIP ناموفق بود.", show_alert=True)
+        await q.message.reply_text("❌ دریافت فهرست VIP ناموفق بود.")
         return
     await q.edit_message_text(text, reply_markup=keyboard, parse_mode=ParseMode.HTML)
 
@@ -77,7 +85,7 @@ async def _show_admin_vip_list(q, context, *, status=None, query=None, page=None
 async def vip_admin_callback(update, context, q, user, data):
     """مسیریاب callbackهای پنل VIP؛ مجوز فقط برای مدیر سامانه است."""
     if _admin_id(update) is None:
-        await q.answer("⛔️ دسترسی مدیریت VIP ندارید.", show_alert=True)
+        await q.message.reply_text("⛔️ دسترسی مدیریت VIP ندارید.")
         return
 
     # Any panel navigation/action must close an unfinished VIP text form first.
@@ -88,9 +96,9 @@ async def vip_admin_callback(update, context, q, user, data):
         # متن بعدی ادمین ممکن است ناخواسته به‌عنوان days یا Telegram ID مصرف شود.
         await _show_admin_vip_list(q, context, page=1)
     elif data.startswith("adm_vip_status_"):
-        status = data.rsplit("_", 1)[-1]
+        status = data[len("adm_vip_status_"):]
         if status not in _VIP_STATUS_LABELS:
-            await q.answer("فیلتر وضعیت نامعتبر است.", show_alert=True)
+            await q.message.reply_text("فیلتر وضعیت نامعتبر است.")
             return
         await _show_admin_vip_list(q, context, status=status, page=1)
     elif data == "adm_vip_clear":
@@ -98,7 +106,7 @@ async def vip_admin_callback(update, context, q, user, data):
     elif data.startswith("adm_vip_page_"):
         page = _parse_vip_callback_int(data, "adm_vip_page_", maximum=2**31 - 1)
         if page is None:
-            await q.answer("شماره صفحه نامعتبر است.", show_alert=True)
+            await q.message.reply_text("شماره صفحه نامعتبر است.")
             return
         await _show_admin_vip_list(q, context, page=page)
     elif data == "adm_vip_grant":
@@ -117,31 +125,31 @@ async def vip_admin_callback(update, context, q, user, data):
     elif data.startswith("adm_vip_detail_"):
         membership_id = _parse_vip_callback_int(data, "adm_vip_detail_")
         if membership_id is None:
-            await q.answer("شناسه‌ی دوره نامعتبر است.", show_alert=True)
+            await q.message.reply_text("شناسه‌ی دوره نامعتبر است.")
             return
         try:
             text, keyboard = build_admin_vip_detail(membership_id)
         except ValueError as error:
-            await q.answer(str(error), show_alert=True)
+            await q.message.reply_text(str(error))
             return
         await q.edit_message_text(text, reply_markup=keyboard, parse_mode=ParseMode.HTML)
     elif data.startswith("adm_vip_extend_"):
-        target_id = _parse_vip_callback_int(data, "adm_vip_extend_")
-        if target_id is None:
-            await q.answer("شناسه‌ی کاربر نامعتبر است.", show_alert=True)
+        item = await _selected_period(q, data, "adm_vip_extend_")
+        if not item:
             return
+        target_id = item["telegram_id"]
         conversation_state.start(
-            context.chat_data, "vip_extend_input", vip_target_id=target_id,
+            context.chat_data, "vip_extend_input", vip_target_id=target_id, vip_period_id=item["id"],
         )
         await q.edit_message_text(
             f"<b>➕ تمدید اشتراک</b>\nشناسه کاربر: <code>{target_id}</code>\n"
-            "تعداد روز اضافه را بفرست.",
+            f"دوره #{item['id']} — تعداد روز اضافه را بفرست.",
             reply_markup=_vip_cancel_markup(), parse_mode=ParseMode.HTML,
         )
     elif data.startswith("adm_vip_revoke_yes_"):
-        confirmation = _parse_vip_revoke_confirmation(data)
+        confirmation = _parse_period(data, "adm_vip_revoke_yes_")
         if confirmation is None:
-            await q.answer("تأیید لغو نامعتبر یا قدیمی است.", show_alert=True)
+            await q.message.reply_text("تأیید لغو نامعتبر یا قدیمی است.")
             return
         target_id, expected_membership_id = confirmation
         try:
@@ -156,14 +164,13 @@ async def vip_admin_callback(update, context, q, user, data):
                 "VipPanelRevokeRejected: uid=%s membership=%s actor=%s reason=%s",
                 target_id, expected_membership_id, user.id, error,
             )
-            await q.answer(
+            await q.message.reply_text(
                 "⚠️ این تأیید منقضی شده یا دوره عضویت تغییر کرده است. فهرست را تازه کن.",
-                show_alert=True,
             )
             return
         except Exception:
             logger.exception("VipPanelRevokeFailed")
-            await q.answer("لغو ناموفق بود؛ خطا در لاگ ثبت شد.", show_alert=True)
+            await q.message.reply_text("لغو ناموفق بود؛ خطا در لاگ ثبت شد.")
             return
         try:
             result = await vip_group.remove_membership(context.bot, item)
@@ -174,7 +181,6 @@ async def vip_admin_callback(update, context, q, user, data):
             "خروج گروهی در صف تلاش مجدد قرار گرفت." if result == "failed"
             else "وضعیت گروه نیاز به اقدام دیگری ندارد."
         )
-        await q.answer("اشتراک VIP لغو شد.")
         await _show_admin_vip_list(q, context, page=1)
         await context.bot.send_message(
             chat_id=q.message.chat_id,
@@ -182,20 +188,10 @@ async def vip_admin_callback(update, context, q, user, data):
             parse_mode=ParseMode.HTML,
         )
     elif data.startswith("adm_vip_revoke_"):
-        target_id = _parse_vip_callback_int(data, "adm_vip_revoke_")
-        if target_id is None:
-            await q.answer("شناسه‌ی کاربر نامعتبر است.", show_alert=True)
+        item = await _selected_period(q, data, "adm_vip_revoke_")
+        if not item:
             return
-        try:
-            active_membership = vip.get_active(target_id)
-        except Exception:
-            logger.exception("VipPanelRevokeLookupFailed")
-            await q.answer("دریافت وضعیت اشتراک ناموفق بود.", show_alert=True)
-            return
-        if not active_membership:
-            await q.answer("اشتراک فعال پیدا نشد.", show_alert=True)
-            return
-        membership_id = int(active_membership["id"])
+        target_id, membership_id = item["telegram_id"], item["id"]
         await q.edit_message_text(
             f"⚠️ <b>لغو اشتراک VIP</b>\n"
             f"کاربر <code>{target_id}</code> · دوره <code>#{membership_id}</code>\n"
@@ -210,28 +206,23 @@ async def vip_admin_callback(update, context, q, user, data):
             parse_mode=ParseMode.HTML,
         )
     elif data.startswith("adm_vip_invite_"):
-        target_id = _parse_vip_callback_int(data, "adm_vip_invite_")
-        if target_id is None:
-            await q.answer("شناسه‌ی کاربر نامعتبر است.", show_alert=True)
+        item = await _selected_period(q, data, "adm_vip_invite_")
+        if not item:
             return
         try:
-            item = vip.get_active(target_id)
-            if not item:
-                await q.answer("اشتراک فعال پیدا نشد.", show_alert=True)
-                return
             result = await vip_group.issue_invite(context.bot, item, force=True)
             messages = {
                 "sent": "✅ لینک دعوت تازه به‌صورت خصوصی ارسال شد.",
                 "already_member": "✅ کاربر هم‌اکنون عضو گروه VIP است.",
                 "disabled": "⚠️ شناسه گروه VIP تنظیم نشده است.",
-                "failed": "❌ صدور یا ارسال دعوت ناموفق بود؛ جاب مجدداً تلاش می‌کند.",
+                "failed": "❌ دعوت تازه ارسال نشد. وضعیت دوره و لینک قبلی را بررسی کن.",
                 "inactive": "⚠️ عضویت دیگر فعال نیست.",
                 "already_sent": "ℹ️ لینک دعوت معتبر قبلی از قبل ارسال شده است.",
             }
-            await q.answer(messages.get(result, "عملیات انجام شد."), show_alert=True)
-        except Exception as error:
+            await q.message.reply_text(messages.get(result, "عملیات انجام شد."))
+        except Exception:
             logger.exception("VipPanelInviteFailed")
-            await q.answer(f"عملیات دعوت ناموفق بود: {str(error)[:120]}", show_alert=True)
+            await q.message.reply_text("عملیات دعوت ناموفق بود. دوباره تلاش کن.")
 
 
 async def handle_step_vip_grant(update, context, user, text):
@@ -250,8 +241,8 @@ async def handle_step_vip_grant(update, context, user, text):
         return
     try:
         telegram_id, days = int(parts[0]), int(parts[1])
-        item = vip.grant(telegram_id, days, granted_by=admin_id)
-        invite_result = await vip_group.issue_invite(context.bot, item)
+        item = vip.grant(telegram_id, days, granted_by=admin_id,
+                         message_id=getattr(update.message, "message_id", None))
     except (TypeError, ValueError) as error:
         await update.message.reply_text(f"⚠️ {error}")
         return
@@ -259,8 +250,8 @@ async def handle_step_vip_grant(update, context, user, text):
         logger.exception("VipPanelGrantFailed")
         await update.message.reply_text("❌ اعطای اشتراک انجام نشد؛ جزئیات در لاگ ثبت شد.")
         return
-    conversation_state.finish(context.chat_data)
-    context.chat_data.pop("vip_target_id", None)
+    _clear_pending_vip_input(context)
+    invite_result = await vip_group.issue_invite(context.bot, item)
     suffix = " لینک دعوت برای کاربر ارسال شد." if invite_result == "sent" else (
         " ارسال دعوت ناموفق بود؛ جاب بعداً تلاش می‌کند." if invite_result == "failed" else ""
     )
@@ -279,18 +270,26 @@ async def handle_step_vip_extend(update, context, user, text):
     if admin_id is None:
         conversation_state.finish(context.chat_data)
         context.chat_data.pop("vip_target_id", None)
+        context.chat_data.pop("vip_period_id", None)
         await update.message.reply_text("⛔️ دسترسی مدیریت VIP ندارید.")
         return
     target_id = context.chat_data.get("vip_target_id")
-    if not target_id:
+    period_id = context.chat_data.get("vip_period_id")
+    if not target_id or not period_id:
         conversation_state.finish(context.chat_data)
         context.chat_data.pop("vip_target_id", None)
+        context.chat_data.pop("vip_period_id", None)
         await update.message.reply_text("شناسه کاربر برای تمدید موجود نیست؛ دوباره از فهرست انتخاب کن.")
         return
     try:
         days = int(text)
-        item = vip.extend(int(target_id), days, granted_by=admin_id)
-        invite_result = await vip_group.issue_invite(context.bot, item)
+        item = vip.extend(int(target_id), days, granted_by=admin_id,
+                          expected_membership_id=period_id,
+                          message_id=getattr(update.message, "message_id", None))
+    except vip.MembershipChanged as error:
+        _clear_pending_vip_input(context)
+        await update.message.reply_text(str(error), reply_markup=_vip_cancel_markup())
+        return
     except (TypeError, ValueError) as error:
         await update.message.reply_text(f"⚠️ {error}")
         return
@@ -298,8 +297,8 @@ async def handle_step_vip_extend(update, context, user, text):
         logger.exception("VipPanelExtendFailed")
         await update.message.reply_text("❌ تمدید اشتراک انجام نشد؛ جزئیات در لاگ ثبت شد.")
         return
-    conversation_state.finish(context.chat_data)
-    context.chat_data.pop("vip_target_id", None)
+    _clear_pending_vip_input(context)
+    invite_result = await vip_group.issue_invite(context.bot, item)
     suffix = " لینک دعوت تازه ارسال شد." if invite_result == "sent" else (
         " ارسال دعوت ناموفق بود؛ جاب دوباره تلاش می‌کند." if invite_result == "failed" else ""
     )
@@ -317,6 +316,7 @@ async def handle_step_vip_search(update, context, user, text):
     if _admin_id(update) is None:
         conversation_state.finish(context.chat_data)
         context.chat_data.pop("vip_target_id", None)
+        context.chat_data.pop("vip_period_id", None)
         await update.message.reply_text("⛔️ دسترسی مدیریت VIP ندارید.")
         return
     query = text.strip()

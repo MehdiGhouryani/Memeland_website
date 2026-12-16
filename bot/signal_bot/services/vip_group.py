@@ -1,18 +1,56 @@
 """یکپارچه‌سازی امن ورود و خروج عضویت VIP با گروه تلگرام؛ بدون وابستگی گروهی در صورت خاموش بودن تنظیم."""
 import asyncio
 import logging
+from weakref import WeakValueDictionary
 from datetime import datetime, timedelta, timezone
 
+from signal_bot.config import settings
 from signal_bot.site import app_settings, vip as vip_service
 
 logger = logging.getLogger(__name__)
 
-# جلوگیری از ساخت چند لینک یا اجرای هم‌زمان ban/unban برای یک دوره‌ی اشتراک.
-_ACTION_LOCKS = {}
+# Serialize Telegram operations across all periods for the same account.
+_ACTION_LOCKS = WeakValueDictionary()
 
 
-def _membership_lock(membership_id: int):
-    return _ACTION_LOCKS.setdefault(int(membership_id), asyncio.Lock())
+def _member_lock(telegram_id):
+    return _ACTION_LOCKS.setdefault(int(telegram_id), asyncio.Lock())
+
+
+def _active(uid, mid):
+    current = vip_service.get_active(uid)
+    return current if current and current["id"] == mid else None
+
+
+async def _discard_link(bot, group_id, mid, link):
+    try:
+        await bot.revoke_chat_invite_link(chat_id=group_id, invite_link=link)
+        vip_service.clear_invite_link(mid, link)
+        return True
+    except Exception as error:
+        logger.warning("VipLinkCleanupFailed: mid=%s type=%s", mid, type(error).__name__)
+        return False
+
+
+async def _finish_removal(bot, group_id, mid, uid):
+    await bot.unban_chat_member(chat_id=group_id, user_id=uid, only_if_banned=True)
+    vip_service.record_group_removed(mid, uid)
+
+
+async def reconcile_group_actions(bot):
+    group_id = _configured_group_id()
+    if group_id is None or bot is None:
+        return
+    for mid, uid in vip_service.pending_unbans(group_id):
+        async with _member_lock(uid):
+            try:
+                if not vip_service.has_event(mid, "removed"):
+                    await _finish_removal(bot, group_id, mid, uid)
+            except Exception as error:
+                logger.warning("VipUnbanRetryFailed: mid=%s type=%s", mid, type(error).__name__)
+    for item in vip_service.pending_invite_cleanup():
+        async with _member_lock(item["telegram_id"]):
+            await _discard_link(bot, group_id, item["id"], item["tg_invite_link"])
 
 
 def _configured_group_id():
@@ -30,7 +68,7 @@ def group_enabled() -> bool:
 
 
 def _record_failure(membership, purpose: str, error: Exception):
-    detail = f"purpose={purpose}; error={str(error).replace(chr(10), ' ')[:350]}"
+    detail = f"purpose={purpose}; error={type(error).__name__}"
     try:
         vip_service.log_event(
             membership["id"], membership["telegram_id"],
@@ -43,7 +81,7 @@ def _record_failure(membership, purpose: str, error: Exception):
         )
     logger.error(
         "VipGroupActionFailed: mid=%s uid=%s purpose=%s error=%s",
-        membership.get("id"), membership.get("telegram_id"), purpose, error,
+        membership.get("id"), membership.get("telegram_id"), purpose, type(error).__name__,
     )
 
 
@@ -57,15 +95,17 @@ async def issue_invite(bot, membership: dict, force: bool = False) -> str:
         return "failed"
 
     membership_id = int(membership["id"])
-    async with _membership_lock(membership_id):
-        telegram_id = int(membership["telegram_id"])
+    telegram_id = int(membership["telegram_id"])
+    async with _member_lock(telegram_id):
         try:
-            current = vip_service.get_membership(membership_id)
-            if not current or current.get("status") != "active":
+            current = _active(telegram_id, membership_id)
+            if not current:
                 return "inactive"
 
             # خطای API را «عضو نیست» فرض نمی‌کنیم تا دعوت بی‌مورد ساخته نشود.
             chat_member = await bot.get_chat_member(chat_id=group_id, user_id=telegram_id)
+            if not _active(telegram_id, membership_id):
+                return "inactive"
             if _is_member(chat_member):
                 vip_service.record_group_join(telegram_id)
                 return "already_member"
@@ -74,46 +114,59 @@ async def issue_invite(bot, membership: dict, force: bool = False) -> str:
             left_after_invite = vip_service.has_event_after(
                 membership_id, "left", "invite_issued"
             )
-            if recent_invite and not left_after_invite and not force:
+            if current.get("tg_invite_link") and recent_invite and not left_after_invite and not force:
                 return "already_sent"
 
             old_link = current.get("tg_invite_link")
             if old_link:
-                try:
-                    await bot.revoke_chat_invite_link(
-                        chat_id=group_id, invite_link=old_link
-                    )
-                except Exception as revoke_error:
-                    logger.warning(
-                        "VipInviteRevokeSkipped: uid=%s mid=%s error=%s",
-                        telegram_id, membership_id, revoke_error,
-                    )
+                discarded = await _discard_link(bot, group_id, membership_id, old_link)
+                if not discarded and recent_invite and not left_after_invite:
+                    # Do not replace a potentially valid link when Telegram
+                    # has not confirmed that it was revoked.
+                    return "failed"
+                if not _active(telegram_id, membership_id):
+                    return "inactive"
 
+            now = datetime.now(timezone.utc)
+            deadline = now + timedelta(hours=48)
+            if current["expires_at"]:
+                expiry = datetime.fromisoformat(current["expires_at"])
+                if expiry.tzinfo is None:
+                    expiry = expiry.replace(tzinfo=timezone.utc)
+                deadline = min(deadline, expiry + timedelta(hours=max(0, settings.VIP_GRACE_HOURS)))
+                if deadline <= now:
+                    return "inactive"
             invite = await bot.create_chat_invite_link(
                 chat_id=group_id,
                 member_limit=1,
-                expire_date=datetime.now(timezone.utc) + timedelta(hours=48),
+                expire_date=deadline,
             )
             invite_link = getattr(invite, "invite_link", None)
             if not invite_link:
                 raise RuntimeError("Telegram did not return an invite link")
 
-            vip_service.store_invite_link(membership_id, telegram_id, invite_link)
-            await bot.send_message(
-                chat_id=telegram_id,
-                text=(
-                    "👑 عضویت VIP شما فعال است.\n"
-                    "برای ورود دوباره به گروه، از لینک اختصاصی زیر استفاده کنید "
-                    "(معتبر تا ۴۸ ساعت):\n"
-                    f"{invite_link}"
-                ),
-            )
-            vip_service.log_event(
-                membership_id, telegram_id, "invite_issued",
-                detail=("manual_reissue" if force else "reissued_or_initial")
-                + "; member_limit=1; expires_in=48h",
-                actor=0,
-            )
+            try:
+                if not _active(telegram_id, membership_id):
+                    await _discard_link(bot, group_id, membership_id, invite_link)
+                    return "inactive"
+                vip_service.store_invite_link(membership_id, telegram_id, invite_link)
+                await bot.send_message(
+                    chat_id=telegram_id,
+                    text=("👑 عضویت VIP شما فعال است.\n"
+                          "لینک ورود یک‌بارمصرف تا پایان دسترسی و حداکثر ۴۸ ساعت اعتبار دارد.\n"
+                          f"{invite_link}"),
+                )
+                if not _active(telegram_id, membership_id):
+                    await _discard_link(bot, group_id, membership_id, invite_link)
+                    return "inactive"
+                vip_service.log_event(
+                    membership_id, telegram_id, "invite_issued",
+                    detail=("manual_reissue" if force else "reissued_or_initial")
+                    + f"; member_limit=1; expires_at={deadline.isoformat()}", actor=0,
+                )
+            except (Exception, asyncio.CancelledError):
+                await _discard_link(bot, group_id, membership_id, invite_link)
+                raise
             logger.info(
                 "VipInviteIssued: uid=%s mid=%s group=%s member_limit=1 force=%s",
                 telegram_id, membership_id, group_id, force,
@@ -138,15 +191,28 @@ async def remove_membership(bot, membership: dict) -> str:
     if membership.get("status") not in ("expired", "revoked"):
         return "not_applicable"
 
-    async with _membership_lock(membership_id):
+    async with _member_lock(telegram_id):
         try:
             if vip_service.has_event(membership_id, "removed"):
                 return "already_removed"
+            current = vip_service.get_membership(membership_id)
+            if not current or current["telegram_id"] != telegram_id:
+                return "not_applicable"
+            if vip_service.has_event(membership_id, "group_unban_pending", detail=str(group_id)):
+                await _finish_removal(bot, group_id, membership_id, telegram_id)
+                return "removed"
+            if current.get("tg_invite_link") and current["status"] in ("expired", "revoked"):
+                await _discard_link(bot, group_id, membership_id, current["tg_invite_link"])
+            if not vip_service.is_latest_period(membership_id, telegram_id, ("expired", "revoked")):
+                return "not_applicable"
+            if not vip_service.has_event(membership_id, current["status"]):
+                return "not_applicable"
             await bot.ban_chat_member(chat_id=group_id, user_id=telegram_id)
-            await bot.unban_chat_member(
-                chat_id=group_id, user_id=telegram_id, only_if_banned=True
-            )
-            vip_service.record_group_removed(membership_id, telegram_id)
+            try:
+                vip_service.log_event(membership_id, telegram_id, "group_unban_pending",
+                                      detail=str(group_id), actor=0)
+            finally:
+                await _finish_removal(bot, group_id, membership_id, telegram_id)
             logger.info(
                 "VipGroupRemoved: uid=%s mid=%s group=%s",
                 telegram_id, membership_id, group_id,
