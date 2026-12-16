@@ -222,21 +222,21 @@ async def main_async():
             )
             check("callback قابلیت خاموش‌شده حتی با وجود دکمه قدیمی متوقف می‌شود",
                   guarded is None and blocked_query.answers[-1][1] is True)
+
+            retired_query = FakeQuery("menu_activesignals", SUPERADMIN)
+            retired_guard = await common_handlers.guard_callback(
+                SimpleNamespace(
+                    callback_query=retired_query,
+                    effective_chat=SimpleNamespace(type="private"),
+                ),
+                SimpleNamespace(),
+            )
+            check("callback قدیمی فید تلگرام بازنشسته رد می‌شود",
+                  retired_guard is None and retired_query.answers[-1][1] is True)
         finally:
             common_handlers.users_repo.is_blocked = old_is_blocked
             common_handlers.access.is_admin = old_admin_check
             common_handlers.access.is_vip_helper = old_helper_check
-
-        retired_query = FakeQuery("menu_activesignals", SUPERADMIN)
-        retired_guard = await common_handlers.guard_callback(
-            SimpleNamespace(
-                callback_query=retired_query,
-                effective_chat=SimpleNamespace(type="private"),
-            ),
-            SimpleNamespace(),
-        )
-        check("callback قدیمی فید تلگرام بازنشسته رد می‌شود",
-              retired_guard is None and retired_query.answers[-1][1] is True)
 
         # A pending text step must not continue after its feature is disabled.
         from signal_bot.handlers import text_router as text_router_handlers

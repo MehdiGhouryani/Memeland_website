@@ -36,7 +36,6 @@ class FakeQuery:
 
 async def main_async() -> None:
     old_guard = common.guard_callback
-    old_has_signal = common.signals_repo.has_any_signal
     old_is_staff_admin = common.bot_policy.is_staff_admin
     old_main_menu = common.main_menu_kb
 
@@ -49,7 +48,6 @@ async def main_async() -> None:
         )
 
     common.guard_callback = fake_guard
-    common.signals_repo.has_any_signal = lambda user_id: False
     common.bot_policy.is_staff_admin = lambda user_id: False
     common.main_menu_kb = lambda *args: "main-menu-keyboard"
 
@@ -101,7 +99,6 @@ async def main_async() -> None:
             )
     finally:
         common.guard_callback = old_guard
-        common.signals_repo.has_any_signal = old_has_signal
         common.bot_policy.is_staff_admin = old_is_staff_admin
         common.main_menu_kb = old_main_menu
 
@@ -146,7 +143,6 @@ async def start_private_chat_resets_pending_state() -> None:
         (common.bot_policy, "is_staff_admin", lambda _uid: False),
         (common.access, "is_admin", lambda _uid: False),
         (common.access, "is_vip_helper", lambda _uid: False),
-        (common.signals_repo, "has_any_signal", lambda _uid: False),
         (common, "main_menu_kb", lambda *args: "main-menu-keyboard"),
         (notify_repo, "get_prefs", lambda _uid: {"bot_blocked": False}),
     ]
