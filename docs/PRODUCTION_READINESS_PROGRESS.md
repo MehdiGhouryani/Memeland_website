@@ -1,5 +1,7 @@
 # Release evidence and defect ledger · 2026-12-15
 
+> **Historical evidence ledger:** entries below record release evidence and defects as of their stated dates (the latest section here is 2026-12-15). Do not use copied commit IDs or CI run IDs as current state. Refresh `main` HEAD and CI; [PROJECT.md](../PROJECT.md) is the current status source.
+
 **Decision: HOLD.** Homepage visual scope is closed on the tested commit `699b8e0`. No live deployment, DNS, production database or email provider change was made. Production sign-off remains blocked by manual accessibility review, independent security review and host/operations evidence.
 
 ## Repository housekeeping close-out — 2026-12-15

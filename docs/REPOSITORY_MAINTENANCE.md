@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-15  
 **Repository:** `MehdiGhouryani/Memeland_website`  
 **Default branch:** `main`
-**Latest live verification:** 2026-12-15; one branch (`main`), zero open PRs, 45 stale refs deleted, superseded Light Theme branch retired; product/security code last changed at `105e5d2`.
+**Latest live verification:** 2026-12-16; only `main` is listed and no open PRs are known. The branch listing marks `main` as protected. The available integration returned no repository rulesets and denied detailed legacy branch-protection reads, so exact force-push, deletion, PR/review and direct-push rules remain unverified.
 
 This document records repository mechanics and GitHub settings only. Product scope, implementation order and the current project task remain authoritative in [PROJECT.md](../PROJECT.md).
 
@@ -177,4 +177,4 @@ The `phase1/sqlite-mvp` head exactly matched the head of merged PR #15; earlier 
 
 ## Current completion boundary
 
-The repository now has **one branch (`main`) and zero open PRs**. All 45 stale refs were deleted; the former Light Theme branch was reviewed and retired as superseded. The temporary workflows used for deletion have been removed. The PowerShell helper remains as a historical audit record only. Repository settings remain pending owner action: automatic head-branch deletion is disabled, all three merge methods remain enabled, and `main` is not protected. [Issue #46](https://github.com/MehdiGhouryani/Memeland_website/issues/46) tracks these settings.
+At the 2026-12-16 live check, GitHub listed only **`main`** and no open PRs. The branch endpoint reported `protected: true`, while the accessible rulesets endpoint returned an empty list and the integration could not read detailed legacy branch-protection settings (403). Therefore this document does **not** certify the exact protections, merge methods, auto-delete setting, force-push/delete restrictions or direct-push allowance. Issue #46 was created from the older 2026-12-15 snapshot and should be reconciled by an owner-side settings check rather than treated as current fact.

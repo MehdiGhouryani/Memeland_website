@@ -1,5 +1,9 @@
 # Contributing and repository workflow
 
+## AI-assisted changes
+
+Start with [AGENTS.md](./AGENTS.md), then [PROJECT.md](./PROJECT.md) and the task-specific row in [docs/AI_CONTEXT_MAP.md](./docs/AI_CONTEXT_MAP.md). Do not instruct agents to read the entire documentation tree. Update the single relevant contract only when a durable decision or current status changes.
+
 ## Source of truth
 
 Read [PROJECT.md](./PROJECT.md) before changing the application. It is the only authoritative product contract, implementation plan and current-status record. The [README](./README.md) is the entry point; the [documentation index](./docs/README.md) explains the supporting references.

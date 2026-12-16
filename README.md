@@ -1,6 +1,6 @@
 # MEMELAND Website
 
-**Project continuation:** [HANDOFF.md](HANDOFF.md) — current goals, verified baseline and next implementation steps.
+**AI entrypoint:** [AGENTS.md](AGENTS.md) — concise instructions for AI coding agents. [AI Context Map](docs/AI_CONTEXT_MAP.md) routes each task to its source files and tests. [HANDOFF.md](HANDOFF.md) is the bot-specific continuation note.
 
 MemeLand is a brand-first DEX research and opportunity-intelligence website. Its public experience introduces the brand, explains its evidence-led research approach, presents genuine published work, and prioritizes transparent performance reporting when its methodology and evidence are ready. The existing repository also contains deeper Market, Calls, Member and Admin capabilities; these are preserved as domain infrastructure but are not the focus of the brand-site MVP.
 
@@ -13,6 +13,10 @@ MemeLand is a brand-first DEX research and opportunity-intelligence website. Its
 The website is independent from the existing Telegram bot and its operational database. Read PROJECT.md before making changes. No Telegram synchronization, wallet connection, order execution, exchange account connection, subscription billing or self-service upgrade should be assumed.
 
 ## Repository workflow
+
+## AI-assisted development
+
+Start agents at [AGENTS.md](./AGENTS.md), then use [docs/AI_CONTEXT_MAP.md](./docs/AI_CONTEXT_MAP.md) to load only the relevant source, contracts and tests. Do not treat dated audit/progress reports as current status; [PROJECT.md](./PROJECT.md) is authoritative.
 
 `PROJECT.md` remains the single source of truth for product scope and implementation status. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the owner-authorized main-branch workflow, commit conventions and review checklist; [docs/README.md](./docs/README.md) for the documentation index; [docs/REPOSITORY_MAINTENANCE.md](./docs/REPOSITORY_MAINTENANCE.md) for GitHub housekeeping; and [SECURITY.md](./SECURITY.md) for private vulnerability reporting.
 

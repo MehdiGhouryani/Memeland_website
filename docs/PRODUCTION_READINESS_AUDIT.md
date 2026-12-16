@@ -1,5 +1,7 @@
 # Production readiness audit · 2026-12-12
 
+> **Historical snapshot:** this audit describes the repository as inspected on 2026-12-12. It is not a live route inventory or current branch/CI status. Refresh current code and exact-head CI; use [PROJECT.md](../PROJECT.md) for current project status and [AI_CONTEXT_MAP.md](./AI_CONTEXT_MAP.md) for task navigation.
+
 ## Starting point
 
 Clean main at c083b607abae17e2c079a719f1223c5778237094. For later hosted evidence, [run 49009619385](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49009619385) on b582bdc passed all 47 steps. See the ledger for follow-up checks. The older documented run 48977355784 has screenshot, performance and client bundle artifacts. Those belong to a different revision. Decisions here use fresh local runs. No live service was changed.
