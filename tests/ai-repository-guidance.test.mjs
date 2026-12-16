@@ -13,7 +13,7 @@ test("AI entrypoint and core project contract stay concise", () => {
   assert.ok(Buffer.byteLength(agents, "utf8") < 8_000, "AGENTS.md should remain a short router, not another project manual");
   assert.ok(Buffer.byteLength(project, "utf8") < 20_000, "PROJECT.md should remain a compact always-read contract");
   assert.match(agents, /do not load the whole repository/i);
-  assert.match(agents, /do not read every document or every test/i);
+  assert.match(agents, /do not read all docs, all tests/i);
   assert.match(project, /single source of truth/i);
   assert.match(map, /Task → source → test map/);
 });
