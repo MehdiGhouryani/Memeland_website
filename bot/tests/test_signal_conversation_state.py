@@ -6,7 +6,7 @@ import sys
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 
 TMP = tempfile.TemporaryDirectory(prefix="memeland-signal-flow-")
 os.environ.update(
@@ -18,7 +18,7 @@ os.environ.update(
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from signal_bot.services import conversation_state
-from signal_bot.handlers import signal_submission
+from signal_bot.handlers import signal_submission, signals, common
 
 
 class FakeQuery:
@@ -78,6 +78,28 @@ async def main():
         assert not submitted.await_count
         assert context.chat_data[conversation_state.TOKEN_KEY] == current_token
         assert q.edits and "قدیمی" in q.edits[-1][0]
+
+        with patch.object(common, "guard_callback", guarded):
+            q = FakeQuery("cancel")
+            update.callback_query = q
+            await common.common_callback(update, context)
+            assert context.chat_data[conversation_state.TOKEN_KEY] == current_token
+
+        with patch.object(signals, "guard_callback", guarded):
+            snapshot = context.chat_data.copy()
+            for data in ("signal_cancel_قدیمی", f"signal_cancel_{old_token}",
+                         f"fastcall_skipdir_extra_{current_token}"):
+                q = FakeQuery(data)
+                update.callback_query = q
+                await signals.signals_callback(update, context)
+                assert len(q.answers) == 1 and q.edits
+                assert context.chat_data == snapshot
+                submitted.assert_not_awaited()
+            q = FakeQuery(f"signal_cancel_{current_token}")
+            update.callback_query = q
+            await signals.signals_callback(update, context)
+            assert not context.chat_data and len(q.answers) == 1
+            context.chat_data.update(snapshot)
 
         q = FakeQuery(f"dir_SHORT_{current_token}")
         update.callback_query = q

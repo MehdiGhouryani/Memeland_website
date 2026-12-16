@@ -102,9 +102,10 @@ def back_main_kb():
     return InlineKeyboardMarkup([[btn("🔙  برگشت به منو", "back_main", "primary")]])
 
 
-def cancel_kb():
+def cancel_kb(token=None):
     """برای مراحل میانی فلو، با برچسب صریح «لغو». هر دو مسیر cancel و back_main state موقت را پاک می‌کنند."""
-    return InlineKeyboardMarkup([[btn("🔙  لغو", "cancel", "primary")]])
+    action = f"signal_cancel_{token}" if token else "cancel"
+    return InlineKeyboardMarkup([[btn("🔙  لغو", action, "primary")]])
 
 
 def signal_menu_kb():
@@ -118,14 +119,14 @@ def signal_menu_kb():
 def channel_picker_kb(token):
     """Channel selection bound to the active conversation."""
     rows = [[btn(label, f"ch_{key}_{token}", "primary")] for key, label in CHANNELS]
-    rows.append([btn("🔙  لغو", "cancel", "primary")])
+    rows.append([btn("🔙  لغو", f"signal_cancel_{token}", "primary")])
     return InlineKeyboardMarkup(rows)
 
 
 def risk_picker_kb(token):
     """Risk selection bound to the active conversation."""
     rows = [[btn(label, f"risk_{key}_{token}", "primary")] for key, label in RISK_LEVELS]
-    rows.append([btn("🔙  لغو", "cancel", "primary")])
+    rows.append([btn("🔙  لغو", f"signal_cancel_{token}", "primary")])
     return InlineKeyboardMarkup(rows)
 
 
@@ -135,7 +136,7 @@ def direction_kb(token):
         [btn("🟢  LONG  (خرید)", f"dir_LONG_{token}",  "success"),
          btn("🔴  SHORT (فروش)", f"dir_SHORT_{token}", "danger")],
         [btn("⏭  رد کردن جهت", f"fastcall_skipdir_{token}", "primary")],
-        [btn("🔙  لغو", "cancel", "primary")],
+        [btn("🔙  لغو", f"signal_cancel_{token}", "primary")],
     ])
 
 

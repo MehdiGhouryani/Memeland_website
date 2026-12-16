@@ -129,6 +129,9 @@ async def common_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
             reply_markup=caller_menu_kb(), parse_mode=ParseMode.HTML
         )
     elif data == "cancel":
+        if context.chat_data.get("signal_step"):
+            await q.edit_message_text("برای لغو سیگنال از دکمهٔ همان فرم استفاده کن.")
+            return
         context.chat_data.clear()
         await q.edit_message_text("لغو شد ❌", reply_markup=back_main_kb())
 

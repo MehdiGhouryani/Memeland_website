@@ -28,6 +28,18 @@ async def signals_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     data = q.data
 
     # ── سیگنال‌های من ─────────────────────────────────────
+    if data.startswith("signal_cancel_"):
+        token = data[len("signal_cancel_"):]
+        step = context.chat_data.get("signal_step")
+        if step not in ("choose_channel", "choose_risk", "fast_coin", "fast_direction", "full_content") or not conversation_state.is_active(
+            context.chat_data, step, step_key="signal_step", token=token,
+        ):
+            await q.edit_message_text("این دکمه لغو منقضی شده است.")
+            return
+        context.chat_data.clear()
+        await q.edit_message_text("لغو شد ❌", reply_markup=back_main_kb())
+        return
+
     if data == "menu_mysignals":
         await q.edit_message_text(
             "<b>📜  سیگنال‌های من</b>\n\nفیلتر رو انتخاب کن:",
@@ -152,18 +164,18 @@ async def signals_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 f"<b>📸  Full Signal</b>  ·  {CHANNEL_LABELS[channel]}  ·  {RISK_LEVEL_LABELS[risk_level]}\n{SEP}\n\n"
                 f"عکس تحلیل/سیگنالت رو بفرست، یا اگه عکس نداری، همینجا متنی بنویسش.\n"
                 f"می‌تونی اسم کوین و جهت (Long/Short) رو هم داخلش بنویسی — اختیاریه.",
-                reply_markup=cancel_kb(), parse_mode=ParseMode.HTML
+                reply_markup=cancel_kb(token), parse_mode=ParseMode.HTML
             )
         else:
             conversation_state.set_step(context.chat_data, "fast_coin", step_key="signal_step")
             await q.edit_message_text(
                 f"<b>⚡  Fast Call</b>  ·  {CHANNEL_LABELS[channel]}  ·  {RISK_LEVEL_LABELS[risk_level]}\n{SEP}\n\n"
                 f"🪙  اسم کوین/توکن (یا آدرس قرارداد) رو بنویس:\nمثال: <code>PEPE</code>",
-                reply_markup=cancel_kb(), parse_mode=ParseMode.HTML
+                reply_markup=cancel_kb(token), parse_mode=ParseMode.HTML
             )
 
     elif data.startswith("fastcall_skipdir_"):
-        token = data.rsplit("_", 1)[-1]
+        token = data[len("fastcall_skipdir_"):]
         if (
             not conversation_state.is_active(
                 context.chat_data, "fast_direction",

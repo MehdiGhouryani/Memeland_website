@@ -48,6 +48,8 @@ def is_active(chat_data, step, *, step_key="step", token=None, now=None):
     return (
         isinstance(stored, str)
         and isinstance(token, str)
+        and stored.isascii() and token.isascii()
+        and bool(stored)
         and secrets.compare_digest(stored, token)
     )
 
