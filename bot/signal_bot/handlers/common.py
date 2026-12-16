@@ -57,7 +57,9 @@ async def cmd_help(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user = update.effective_user
     users_repo.register_user(user.id, user.username, user.full_name)
     text = "برای مشاهده منو /start را بزنید. تنظیمات اعلان و پشتیبانی از منو در دسترس‌اند."
-    if os.getenv("MEMELAND_RESEARCH_ORIGIN"):
+    if os.getenv("MEMELAND_WEBSITE_ORIGIN"):
+        text += "\nبازار عمومی /market و حساب سایت /account (برای انگلیسی en اضافه کنید)"
+    if os.getenv("MEMELAND_RESEARCH_ORIGIN") or os.getenv("MEMELAND_WEBSITE_ORIGIN"):
         text += "\nپژوهش‌های سایت /research یا /research en"
     if bot_policy.can_submit_signal(user.id):
         text += "\n\nثبت مدیریتی: /fastcall یا /fullsignal"

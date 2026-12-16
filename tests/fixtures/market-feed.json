@@ -1,0 +1,13 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "MemeLand Market",
+  "home_page_url": "https://example.test/en/market",
+  "feed_url": "https://example.test/market/feed.json?lang=en",
+  "items": [{
+    "id": "https://example.test/en/calls/example-1",
+    "url": "https://example.test/en/calls/example-1",
+    "title": "Example <A> & B",
+    "date_published": "2026-01-01T00:00:00.000Z",
+    "content_text": "TEST #1"
+  }]
+}

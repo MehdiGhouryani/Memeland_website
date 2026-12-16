@@ -1,5 +1,9 @@
 """Telegram account summary; no ranking or rewards."""
+import os
+
 from telegram import Update
+from signal_bot.handlers.research import ACCOUNT_FA, account_keyboard
+from signal_bot.services import research_feed
 from telegram.ext import ContextTypes
 from telegram.constants import ParseMode
 
@@ -18,8 +22,20 @@ async def profile_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     q, user, _, _ = guard
     if q.data in ("menu_stats", "menu_profile", "menu_profile_details"):
+        if os.getenv("MEMELAND_WEBSITE_ORIGIN", "").strip():
+            try:
+                base = research_feed.origin(website=True)
+            except ValueError:
+                base = None
+            keyboard = profile_headline_kb()
+            await q.edit_message_text(
+                ACCOUNT_FA if base else "اتصال به حساب سایت فعلاً ممکن نیست.",
+                reply_markup=account_keyboard(base, extra_rows=keyboard.inline_keyboard) if base else keyboard,
+            )
+            return
         await q.edit_message_text(
             profile_headline_text(user.id),
             reply_markup=profile_headline_kb(),
             parse_mode=ParseMode.HTML,
         )
+

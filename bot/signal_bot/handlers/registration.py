@@ -1,7 +1,7 @@
 """Telegram handler registration. Keep specific callbacks before fallback."""
 from telegram.ext import CommandHandler, CallbackQueryHandler, MessageHandler, ChatMemberHandler, filters
 from signal_bot.handlers import common, profile, signals, signal_submission, admin, notifications, vip_commands, vip_admin, operations
-from signal_bot.handlers.research import research_command
+from signal_bot.handlers.research import research_command, market_command, account_command
 from signal_bot.handlers.text_router import text_handler
 from signal_bot.services import vip_group
 
@@ -11,6 +11,8 @@ def register_handlers(app):
     app.add_handler(CommandHandler("start", common.start))
     app.add_handler(CommandHandler("help", common.cmd_help))
     app.add_handler(CommandHandler("research", research_command))
+    app.add_handler(CommandHandler("market", market_command))
+    app.add_handler(CommandHandler("account", account_command))
     app.add_handler(CommandHandler("fastcall", signal_submission.cmd_fastcall))
     app.add_handler(CommandHandler("fullsignal", signal_submission.cmd_fullsignal))
     app.add_handler(CommandHandler(["logs", "syslog"], operations.handle_logs_command))

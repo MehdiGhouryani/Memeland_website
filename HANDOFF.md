@@ -58,6 +58,14 @@ GET /research/feed.json?lang=fa (or en) exposes up to five published summaries t
 
 Run `node --test tests/research-feed.test.mjs` and `python3 bot/tests/test_research_feed.py` from repository root. Both use tests/fixtures/research-feed.json. This public reader does not advance the privileged integration gate.
 
+## Public market and member navigation
+
+GET /market/feed.json?lang=fa (or en) exposes five public calls at most via getPublishedCallSummaries. No private reader, account lookup or audience parameter. Telegram /market fetches on demand. The language changes navigation and UI, preserving authored call titles. No automatic delivery or editing old Telegram messages.
+
+Leave MEMELAND_WEBSITE_ORIGIN unset pending release review. In staging set it to the canonical HTTPS origin of APP_URL to enable /market, /account, website profile navigation and /research. It takes precedence over MEMELAND_RESEARCH_ORIGIN. The latter alone only enables research. Both new commands accept fa or en in private chat. Profile in website mode skips the legacy membership display. /member and /market?channel=ALPHA_PLUS use the browser's own website login and entitlement checks. Links include no Telegram identity. This does not associate accounts or authorize Telegram group access.
+
+Run the shared Node feed tests above and python3 bot/tests/test_market_feed.py. Before release verify both locales, anonymous login, ordinary and active members, revocation, and public call withdrawal on staging.
+
 ## Immediate next work
 
 1. Verify Website Verify and Bot Regression on the current main SHA. Resolve any failures and review outstanding handler, state and permission findings before accepting P2.4.
