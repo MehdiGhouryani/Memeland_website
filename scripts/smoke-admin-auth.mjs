@@ -3514,6 +3514,7 @@ try {
   let provisionedOwnerId = "";
   let articleCategoryId = "";
   let articleSourceId = "";
+  let translationSourceId = "";
   try {
     const owner = database.prepare(
       'SELECT "id", "role", "isActive", "passwordHash" FROM "AdminUser" WHERE "email"=?',
@@ -3540,6 +3541,7 @@ try {
 
     articleCategoryId = `category_${randomBytes(12).toString("hex")}`;
     articleSourceId = `source_${randomBytes(12).toString("hex")}`;
+    translationSourceId = `source_translation_${randomBytes(12).toString("hex")}`;
     const now = new Date().toISOString();
     database.prepare(`INSERT INTO "ArticleCategory" ("id","key","createdAt","updatedAt") VALUES (?,?,?,?)`)
       .run(articleCategoryId, `ci-category-${randomBytes(5).toString("hex")}`, now, now);
@@ -3573,6 +3575,17 @@ try {
       `https://research.example.org/${randomBytes(6).toString("hex")}`,
       "Independent primary source",
       "Research Institute",
+      now,
+      now,
+      now,
+      owner.id,
+    );
+    // Keep translation fixtures independent of the source-usage pagination fixture.
+    insertSourceReference.run(
+      translationSourceId,
+      `https://research.example.org/ci-translation/${randomBytes(6).toString("hex")}`,
+      "CI Translation Evidence",
+      "CI Evidence Fixtures",
       now,
       now,
       now,
@@ -3695,7 +3708,7 @@ try {
   assert.equal(createdDraft.status, "DRAFT");
   const persianFirstResponse = await fetch(localOrigin + "/api/admin/articles", {
     method: "POST", headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
-    body: JSON.stringify({ ...draftPayload, locale: "fa", slug: "ci-persian-first-draft", title: "پیش‌نویس پژوهشی فارسی برای آزمون", excerpt: "این پیش‌نویس برای آزمون انتخاب زبان مقاله و نسخه‌های مرتبط ایجاد شده است.", body: { schemaVersion: 1, blocks: [{ type: "paragraph", content: [{ type: "text", text: "متن پژوهشی نمونه برای آزمون." }] }] } }),
+    body: JSON.stringify({ ...draftPayload, sourceReferenceIds: [translationSourceId], locale: "fa", slug: "ci-persian-first-draft", title: "پیش‌نویس پژوهشی فارسی برای آزمون", excerpt: "این پیش‌نویس برای آزمون انتخاب زبان مقاله و نسخه‌های مرتبط ایجاد شده است.", body: { schemaVersion: 1, blocks: [{ type: "paragraph", content: [{ type: "text", text: "متن پژوهشی نمونه برای آزمون." }] }] } }),
   });
   assert.equal(persianFirstResponse.status, 201, "Persian-first Article draft must be supported");
   const persianFirst = await persianFirstResponse.json();
@@ -3709,6 +3722,8 @@ try {
   assert.equal(linkedEnglish.articleId, persianFirst.articleId);
   assert.equal(linkedEnglish.locale, "en");
   assert.equal(linkedEnglish.status, "DRAFT");
+  assert.equal(persianFirst.sources.length, 1);
+  assert.equal(linkedEnglish.sources.length, 1, "linked draft must retain its own evidence link");
 
   await checkWorkspace(localOrigin, host, cookieHeader, [
     `/admin/articles/${createdDraft.id}`,
