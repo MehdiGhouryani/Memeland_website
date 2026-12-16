@@ -217,9 +217,26 @@ def push_signal_from_site(site_signal_id: int, owner_telegram_id: int, coin: str
     try:
         conn = durable_sync._get_db("site")
         conn.execute("BEGIN IMMEDIATE")
-        event_id = durable_sync.ensure_event(
+        current = conn.execute(
+            "SELECT result, outcome_status, bot_signal_id FROM signals WHERE id=?",
+            (site_signal_id,),
+        ).fetchone()
+        if current is None:
+            conn.rollback()
+            return False
+        durable_sync.ensure_event(
             conn, site_signal_id, "signal.created", payload, requeue_delivered=True
         )
+        # Persist both obligations before the worker can link the legacy row.
+        # Existing result events already carry their original conflict version.
+        if current[2] is None and current[1] in ("win", "loss") and not conn.execute(
+            "SELECT 1 FROM sync_outbox WHERE signal_id=? AND event_type='signal.result' LIMIT 1",
+            (site_signal_id,),
+        ).fetchone():
+            durable_sync.enqueue_event(
+                conn, site_signal_id, "signal.result",
+                {"result_text": current[0] or "", "outcome_status": current[1]},
+            )
         conn.commit()
     except Exception:
         if conn is not None:
@@ -430,7 +447,7 @@ async def reconcile(dry_run: bool = False) -> dict:
             created_at=row["created_at"], display_name=row["caller_name"],
         )
         if ok and row.get("outcome_status") in ("win", "loss"):
-            if not push_result_from_site(row["id"], row.get("result") or "", row["outcome_status"]):
+            if durable_sync.event_status("site", row["id"], "signal.result") != "delivered":
                 stats["result_failed"] += 1
         stats["site_to_bot" if ok else "site_failed"] += 1
 

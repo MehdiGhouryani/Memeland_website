@@ -8,6 +8,7 @@ import sqlite3
 import sys
 import tempfile
 import time
+from unittest.mock import patch
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -558,6 +559,54 @@ check(
     ).fetchone()[0] == "done",
 )
 legacy_conn.close()
+
+# Simulate a stop after creating the counterpart, before delivering its result.
+backfill_id = site_signals.create_signal(
+    owner_telegram_id=USER_ID + 42, caller_name="Backfill", coin="$BACKFILL",
+)
+conn = site_db.get_db()
+try:
+    conn.execute(
+        "UPDATE signals SET result='+50%', outcome_status='win' WHERE id=?",
+        (backfill_id,),
+    )
+    conn.commit()
+finally:
+    conn.close()
+
+enqueue = durable_sync.enqueue_event
+
+
+def interrupt_result(conn, signal_id, event_type, payload):
+    if event_type == "signal.result":
+        raise sqlite3.OperationalError("simulated write failure")
+    return enqueue(conn, signal_id, event_type, payload)
+
+
+with patch.object(durable_sync, "enqueue_event", side_effect=interrupt_result):
+    interrupted = site_sync.push_signal_from_site(backfill_id, USER_ID + 42, "$BACKFILL")
+check(
+    "failed result enqueue rolls back the paired create",
+    not interrupted and durable_sync.event_status("site", backfill_id, "signal.created") is None
+    and signals_repo.get_by_site_id(backfill_id) is None,
+)
+
+drain = durable_sync.process_pending_events
+with patch.object(durable_sync, "process_pending_events", side_effect=lambda limit: drain(1)):
+    created = site_sync.push_signal_from_site(backfill_id, USER_ID + 42, "$BACKFILL")
+counterpart = signals_repo.get_by_site_id(backfill_id)
+check(
+    "legacy creation leaves a durable result even when delivery stops after create",
+    created and counterpart is not None
+    and durable_sync.event_status("site", backfill_id, "signal.result") == "pending",
+)
+drain(20)
+check(
+    "worker alone recovers the legacy result without another manual sync",
+    counterpart is not None and signals_repo.get_signal_for_result(counterpart)[4] == "win_sl"
+    and durable_sync.event_status("site", backfill_id, "signal.result") == "delivered"
+    and drain(20)["processed"] == 0,
+)
 
 failed = [name for name, passed in checks if not passed]
 print(f"\nTotal: {len(checks)} | Passed: {len(checks)-len(failed)} | Failed: {len(failed)}")

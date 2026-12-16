@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory() as tmp:
             patch.object(durable_sync, "pending_counts", return_value={"bot": 1}),
             patch.object(durable_sync, "process_pending_events", return_value={"failed": 0}) as drain,
             patch.object(site_sync, "push_signal_from_site", return_value=True),
-            patch.object(site_sync, "push_result_from_site", return_value=False) as result,
+            patch.object(durable_sync, "event_status", return_value="pending") as result,
             patch.object(site_sync, "sync_health") as audit,
         ):
             async def report(args):
@@ -62,7 +62,7 @@ with tempfile.TemporaryDirectory() as tmp:
             assert "✅" in await report([])
             rows.return_value = [row]
             body = await report(["apply"])
-            result.assert_called_once_with(1, "TP", "win")
+            result.assert_called_once_with("site", 1, "signal.result")
             assert "✅" not in body and "انتقال نتیجه: 1" in body
     asyncio.run(check())
     print("PASS: operational access and escaped log rendering")
