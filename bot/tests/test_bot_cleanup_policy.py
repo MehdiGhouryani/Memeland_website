@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory(prefix="memeland-bot-policy-") as tmp:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from signal_bot.db import connection
     from signal_bot.site import db as site_db, feature_controls
-    from signal_bot.handlers import common, signals, text_router
+    from signal_bot.handlers import common, signals, signal_submission, text_router
     from signal_bot.services import bot_policy, conversation_state
     from signal_bot.keyboards.keyboards import main_menu_kb, caller_menu_kb, admin_section_kb
 
@@ -57,13 +57,16 @@ with tempfile.TemporaryDirectory(prefix="memeland-bot-policy-") as tmp:
             update = SimpleNamespace(callback_query=query, effective_chat=SimpleNamespace(type="private"))
             assert await common.guard_callback(update, context) is None, callback
 
+        assert text_router.STEP_HANDLERS["fast_coin"] is signal_submission.handle_step_fast_coin
+        assert text_router.STEP_HANDLERS["full_content"] is signal_submission.handle_step_full_content
+
         msg = SimpleNamespace(text="/fastcall PEPE", caption="", photo=[], reply_text=AsyncMock())
         update = SimpleNamespace(effective_user=member, message=msg, effective_chat=SimpleNamespace(type="private"))
         with patch.object(signals.signals_repo, "insert_signal") as insert:
-            await signals.cmd_fastcall(update, context)
-            await signals.cmd_fullsignal(update, context)
-            await signals.photo_handler(update, context)
-            await signals._submit_signal(SimpleNamespace(reply_text=AsyncMock()), context, member, "fast")
+            await signal_submission.cmd_fastcall(update, context)
+            await signal_submission.cmd_fullsignal(update, context)
+            await signal_submission.photo_handler(update, context)
+            await signal_submission.submit_signal(SimpleNamespace(reply_text=AsyncMock()), context, member, "fast")
             insert.assert_not_called()
 
         conversation_state.start(context.chat_data, "fast_coin", step_key="signal_step", pending_type="fast")

@@ -1,6 +1,6 @@
 """Telegram handler registration. Keep specific callbacks before fallback."""
 from telegram.ext import CommandHandler, CallbackQueryHandler, MessageHandler, ChatMemberHandler, filters
-from signal_bot.handlers import common, profile, signals, admin, notifications, vip as vip_handlers, operations
+from signal_bot.handlers import common, profile, signals, signal_submission, admin, notifications, vip as vip_handlers, operations
 from signal_bot.handlers.text_router import text_handler
 from signal_bot.services import vip_group
 
@@ -9,8 +9,8 @@ def register_handlers(app):
     # ── هندلرهای دستورات (Commands) ──────────────────────
     app.add_handler(CommandHandler("start", common.start))
     app.add_handler(CommandHandler("help", common.cmd_help))
-    app.add_handler(CommandHandler("fastcall", signals.cmd_fastcall))
-    app.add_handler(CommandHandler("fullsignal", signals.cmd_fullsignal))
+    app.add_handler(CommandHandler("fastcall", signal_submission.cmd_fastcall))
+    app.add_handler(CommandHandler("fullsignal", signal_submission.cmd_fullsignal))
     app.add_handler(CommandHandler(["logs", "syslog"], operations.handle_logs_command))
     app.add_handler(CommandHandler("diag", operations.handle_diag_command))
     app.add_handler(CommandHandler("sync_all", operations.handle_sync_all_command))
@@ -28,7 +28,7 @@ def register_handlers(app):
     )
 
     # ── هندلرهای کال‌بک (Callbacks) ──────────────────────
-    app.add_handler(CallbackQueryHandler(signals.direction_callback, pattern="^dir_"))
+    app.add_handler(CallbackQueryHandler(signal_submission.direction_callback, pattern="^dir_"))
     app.add_handler(
         CallbackQueryHandler(
             common.common_callback, pattern="^(back_main|cancel|menu_caller_hub|menu_support)$"
@@ -70,5 +70,5 @@ def register_handlers(app):
 
     # ── هندلرهای پیام و مدیا ─────────────────────────────
     app.add_handler(MessageHandler(filters.ChatType.PRIVATE & filters.TEXT & ~filters.COMMAND, text_handler))
-    app.add_handler(MessageHandler(filters.PHOTO, signals.photo_handler))
+    app.add_handler(MessageHandler(filters.PHOTO, signal_submission.photo_handler))
 

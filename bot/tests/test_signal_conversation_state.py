@@ -18,7 +18,7 @@ os.environ.update(
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from signal_bot.services import conversation_state
-from signal_bot.handlers import signals
+from signal_bot.handlers import signal_submission
 
 
 class FakeQuery:
@@ -68,12 +68,12 @@ async def main():
         await q.answer()
         return q, q.from_user, True, False
 
-    old_guard = signals.guard_callback
-    old_submit = signals._submit_signal
+    old_guard = signal_submission.guard_callback
+    old_submit = signal_submission.submit_signal
     signals.guard_callback = guarded
     signals._submit_signal = submitted
     try:
-        await signals.direction_callback(update, context)
+        await signal_submission.direction_callback(update, context)
         assert len(q.answers) == 1
         assert not submitted.await_count
         assert context.chat_data[conversation_state.TOKEN_KEY] == current_token

@@ -4,15 +4,15 @@ from telegram import Update
 from telegram.ext import ContextTypes
 from signal_bot.db import users_repo
 from signal_bot.services import bot_policy, conversation_state
-from signal_bot.handlers import signals as signals_handlers, admin as admin_handlers, admin_signals, admin_broadcast, admin_members, vip as vip_handlers
+from signal_bot.handlers import signal_submission, admin as admin_handlers, admin_signals, admin_broadcast, admin_members, vip as vip_handlers
 
 logger = logging.getLogger(__name__)
 
 STEP_HANDLERS = {
     # Full Signal متنی (بند ۴ — وقتی به‌جای عکس، متن می‌فرسته)
-    "full_content":       signals_handlers.handle_step_full_content,
+    "full_content":       signal_submission.handle_step_full_content,
     # Fast Call (بند ۴ — بدون Entry/TP)
-    "fast_coin":          signals_handlers.handle_step_fast_coin,
+    "fast_coin":          signal_submission.handle_step_fast_coin,
     # ادمین
     "broadcast":          admin_broadcast.handle_step_broadcast,
     "find_user":          admin_members.handle_step_find_user,
