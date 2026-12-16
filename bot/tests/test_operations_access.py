@@ -25,5 +25,44 @@ with tempfile.TemporaryDirectory() as tmp:
         with patch.object(operations, "get_recent_logs", return_value="<private & log>"):
             await operations.handle_logs_command(update, SimpleNamespace(args=[]))
         assert "&lt;private &amp; log&gt;" in msg.reply_text.call_args.args[0]
+        from signal_bot.services import site_sync, durable_sync
+        from signal_bot.db import signals_repo
+        from signal_bot.site import signals
+
+        row = dict(id=1, owner_telegram_id=777, coin="BTC", direction="LONG",
+                   note="", channel="alt", risk_level="low", created_at="2026-01-01",
+                   caller_name="test", outcome_status="win", result="TP")
+        links = dict(link_repair_candidates=0, links_repaired=0, link_repair_failed=0)
+        with (
+            patch.object(site_sync, "_repair_reciprocal_links", return_value=links),
+            patch.object(signals_repo, "get_sync_snapshot", return_value=([], [])),
+            patch.object(signals, "get_unlinked_rows", return_value=[]) as rows,
+            patch.object(signals, "count_all", return_value=0),
+            patch.object(durable_sync, "pending_counts", return_value={"bot": 1}),
+            patch.object(durable_sync, "process_pending_events", return_value={"failed": 0}) as drain,
+            patch.object(site_sync, "push_signal_from_site", return_value=True),
+            patch.object(site_sync, "push_result_from_site", return_value=False) as result,
+            patch.object(site_sync, "sync_health") as audit,
+        ):
+            async def report(args):
+                msg.reply_text.reset_mock()
+                await operations.handle_sync_all_command(update, SimpleNamespace(args=args))
+                return msg.reply_text.return_value.edit_text.call_args.args[0]
+
+            await operations.handle_sync_all_command(update, SimpleNamespace(args=["apply", "extra"]))
+            audit.assert_not_called()
+            audit.return_value = dict(in_sync=False, sync_outbox_pending={"bot": 1})
+            body = await report([])
+            assert "✅" not in body and "/sync_all apply" in body
+            audit.return_value = dict(in_sync=False, error="internal detail")
+            body = await report([])
+            assert "✅" not in body and "internal detail" not in body and "⚠️" in body
+            drain.assert_not_called()
+            audit.return_value = dict(in_sync=True, sync_outbox_pending={"bot": 0})
+            assert "✅" in await report([])
+            rows.return_value = [row]
+            body = await report(["apply"])
+            result.assert_called_once_with(1, "TP", "win")
+            assert "✅" not in body and "انتقال نتیجه: 1" in body
     asyncio.run(check())
     print("PASS: operational access and escaped log rendering")

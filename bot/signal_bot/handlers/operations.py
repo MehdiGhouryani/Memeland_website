@@ -1,4 +1,5 @@
 """Operational commands; restricted to owners in private chats."""
+import asyncio
 import os
 import logging
 
@@ -195,49 +196,57 @@ async def handle_sync_all_command(update: Update, context: ContextTypes.DEFAULT_
     پیش از این نسخه ثبت شده، همچنان فقط در یک طرف وجود دارد — همان علامتی
     که دیده شد: «سیگنال‌های قبلی فقط در چت دیده می‌شوند».
     """
-    user_id = update.effective_user.id
     if not _authorized(update):
         return
 
     from signal_bot.services import site_sync
 
-    apply = bool(context.args) and context.args[0].lower() in ("apply", "yes", "اعمال")
-    msg = await update.message.reply_text(
-        "⏳ در حال بررسی…" if apply else "⏳ در حال شمارش (بدون تغییر)…"
-    )
-
+    args = context.args or []
+    apply = len(args) == 1 and args[0].lower() in ("apply", "yes", "اعمال")
+    if args and not apply:
+        await update.message.reply_text("برای گزارش /sync_all و برای اجرا /sync_all apply را بفرستید.")
+        return
+    msg = await update.message.reply_text("⏳ در حال بررسی پایگاه قدیمی سایت…")
     try:
         st = await site_sync.reconcile(dry_run=not apply)
-    except Exception as e:
+    except Exception:
         logging.exception("SyncReconcileFailed")
-        await msg.edit_text("❌ همگام‌سازی ناموفق بود.")
+        await msg.edit_text("❌ بررسی کامل نشد. پیش از تلاش مجدد /sync_all را اجرا کنید.")
         return
 
-    if not apply:
-        total = st["bot_to_site"] + st["site_to_bot"]
-        body = (
-            f"🔍 <b>گزارش سینک (بدون تغییر)</b>\n"
-            f"━━━━━━━━━━━━━━━━━━\n"
-            f"سیگنال‌های ربات: <b>{st['bot_total']}</b>\n"
-            f"سیگنال‌های سایت: <b>{st['site_total']}</b>\n\n"
-            f"در ربات هست، در سایت نیست: <b>{st['bot_to_site']}</b>\n"
-            f"در سایت هست، در ربات نیست: <b>{st['site_to_bot']}</b>\n"
-            f"از قبل همگام: {st['already']}\n"
-        )
-        body += ("\n✅ همه‌چیز همگام است." if total == 0
-                 else f"\nبرای همگام‌سازی این {total} مورد:\n<code>/sync_all apply</code>")
+    mode = "گزارش اجرا" if apply else "پیش‌نمایش بدون تغییر"
+    links = st["links_repaired"] if apply else st["link_repair_candidates"]
+    link_label = "پیوندهای ترمیم‌شده" if apply else "پیوندهای قابل ترمیم"
+    body = (
+        f"<b>{mode} | ربات و پایگاه قدیمی سایت</b>\n"
+        "اتصال به سایت جدید در این گزارش بررسی نمی‌شود.\n"
+        f"سیگنال‌های تأییدشدهٔ ربات: {st['bot_total']} | سایت: {st['site_total']}\n"
+        f"از ربات به سایت: {st['bot_to_site']}\n"
+        f"از سایت به ربات: {st['site_to_bot']}\n"
+        f"{link_label}: {links}\n"
+    )
+    failed = (st["bot_failed"] + st["site_failed"] + st["link_repair_failed"]
+              + st["result_failed"] + st.get("outbox", {}).get("failed", 0))
+    if failed:
+        body += f"⚠️ تلاش‌های ناموفق: {failed} (انتقال نتیجه: {st['result_failed']})\n"
+    try:
+        health = await asyncio.to_thread(site_sync.sync_health)
+    except Exception:
+        logging.exception("SyncAuditFailed")
+        health = {}
+    if "error" in health or "in_sync" not in health:
+        body += "⚠️ وضعیت نهایی قابل بررسی نیست."
     else:
-        body = (
-            f"✅ <b>همگام‌سازی انجام شد</b>\n"
-            f"━━━━━━━━━━━━━━━━━━\n"
-            f"ربات ← سایت: <b>{st['bot_to_site']}</b>\n"
-            f"سایت ← ربات: <b>{st['site_to_bot']}</b>\n"
-            f"از قبل همگام: {st['already']}\n"
-        )
-        failed = st["bot_failed"] + st["site_failed"]
-        if failed:
-            body += f"\n⚠️ ناموفق: <b>{failed}</b> — جزئیات: <code>/logs err 30</code>"
-        body += "\n\n<i>توجه: تصویرِ سیگنال‌های قدیمی منتقل نمی‌شود (فقط متن و متادیتا).</i>"
+        pending = sum(health["sync_outbox_pending"].values())
+        body += f"رویدادهای در صف یا در حال پردازش: {pending}\n"
+        if health["in_sync"] and not failed:
+            body += "✅ ممیزی اختلافی پیدا نکرد."
+        elif not health["in_sync"]:
+            body += "⚠️ اختلاف داده یا رویداد پردازش‌نشده باقی مانده است."
+        if not apply and (links or pending or st["bot_to_site"] or st["site_to_bot"]):
+            body += "\nبرای اجرای همگام‌سازی: <code>/sync_all apply</code>"
+    if apply:
+        body += "\nتصاویر سیگنال‌های قدیمی منتقل نمی‌شوند."
 
     await msg.edit_text(body, parse_mode=ParseMode.HTML)
 

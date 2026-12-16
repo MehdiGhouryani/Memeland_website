@@ -384,7 +384,7 @@ async def reconcile(dry_run: bool = False) -> dict:
     from signal_bot.services import durable_sync
 
     stats = {"bot_total": 0, "site_total": 0, "bot_to_site": 0, "site_to_bot": 0,
-             "bot_failed": 0, "site_failed": 0, "already": 0}
+             "bot_failed": 0, "site_failed": 0, "result_failed": 0, "already": 0}
     if dry_run:
         stats["outbox_pending"] = durable_sync.pending_counts()
     else:
@@ -430,7 +430,8 @@ async def reconcile(dry_run: bool = False) -> dict:
             created_at=row["created_at"], display_name=row["caller_name"],
         )
         if ok and row.get("outcome_status") in ("win", "loss"):
-            push_result_from_site(row["id"], row.get("result") or "", row["outcome_status"])
+            if not push_result_from_site(row["id"], row.get("result") or "", row["outcome_status"]):
+                stats["result_failed"] += 1
         stats["site_to_bot" if ok else "site_failed"] += 1
 
     logger.info(
