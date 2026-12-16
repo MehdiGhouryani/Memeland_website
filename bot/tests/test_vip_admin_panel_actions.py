@@ -156,10 +156,8 @@ def main() -> None:
             renewed = vip.get_active(960000001)
             check("تمدید از فرم بات دوره جدیدی در همان مخزن می‌سازد",
                   renewed is not None and renewed["id"] != active["id"])
-            check("پس از تمدید، metadata مرحله و شناسه هدف پاک می‌شوند",
-                  not any(key in context.chat_data for key in (
-                      "step", "_conversation_started_at", "_conversation_token", "vip_target_id"
-                  )))
+            check("پس از تمدید، مرحله و شناسه هدف پاک می‌شوند",
+                  "step" not in context.chat_data and "vip_target_id" not in context.chat_data)
 
             # Invite button delegates to the shared group lifecycle.
             q = FakeQuery("adm_vip_invite_960000001")

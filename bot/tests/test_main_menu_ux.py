@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression tests for the compact member menu and role-gated admin actions."""
+"""Regression tests for the consolidated profile/statistics entry in the main menu."""
 from __future__ import annotations
 
 import os
@@ -82,31 +82,27 @@ def main() -> None:
             for row in main_menu_kb().inline_keyboard
             for button in row
         ]
-        callbacks = [button.callback_data for button in buttons if button.callback_data]
+        combined = [
+            button for button in buttons
+            if button.text == "👤  پروفایل و آمار"
+        ]
+        callbacks = [button.callback_data for button in buttons]
+
         check(
-            "منوی عادی فقط پروفایل، اعلان‌ها و پشتیبانی را نشان می‌دهد",
-            callbacks == ["menu_profile", "menu_notifications", "menu_support"],
+            "منوی اصلی دقیقاً یک دکمه پروفایل و آمار دارد",
+            len(combined) == 1 and combined[0].callback_data == "menu_profile",
         )
         check(
-            "منوی عادی عملیات Calls و مدیریت را تکرار نمی‌کند",
-            not {"menu_activesignals", "menu_signal", "menu_caller_hub", "menu_admin"} & set(callbacks),
+            "دو ورودی تکراری قبلی دیگر جداگانه نمایش داده نمی‌شوند",
+            "menu_stats" not in callbacks
+            and not any(button.text in ("📊  آمار من", "👤  پروفایل") for button in buttons),
         )
-        admin_callbacks = [
-            button.callback_data
-            for row in main_menu_kb(is_admin=True).inline_keyboard
-            for button in row if button.callback_data
-        ]
-        check("منوی مدیر فقط یک ورودی مدیریت اضافه می‌کند",
-              admin_callbacks == ["menu_profile", "menu_notifications", "menu_support", "menu_admin"])
-        from signal_bot.keyboards.keyboards import admin_section_kb
-        signal_admin_callbacks = [
-            button.callback_data
-            for row in admin_section_kb("signals").inline_keyboard
-            for button in row if button.callback_data
-        ]
-        check("عملیات سیگنال در زیرمنوی مدیریت سیگنال قرار دارند",
-              {"menu_signal", "menu_caller_hub", "adm_pending", "adm_result", "adm_fixresult"}
-              .issubset(set(signal_admin_callbacks)))
+
+        check("ordinary menu excludes ranking and signal submission",
+              "menu_leader" not in callbacks and "menu_signal" not in callbacks)
+        admin_callbacks = [button.callback_data for row in main_menu_kb(is_admin=True).inline_keyboard for button in row]
+        check("admin retains submission but not ranking",
+              "menu_signal" in admin_callbacks and "menu_leader" not in admin_callbacks)
 
         import asyncio
         asyncio.run(check_callback_compatibility())

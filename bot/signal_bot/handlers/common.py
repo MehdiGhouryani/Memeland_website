@@ -13,7 +13,7 @@ from telegram.ext import ContextTypes
 from telegram.constants import ParseMode
 
 from signal_bot.site import app_settings
-from signal_bot.db import users_repo
+from signal_bot.db import users_repo, signals_repo
 from signal_bot.services import access, bot_policy
 from signal_bot.keyboards.keyboards import main_menu_kb, caller_menu_kb, back_main_kb, support_kb
 from signal_bot.utils import esc

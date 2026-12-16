@@ -37,9 +37,14 @@ def btn(text, cb, style=None):
 
 
 def main_menu_kb(is_admin=False, is_vip_helper=False, is_signal_giver=False, is_vip_admin=False):
-    """منوی کاربر؛ عملیات سیگنال و مدیریت فقط در مسیرهای نقش‌محور."""
+    """منوی اصلی پویا؛ دکمه‌های پنهان‌شده از رجیستری مرکزی حذف می‌شوند."""
     snapshot = _feature_snapshot()
     rows = []
+    if _feature_visible(snapshot, "bot.main.active_signals"):
+        rows.append([btn(
+            _feature_label(snapshot, "bot.main.active_signals", "📶  سیگنال‌های فعال"),
+            "menu_activesignals", "success"
+        )])
     webapp_state = snapshot.get("bot.main.webapp")
     if SITE_URL and _feature_visible(snapshot, "bot.main.webapp"):
         if webapp_state is not None and not webapp_state["enabled"]:
@@ -49,22 +54,29 @@ def main_menu_kb(is_admin=False, is_vip_helper=False, is_signal_giver=False, is_
                 "primary",
             )])
         else:
-            rows.append([InlineKeyboardButton(
-                "🌐  ورود به Memeland Hub",
-                web_app=WebAppInfo(url=SITE_URL),
-            )])
+            label = "🌐  ورود به Memeland Hub"
+            rows.append([InlineKeyboardButton(label, web_app=WebAppInfo(url=SITE_URL))])
 
     ordinary = (
-        ("bot.main.profile", "👤  پروفایل", "menu_profile"),
-        ("bot.main.notifications", "🔔  اعلان‌ها", "menu_notifications"),
-        ("bot.main.support", "💬  پشتیبانی", "menu_support"),
+        ("bot.main.profile", "👤  پروفایل و آمار", "menu_profile", "primary"),
+        ("bot.main.submit_signal", "📡  ثبت سیگنال", "menu_signal", "success"),
+        ("bot.main.support", "💬  پشتیبانی", "menu_support", "primary"),
+        ("bot.main.notifications", "🔔  اعلان‌ها", "menu_notifications", "primary"),
     )
-    for key, label, callback in ordinary:
+    for key, label, callback, style in ordinary:
+        if key == "bot.main.submit_signal" and not is_admin:
+            continue
         if _feature_visible(snapshot, key):
-            rows.append([btn(_feature_label(snapshot, key, label), callback, "primary")])
+            rows.append([btn(_feature_label(snapshot, key, label), callback, style)])
 
+    if is_admin and _feature_visible(snapshot, "bot.main.caller_hub"):
+        rows.append([btn(
+            _feature_label(snapshot, "bot.main.caller_hub", "🎙️  منوی سیگنال‌دهنده"),
+            "menu_caller_hub", "primary"
+        )])
     if is_admin:
-        rows.append([btn("⚙️  پنل مدیریت", "menu_admin", "danger")])
+        # مسیر دسترسی مدیریت هرگز از رجیستری غیرفعال نمی‌شود.
+        rows.append([btn("⚙️  پنل ادمین", "menu_admin", "danger")])
     elif is_vip_admin and _feature_visible(snapshot, "bot.admin.vip"):
         rows.append([btn(
             _feature_label(snapshot, "bot.admin.vip", "👑  مدیریت اشتراک VIP"),
@@ -72,10 +84,11 @@ def main_menu_kb(is_admin=False, is_vip_helper=False, is_signal_giver=False, is_
         )])
     elif is_vip_helper and _feature_visible(snapshot, "bot.admin.pending_signals"):
         rows.append([btn(
-            _feature_label(snapshot, "bot.admin.pending_signals", "📋  بررسی سیگنال‌ها"),
+            _feature_label(snapshot, "bot.admin.pending_signals", "📋  بررسی سیگنال‌ها (VIP Helper)"),
             "adm_pending", "primary"
         )])
     return InlineKeyboardMarkup(rows)
+
 
 def caller_menu_kb():
     """منوی سیگنال‌دهنده با کنترل نمایش مستقل برای هر گزینه."""
@@ -143,7 +156,7 @@ def admin_kb():
     """پنل ادمین؛ دسته‌های بدون عملیات قابل‌نمایش از منو حذف می‌شوند."""
     snapshot = _feature_snapshot()
     sections = (
-        ("📡 مدیریت سیگنال‌ها", "signals", ("bot.admin.pending_signals", "bot.admin.signal_results", "bot.admin.fix_signal_results", "bot.main.submit_signal", "bot.main.caller_hub")),
+        ("📡 مدیریت سیگنال‌ها", "signals", ("bot.admin.pending_signals", "bot.admin.signal_results", "bot.admin.fix_signal_results")),
         ("👥 کاربران و اشتراک‌ها", "members", ("bot.admin.manage_users", "bot.admin.vip")),
         ("📊 گزارش‌ها", "reports", ("bot.admin.reports",)),
         ("📢 اطلاع‌رسانی", "operations", ("bot.admin.broadcast",)),
@@ -168,8 +181,6 @@ def admin_section_kb(section):
             ("📋 سیگنال‌های در انتظار", "adm_pending", "bot.admin.pending_signals"),
             ("🎯 ثبت نتیجه", "adm_result", "bot.admin.signal_results"),
             ("🔧 اصلاح نتیجه", "adm_fixresult", "bot.admin.fix_signal_results"),
-            ("📡 ثبت سیگنال", "menu_signal", "bot.main.submit_signal"),
-            ("🎙️ ابزارهای سیگنال‌دهنده", "menu_caller_hub", "bot.main.caller_hub"),
         ),
         "members": (
             ("👥 مدیریت کاربران", "adm_users", "bot.admin.manage_users"),

@@ -2,7 +2,7 @@
 from signal_bot.services import access
 
 RETIRED_FEATURES = frozenset({
-    "bot.main.ranking", "bot.main.active_signals", "bot.caller.prize_pool",
+    "bot.main.ranking", "bot.caller.prize_pool",
     "bot.ranking.leaderboard", "bot.ranking.hall_of_fame",
     "bot.ranking.my_rewards", "bot.ranking.prize_pool",
     "bot.admin.season_controls", "bot.admin.donations", "bot.admin.export",
