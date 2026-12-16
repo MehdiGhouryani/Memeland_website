@@ -26,8 +26,28 @@ def is_staff_admin(user_id):
 
 
 def can_manage_membership(user_id):
-    from signal_bot.site import auth
-    return access.is_admin(user_id) or user_id in auth.get_admin_ids()
+    """Return whether a user may manage VIP membership, with ENV-only fallback."""
+    try:
+        uid = int(user_id)
+    except (TypeError, ValueError, OverflowError):
+        return False
+    if uid <= 0:
+        return False
+    if access.is_admin(uid):
+        return True
+    try:
+        from signal_bot.site import auth
+        allowed_admins = auth.get_admin_ids()
+    except Exception:
+        # Keep explicit ENV superadmins available; DB-backed staff fail closed.
+        return False
+    for raw in allowed_admins:
+        try:
+            if int(raw) == uid:
+                return True
+        except (TypeError, ValueError, OverflowError):
+            continue
+    return False
 
 
 def is_blocked(user_id):

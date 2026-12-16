@@ -4,8 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { getRequestAdminLocale } from "@/lib/i18n/request";
 import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { getCurrentAdmin } from "@/lib/admin-session";
-import { getAdminArticle, listArticleCategories } from "@/modules/content/article-service";
-import { listSourceOptions } from "@/modules/content/source-reference-service";
+import { getAdminArticle, listSourceOptions, listArticleCategories } from "@/modules/content/article-service";
 import { ArticleEditor } from "@/modules/content/article-editor";
 
 export const dynamic = "force-dynamic";

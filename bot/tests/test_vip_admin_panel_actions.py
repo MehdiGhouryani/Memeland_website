@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT))
 from signal_bot.config import settings
 from signal_bot.site import vip
 from signal_bot.handlers import vip as vip_handlers
+from signal_bot.services import conversation_state
 
 
 ADMIN_ID = 950000001
@@ -169,6 +170,53 @@ def main() -> None:
             )
             check("دعوت مجدد برای عضویت فعال به سرویس گروه واگذار می‌شود",
                   q.answers and q.answers[-1][0].startswith("✅"))
+
+            # Any non-form panel action must terminate an unfinished VIP text step.
+            for callback_data in (
+                "adm_vip_page_1",
+                "adm_vip_clear",
+                f"adm_vip_detail_{active['id']}",
+                "adm_vip_invite_960000001",
+                "adm_vip_revoke_960000001",
+            ):
+                conversation_state.start(
+                    context.chat_data,
+                    "vip_extend_input",
+                    vip_target_id=960000001,
+                )
+                q = FakeQuery(callback_data)
+                update = fake_update(callback=q)
+                await vip_handlers.vip_admin_callback(
+                    update, context, q, update.effective_user, callback_data
+                )
+                check(
+                    f"اقدام پنل مرحله متنی VIP را می‌بندد: {callback_data}",
+                    conversation_state.active_step(context.chat_data) is None
+                    and "vip_target_id" not in context.chat_data,
+                )
+
+            # A following text message must not be routed into the old VIP handler.
+            from signal_bot.handlers import text_router
+            old_extend_handler = text_router.STEP_HANDLERS["vip_extend_input"]
+            unexpected_dispatch = []
+
+            async def record_unexpected_vip_dispatch(*_args):
+                unexpected_dispatch.append(True)
+
+            text_router.STEP_HANDLERS["vip_extend_input"] = record_unexpected_vip_dispatch
+            try:
+                text_update = SimpleNamespace(
+                    effective_user=SimpleNamespace(
+                        id=ADMIN_ID, username="admin", full_name="Admin"
+                    ),
+                    effective_chat=SimpleNamespace(type="private"),
+                    message=FakeMessage(),
+                )
+                await text_router.text_handler(text_update, context)
+            finally:
+                text_router.STEP_HANDLERS["vip_extend_input"] = old_extend_handler
+            check("متن بعدی پس از خروج از پنل به مرحله تمدید قبلی dispatch نمی‌شود",
+                  not unexpected_dispatch)
 
             # Revoke confirmation executes the shared service and group action.
             q = FakeQuery("adm_vip_revoke_960000001")

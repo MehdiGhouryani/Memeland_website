@@ -1,8 +1,7 @@
 """Shared VIP feature and administrator guards."""
 from telegram import Update
 
-from signal_bot.config import settings
-from signal_bot.site import auth as site_auth
+from signal_bot.services import bot_policy
 
 
 async def _require_vip_feature(update: Update) -> bool:
@@ -17,13 +16,8 @@ async def _require_vip_feature(update: Update) -> bool:
 
 
 def _admin_id(update: Update):
-    """اعتبارسنجی با همان فهرست مدیران مشترک بات و وب‌اپ."""
+    """Use the same fail-closed membership-admin policy as conversation routing."""
     user = update.effective_user
-    if not user:
+    if not user or not bot_policy.can_manage_membership(user.id):
         return None
-    try:
-        allowed_admins = site_auth.get_admin_ids()
-    except Exception:
-        # در صورت خرابی یکی از دیتابیس‌ها، فقط سوپرادمین ENV مجاز بماند.
-        allowed_admins = settings.ADMIN_IDS
-    return user.id if user.id in allowed_admins else None
+    return user.id

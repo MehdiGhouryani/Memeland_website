@@ -5,7 +5,7 @@ import { getRequestAdminLocale } from "@/lib/i18n/request";
 import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { getCurrentAdmin, requireAdminPermission } from "@/lib/admin-session";
 import { getAdminProject } from "@/modules/content/project-service";
-import { listSourceOptions } from "@/modules/content/source-reference-service";
+import { listSourceOptions } from "@/modules/content/article-service";
 import { ProjectUpdateEditor } from "@/modules/content/project-editor";
 
 export const dynamic = "force-dynamic";

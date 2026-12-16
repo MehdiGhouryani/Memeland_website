@@ -1,5 +1,5 @@
 import { readAdminJsonBody, runAdminApi } from "@/lib/admin-api";
-import { updateSourceReference } from "@/modules/content/source-reference-service";
+import { updateSourceReference } from "@/modules/content/article-service";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

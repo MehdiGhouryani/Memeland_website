@@ -101,6 +101,26 @@ async def main_async():
         check("VIP Helper همچنان نقش دستیار بررسی سیگنال دارد",
               access.is_vip_helper(VIP_HELPER))
 
+        # Database-backed staff must fail closed when the shared authority is unavailable,
+        # while explicit ENV superadmins keep their documented fallback.
+        original_get_admin_ids = site_auth.get_admin_ids
+
+        def unavailable_admin_store():
+            raise RuntimeError("staff database unavailable")
+
+        site_auth.get_admin_ids = unavailable_admin_store
+        try:
+            check("ENV superadmin remains authorized during staff-store outage",
+                  vip_handlers._admin_id(
+                      SimpleNamespace(effective_user=SimpleNamespace(id=ENV_ADMIN))
+                  ) == ENV_ADMIN)
+            check("database-backed admin fails closed during staff-store outage",
+                  vip_handlers._admin_id(
+                      SimpleNamespace(effective_user=SimpleNamespace(id=SITE_ADMIN))
+                  ) is None)
+        finally:
+            site_auth.get_admin_ids = original_get_admin_ids
+
         root_callbacks = [
             button.callback_data
             for row in main_menu_kb(is_admin=True).inline_keyboard

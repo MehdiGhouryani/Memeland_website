@@ -1,37 +1,48 @@
 # MemeLand Bot — Current Handoff
 
-This file is a bot-specific checkpoint only. [PROJECT.md](PROJECT.md) owns the product/engineering contract and release status. [AGENTS.md](AGENTS.md) is the AI entrypoint; [docs/AI_CONTEXT_MAP.md](docs/AI_CONTEXT_MAP.md) routes tasks to source and tests. Do not read the whole repository for a bot-only task.
+This file is the bot-specific checkpoint. [PROJECT.md](PROJECT.md) owns product/engineering invariants and release status. [AGENTS.md](AGENTS.md) is the AI entrypoint; [docs/AI_CONTEXT_MAP.md](docs/AI_CONTEXT_MAP.md) is the task-to-source/test index.
 
-## Current verified baseline
+## Latest verified baseline
 
 - Branch: `main`.
-- Latest inspected bot commit: `fcd51272486b311a83013156949764021193aa4c` — `refactor(bot): split VIP commands and admin workflows`.
-- Exact-head CI: [run 49837634121](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49837634121) succeeded for both website verify and Bot Regression.
-- Bot regression suite: 47 test files at the inspected baseline.
-- P2.3 access foundation is implemented: central entry policy, private-only sensitive steps, state clearing on denial and owner-only operations.
-- P2.4 is **in progress**, not accepted.
+- Last fully green exact-head CI before the current bot-hardening changes: [commit `3c76c92`](https://github.com/MehdiGhouryani/Memeland_website/commit/3c76c92d7e6efdda7b12516cfca03bffd7544f2a), [CI run 49855935429](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49855935429).
+- That exact-head run passed both Website Verify and Bot Regression, including DB/migration/drift/restore, typecheck, lint, web tests, production build, browser smoke and accessibility jobs.
+- Bot regression suite: 47 Python test files at this checkpoint.
+- P2.3 access foundation exists. P2.4 handler/menu decomposition is **still in progress** and must not be called accepted until remaining handler/runtime boundaries and exact-head CI are reviewed.
+- Re-fetch HEAD and CI before relying on these baseline identifiers; the current code changes need their own exact-head CI result.
 
-## P2.4 current structure
+## Runtime registration and ownership
 
-- Handler registration: `bot/signal_bot/handlers/__init__.py`.
-- Admin routing and feature/member/signal workflows: `admin.py`, `admin_features.py`, `admin_members.py`, `admin_signals.py`, `admin_broadcast.py`.
-- Signal flow: `signal_parser.py` / service parser, `signal_submission.py`, `signals.py`.
-- VIP flow: `vip_access.py`, `vip_commands.py`, `vip_admin.py`, `vip_views.py`; `vip.py` remains a compatibility facade.
-- Conversation routing: `text_router.py`, `common.py`, `services/conversation_state.py`.
+- Runtime bootstrap: `bot/main.py`.
+- Handler registration: `bot/signal_bot/handlers/registration.py`; `handlers/__init__.py` is intentionally empty and is not the registration entrypoint.
+- Admin callback routing: `handlers/admin.py` → `handlers/common.py` guard → focused handlers.
+- Text steps: `handlers/text_router.py` → central `services/bot_policy.py` → per-step handler.
+- VIP commands: `handlers/vip_commands.py`; VIP panel/text workflows: `handlers/vip_admin.py`; presentation: `handlers/vip_views.py`; shared access: `handlers/vip_access.py`.
+- `handlers/vip.py` remains a compatibility facade for existing imports/tests. Keep it until every compatibility caller is proven migrated.
+- Current Telegram HTTP runtime is `bot/signal_bot/web/runtime_routes.py`; legacy `site/routes.py` is TEST_ONLY. See [bot/site boundary](bot/signal_bot/site/README.md).
 
-## Immediate next task
+## P2.4 current findings and hardening
 
-1. Inspect the latest `vip_admin.py` and `vip.py` imports/callers after the command/panel split; remove only demonstrably duplicate or obsolete code.
-2. Audit VIP callback parsing, feature gates, admin identity fallback and conversation-state lifecycle. Confirm denial clears sensitive pending input and that callback IDs/state are validated at the trust boundary.
-3. Keep the compatibility facade until all callers are migrated. Do not delete the `bot/signal_bot/site` directory as a unit.
-4. Add focused negative and regression cases to the relevant `bot/tests/test_vip_*.py`, access and conversation-state suites.
-5. Run all Bot Regression tests and inspect the exact-head GitHub CI before closing P2.4.
+- Central access policy: `services/bot_policy.py` owns owner-only steps, membership-admin access, private-chat and blocked-user gates.
+- VIP panel callbacks must clear an unfinished VIP text workflow before processing a different panel action. A subsequent free-text message must never be consumed by an earlier grant/extend/search form.
+- Admin identity resolution must be consistent between VIP callbacks and text-step routing. Explicit ENV superadmins may remain available during a staff-store outage; DB-backed staff must fail closed.
+- Keep callback IDs, status filters, page numbers and target IDs validated at Telegram's callback trust boundary.
+- Direct VIP commands must continue to honor the `bot.admin.vip` feature gate and shared admin allowlist.
+- Keep the compatibility facade and transitional site adapters until callers and API ports are migrated; do not bulk-delete `bot/signal_bot/site`.
 
-After P2.4 acceptance, P2.5 replaces transitional local product adapters with small fail-closed website API ports. Do not start Compose/deployment before the bot and API boundaries are accepted. No production credentials, live polling, BotFather URL, DNS or deployment changes in this phase.
+## Immediate next work
 
-## Safety
+1. Complete the callback/state/access regression pass for VIP and confirm exact-head Bot Regression.
+2. Audit `registration.py`, `admin.py`, `common.py`, `text_router.py` and the remaining feature/member/signal handlers as one registered runtime graph; verify specific-before-fallback callback ordering and fail-closed routing.
+3. Verify each remaining `site.auth`, `site.vip` and `site.feature_controls` use by live callers. Record each as ACTIVE or TRANSITIONAL with tests; do not delete based on folder names.
+4. Close P2.4 only after no unresolved handler duplication, permission mismatch, stale-state path or untested sensitive callback remains and exact-head CI is green.
+5. Only then begin P2.5: narrow, authenticated, versioned website API ports with bounded schemas, idempotency, timeouts, failure handling and negative tests.
 
-- Website is intended to own canonical identity, roles, Alpha Plus entitlement and product records; bot owns Telegram delivery/preferences.
-- Never use Telegram chat membership or a raw client ID as proof of identity or entitlement.
-- No direct website SQLite access, shared credentials, duplicated CMS/auth/product authority, real notification sends in CI, or simultaneous polling with a production token.
-- Preserve the website's current behavior and approved UX while preparing the integration.
+No Compose/deployment, production credentials, BotFather URL, DNS, live polling or real notification sends in this phase.
+
+## Safety invariants
+
+- Website owns canonical identity, staff roles, Member/Alpha Plus entitlement and product records. Bot owns Telegram delivery and notification preferences.
+- Never treat Telegram chat membership, raw client IDs or `initDataUnsafe` as proof of identity or entitlement.
+- No direct website SQLite access, shared credentials, duplicated CMS/auth/product authority, real sends in CI, or simultaneous polling with a production token.
+- Do not start production deployment until P2.4/P2.5 gates and human release acceptance are completed.

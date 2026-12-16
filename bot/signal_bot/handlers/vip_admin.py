@@ -1,5 +1,5 @@
 """Telegram VIP administration panel callbacks and text workflows."""
-from telegram import Update, InlineKeyboardMarkup
+from telegram import InlineKeyboardMarkup
 from telegram.constants import ParseMode
 
 from signal_bot.site import vip
@@ -9,9 +9,6 @@ from signal_bot.keyboards.keyboards import btn
 from signal_bot.handlers.vip_access import _admin_id
 from signal_bot.handlers.vip_views import (
     VIP_STATUS_LABELS as _VIP_STATUS_LABELS,
-    VIP_GROUP_LABELS as _VIP_GROUP_LABELS,
-    VIP_EVENT_LABELS as _VIP_EVENT_LABELS,
-    date_label as _date_label,
     membership_label as _membership_label,
     build_admin_vip_view,
     build_admin_vip_detail,
@@ -30,6 +27,20 @@ from signal_bot.handlers.vip_views import (
     build_admin_vip_view,
     build_admin_vip_detail,
 )
+
+_VIP_INPUT_STEPS = frozenset({
+    "vip_grant_input",
+    "vip_extend_input",
+    "vip_search_input",
+})
+
+
+def _clear_pending_vip_input(context):
+    """Close an unfinished VIP form before processing another panel action."""
+    if conversation_state.active_step(context.chat_data) in _VIP_INPUT_STEPS:
+        conversation_state.finish(context.chat_data)
+        context.chat_data.pop("vip_target_id", None)
+
 
 def _vip_cancel_markup():
     return InlineKeyboardMarkup([[btn("لغو و بازگشت", "adm_vip")]])
@@ -74,19 +85,18 @@ async def vip_admin_callback(update, context, q, user, data):
         await q.answer("⛔️ دسترسی مدیریت VIP ندارید.", show_alert=True)
         return
 
+    # Any panel navigation/action must close an unfinished VIP text form first.
+    _clear_pending_vip_input(context)
+
     if data == "adm_vip":
         # دکمه‌ی بازگشت/لغو باید مرحله‌ی ورودی جاری را هم پاک کند؛ وگرنه
         # متن بعدی ادمین ممکن است ناخواسته به‌عنوان days یا Telegram ID مصرف شود.
-        conversation_state.finish(context.chat_data)
-        context.chat_data.pop("vip_target_id", None)
         await _show_admin_vip_list(q, context, page=1)
     elif data.startswith("adm_vip_status_"):
         status = data.rsplit("_", 1)[-1]
         if status not in _VIP_STATUS_LABELS:
             await q.answer("فیلتر وضعیت نامعتبر است.", show_alert=True)
             return
-        conversation_state.finish(context.chat_data)
-        context.chat_data.pop("vip_target_id", None)
         await _show_admin_vip_list(q, context, status=status, page=1)
     elif data == "adm_vip_clear":
         await _show_admin_vip_list(q, context, query="", page=1)
@@ -154,7 +164,7 @@ async def vip_admin_callback(update, context, q, user, data):
                 text=f"✅ اشتراک VIP کاربر <code>{target_id}</code> لغو شد. {note}",
                 parse_mode=ParseMode.HTML,
             )
-        except (ValueError, Exception) as error:
+        except Exception as error:
             logger.exception("VipPanelRevokeFailed")
             await q.answer(f"لغو ناموفق بود: {str(error)[:150]}", show_alert=True)
     elif data.startswith("adm_vip_revoke_"):
