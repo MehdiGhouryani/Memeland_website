@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory(prefix="memeland-bot-policy-") as tmp:
         assert "menu_prize" not in callbacks(caller_menu_kb())
         assert "adm_endseason" not in callbacks(admin_section_kb("operations"))
         from signal_bot.keyboards.keyboards import signal_result_kb
-        assert all("pt)" not in button.text for row in signal_result_kb(1).inline_keyboard for button in row)
+        assert all("pt)" not in button.text for row in signal_result_kb(1, revision="0" * 16).inline_keyboard for button in row)
         for key in bot_policy.RETIRED_FEATURES:
             state = feature_controls.get_feature_state(key)
             assert not state["visible"] and not state["enabled"], key

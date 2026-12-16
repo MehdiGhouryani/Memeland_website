@@ -39,6 +39,13 @@ This file is the bot-specific checkpoint. [PROJECT.md](PROJECT.md) owns product/
 - **TRANSITIONAL** — `site.feature_controls` supplies keyboard visibility and command, callback and text gates. Check `test_feature_controls_bot.py` and `test_registered_workflows.py`.
 - **ACTIVE, legacy scope only** — `/sync_all` and the durable worker reconcile bot and legacy site SQLite records. Closed unlinked signals enqueue creation and missing results in one source transaction. `test_durable_sync.py` covers both directions. Passing this suite provides no evidence of delivery to Next.js.
 
+### Signal review and delivery
+
+- Only a pending signal can receive a review decision. The winning approval writes its create event in the same transaction. Both approval paths use `handlers/signal_delivery.py` and report missing images separately.
+- Result buttons carry a revision derived from the current signal and result event. Old unversioned selections must be reopened. `setresult` handles first results, `fixresult` uses the correction feature and `selfresult` requires ownership. The database transaction rechecks revision, status and any required ownership.
+- `handlers/result_actions.py` verifies the specific event after delivery. A superseded event must not trigger an obsolete owner notification. Reopening from the legacy site clears the bot close time without emitting a return event.
+- Run `tests/test_signal_review_delivery.py` for concurrent decisions, interrupted writes, stale selections, photo feedback and recovery with temporary stores. Telegram sends are mocked.
+
 ## Immediate next work
 
 1. Verify Website Verify and Bot Regression on the current main SHA. Resolve any failures and review outstanding handler, state and permission findings before accepting P2.4.

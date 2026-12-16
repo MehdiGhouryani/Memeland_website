@@ -202,7 +202,7 @@ def approve_reject_kb(sid):
     ]])
 
 
-def signal_result_kb(signal_id, prefix="setresult"):
+def signal_result_kb(signal_id, prefix="setresult", *, revision):
     """
     prefix پیش‌فرض «setresult» برای مسیر ادمینه؛ مسیر خودگزارش‌دهی (سیگنال.py)
     همین تابع رو با prefix="selfresult" صدا می‌زنه — تا کیبورد نتیجه دقیقاً
@@ -215,7 +215,7 @@ def signal_result_kb(signal_id, prefix="setresult"):
         if key == "open":
             continue
         rows.append([btn(label,
-                         f"{prefix}_{signal_id}_{key}",
+                         f"{prefix}_{signal_id}_{revision}_{key}",
                          styles.get(key,"primary"))])
     rows.append([btn("🔙 لغو","cancel","primary")])
     return InlineKeyboardMarkup(rows)
@@ -274,5 +274,3 @@ def user_manage_kb(target_id, is_blocked_now, is_vip_helper_now=False):
         [btn(vip_text, vip_cb, "primary")],
         [btn("🔙 برگشت","adm_users","primary")],
     ])
-
-

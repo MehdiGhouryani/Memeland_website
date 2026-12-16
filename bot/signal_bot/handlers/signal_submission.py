@@ -10,7 +10,8 @@ from signal_bot.config.settings import (
     RISK_LEVEL_LABELS, DEFAULT_RISK_LEVEL,
 )
 from signal_bot.db import signals_repo, users_repo, staff_repo
-from signal_bot.services import access, site_sync, image_upload, bot_policy, conversation_state
+from signal_bot.services import access, bot_policy, conversation_state
+from signal_bot.handlers.signal_delivery import deliver_approval
 from signal_bot.services.notify import safe_send_message, safe_send_photo
 from signal_bot.keyboards.keyboards import back_main_kb, cancel_kb, direction_kb, approve_reject_kb, btn
 from signal_bot.services.signal_parser import (
@@ -181,6 +182,9 @@ async def submit_signal(q_or_msg, context, user, signal_type: str, *, require_fl
         context.chat_data.clear()
         return
 
+    # Consume the form before Telegram or storage IO can yield or fail.
+    d = dict(d)
+    context.chat_data.clear()
     type_label = SIGNAL_TYPE_LABELS.get(signal_type, signal_type)
     dir_part = ""
     if d.get("direction"):
@@ -202,24 +206,21 @@ async def submit_signal(q_or_msg, context, user, signal_type: str, *, require_fl
     role = users_repo.get_role(user.id)
     auto_published = access.is_auto_publish_role(role)
     if auto_published:
-        signals_repo.set_signal_status(signal_id, "approved", reviewed_by=None)
-        photo_url = None
-        if d.get("photo_file_id"):
-            photo_url = await image_upload.upload_telegram_photo(context.bot, d["photo_file_id"], signal_id)
-        await site_sync.push_signal_created(
-            bot_signal_id=signal_id, owner_telegram_id=user.id, coin=d.get("coin"),
-            direction=d.get("direction"), signal_type=signal_type, note=d.get("description", ""),
-            photo_url=photo_url, channel=d.get("channel", DEFAULT_CHANNEL), caller_name=user.full_name,
-            risk_level=risk_level
-        )
-
-    if auto_published:
+        if not signals_repo.set_signal_status(signal_id, "approved", reviewed_by=None):
+            context.chat_data.clear()
+            message = f"سیگنال #{signal_id} دیگر در انتظار بررسی نیست."
+            if is_cb:
+                await q_or_msg.edit_message_text(message)
+            else:
+                await q_or_msg.reply_text(message)
+            return
+        status = await deliver_approval(context.bot, signal_id)
         text = (
-            f"✅  <b>سیگنال #{signal_id} ثبت و منتشر شد!</b>\n{SEP}\n\n"
+            f"✅  <b>سیگنال #{signal_id} در ربات تأیید شد!</b>\n{SEP}\n\n"
             f"{type_label}  <b>{esc(d.get('coin')) or '—'}</b>{dir_part}{risk_part}\n"
             f"{SEP}\n\n"
             f"🚀  درجه‌ی شما ({esc(access.get_role_label(role))}) نیاز به تأیید ادمین نداره — "
-            f"مستقیم توی فید عمومی و لیدربورد قرار گرفت."
+            f"{status}"
             f"{risk_warning}"
         )
     else:
@@ -244,7 +245,7 @@ async def submit_signal(q_or_msg, context, user, signal_type: str, *, require_fl
     except Exception:
         notify_ids = {int(uid) for uid in ADMIN_IDS}
     notify_ids |= {uid for uid, _, _ in staff_repo.list_vip_helpers()}
-    header = (f"✅  <b>سیگنال #{signal_id} خودکار منتشر شد</b>  —  {type_label}\n{SEP}\n"
+    header = (f"✅  <b>سیگنال #{signal_id} در ربات خودکار تأیید شد</b>  —  {type_label}\n{SEP}\n"
               if auto_published else
               f"🔔  <b>سیگنال جدید #{signal_id}</b>  —  {type_label}\n{SEP}\n")
     admin_caption = (
@@ -264,7 +265,6 @@ async def submit_signal(q_or_msg, context, user, signal_type: str, *, require_fl
         else:
             await safe_send_message(context.bot, chat_id=admin_id, text=admin_caption,
                                     reply_markup=review_kb, parse_mode=ParseMode.HTML)
-    context.chat_data.clear()
 
 
 async def handle_step_fast_coin(update: Update, context: ContextTypes.DEFAULT_TYPE, user, text):

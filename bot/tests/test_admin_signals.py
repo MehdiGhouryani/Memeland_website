@@ -51,25 +51,25 @@ async def main_async():
     with patch.object(admin_signals.signals_repo, "get_signal_owner") as get_owner:
         handled = await admin_signals.handle_callback(q, context, member, False, True, q.data)
         check("malformed approval callback is handled safely",
-              handled and not get_owner.called and bool(q.answers))
+              handled and not get_owner.called and q.edit_message_text.await_count == 1 and not q.answers)
 
     q = FakeQuery("reject_1_extra")
     with patch.object(admin_signals.signals_repo, "set_signal_status") as set_status:
         handled = await admin_signals.handle_callback(q, context, member, False, True, q.data)
         check("reject callback cannot smuggle an extra identifier",
-              handled and not set_status.called and bool(q.answers))
+              handled and not set_status.called and q.edit_message_text.await_count == 1 and not q.answers)
 
     q = FakeQuery("setresult_bad_win_2x")
     with patch.object(admin_signals.results, "apply_result") as apply_result:
         handled = await admin_signals.handle_callback(q, context, member, True, False, q.data)
         check("malformed result callback never reaches result service",
-              handled and not apply_result.called and bool(q.answers))
+              handled and not apply_result.called and q.edit_message_text.await_count == 1 and not q.answers)
 
     q = FakeQuery("setresult_42_not-a-result")
     with patch.object(admin_signals.results, "apply_result") as apply_result:
         handled = await admin_signals.handle_callback(q, context, member, True, False, q.data)
         check("unknown result keys are rejected before persistence",
-              handled and not apply_result.called and bool(q.answers))
+              handled and not apply_result.called and q.edit_message_text.await_count == 1 and not q.answers)
 
     q = FakeQuery("adm_result")
     with patch.object(admin_signals.signals_repo, "get_open_approved_signals") as get_open:

@@ -56,7 +56,7 @@ def register_handlers(app):
             admin.admin_callback,
             pattern=(
                 "^(menu_admin|adm_.*|approve_.*|reject_.*|"
-                "setresult_.*|block_.*|unblock_.*|"
+                "setresult_.*|fixresult_.*|block_.*|unblock_.*|"
                 "vip_add_.*|vip_remove_.*)$"
             ),
         )
@@ -71,4 +71,3 @@ def register_handlers(app):
     # ── هندلرهای پیام و مدیا ─────────────────────────────
     app.add_handler(MessageHandler(filters.ChatType.PRIVATE & filters.TEXT & ~filters.COMMAND, text_handler))
     app.add_handler(MessageHandler(filters.PHOTO, signal_submission.photo_handler))
-

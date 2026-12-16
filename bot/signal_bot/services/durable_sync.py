@@ -644,9 +644,10 @@ def _apply_site_result_to_bot(event: dict, payload: dict) -> None:
     from signal_bot.services.site_sync import site_result_to_bot_key
 
     site_id = int(event["signal_id"])
-    key = site_result_to_bot_key(
-        payload.get("result_text") or "", payload.get("outcome_status") or "open"
-    )
+    status = payload.get("outcome_status")
+    if status not in ("open", "win", "loss"):
+        raise ValueError("Missing or invalid site outcome")
+    key = site_result_to_bot_key(payload.get("result_text") or "", status)
 
     # A legacy/site-origin signal may predate the durable create event. Do not
     # recreate it when a source-side tombstone already records its deletion.
@@ -719,24 +720,8 @@ def _apply_site_result_to_bot(event: dict, payload: dict) -> None:
         if bot_id is None:
             raise RuntimeError(f"Could not self-heal bot counterpart for site#{site_id}")
 
-    if key == "open":
-        conn = get_bot_db()
-        try:
-            conn.execute("BEGIN IMMEDIATE")
-            if _inbox_row(conn, event["event_id"]) is None:
-                _store_field_version(
-                    conn, bot_id, "result",
-                    event.get("created_at") or _utc_now(), event["event_id"],
-                )
-                _record_inbox(conn, event, "site", bot_id)
-            conn.commit()
-        except Exception:
-            conn.rollback()
-            raise
-        finally:
-            conn.close()
-        return
-
+    # Reopening must update the result and closed_at under the same version
+    # check as win/loss. A receipt on its own would conceal field drift.
     outcome = results.apply_result(
         bot_id, key, set_by_user_id=0,
         sync_event_id=event["event_id"],

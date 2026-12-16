@@ -103,16 +103,17 @@ async def handle_diag_command(update: Update, context: ContextTypes.DEFAULT_TYPE
 
     try:
         feed_total = site_signals.get_feed(limit=1).get("total", 0)
-    except Exception as e:
-        feed_total = f"خطا: {e}"
+    except Exception:
+        logging.exception("LegacyFeedCountFailed")
+        feed_total = "نامشخص"
 
     in_env = user_id in settings.ADMIN_IDS
     in_staff = site_auth._is_staff_admin(user_id)
     stats = log_stats()
 
     from signal_bot.services import site_sync, durable_sync
-    sync = site_sync.sync_health()
-    sync_queue_health = durable_sync.pending_health()
+    sync = await asyncio.to_thread(site_sync.sync_health)
+    sync_queue_health = await asyncio.to_thread(durable_sync.pending_health)
     sync_pending = sync.get("sync_outbox_pending", {}) or {}
     field_drift = sync.get("field_drift", {}) or {}
     ob = outbox.stats()
@@ -141,15 +142,15 @@ async def handle_diag_command(update: Update, context: ContextTypes.DEFAULT_TYPE
         f"• در جدول staff: {ok(in_staff)}",
         "",
         "<b>دیتابیس</b>",
-        f"• بات: <code>{os.path.abspath(settings.DB_FILE)}</code>",
-        f"• سایت: <code>{os.path.abspath(SITE_DB_FILE)}</code>",
+        f"• بات: <code>{esc(os.path.abspath(settings.DB_FILE))}</code>",
+        f"• سایت قدیمی: <code>{esc(os.path.abspath(SITE_DB_FILE))}</code>",
         f"• سیگنال در فید سایت: <b>{feed_total}</b>",
         f"• سشن‌های فعال: {site_auth.count_sessions()}",
         "",
-        "<b>وب‌اپ قدیمی: بازنشسته</b>",
-        f"• SITE_URL: <code>{settings.SITE_URL or '—'}</code>",
+        "<b>اتصال به سایت جدید فعال نیست.</b>",
+        f"• SITE_URL: <code>{esc(settings.SITE_URL or '—')}</code>",
         "",
-        "<b>سینک ربات ↔ سایت</b>",
+        "<b>سینک ربات ↔ پایگاه قدیمی سایت</b>",
         f"• وضعیت: {'✅ همگام' if sync.get('in_sync') else '⚠️ ناهمگام'}",
         f"• سیگنال ربات (approved): {sync.get('bot_approved', '?')}",
         f"• سیگنال سایت: {sync.get('site_total', '?')}",
@@ -277,5 +278,3 @@ async def handle_wipe_sessions_command(update: Update, context: ContextTypes.DEF
     n = site_auth.count_sessions()
     site_auth.wipe_all_sessions()
     await update.message.reply_text(f"✅ {n} نشست باطل شد. همه باید دوباره وب‌اپ رو باز کنند.")
-
-

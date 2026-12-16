@@ -7,7 +7,8 @@ from telegram.constants import ParseMode
 
 from signal_bot.config.settings import SEP, SIGNAL_TYPE_LABELS, PUBLIC_FEED_LIMIT, RESULT_LABEL, CHANNEL_LABELS, RISK_LEVEL_LABELS
 from signal_bot.db import signals_repo, users_repo
-from signal_bot.services import access, results, site_sync
+from signal_bot.services import access, results
+from signal_bot.handlers.result_actions import save_selection
 from signal_bot.services.notify import safe_send_message, safe_send_photo
 from signal_bot.formatters.texts import my_signals_text
 from signal_bot.keyboards.keyboards import (
@@ -209,40 +210,24 @@ async def signals_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
 
     elif data.startswith("myresult_"):
-        sid = int(data.split("_", 1)[1])
-        row = signals_repo.get_signal_for_result(sid)
+        sid = results.parse_signal_id(data[len("myresult_"):])
+        row = results.result_snapshot(sid) if sid else None
         if not row or row[0] != user.id:
-            await q.answer("این سیگنال مال شما نیست!", show_alert=True)
+            await q.edit_message_text("این سیگنال در دسترس نیست.", reply_markup=back_main_kb())
             return
-        _, coin, direction, status, result, points = row
+        _, coin, direction, status, result, points, revision = row
         if status != "approved":
-            await q.answer("این سیگنال هنوز تأیید نشده!", show_alert=True)
+            await q.edit_message_text("این سیگنال هنوز تأیید نشده!", reply_markup=back_main_kb())
             return
         current = f"\nنتیجه‌ی فعلی: {RESULT_LABEL.get(result, result)}" if result != "open" else ""
-        dir_part = f" {direction}" if direction else ""
+        dir_part = f" {esc(direction)}" if direction else ""
         await q.edit_message_text(
             f"<b>#{sid}</b>  {esc(coin)}{dir_part}{current}\n\nنتیجه رو انتخاب کن:",
-            reply_markup=signal_result_kb(sid, prefix="selfresult"), parse_mode=ParseMode.HTML
+            reply_markup=signal_result_kb(sid, prefix="selfresult", revision=revision), parse_mode=ParseMode.HTML
         )
 
     elif data.startswith("selfresult_"):
-        parts = data.split("_", 2)
-        sid, result_key = int(parts[1]), parts[2]
-        row = signals_repo.get_signal_for_result(sid)
-        if not row or row[0] != user.id:
-            await q.answer("این سیگنال مال شما نیست!", show_alert=True)
-            return
-        outcome = results.apply_result(sid, result_key, set_by_user_id=user.id)
-        if not outcome["ok"]:
-            await q.answer("این سیگنال هنوز تأیید نشده!", show_alert=True)
-            return
-        await site_sync.push_signal_result(bot_signal_id=sid, result_key=result_key, points=outcome["new_points"])
-        label = RESULT_LABEL.get(result_key, result_key)
-        update_note = "" if outcome["is_first_time"] else " (اصلاح شد)"
-        await q.edit_message_text(
-            f"✅ <b>نتیجه‌ی #{sid} ثبت شد</b>{update_note}\nنتیجه: {label}",
-            reply_markup=back_main_kb(), parse_mode=ParseMode.HTML,
-        )
+        await save_selection(q, context, user, "selfresult")
 
 
 async def _show_active_signals(q, context):

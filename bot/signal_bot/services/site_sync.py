@@ -11,6 +11,8 @@ admin.py) بتونه به کاربر واقعی نشون بده که سینک ش
 هم‌زمان) یه retry کوتاه داره.
 """
 import asyncio
+from contextlib import closing
+from typing import Literal
 import logging
 import sqlite3
 
@@ -104,8 +106,8 @@ async def push_signal_created(bot_signal_id: int, owner_telegram_id: int, coin: 
     finally:
         conn.close()
 
-    await asyncio.to_thread(durable_sync.process_pending_events, 20)
     try:
+        await asyncio.to_thread(durable_sync.process_pending_events, 20)
         create_delivered = (
             durable_sync.event_status("bot", bot_signal_id, "signal.created") == "delivered"
             if create_event_id is not None else already_linked
@@ -114,38 +116,85 @@ async def push_signal_created(bot_signal_id: int, owner_telegram_id: int, coin: 
             durable_sync.event_status("bot", bot_signal_id, "signal.image") == "delivered"
             if image_event_id is not None else True
         )
-        return create_delivered and image_delivered
+        if not create_delivered or not image_delivered:
+            return False
+        with closing(get_db()) as check:
+            linked = check.execute(
+                "SELECT site_signal_id FROM signals WHERE id=? AND status='approved'",
+                (bot_signal_id,),
+            ).fetchone()
+        return bool(linked and linked[0] is not None
+                    and linked[0] == site_signals.get_id_by_bot_signal_id(bot_signal_id))
     except Exception:
         logger.exception("site_sync: بررسی رسید ایجاد bot#%s ناموفق بود", bot_signal_id)
         return False
 
-async def push_signal_result(bot_signal_id: int, result_key: str, points: int) -> bool:
-    """رویداد نتیجه‌ی ثبت‌شده در bot.db را به‌صورت durable تحویل سایت می‌دهد."""
-    from signal_bot.db import signals_repo
+
+async def deliver_result_event(event_id: str) -> Literal["delivered", "pending", "superseded"]:
+    """Confirm this result against both stores, including ignored stale events."""
     from signal_bot.services import durable_sync
 
-    conn = None
+    def deliver():
+        durable_sync.process_pending_events(20)
+        with closing(durable_sync._get_db("bot")) as source:
+            row = source.execute(
+                """SELECT o.signal_id, o.status, s.site_signal_id, v.event_id, s.result
+                   FROM sync_outbox o LEFT JOIN signals s ON s.id=o.signal_id
+                   LEFT JOIN sync_field_versions v ON v.signal_id=o.signal_id AND v.field_name='result'
+                   WHERE o.event_id=? AND o.event_type='signal.result'""",
+                (event_id,),
+            ).fetchone()
+        if not row:
+            return "pending"
+        bot_id, status, site_id, version, result = row
+        if version != event_id or result is None:
+            return "superseded"
+        if status != "delivered" or site_id is None:
+            return "pending"
+        with closing(durable_sync._get_db("site")) as target:
+            receipt = target.execute(
+                """SELECT v.event_id, s.result, s.outcome_status FROM signals s
+                   JOIN sync_inbox i ON i.target_id=s.id AND i.event_id=? AND i.source='bot'
+                   JOIN sync_field_versions v ON v.signal_id=s.id AND v.field_name='result'
+                   WHERE s.id=? AND s.bot_signal_id=?""",
+                (event_id, site_id, bot_id),
+            ).fetchone()
+        if not receipt:
+            return "pending"
+        if receipt[0] != event_id:
+            return "superseded"
+        return "delivered" if site_result_to_bot_key(*receipt[1:]) == result else "pending"
+
     try:
-        current = signals_repo.get_signal_for_result(bot_signal_id)
-        if current is None or current[4] != result_key:
-            return False
-        conn = durable_sync._get_db("bot")
-        conn.execute("BEGIN IMMEDIATE")
-        durable_sync.ensure_event(
-            conn, bot_signal_id, "signal.result",
-            {"result_key": result_key, "points": int(points)},
-        )
-        conn.commit()
-        await asyncio.to_thread(durable_sync.process_pending_events, 20)
-        return durable_sync.event_status("bot", bot_signal_id, "signal.result") == "delivered"
+        return await asyncio.to_thread(deliver)
     except Exception:
-        if conn is not None:
-            conn.rollback()
+        logger.exception("Result delivery deferred to worker")
+        return "pending"
+
+
+async def push_signal_result(bot_signal_id: int, result_key: str, points: int) -> bool:
+    """رویداد نتیجه‌ی ثبت‌شده در bot.db را به‌صورت durable تحویل سایت می‌دهد."""
+    from signal_bot.services import durable_sync
+
+    try:
+        with closing(durable_sync._get_db("bot")) as conn:
+            with conn:
+                conn.execute("BEGIN IMMEDIATE")
+                current = conn.execute(
+                    "SELECT result FROM signals WHERE id=? AND status='approved'",
+                    (bot_signal_id,),
+                ).fetchone()
+                if not current or current[0] != result_key:
+                    return False
+                event_id = durable_sync.ensure_event(
+                    conn, bot_signal_id, "signal.result",
+                    {"result_key": result_key, "points": int(points)},
+                )
+        return await deliver_result_event(event_id) == "delivered"
+    except Exception:
         logger.exception("site_sync: بررسی نتیجه‌ی bot#%s ناموفق بود", bot_signal_id)
         return False
-    finally:
-        if conn is not None:
-            conn.close()
+
 
 # ══════════════════════════════════════════════════════════════════════════
 #  جهت معکوس: سایت → ربات

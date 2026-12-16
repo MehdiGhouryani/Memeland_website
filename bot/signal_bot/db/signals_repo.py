@@ -123,17 +123,22 @@ def get_signal_owner(signal_id):
 
 
 def set_signal_status(signal_id, status, reviewed_by=None):
-    """Update review state; approval and its durable site-sync event commit together."""
+    """Only the first decision on a pending signal can schedule delivery."""
+    if status not in {"approved", "rejected"}:
+        raise ValueError("Invalid signal review decision")
     from signal_bot.services import durable_sync
 
     conn = get_db()
     try:
         conn.execute("BEGIN IMMEDIATE")
         cursor = conn.execute(
-            "UPDATE signals SET status=?, reviewed_by=? WHERE id=?",
+            "UPDATE signals SET status=?, reviewed_by=? WHERE id=? AND status='pending'",
             (status, reviewed_by, signal_id),
         )
-        if cursor.rowcount and status == "approved":
+        if cursor.rowcount != 1:
+            conn.rollback()
+            return False
+        if status == "approved":
             row = conn.execute(
                 """SELECT s.user_id, s.coin, s.direction, s.signal_type, s.description,
                           s.channel, s.risk_level, s.created_at, s.site_signal_id,
@@ -158,6 +163,7 @@ def set_signal_status(signal_id, status, reviewed_by=None):
                     },
                 )
         conn.commit()
+        return True
     except Exception:
         conn.rollback()
         raise
@@ -169,8 +175,10 @@ def get_open_approved_signals(limit=15):
     conn = get_db()
     try:
         c = conn.cursor()
-        c.execute("""SELECT s.id, u.full_name, s.coin, s.direction, s.entry, s.signal_type
+        c.execute("""SELECT s.id, u.full_name, s.coin, s.direction, s.entry, s.signal_type,
+                        s.user_id, v.event_id, s.closed_at
                  FROM signals s JOIN users u ON s.user_id=u.user_id
+                 LEFT JOIN sync_field_versions v ON v.signal_id=s.id AND v.field_name='result'
                  WHERE s.status='approved' AND s.result='open'
                  ORDER BY s.created_at DESC LIMIT ?""", (limit,))
         rows = c.fetchall()
