@@ -278,3 +278,14 @@ async def handle_wipe_sessions_command(update: Update, context: ContextTypes.DEF
     n = site_auth.count_sessions()
     site_auth.wipe_all_sessions()
     await update.message.reply_text(f"✅ {n} نشست باطل شد. همه باید دوباره وب‌اپ رو باز کنند.")
+
+
+async def handle_website_status(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Check the current website separately from legacy SQLite diagnostics."""
+    if not _authorized(update):
+        return
+    from signal_bot.services import website_status
+
+    ok, report = await website_status.check()
+    title = "✅ اتصال عمومی سایت سالم است" if ok else "⚠️ اتصال عمومی سایت نیاز به بررسی دارد"
+    await update.message.reply_text(f"{title}\n{report}", parse_mode=None)

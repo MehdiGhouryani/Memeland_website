@@ -17,11 +17,14 @@ with tempfile.TemporaryDirectory() as tmp:
         for uid, chat in [(123, "private"), (777, "group"), (777, "supergroup")]:
             msg = SimpleNamespace(reply_text=AsyncMock(), reply_document=AsyncMock())
             update = SimpleNamespace(effective_user=SimpleNamespace(id=uid), effective_chat=SimpleNamespace(type=chat), message=msg)
-            for fn in (operations.handle_logs_command, operations.handle_diag_command, operations.handle_sync_all_command, operations.handle_wipe_sessions_command):
+            for fn in (operations.handle_website_status, operations.handle_logs_command, operations.handle_diag_command, operations.handle_sync_all_command, operations.handle_wipe_sessions_command):
                 await fn(update, SimpleNamespace(args=["confirm"]))
             assert not msg.reply_text.called and not msg.reply_document.called
         msg = SimpleNamespace(reply_text=AsyncMock())
         update = SimpleNamespace(effective_user=SimpleNamespace(id=777), effective_chat=SimpleNamespace(type="private"), message=msg)
+        with patch("signal_bot.services.website_status.check", return_value=(False, "FAIL ready")):
+            await operations.handle_website_status(update, SimpleNamespace(args=[]))
+            assert "FAIL ready" in msg.reply_text.call_args.args[0]
         with patch.object(operations, "get_recent_logs", return_value="<private & log>"):
             await operations.handle_logs_command(update, SimpleNamespace(args=[]))
         assert "&lt;private &amp; log&gt;" in msg.reply_text.call_args.args[0]

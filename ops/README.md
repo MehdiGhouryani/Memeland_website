@@ -2,6 +2,16 @@
 
 These Linux systemd templates are inactive until installed. Use one VM with a persistent local volume, Node 22.12+ within major 22, native build tools for better-sqlite3, an HTTPS reverse proxy and a separate mounted backup destination. A managed container with an exclusive volume is viable only with stop-before-start rollouts, native module support and scheduled jobs. Prefer a single VM for this release. Ephemeral function storage and overlapping replicas cannot satisfy the current SQLite model.
 
+## Update a separate main checkout
+
+From a clean source checkout on main, outside the running release, run `sh ops/update-main.sh`. It accepts the project's standard GitHub HTTPS or SSH origin, fetches main and fast-forwards only. Local changes, untracked files, local-only commits and conflicting ignored files must be reviewed manually. Never reset a live checkout. For the first update when the script is absent, verify origin and branch, check git status, then use `git fetch origin main && git merge-base --is-ancestor HEAD FETCH_HEAD && git merge --ff-only --no-overwrite-ignore FETCH_HEAD`. Record the resulting SHA and check CI for that exact revision. Continue with Prepare and Cutover below. Updating source does not switch the live release.
+
+## Verify the public Telegram connection
+
+Use the bot virtual environment with bot/requirements.txt installed. From the repository root run `python3 bot/tools/check_website.py` with MEMELAND_WEBSITE_ORIGIN set to the canonical HTTPS APP_URL. It reads bot/.env or MEMELAND_ENV_FILE, with process environment taking precedence. It does not start polling, send messages or open local databases. Run against staging first. Exit zero requires the health and readiness endpoints and both languages of both public feeds to respond correctly. Empty lists are valid. A failure on both feeds can indicate an old website build or a mismatched canonical origin. Check reverse proxy routing for /market/feed.json and /research/feed.json.
+
+After release approval configure the same origin in the bot service environment and restart the existing single polling process with its service manager. In an owner private chat use /website_status to repeat the checks. This covers public connectivity only. It does not verify account linking, entitlement or private delivery.
+
 ## Prepare
 
 1. Create the memeland service account. Mount persistent storage at /var/lib/memeland. Check ownership, free space, WAL sidecar writes and persistence across a restart. Give the application write access to its Next cache. Keep immutable releases under /srv/memeland/releases and point /srv/memeland/current at the selected build.
