@@ -758,3 +758,5 @@ Repository cleanup is complete; do not rerun the one-time branch scripts. The re
 **Maintenance rule:** update this file in place, replace stale facts, keep one immediate next task, and do not append a chronological diary or create a competing roadmap.
 
 P2.3 checkpoint: centralized Telegram entry policy, owner-only sensitive conversation steps, explicit membership authorization adapter, private-only text dispatch and state clearing on denial. Existing legacy membership authority is still transitional; website role/entitlement contracts remain future work. Compose remains deferred. Test gates: unauthorized/stale/group conversation steps and retained feature-control behavior.
+
+Handoff checkpoint: see [HANDOFF.md](HANDOFF.md) for the compact continuation brief. The user requires bot reengineering before any Docker Compose work. Last fully green baseline `beab3cf`; `9834889` website green, bot failed due to stale navigation test references. The handoff preparation fixes the test references and missing risk callback registration; fresh exact-head CI is required. P2 remains open. No deployment.

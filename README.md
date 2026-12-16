@@ -1,5 +1,7 @@
 # MEMELAND Website
 
+**Project continuation:** [HANDOFF.md](HANDOFF.md) — current goals, verified baseline and next implementation steps.
+
 MemeLand is a brand-first DEX research and opportunity-intelligence website. Its public experience introduces the brand, explains its evidence-led research approach, presents genuine published work, and prioritizes transparent performance reporting when its methodology and evidence are ready. The existing repository also contains deeper Market, Calls, Member and Admin capabilities; these are preserved as domain infrastructure but are not the focus of the brand-site MVP.
 
 **MVP public-site direction:** keep the public experience focused on Home, About, Research and Track Record. Do not add unverified activity counts, token facts, calls, testimonials, performance figures or contact links. Track Record stays noindex and displays no figures until its methodology, evidence and review pipeline are approved.

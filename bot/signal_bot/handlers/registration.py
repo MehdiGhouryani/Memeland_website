@@ -45,7 +45,7 @@ def register_handlers(app):
             signals.signals_callback,
             pattern=(
                 "^(menu_mysignals|mysig_open|mysig_approved|mysig_rejected|"
-                "menu_signal|sigtype_full|sigtype_fast|ch_.*|"
+                "menu_signal|sigtype_full|sigtype_fast|ch_.*|risk_.*|"
                 "menu_activesignals|fastcall_skipdir|"
                 "menu_myresults|myresult_.*|selfresult_.*)$"
             ),

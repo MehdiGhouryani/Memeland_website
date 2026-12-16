@@ -143,8 +143,7 @@ async def start_private_chat_resets_pending_state() -> None:
     patches = [
         (common.users_repo, "register_user", lambda *args: None),
         (common.users_repo, "is_blocked", lambda _uid: False),
-        (common.site_auth, "_is_admin", lambda _uid: False),
-        (common.site_auth, "_is_staff_admin", lambda _uid: False),
+        (common.bot_policy, "is_staff_admin", lambda _uid: False),
         (common.access, "is_admin", lambda _uid: False),
         (common.access, "is_vip_helper", lambda _uid: False),
         (common.signals_repo, "has_any_signal", lambda _uid: False),
