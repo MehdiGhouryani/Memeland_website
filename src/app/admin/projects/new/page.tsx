@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getRequestAdminLocale } from "@/lib/i18n/request";
 import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { getCurrentAdmin, requireAdminPermission } from "@/lib/admin-session";
-import { listSourceOptions } from "@/modules/content/article-service";
+import { listSourceOptions } from "@/modules/content/source-reference-service";
 import { ProjectEditor } from "@/modules/content/project-editor";
 
 export const dynamic = "force-dynamic";

@@ -5,7 +5,7 @@ import { env } from "@/lib/env";
 import { ZodError } from "zod";
 import { AdminAuthenticationError } from "@/lib/admin-session";
 import { AdminAuthorizationError } from "@/modules/identity/permissions";
-import { ArticleWorkflowError } from "@/modules/content/article-service";
+import { ArticleWorkflowError } from "@/modules/content/article-workflow-error";
 import { ProjectWorkflowError } from "@/modules/content/project-service";
 import { CallWorkflowError } from "@/modules/content/call-service";
 import { MemberManagementError } from "@/modules/identity/member-service";

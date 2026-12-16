@@ -76,3 +76,19 @@ test("AI context map concrete repository paths resolve", () => {
   assert.ok(references.length > 0, "the task map should expose concrete repository paths");
   assert.deepEqual(missing, [], "the task map must not point agents to missing files or directories");
 });
+
+test("Source Library logic has a dedicated service boundary", () => {
+  const articleService = read("src/modules/content/article-service.ts");
+  const sourceService = read("src/modules/content/source-reference-service.ts");
+  const errorModule = read("src/modules/content/article-workflow-error.ts");
+  const adminApi = read("src/lib/admin-api.ts");
+
+  assert.ok(sourceService.includes("const SOURCE_USAGE_SQL ="));
+  assert.ok(sourceService.includes("export async function getAdminSourceReference"));
+  assert.ok(articleService.includes('from "./source-reference-service"'));
+  assert.ok(articleService.includes("export { ArticleWorkflowError };"));
+  assert.doesNotMatch(articleService, /SOURCE_USAGE_SQL|SOURCE_USAGE_CURSOR_SECRET/);
+  assert.ok(sourceService.includes('import { ArticleWorkflowError } from "./article-workflow-error"'));
+  assert.ok(adminApi.includes('from "@/modules/content/article-workflow-error"'));
+  assert.ok(errorModule.includes('this.name = "ArticleWorkflowError"'));
+});
