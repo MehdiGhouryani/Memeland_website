@@ -35,11 +35,12 @@ def _registration_calls():
         if not isinstance(handler, ast.Call):
             continue
         handler_type = _dotted_name(handler.func)
-        callback = _dotted_name(handler.args[0]) if handler.args else ""
         if handler_type == "CallbackQueryHandler":
+            callback = _dotted_name(handler.args[0]) if handler.args else ""
             callback_calls.append((node.lineno, callback))
         elif handler_type == "CommandHandler":
             command = handler.args[0]
+            callback = _dotted_name(handler.args[1]) if len(handler.args) > 1 else ""
             if isinstance(command, ast.Constant):
                 command_calls.append((node.lineno, command.value, callback))
             elif isinstance(command, (ast.List, ast.Tuple)):
@@ -47,6 +48,7 @@ def _registration_calls():
                     item.value for item in command.elts if isinstance(item, ast.Constant)
                 ), callback))
         elif handler_type == "MessageHandler":
+            callback = _dotted_name(handler.args[1]) if len(handler.args) > 1 else ""
             message_calls.append((node.lineno, callback, ast.unparse(handler.args[0])))
     callback_calls.sort(key=lambda entry: entry[0])
     return callback_calls, command_calls, message_calls
