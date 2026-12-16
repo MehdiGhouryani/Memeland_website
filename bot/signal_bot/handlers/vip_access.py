@@ -5,14 +5,22 @@ from signal_bot.services import bot_policy
 
 
 async def _require_vip_feature(update: Update) -> bool:
-    """Honor the central VIP kill switch for both callbacks and direct commands."""
-    from signal_bot.site.feature_controls import is_enabled
-    if is_enabled("bot.admin.vip"):
-        return True
+    """Enforce private-chat, block and feature gates for every VIP command entry."""
+    user = update.effective_user
     message = update.effective_message
-    if message:
-        await message.reply_text("⏸ مدیریت اشتراک VIP در حال حاضر توسط مدیر غیرفعال شده است.")
-    return False
+    if not bot_policy.is_private(update):
+        if message:
+            await message.reply_text("برای مدیریت VIP فقط از گفت‌وگوی خصوصی با ربات استفاده کن.")
+        return False
+    if not user or bot_policy.is_blocked(user.id):
+        return False
+
+    from signal_bot.site.feature_controls import is_enabled
+    if not is_enabled("bot.admin.vip"):
+        if message:
+            await message.reply_text("⏸ مدیریت اشتراک VIP در حال حاضر توسط مدیر غیرفعال شده است.")
+        return False
+    return True
 
 
 def _admin_id(update: Update):
