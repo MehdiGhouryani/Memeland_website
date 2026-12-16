@@ -12,7 +12,7 @@ from telegram import Update
 from telegram.ext import ContextTypes
 from telegram.constants import ParseMode
 
-from signal_bot.site import app_settings, auth as site_auth
+from signal_bot.site import app_settings
 from signal_bot.db import users_repo, signals_repo
 from signal_bot.services import access, bot_policy
 from signal_bot.keyboards.keyboards import main_menu_kb, caller_menu_kb, back_main_kb, support_kb
@@ -22,12 +22,12 @@ from signal_bot.utils import esc
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user = update.effective_user
     users_repo.register_user(user.id, user.username, user.full_name)
-    if users_repo.is_blocked(user.id) and not site_auth._is_admin(user.id):
+    if bot_policy.is_blocked(user.id):
         await update.message.reply_text("⛔️  دسترسی شما مسدود شده.")
         return
     # /start در دایرکت یک شروع مجدد واقعی است؛ فرم نیمه‌کاره‌ای نباید
     # بعد از نمایش منوی اصلی با پیام بعدی کاربر ادامه پیدا کند.
-    if update.effective_chat.type == "private":
+    if bot_policy.is_private(update):
         context.chat_data.clear()
     # کاربری که بات را بلاک کرده بود و حالا /start زده، دوباره مخاطب اعلان‌هاست.
     # ⚠️ هرگز نباید /start را بشکند — اعلان‌ها یک قابلیت جانبی‌اند.
@@ -38,7 +38,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     except Exception as e:   # noqa: BLE001
         logging.warning("StartUnblockHookErr: %s", e)
 
-    if update.effective_chat.type != "private":
+    if not bot_policy.is_private(update):
         await update.message.reply_text("برای ورود به MemeLand در گفتگوی خصوصی /start را بزنید.")
         return
 
@@ -47,7 +47,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         f"سلام <b>{esc(user.first_name)}</b>! 👋\nبه <b>MemeLand</b> خوش آمدید.",
         reply_markup=main_menu_kb(
             is_admin, access.is_vip_helper(user.id),
-            signals_repo.has_any_signal(user.id), site_auth._is_staff_admin(user.id)
+            signals_repo.has_any_signal(user.id), bot_policy.is_staff_admin(user.id)
         ),
     )
 
@@ -62,31 +62,15 @@ async def cmd_help(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 async def guard_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """
-    preamble مشترک همه‌ی هندلرهای دکمه: answer کردن کوئری + چک کاربر بلاک‌شده +
-    چک نوع چت. خروجی: (q, user, is_admin, is_vip_helper) در صورت مجاز بودن، یا
-    None اگه کاربر بلاک باشه یا تو گروه بزنه (که در این حالت خودش پیام رد
-    دسترسی/راهنما رو نشون داده و هندلر فراخواننده باید فوراً return کنه).
-
-    ⚠️ چرا چک گروه لازم بود (باگ امنیتی واقعی): تمام مراحل میانیِ فلوهای
-    چندمرحله‌ای (منتظر عکس، منتظر مبلغ دلخواه، منتظر پیام همگانی و...) توی
-    context.chat_data ذخیره می‌شن که *مخصوص یک چته، نه یک کاربر*. یعنی تو یک
-    گروه، اگه کاربر A روی «📸 Full Signal» بزنه، chat_data["signal_step"] برای
-    *کل گروه* ست می‌شه — و اگه کاربر B (کاملاً بی‌ربط) بلافاصله بعدش هر پیامی
-    بفرسته، به‌اشتباه به‌عنوان ادامه‌ی فلوی کاربر A پردازش می‌شه (و امتیاز/سیگنال
-    به نام B ثبت می‌شه، نه A). راه‌حل ریشه‌ای (نه پچ‌کردن هر فلو جداگانه): کل
-    منوی تعاملی (دکمه‌محور) رو فقط تو دایرکت فعال کردیم؛ تو گروه فقط دستورهای
-    یک‌پیامیِ بدون state (/fastcall، /fullsignal) کار می‌کنن که این ریسک رو
-    اصلاً ندارن.
-    """
+    """Authorize private callbacks before touching conversation state."""
     q    = update.callback_query
     user = q.from_user
     is_admin      = access.is_admin(user.id)
     is_vip_helper = access.is_vip_helper(user.id)
-    if users_repo.is_blocked(user.id) and not site_auth._is_admin(user.id):
+    if bot_policy.is_blocked(user.id):
         await q.answer("⛔️ دسترسی شما مسدود شده!", show_alert=True)
         return None
-    if update.effective_chat.type != "private":
+    if not bot_policy.is_private(update):
         await q.answer("💬  این منو فقط تو دایرکت کار می‌کنه — بهم پیام بده: /start",
                        show_alert=True)
         return None
@@ -123,7 +107,7 @@ async def common_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         # chat_data فقط state موقت همان چت خصوصی را نگه می‌دارد.
         context.chat_data.clear()
         is_signal_giver = signals_repo.has_any_signal(user.id)
-        is_vip_admin = site_auth._is_staff_admin(user.id)
+        is_vip_admin = bot_policy.is_staff_admin(user.id)
         await q.edit_message_text(
             "🏠  <b>منوی اصلی</b>\n\nیه گزینه انتخاب کن 👇",
             reply_markup=main_menu_kb(is_admin, is_vip_helper, is_signal_giver, is_vip_admin), parse_mode=ParseMode.HTML

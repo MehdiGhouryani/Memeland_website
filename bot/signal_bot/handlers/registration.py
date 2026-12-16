@@ -69,6 +69,6 @@ def register_handlers(app):
     app.add_handler(CallbackQueryHandler(common.unhandled_callback))
 
     # ── هندلرهای پیام و مدیا ─────────────────────────────
-    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, text_handler))
+    app.add_handler(MessageHandler(filters.ChatType.PRIVATE & filters.TEXT & ~filters.COMMAND, text_handler))
     app.add_handler(MessageHandler(filters.PHOTO, signals.photo_handler))
 

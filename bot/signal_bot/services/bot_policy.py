@@ -1,4 +1,4 @@
-"""Current Telegram surface policy; legacy web storage is unchanged."""
+"""Central Telegram entry policy; legacy authority is a temporary adapter."""
 from signal_bot.services import access
 
 RETIRED_FEATURES = frozenset({
@@ -14,3 +14,34 @@ SUBMISSION_DENIED = "ثبت سیگنال فقط برای مدیران مجاز �
 
 def can_submit_signal(user_id):
     return access.is_admin(user_id)
+
+
+def is_private(update):
+    return getattr(getattr(update, "effective_chat", None), "type", None) == "private"
+
+
+def is_staff_admin(user_id):
+    from signal_bot.site import auth
+    return auth._is_staff_admin(user_id)
+
+
+def can_manage_membership(user_id):
+    from signal_bot.site import auth
+    return access.is_admin(user_id) or user_id in auth.get_admin_ids()
+
+
+def is_blocked(user_id):
+    from signal_bot.db import users_repo
+    return users_repo.is_blocked(user_id) and not access.is_admin(user_id)
+
+
+OWNER_STEPS = frozenset({"full_content", "fast_coin", "broadcast", "find_user", "admin_fix_result_id"})
+MEMBERSHIP_STEPS = frozenset({"vip_grant_input", "vip_extend_input", "vip_search_input"})
+
+
+def can_run_step(user_id, step):
+    if step in OWNER_STEPS:
+        return access.is_admin(user_id)
+    if step in MEMBERSHIP_STEPS:
+        return can_manage_membership(user_id)
+    return False

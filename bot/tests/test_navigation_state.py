@@ -37,7 +37,7 @@ class FakeQuery:
 async def main_async() -> None:
     old_guard = common.guard_callback
     old_has_signal = common.signals_repo.has_any_signal
-    old_is_staff_admin = common.site_auth._is_staff_admin
+    old_is_staff_admin = common.bot_policy.is_staff_admin
     old_main_menu = common.main_menu_kb
 
     async def fake_guard(update, context):
@@ -50,7 +50,7 @@ async def main_async() -> None:
 
     common.guard_callback = fake_guard
     common.signals_repo.has_any_signal = lambda user_id: False
-    common.site_auth._is_staff_admin = lambda user_id: False
+    common.bot_policy.is_staff_admin = lambda user_id: False
     common.main_menu_kb = lambda *args: "main-menu-keyboard"
 
     pending_states = [
@@ -102,7 +102,7 @@ async def main_async() -> None:
     finally:
         common.guard_callback = old_guard
         common.signals_repo.has_any_signal = old_has_signal
-        common.site_auth._is_staff_admin = old_is_staff_admin
+        common.bot_policy.is_staff_admin = old_is_staff_admin
         common.main_menu_kb = old_main_menu
 
 

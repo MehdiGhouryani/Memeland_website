@@ -206,12 +206,9 @@ async def main_async():
         )
         from signal_bot.handlers import common as common_handlers
         old_is_blocked = common_handlers.users_repo.is_blocked
-        old_is_admin = common_handlers.site_auth._is_admin
         old_admin_check = common_handlers.access.is_admin
         old_helper_check = common_handlers.access.is_vip_helper
         common_handlers.users_repo.is_blocked = lambda _uid: False
-        common_handlers.site_auth._is_admin = lambda _uid: False
-        common_handlers.access.is_admin = lambda _uid: False
         common_handlers.access.is_vip_helper = lambda _uid: False
         try:
             blocked_query = FakeQuery("menu_activesignals", SUPERADMIN)
@@ -226,7 +223,6 @@ async def main_async():
                   guarded is None and blocked_query.answers[-1][1] is True)
         finally:
             common_handlers.users_repo.is_blocked = old_is_blocked
-            common_handlers.site_auth._is_admin = old_is_admin
             common_handlers.access.is_admin = old_admin_check
             common_handlers.access.is_vip_helper = old_helper_check
 
@@ -234,12 +230,10 @@ async def main_async():
         from signal_bot.handlers import text_router as text_router_handlers
         old_register_router = text_router_handlers.users_repo.register_user
         old_blocked_router = text_router_handlers.users_repo.is_blocked
-        old_admin_router = text_router_handlers.site_auth._is_admin
         old_handler = text_router_handlers.STEP_HANDLERS["broadcast"]
         dispatched = []
         text_router_handlers.users_repo.register_user = lambda *_args: None
         text_router_handlers.users_repo.is_blocked = lambda _uid: False
-        text_router_handlers.site_auth._is_admin = lambda _uid: False
         async def should_not_dispatch(*args):
             dispatched.append(True)
         text_router_handlers.STEP_HANDLERS["broadcast"] = should_not_dispatch
@@ -257,6 +251,7 @@ async def main_async():
             router_update = SimpleNamespace(
                 effective_user=SimpleNamespace(id=1234, username="member", full_name="Member"),
                 message=msg,
+                effective_chat=SimpleNamespace(type="private"),
             )
             router_context = SimpleNamespace(chat_data={"step": "broadcast"})
             await text_router_handlers.text_handler(router_update, router_context)
@@ -266,7 +261,6 @@ async def main_async():
         finally:
             text_router_handlers.users_repo.register_user = old_register_router
             text_router_handlers.users_repo.is_blocked = old_blocked_router
-            text_router_handlers.site_auth._is_admin = old_admin_router
             text_router_handlers.STEP_HANDLERS["broadcast"] = old_handler
 
         staff_view = await _call("adm_features", user_id=STAFF_ADMIN, forced_admin=True)
