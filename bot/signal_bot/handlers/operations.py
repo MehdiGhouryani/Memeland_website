@@ -1,0 +1,272 @@
+"""Operational commands; restricted to owners in private chats."""
+import os
+import logging
+
+from telegram import Update
+from telegram.constants import ParseMode
+from telegram.ext import ContextTypes
+from signal_bot.config import settings
+from signal_bot.services import access, outbox, worker_monitor
+from signal_bot.site import auth as site_auth
+from signal_bot.utils import esc
+from signal_bot.logger import get_recent_logs, log_stats, LOG_FILE
+
+
+def _authorized(update):
+    return bool(update.effective_user and update.effective_chat
+                and update.effective_chat.type == "private"
+                and access.is_admin(update.effective_user.id))
+
+
+async def handle_logs_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """
+    لاگ‌های اخیر سرور — با فیلتر.
+
+    قبلاً فقط «N خط آخر» بود. مشکل عملی: لاگ پر از خطوط روتین INFO می‌شه و
+    برای پیدا کردن یه خطا باید چند بار /logs 100 می‌زدی و چشمی می‌گشتی.
+    حالا:
+        /logs            →  ۳۰ خط آخر
+        /logs 80         →  ۸۰ خط آخر
+        /logs err        →  فقط ERROR
+        /logs warn       →  WARNING و بالاتر
+        /logs js         →  فقط لاگ‌های کلاینت وب‌اپ
+        /logs auth       →  هر خطی که «auth» توش باشه
+        /logs err 60     →  ۶۰ خط آخر از ERROR ها
+        /logs file       →  ارسال فایل کامل
+    """
+    user_id = update.effective_user.id
+    if not _authorized(update):
+        return
+
+    args = [a.lower() for a in (context.args or [])]
+
+    if "file" in args:
+        if os.path.exists(LOG_FILE):
+            with open(LOG_FILE, "rb") as doc:
+                await update.message.reply_document(
+                    document=doc, filename="memeland_bot.log", caption="📄 لاگ کامل سرور"
+                )
+        else:
+            await update.message.reply_text("فایل لاگ هنوز ایجاد نشده است.")
+        return
+
+    lines_count = 30
+    level = None
+    contains = None
+    _ALIASES = {"err": "E", "error": "E", "warn": "W", "warning": "W", "info": "I", "debug": "D"}
+
+    for a in args:
+        if a.isdigit():
+            lines_count = min(int(a), 120)
+        elif a in _ALIASES:
+            level = _ALIASES[a]
+        elif a == "js":
+            contains = "[js"
+        else:
+            contains = a
+
+    recent_text = get_recent_logs(lines=lines_count, level=level, contains=contains)
+    if len(recent_text) > 3800:
+        recent_text = recent_text[-3800:]
+
+    tag = []
+    if level:
+        tag.append({"E": "خطاها", "W": "هشدار به‌بالا", "I": "info", "D": "debug"}[level])
+    if contains:
+        tag.append(f"شامل «{contains}»")
+    suffix = f" ({'، '.join(tag)})" if tag else ""
+
+    await update.message.reply_text(
+        f"📋 <b>آخرین {lines_count} خط لاگ{esc(suffix)}:</b>\n\n<code>{esc(recent_text)}</code>",
+        parse_mode=ParseMode.HTML,
+    )
+
+
+async def handle_diag_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """
+    /diag — یه عکس فوری از وضعیت سیستم، بدون نیاز به خوندن لاگ.
+
+    این دستور دقیقاً برای جلوگیری از همون حلقه‌ی «لاگ بگیر، حدس بزن، دوباره
+    دیپلوی کن» اضافه شده: هر چیزی که برای جواب دادن به «چرا وب‌اپ کار
+    نمی‌کنه» لازمه، یک‌جا و با داده‌ی واقعی نشون داده می‌شه.
+    """
+    user_id = update.effective_user.id
+    if not _authorized(update):
+        return
+
+    from signal_bot.site import signals as site_signals
+    from signal_bot.site.db import DB_FILE as SITE_DB_FILE
+
+    def ok(v):
+        return "✅" if v else "❌"
+
+    try:
+        feed_total = site_signals.get_feed(limit=1).get("total", 0)
+    except Exception as e:
+        feed_total = f"خطا: {e}"
+
+    in_env = user_id in settings.ADMIN_IDS
+    in_staff = site_auth._is_staff_admin(user_id)
+    stats = log_stats()
+
+    from signal_bot.services import site_sync, durable_sync
+    sync = site_sync.sync_health()
+    sync_queue_health = durable_sync.pending_health()
+    sync_pending = sync.get("sync_outbox_pending", {}) or {}
+    field_drift = sync.get("field_drift", {}) or {}
+    ob = outbox.stats()
+    worker_health = worker_monitor.health_snapshot()
+    worker_lines = []
+    for worker in worker_health["workers"]:
+        last_success = worker["last_success_age_sec"]
+        last_label = "هنوز اجرا نشده" if last_success is None else f"{last_success}ث"
+        line = f"• {worker['name']}: {worker['status']} | آخرین موفق: {last_label}"
+        if worker["consecutive_failures"]:
+            line += f" | خطاهای پیاپی: {worker['consecutive_failures']}"
+        if worker["last_error"]:
+            line += f" | {esc(worker['last_error'])[:100]}"
+        worker_lines.append(line)
+    staff = site_auth.get_staff_list()
+    n_admin = sum(1 for r in staff if r["role"] == "admin")
+    n_helper = sum(1 for r in staff if r["role"] == "vip_helper")
+    n_trader = len(staff) - n_admin - n_helper
+
+    lines = [
+        "🩺 <b>وضعیت سیستم</b>",
+        "",
+        "<b>هویت شما</b>",
+        f"• آیدی: <code>{user_id}</code>",
+        f"• در ADMIN_IDS ({len(settings.ADMIN_IDS)} نفر): {ok(in_env)}",
+        f"• در جدول staff: {ok(in_staff)}",
+        "",
+        "<b>دیتابیس</b>",
+        f"• بات: <code>{os.path.abspath(settings.DB_FILE)}</code>",
+        f"• سایت: <code>{os.path.abspath(SITE_DB_FILE)}</code>",
+        f"• سیگنال در فید سایت: <b>{feed_total}</b>",
+        f"• سشن‌های فعال: {site_auth.count_sessions()}",
+        "",
+        "<b>وب‌اپ قدیمی: بازنشسته</b>",
+        f"• SITE_URL: <code>{settings.SITE_URL or '—'}</code>",
+        "",
+        "<b>سینک ربات ↔ سایت</b>",
+        f"• وضعیت: {'✅ همگام' if sync.get('in_sync') else '⚠️ ناهمگام'}",
+        f"• سیگنال ربات (approved): {sync.get('bot_approved', '?')}",
+        f"• سیگنال سایت: {sync.get('site_total', '?')}",
+        f"• در ربات هست/در سایت نیست: {sync.get('bot_missing_in_site', '?')}",
+        f"• در سایت هست/در ربات نیست: {sync.get('site_missing_in_bot', '?')}",
+        f"• Outbox منتظر: بات {sync_pending.get('bot', '?')} | سایت {sync_pending.get('site', '?')}",
+        f"• قدیمی‌ترین Outbox فعال: بات {sync_queue_health['bot']['oldest_active_age_sec']}ث | سایت {sync_queue_health['site']['oldest_active_age_sec']}ث",
+        f"• Retryهای فعال: بات {sync_queue_health['bot']['retrying']} (حداکثر تلاش {sync_queue_health['bot']['max_attempts']}) | سایت {sync_queue_health['site']['retrying']} (حداکثر تلاش {sync_queue_health['site']['max_attempts']})",
+        (f"• آخرین خطای سینک: {esc(sync_queue_health['bot']['last_error'] or sync_queue_health['site']['last_error'])[:100]}" if (sync_queue_health['bot']['last_error'] or sync_queue_health['site']['last_error']) else ""),
+        f"• لینک معیوب/یتیم: {sync.get('link_mismatches', 0) + sync.get('dangling_bot_links', 0) + sync.get('dangling_site_links', 0)}",
+        f"• اختلاف فیلدهای مشترک: {sum(field_drift.values())}",
+        ("" if sync.get("in_sync") else "• ترمیم: <code>/sync_all apply</code>"),
+        "",
+        "<b>اعلان‌ها (صف ارسال)</b>",
+        f"• ارسال: {'✅ روشن' if ob['enabled'] else '⛔️ خاموش'} | آزمایشی: {'بله' if ob['dry_run'] else 'خیر'}",
+        f"• در صف: {ob['pending']} | ارسال‌شده ۲۴ساعت: {ob['sent_24h']} | شکست: {ob['dead']} | بلاک‌کرده: {ob['blocked_users']}",
+        f"• بازیابی با نتیجه نامعلوم: {ob['recovered_24h']} در ۲۴ساعت (کل: {ob['recovered_total']})",
+        f"• Retry فعال: {ob['retrying']} | قدیمی‌ترین کار فعال: {ob['oldest_active_age_sec']} ثانیه",
+        "",
+        (f"• آخرین خطای اعلان: {esc(ob['last_error'])[:100]}" if ob['last_error'] else ""),
+        "",
+        "<b>Workerهای زمان‌بندی‌شده</b>",
+        f"• سلامت Scheduler: {worker_health['status']} | Worker حیاتی سالم: {worker_health['required_healthy']}/{worker_health['required_total']}",
+        *worker_lines,
+        "",
+        "<b>کادر و نقش‌ها</b>",
+        f"• مدیر: {n_admin} | دستیار: {n_helper} | تریدر ویژه: {n_trader}",
+        "",
+        "<b>لاگ</b>",
+        f"• حجم: {stats.get('size_kb', 0)} کیلوبایت",
+        f"• خطا: {stats.get('errors', 0)} | هشدار: {stats.get('warnings', 0)}",
+        "",
+        "<i>برای جزئیات: /logs err 40</i>",
+    ]
+    await update.message.reply_text("\n".join(lines), parse_mode=ParseMode.HTML)
+
+
+async def handle_sync_all_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """
+    /sync_all        →  فقط گزارش می‌دهد، چیزی نمی‌نویسد
+    /sync_all apply  →  واقعاً هر دو جهت را همگام می‌کند
+
+    چرا لازم است: سینک لحظه‌ای فقط سیگنال‌های *جدید* را درست می‌کند. هرچه
+    پیش از این نسخه ثبت شده، همچنان فقط در یک طرف وجود دارد — همان علامتی
+    که دیده شد: «سیگنال‌های قبلی فقط در چت دیده می‌شوند».
+    """
+    user_id = update.effective_user.id
+    if not _authorized(update):
+        return
+
+    from signal_bot.services import site_sync
+
+    apply = bool(context.args) and context.args[0].lower() in ("apply", "yes", "اعمال")
+    msg = await update.message.reply_text(
+        "⏳ در حال بررسی…" if apply else "⏳ در حال شمارش (بدون تغییر)…"
+    )
+
+    try:
+        st = await site_sync.reconcile(dry_run=not apply)
+    except Exception as e:
+        logging.exception("SyncReconcileFailed")
+        await msg.edit_text("❌ همگام‌سازی ناموفق بود.")
+        return
+
+    if not apply:
+        total = st["bot_to_site"] + st["site_to_bot"]
+        body = (
+            f"🔍 <b>گزارش سینک (بدون تغییر)</b>\n"
+            f"━━━━━━━━━━━━━━━━━━\n"
+            f"سیگنال‌های ربات: <b>{st['bot_total']}</b>\n"
+            f"سیگنال‌های سایت: <b>{st['site_total']}</b>\n\n"
+            f"در ربات هست، در سایت نیست: <b>{st['bot_to_site']}</b>\n"
+            f"در سایت هست، در ربات نیست: <b>{st['site_to_bot']}</b>\n"
+            f"از قبل همگام: {st['already']}\n"
+        )
+        body += ("\n✅ همه‌چیز همگام است." if total == 0
+                 else f"\nبرای همگام‌سازی این {total} مورد:\n<code>/sync_all apply</code>")
+    else:
+        body = (
+            f"✅ <b>همگام‌سازی انجام شد</b>\n"
+            f"━━━━━━━━━━━━━━━━━━\n"
+            f"ربات ← سایت: <b>{st['bot_to_site']}</b>\n"
+            f"سایت ← ربات: <b>{st['site_to_bot']}</b>\n"
+            f"از قبل همگام: {st['already']}\n"
+        )
+        failed = st["bot_failed"] + st["site_failed"]
+        if failed:
+            body += f"\n⚠️ ناموفق: <b>{failed}</b> — جزئیات: <code>/logs err 30</code>"
+        body += "\n\n<i>توجه: تصویرِ سیگنال‌های قدیمی منتقل نمی‌شود (فقط متن و متادیتا).</i>"
+
+    await msg.edit_text(body, parse_mode=ParseMode.HTML)
+
+
+async def handle_wipe_sessions_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """
+    /wipe_sessions confirm
+
+    🔒 پیرو دور اول امنیتی: قبل از اون پچ، مسیر X-Telegram-User-Id هم
+    ارتقای کامل دسترسی رو ممکن می‌کرد و هم یه توکن سشن واقعیِ ۳۰روزه صادر
+    می‌کرد. آسیب‌پذیری بسته شده، ولی هر توکنی که *قبل* از دیپلوی پچ صادر
+    شده، همچنان تو جدول sessions زنده‌ست — و get_session() فرقی بین «توکنِ
+    صادرشده از مسیر امن» و «توکنِ صادرشده قبل از فیکس» نمی‌ذاره.
+    این دستور همه‌ی سشن‌ها رو یک‌جا باطل می‌کنه (همه باید دوباره وارد وب‌اپ
+    بشن، که خودکار و بی‌درده). توصیه: یه‌بار، بلافاصله بعد از دیپلوی پچ
+    امنیتی، اجرا بشه.
+    """
+    user_id = update.effective_user.id
+    if not _authorized(update):
+        return
+    if not context.args or context.args[0].lower() != "confirm":
+        await update.message.reply_text(
+            "⚠️ این دستور همه‌ی نشست‌های فعال وب‌اپ رو باطل می‌کنه (همه باید "
+            "دوباره وارد بشن).\nبرای تأیید:\n<code>/wipe_sessions confirm</code>",
+            parse_mode=ParseMode.HTML,
+        )
+        return
+    n = site_auth.count_sessions()
+    site_auth.wipe_all_sessions()
+    await update.message.reply_text(f"✅ {n} نشست باطل شد. همه باید دوباره وب‌اپ رو باز کنند.")
+
+
