@@ -8,6 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 TMP = tempfile.TemporaryDirectory(prefix="memeland-vip-command-access-")
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,6 +19,7 @@ os.environ.setdefault("SITE_DB_FILE", str(Path(TMP.name) / "site.db"))
 sys.path.insert(0, str(ROOT))
 
 from signal_bot.handlers import vip_access, vip_commands
+from signal_bot.services import conversation_state
 
 
 class FakeMessage:
@@ -106,6 +108,29 @@ async def main_async():
         allowed = await vip_access._require_vip_feature(enabled_update)
         check("private, unblocked caller passes only when VIP is enabled",
               allowed is True)
+        state = {}
+        context = SimpleNamespace(args=[], chat_data=state)
+        with patch.object(vip_access.bot_policy, "can_manage_membership", return_value=True) as permitted, \
+                patch.object(vip_commands.vip, "list_active", return_value=[]) as listing:
+            for handler, _ in cases:
+                for step in vip_access.bot_policy.MEMBERSHIP_STEPS:
+                    conversation_state.start(state, step, vip_target_id=123, vip_page=2)
+                    # Even a usage response replaces the previous form.
+                    await handler(enabled_update, context)
+                    check(f"{handler.__name__} closes {step}", state == {"vip_page": 2})
+
+            conversation_state.start(state, "fast_coin", step_key="signal_step")
+            before = state.copy()
+            await vip_commands.vip_list(enabled_update, context)
+            check("signal conversation survives VIP listing", state == before)
+
+            conversation_state.start(state, "vip_extend_input", vip_target_id=123)
+            before = state.copy()
+            listing.reset_mock()
+            permitted.return_value = False
+            await vip_commands.vip_list(enabled_update, context)
+            listing.assert_not_called()
+            check("denied command leaves state untouched", state == before)
     finally:
         vip_access.bot_policy.is_blocked = original_blocked
         feature_controls.is_enabled = original_enabled

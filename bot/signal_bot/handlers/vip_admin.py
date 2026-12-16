@@ -6,7 +6,7 @@ from signal_bot.site import vip
 from signal_bot.services import vip_group, conversation_state
 from signal_bot.logger import logger
 from signal_bot.keyboards.keyboards import btn
-from signal_bot.handlers.vip_access import _admin_id
+from signal_bot.handlers.vip_access import _admin_id, _clear_pending_vip_input
 from signal_bot.handlers.vip_views import (
     VIP_STATUS_LABELS as _VIP_STATUS_LABELS,
     membership_label as _membership_label,
@@ -16,17 +16,6 @@ from signal_bot.handlers.vip_views import (
 
 
 # ── پنل یکپارچه‌ی مدیریت اشتراک VIP در بات ──────────────────────────────
-
-
-from signal_bot.handlers.vip_views import (
-    VIP_STATUS_LABELS as _VIP_STATUS_LABELS,
-    VIP_GROUP_LABELS as _VIP_GROUP_LABELS,
-    VIP_EVENT_LABELS as _VIP_EVENT_LABELS,
-    date_label as _date_label,
-    membership_label as _membership_label,
-    build_admin_vip_view,
-    build_admin_vip_detail,
-)
 
 
 def _parse_vip_revoke_confirmation(data):
@@ -46,20 +35,6 @@ def _parse_vip_revoke_confirmation(data):
     if target_id is None or membership_id is None:
         return None
     return target_id, membership_id
-
-
-_VIP_INPUT_STEPS = frozenset({
-    "vip_grant_input",
-    "vip_extend_input",
-    "vip_search_input",
-})
-
-
-def _clear_pending_vip_input(context):
-    """Close an unfinished VIP form before processing another panel action."""
-    if conversation_state.active_step(context.chat_data) in _VIP_INPUT_STEPS:
-        conversation_state.finish(context.chat_data)
-        context.chat_data.pop("vip_target_id", None)
 
 
 def _vip_cancel_markup():

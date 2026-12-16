@@ -5,17 +5,25 @@ from telegram.ext import ContextTypes
 from signal_bot.site import vip
 from signal_bot.services import vip_group
 from signal_bot.logger import logger
-from signal_bot.handlers.vip_access import _admin_id, _require_vip_feature
+from signal_bot.handlers.vip_access import _admin_id, _require_vip_feature, _clear_pending_vip_input
 from signal_bot.handlers.vip_views import membership_label as _membership_label
 
 
-async def vip_grant(update: Update, context: ContextTypes.DEFAULT_TYPE):
+async def _begin_vip_command(update, context):
     if not await _require_vip_feature(update):
-        return
+        return None
 
     admin_id = _admin_id(update)
     if admin_id is None:
         await update.effective_message.reply_text("⛔️ دسترسی فقط برای ادمین سامانه.")
+        return None
+    _clear_pending_vip_input(context)
+    return admin_id
+
+
+async def vip_grant(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    admin_id = await _begin_vip_command(update, context)
+    if admin_id is None:
         return
     if len(context.args or []) != 2:
         await update.effective_message.reply_text("فرمت: /vip_grant <telegram_id> <days>")
@@ -44,12 +52,8 @@ async def vip_grant(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 async def vip_extend(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    if not await _require_vip_feature(update):
-        return
-
-    admin_id = _admin_id(update)
+    admin_id = await _begin_vip_command(update, context)
     if admin_id is None:
-        await update.effective_message.reply_text("⛔️ دسترسی فقط برای ادمین سامانه.")
         return
     if len(context.args or []) != 2:
         await update.effective_message.reply_text("فرمت: /vip_extend <telegram_id> <days>")
@@ -78,12 +82,8 @@ async def vip_extend(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 async def vip_revoke(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    if not await _require_vip_feature(update):
-        return
-
-    admin_id = _admin_id(update)
+    admin_id = await _begin_vip_command(update, context)
     if admin_id is None:
-        await update.effective_message.reply_text("⛔️ دسترسی فقط برای ادمین سامانه.")
         return
     if len(context.args or []) != 1:
         await update.effective_message.reply_text("فرمت: /vip_revoke <telegram_id>")
@@ -111,11 +111,8 @@ async def vip_revoke(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 async def vip_list(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    if not await _require_vip_feature(update):
-        return
-
-    if _admin_id(update) is None:
-        await update.effective_message.reply_text("⛔️ دسترسی فقط برای ادمین سامانه.")
+    admin_id = await _begin_vip_command(update, context)
+    if admin_id is None:
         return
     try:
         items = vip.list_active()
@@ -137,13 +134,8 @@ async def vip_list(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 async def vip_invite(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    if not await _require_vip_feature(update):
-        return
-
-    """صدور/ارسال مجدد لینک دعوت برای یک عضویت فعال."""
-    admin_id = _admin_id(update)
+    admin_id = await _begin_vip_command(update, context)
     if admin_id is None:
-        await update.effective_message.reply_text("⛔️ دسترسی فقط برای ادمین سامانه.")
         return
     if len(context.args or []) != 1:
         await update.effective_message.reply_text("فرمت: /vip_invite <telegram_id>")

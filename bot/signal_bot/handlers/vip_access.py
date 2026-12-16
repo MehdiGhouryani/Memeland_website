@@ -1,7 +1,7 @@
 """Shared VIP feature and administrator guards."""
 from telegram import Update
 
-from signal_bot.services import bot_policy
+from signal_bot.services import bot_policy, conversation_state
 
 
 async def _require_vip_feature(update: Update) -> bool:
@@ -29,3 +29,11 @@ def _admin_id(update: Update):
     if not user or not bot_policy.can_manage_membership(user.id):
         return None
     return user.id
+
+
+def _clear_pending_vip_input(context):
+    """Leave other workflows and VIP list filters intact."""
+    state = getattr(context, "chat_data", None)
+    if state and state.get("step") in bot_policy.MEMBERSHIP_STEPS and not state.get("signal_step"):
+        conversation_state.finish(state)
+        state.pop("vip_target_id", None)
