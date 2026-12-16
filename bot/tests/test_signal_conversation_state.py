@@ -70,8 +70,8 @@ async def main():
 
     old_guard = signal_submission.guard_callback
     old_submit = signal_submission.submit_signal
-    signals.guard_callback = guarded
-    signals._submit_signal = submitted
+    signal_submission.guard_callback = guarded
+    signal_submission.submit_signal = submitted
     try:
         await signal_submission.direction_callback(update, context)
         assert len(q.answers) == 1
@@ -86,15 +86,15 @@ async def main():
             await q.answer()
             return q, q.from_user, True, False
 
-        signals.guard_callback = guarded_current
-        await signals.direction_callback(update, context)
+        signal_submission.guard_callback = guarded_current
+        await signal_submission.direction_callback(update, context)
         assert len(q.answers) == 1
         submitted.assert_awaited_once_with(
             q, context, q.from_user, signal_type="fast", require_flow=True,
         )
     finally:
-        signals.guard_callback = old_guard
-        signals._submit_signal = old_submit
+        signal_submission.guard_callback = old_guard
+        signal_submission.submit_signal = old_submit
         TMP.cleanup()
 
 

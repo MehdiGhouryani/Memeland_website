@@ -33,29 +33,23 @@ context.chat_data ذخیره می‌شن، نه context.user_data. چون user_d
 """
 import logging
 
-from telegram import Update, InlineKeyboardMarkup
+from telegram import Update
 from telegram.ext import ContextTypes
 from telegram.constants import ParseMode
 
-from signal_bot.config.settings import SEP, ADMIN_IDS, SIGNAL_TYPE_LABELS, PUBLIC_FEED_LIMIT, RESULT_LABEL, CHANNEL_LABELS, DEFAULT_CHANNEL, RISK_LEVEL_LABELS, DEFAULT_RISK_LEVEL
-from signal_bot.db import signals_repo, users_repo, staff_repo
-from signal_bot.services import access, results, site_sync, image_upload
+from signal_bot.config.settings import SEP, SIGNAL_TYPE_LABELS, PUBLIC_FEED_LIMIT, RESULT_LABEL, CHANNEL_LABELS, RISK_LEVEL_LABELS
+from signal_bot.db import signals_repo, users_repo
+from signal_bot.services import access, results, site_sync
 from signal_bot.services.notify import safe_send_message, safe_send_photo
 from signal_bot.formatters.texts import my_signals_text
 from signal_bot.keyboards.keyboards import (
-    mysignals_filter_kb, signal_menu_kb, back_main_kb, cancel_kb, direction_kb,
-    approve_reject_kb, signal_result_kb, my_results_list_kb, channel_picker_kb, risk_picker_kb, btn
+    mysignals_filter_kb, signal_menu_kb, back_main_kb, cancel_kb,
+    signal_result_kb, my_results_list_kb, channel_picker_kb, risk_picker_kb
 )
 from signal_bot.utils import esc
 from signal_bot.handlers.common import guard_callback
 from signal_bot.handlers import signal_submission
 from signal_bot.services import bot_policy, conversation_state
-from signal_bot.services.signal_parser import (
-    detect_direction as _detect_direction,
-    extract_channel as _extract_channel,
-    extract_risk as _extract_risk,
-    parse_signal_text as _parse_signal_text,
-)
 
 
 async def signals_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -314,68 +308,3 @@ async def _show_active_signals(q, context):
         else:
             await safe_send_message(context.bot, chat_id=q.message.chat_id, text=caption,
                                     parse_mode=ParseMode.HTML)
-
-
-async def photo_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """
-    دریافت عکس. دو حالت:
-    ۱) کپشن با /fullsignal شروع بشه → مستقیم به cmd_fullsignal پاس داده می‌شه.
-       (⚠️ CommandHandler استاندارد کتابخانه‌ی تلگرام فقط message.text رو برای
-        تشخیص دستور چک می‌کنه، نه message.caption — این با بررسی مستقیم سورس
-        کتابخانه تأیید شد. پس عکس‌هایی که کپشن‌شون با یه دستور شروع می‌شه، خودمون
-        اینجا صریحاً تشخیص می‌دیم و به هندلر دستور مربوطه delegate می‌کنیم.)
-    ۲) در غیر این صورت → فلوی معمول Full Signal در دایرکت (بر اساس chat_data).
-    """
-    caption = update.message.caption or ""
-    first_token = caption.strip().split()[0].lower() if caption.strip() else ""
-    if first_token.split("@")[0] == "/fullsignal":
-        await cmd_fullsignal(update, context)
-        return
-
-    user = update.effective_user
-    users_repo.register_user(user.id, user.username, user.full_name)
-    if not bot_policy.can_submit_signal(user.id):
-        return
-    if users_repo.is_blocked(user.id) and not access.is_admin(user.id):
-        return
-
-    if update.effective_chat.type != "private":
-        # فلوی دکمه‌محور Full Signal دیگه تو گروه اصلاً فعال نمی‌شه (منو فقط
-        # دایرکته)، پس یه عکسِ بی‌ربط تو گروه (بدون کپشن /fullsignal) فقط
-        # نادیده گرفته می‌شه — بدون پاسخ مزاحم به هر عکسی که رد می‌شه.
-        return
-
-    if (
-        not conversation_state.is_active(
-            context.chat_data, "full_content", step_key="signal_step",
-        )
-        or context.chat_data.get("pending_type") != "full"
-    ):
-        await update.message.reply_text("این مرحله منقضی شده یا معتبر نیست؛ از منو دوباره شروع کن.")
-        return
-
-    from signal_bot.site.feature_controls import is_enabled
-    if not is_enabled("bot.main.submit_signal"):
-        context.chat_data.pop("signal_step", None)
-        context.chat_data.pop("step", None)
-        await update.message.reply_text("⏸ ثبت سیگنال در حال حاضر توسط مدیر غیرفعال شده است.")
-        return
-
-    try:
-        photo_file_id = update.message.photo[-1].file_id
-    except (IndexError, AttributeError) as e:
-        logging.warning(f"خطا در خوندن عکس ارسالی کاربر {user.id}: {e}")
-        await update.message.reply_text("⚠️  مشکلی توی خوندن عکس پیش اومد، دوباره امتحان کن.")
-        return
-
-    coin, direction = _parse_signal_text(caption)
-    context.chat_data["coin"]          = coin
-    context.chat_data["direction"]     = direction
-    context.chat_data["photo_file_id"] = photo_file_id
-    context.chat_data["description"]   = caption
-    await _submit_signal(update.message, context, user, signal_type="full", require_flow=True)
-
-
-# ══════════════════════════════════════════════════════════
-#  مراحل ورودی متنی (صدا زده می‌شن از handlers/text_router.py)
-# ══════════════════════════════════════════════════════════
