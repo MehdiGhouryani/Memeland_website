@@ -88,6 +88,8 @@ def main():
     actual_vip_commands = {(command, callback) for _, command, callback in commands}
     assert expected_vip_commands <= actual_vip_commands
 
+    assert ("notifyctl", "notifications.notifyctl_command") in actual_vip_commands
+
     assert any(
         callback == "text_handler" and "filters.ChatType.PRIVATE" in filter_expr
         for _, callback, filter_expr in messages

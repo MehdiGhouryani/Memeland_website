@@ -9,11 +9,11 @@ from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.constants import ParseMode
 from telegram.ext import ContextTypes
 
-from signal_bot.config.settings import ADMIN_IDS, SITE_URL
+from signal_bot.config.settings import SITE_URL
 from signal_bot.db import notify_repo, users_repo
 from signal_bot.handlers.common import guard_callback
 from signal_bot.logger import logger
-from signal_bot.services import outbox
+from signal_bot.services import access, bot_policy, outbox
 from signal_bot.services.notify_render import render_article_message, render_signal_message
 from signal_bot.utils import esc
 
@@ -149,7 +149,14 @@ async def notifyctl_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     فقط ADMIN_IDS — ارسال همگانی جزو دستورات سطح ۱ است (دفاع لایه‌ای پروژه).
     """
     user = update.effective_user
-    if user.id not in ADMIN_IDS:
+    message = update.effective_message
+    if not user:
+        return
+    if not bot_policy.is_private(update):
+        if message:
+            await message.reply_text("این فرمان مدیریتی فقط در گفت‌وگوی خصوصی با ربات مجاز است.")
+        return
+    if bot_policy.is_blocked(user.id) or not access.is_admin(user.id):
         return
     args = [a.lower() for a in (context.args or [])]
 
@@ -174,12 +181,12 @@ async def notifyctl_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
             try:
                 await outbox._send_one(context.bot, user.id, payload)
             except Exception as e:     # noqa: BLE001
-                await update.message.reply_text(f"❌ خطای ارسال پیش‌نمایش: {esc(str(e))[:200]}")
+                await message.reply_text(f"❌ خطای ارسال پیش‌نمایش: {esc(str(e))[:200]}")
                 return
         return
 
     st = outbox.stats()
-    await update.message.reply_text(
+    await message.reply_text(
         "📣 <b>وضعیت اعلان‌ها</b>\n"
         f"• ارسال: {'✅ روشن' if st['enabled'] else '⛔️ خاموش'}   • آزمایشی: {'بله' if st['dry_run'] else 'خیر'}\n"
         f"• در صف: {st['pending']}   • در حال ارسال: {st['sending']}\n"
