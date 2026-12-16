@@ -202,11 +202,12 @@ test("empty public content sections are not indexed until substantive content ex
 
 test("project control file requires evidence-led SEO, GEO and AEO foundations", async () => {
   const project = await readFile(join(root, "PROJECT.md"), "utf8");
+  const seo = await readFile(join(root, "docs", "SEO_CONTRACT.md"), "utf8");
   assert.ok(project.includes("SEO, GEO and AEO contract"));
-  assert.ok(project.includes("OAI-SearchBot"));
-  assert.ok(project.includes("IndexNow"));
-  assert.ok(project.includes("visible content"));
-  assert.ok(project.includes("No ranking or citation guarantees"));
+  assert.ok(seo.includes("OAI-SearchBot"));
+  assert.ok(seo.includes("IndexNow"));
+  assert.ok(seo.includes("visible content"));
+  assert.ok(seo.includes("No ranking or citation guarantees"));
   const workflow = await readFile(join(root, ".github", "workflows", "ci.yml"), "utf8");
   assert.ok(workflow.includes("APP_URL: https://memeland.test"));
   assert.ok(workflow.includes("npm run db:deploy"));

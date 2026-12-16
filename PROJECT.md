@@ -4,7 +4,7 @@
 **Repository:** https://github.com/MehdiGhouryani/Memeland_website  
 **Implementation branch:** `main`
 
-This is the single source of truth for product boundaries, engineering invariants, the current phase and the immediate next task. It is deliberately concise. Start with [AGENTS.md](AGENTS.md), then use [docs/AI_CONTEXT_MAP.md](docs/AI_CONTEXT_MAP.md) to load only the context needed for the task.
+**Single source of truth** for product boundaries, engineering invariants, the current phase and the immediate next task. It is deliberately concise. Start with [AGENTS.md](AGENTS.md), then use [docs/AI_CONTEXT_MAP.md](docs/AI_CONTEXT_MAP.md) to load only the context needed for the task.
 
 ## 1. Authority and working protocol
 
@@ -87,6 +87,16 @@ Stack: Next.js App Router, React, TypeScript, Tailwind CSS, Prisma 7, better-sql
 
 Detailed module ownership is in [docs/system-design.svg](docs/system-design.svg). For task-specific files and test pairs, use [docs/AI_CONTEXT_MAP.md](docs/AI_CONTEXT_MAP.md).
 
+### Architecture pattern and security acceptance
+
+Use a **feature-first modular monolith**. Keep Next.js routes thin; delegate behavior to capability services and server-only Data Access Layer (DAL) modules. Domain rules must not depend on Next.js, Prisma, HTTP, UI, environment variables or vendor SDKs. React Server Components are the default; client components require a concrete interaction need.
+
+The security target is **OWASP ASVS 5.0 Level 2**; this is a target, not a certification or compliance claim. Enforce authorization in trusted services and DAL queries. Add negative security tests for unauthorized roles, wrong ownership, self-approval, revoked/expired sessions, missing entitlement, malformed input and private/public leakage as applicable.
+
+### Safe change strategy
+
+Trace imports, callers, route registration, jobs, styles, tests, migrations and runtime usage before moving or deleting files. Do not split files solely by line count. Preserve transaction boundaries, audit/revision behavior, public URLs, cache and authorization semantics. Prefer small, reversible changes; update architecture tests when ownership boundaries change.
+
 ### Data and implementation rules
 
 - Website is the canonical owner of Members, roles, Alpha Plus entitlement, editorial content, Opportunities, Calls and results.
@@ -107,11 +117,14 @@ Detailed module ownership is in [docs/system-design.svg](docs/system-design.svg)
 - Keep user-facing text in the existing typed message dictionaries; avoid scattered hard-coded Persian/English strings.
 - Preserve both Light and Dark themes and the current approved brand assets.
 
-Load [docs/UX_CONTRACT.md](docs/UX_CONTRACT.md) only for design, page, interaction, responsive, accessibility or localization UX work. Load [docs/SEO_CONTRACT.md](docs/SEO_CONTRACT.md) only for metadata, canonical, robots, sitemap or discoverability work.
+Load [docs/UX_CONTRACT.md](docs/UX_CONTRACT.md) only for design, page, interaction, responsive, accessibility or localization UX work. Load the [SEO, GEO and AEO contract](docs/SEO_CONTRACT.md) only for metadata, canonical, robots, sitemap or discoverability work.
 
-## 6. Telegram integration program
+## 6. MVP delivery roadmap and Telegram integration program
 
-The long-term unified website/Telegram program is documented in [docs/UNIFIED_INTEGRATION_PLAN.md](docs/UNIFIED_INTEGRATION_PLAN.md). It is a specialized planning/architecture reference, not permission to skip phases or activate production integration. The immediate bot task is recorded in [HANDOFF.md](HANDOFF.md); do not infer the current phase from old commit text in other files.
+The current phased integration plan is [docs/UNIFIED_INTEGRATION_PLAN.md](docs/UNIFIED_INTEGRATION_PLAN.md); it is a planning reference, not an instruction to bypass the active bot phase.
+
+
+Bot integration stays disabled until a separately reviewed adapter and contract exist. The long-term unified website/Telegram program is documented in [docs/UNIFIED_INTEGRATION_PLAN.md](docs/UNIFIED_INTEGRATION_PLAN.md). It is a specialized planning/architecture reference, not permission to skip phases or activate production integration. The immediate bot task is recorded in [HANDOFF.md](HANDOFF.md); do not infer the current phase from old commit text in other files.
 
 Key target: website owns canonical identity, roles, entitlements and product records; bot owns Telegram delivery/preferences and calls authenticated website interfaces. Never trust `initDataUnsafe`, raw Telegram IDs or chat membership as proof of identity/entitlement. Never share the website database or bot token.
 
