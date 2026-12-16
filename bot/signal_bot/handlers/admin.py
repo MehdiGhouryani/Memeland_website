@@ -61,6 +61,7 @@ async def admin_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if section not in section_content:
             await q.answer("بخش پنل نامعتبر است.", show_alert=True)
             return
+        context.chat_data.clear()
         from signal_bot.keyboards.keyboards import admin_section_kb
         await q.edit_message_text(
             section_content[section][0],
@@ -72,6 +73,7 @@ async def admin_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if not is_admin:
             await q.answer("⛔️ دسترسی ندارید!", show_alert=True)
             return
+        context.chat_data.clear()
         total_users  = users_repo.count_users()
         pending_sigs = signals_repo.count_pending_signals()
         await q.edit_message_text(

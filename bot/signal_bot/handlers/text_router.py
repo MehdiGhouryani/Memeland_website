@@ -37,13 +37,15 @@ async def text_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if bot_policy.is_blocked(user.id):
         context.chat_data.clear()
         return
+    # Text must not consume or extend a step waiting for a button.
+    if step in {"choose_channel", "choose_risk", "fast_direction", "broadcast_confirm", "broadcast_sending"}:
+        return
     from signal_bot.site import feature_controls
     feature_key = feature_controls.feature_key_for_step(step)
     handler = STEP_HANDLERS.get(step)
     if not handler:
-        if step != "broadcast_confirm":
-            logger.warning("UnknownConversationStep: %r", step)
-            context.chat_data.clear()
+        logger.warning("UnknownConversationStep: %r", step)
+        context.chat_data.clear()
         return
     if not bot_policy.can_run_step(user.id, step) or (feature_key and not feature_controls.is_enabled(feature_key)):
         context.chat_data.clear()

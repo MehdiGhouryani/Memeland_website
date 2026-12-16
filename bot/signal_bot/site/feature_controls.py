@@ -555,6 +555,8 @@ CALLBACK_FEATURE_MAP = {
 }
 CALLBACK_FEATURE_PREFIXES = (
     ("adm_vip_", "bot.admin.vip"),
+    # A draft can be cancelled even after delivery is disabled.
+    ("adm_broadcast_confirm_", "bot.admin.broadcast"),
     ("approve_", "bot.admin.pending_signals"),
     ("reject_", "bot.admin.pending_signals"),
     ("mysig_", "bot.caller.my_signals"),

@@ -7,7 +7,7 @@ This file is the bot-specific checkpoint. [PROJECT.md](PROJECT.md) owns product/
 - Branch: `main`.
 - Last fully green exact-head CI before the current bot-hardening changes: [commit `3c76c92`](https://github.com/MehdiGhouryani/Memeland_website/commit/3c76c92d7e6efdda7b12516cfca03bffd7544f2a), [CI run 49855935429](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49855935429).
 - That exact-head run passed both Website Verify and Bot Regression, including DB/migration/drift/restore, typecheck, lint, web tests, production build, browser smoke and accessibility jobs.
-- Bot regression suite: 47 Python test files at this checkpoint.
+- Bot Regression discovers every `bot/tests/test_*.py` file and runs each in a separate process.
 - P2.3 access foundation exists. P2.4 handler/menu decomposition is **still in progress** and must not be called accepted until remaining handler/runtime boundaries and exact-head CI are reviewed.
 - Re-fetch HEAD and CI before relying on these baseline identifiers; the current code changes need their own exact-head CI result.
 
@@ -30,13 +30,20 @@ This file is the bot-specific checkpoint. [PROJECT.md](PROJECT.md) owns product/
 - Direct VIP commands must continue to honor the `bot.admin.vip` feature gate and shared admin allowlist.
 - Keep the compatibility facade and transitional site adapters until callers and API ports are migrated; do not bulk-delete `bot/signal_bot/site`.
 
+## Current runtime boundaries
+
+- **ACTIVE** — `tests/test_registered_workflows.py` exercises registered Telegram callback ordering, fallback, admin navigation, button-only steps and broadcast controls offline. Menu or section navigation closes pending input. Broadcast confirmation rechecks availability while cancellation remains available.
+- **TRANSITIONAL** — `tests/test_site_adapter_boundary.py` inventories direct absolute imports outside the site package. Keep the compatibility exports in `handlers/vip.py` separate from runtime callers. The inventory does not detect dynamic imports.
+- **TRANSITIONAL** — `site.auth` supplies staff checks, identity labels, session operations, admin recipients and staff mirroring. Check `test_admin_permission_parity.py`, `test_sync_staff.py` and `test_operations_access.py`.
+- **TRANSITIONAL** — `site.vip` supplies membership operations, views, expiry and group delivery state. Check `test_vip_admin_panel_actions.py`, `test_vip_command_access.py`, `test_vip_lifecycle.py` and `test_vip_expiry_notifications.py`.
+- **TRANSITIONAL** — `site.feature_controls` supplies keyboard visibility and command, callback and text gates. Check `test_feature_controls_bot.py` and `test_registered_workflows.py`.
+- **ACTIVE, legacy scope only** — `/sync_all` and the durable worker reconcile bot and legacy site SQLite records. Closed unlinked signals enqueue creation and missing results in one source transaction. `test_durable_sync.py` covers both directions. Passing this suite provides no evidence of delivery to Next.js.
+
 ## Immediate next work
 
-1. Complete the callback/state/access regression pass for VIP and confirm exact-head Bot Regression.
-2. Audit `registration.py`, `admin.py`, `common.py`, `text_router.py` and the remaining feature/member/signal handlers as one registered runtime graph; verify specific-before-fallback callback ordering and fail-closed routing.
-3. Verify each remaining `site.auth`, `site.vip` and `site.feature_controls` use by live callers. Record each as ACTIVE or TRANSITIONAL with tests; do not delete based on folder names.
-4. Close P2.4 only after no unresolved handler duplication, permission mismatch, stale-state path or untested sensitive callback remains and exact-head CI is green.
-5. Only then begin P2.5: narrow, authenticated, versioned website API ports with bounded schemas, idempotency, timeouts, failure handling and negative tests.
+1. Verify Website Verify and Bot Regression on the current main SHA. Resolve any failures and review outstanding handler, state and permission findings before accepting P2.4.
+2. After acceptance, start P2.5 with reviewed, versioned website API ports. Define authority, bounded schemas, authentication, idempotency, timeout and failure semantics and negative tests before enabling traffic.
+3. Migrate each caller with contract tests, then shrink the transitional inventory. Keep production integration disabled pending release review.
 
 No Compose/deployment, production credentials, BotFather URL, DNS, live polling or real notification sends in this phase.
 

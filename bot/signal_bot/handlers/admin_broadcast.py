@@ -45,11 +45,12 @@ async def _dispatch_callback(q, context, user, is_admin, data):
         if (
             not conversation_state.is_active(context.chat_data, "broadcast_confirm")
             or not isinstance(stored_token, str)
-            or not token
+            or not token or not token.isascii() or not stored_token.isascii()
             or not secrets.compare_digest(token, stored_token)
         ):
             return
-        for key in ("step", "broadcast_draft", "broadcast_recipient_count", "broadcast_token"):
+        conversation_state.finish(context.chat_data)
+        for key in ("broadcast_draft", "broadcast_recipient_count", "broadcast_token"):
             context.chat_data.pop(key, None)
         await q.edit_message_text(
             "❌ پیش‌نویس پیام همگانی لغو شد؛ هیچ پیامی ارسال نشد.",
@@ -67,7 +68,7 @@ async def _dispatch_callback(q, context, user, is_admin, data):
             or not isinstance(draft, str)
             or not draft
             or not isinstance(stored_token, str)
-            or not token
+            or not token or not token.isascii() or not stored_token.isascii()
             or not secrets.compare_digest(token, stored_token)
         ):
             # Stale buttons from older previews can never confirm a newer draft.
