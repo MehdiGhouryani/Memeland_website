@@ -17,8 +17,9 @@ os.environ["SITE_DB_FILE"] = str(Path(TMP.name) / "site.db")
 sys.path.insert(0, str(ROOT))
 
 from signal_bot.handlers import admin as admin_handlers, admin_broadcast
-from signal_bot.db import connection as bot_db, broadcast_repo
+from signal_bot.db import connection as bot_db
 from signal_bot.services import conversation_state
+from signal_bot.handlers import text_router
 
 
 SUPERADMIN_ID = 981000001
@@ -77,6 +78,9 @@ async def main_async() -> None:
         "send": admin_broadcast.safe_send_message,
         "insert": admin_broadcast.broadcast_repo.insert_broadcast,
     }
+
+    check("متن همگانی از مسیر مستقل مکالمه ثبت شده است",
+          text_router.STEP_HANDLERS["broadcast"] is admin_broadcast.handle_step_broadcast)
 
     sent_messages = []
     broadcast_rows = []
