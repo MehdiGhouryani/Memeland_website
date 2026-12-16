@@ -79,6 +79,36 @@ async def main_async():
     with patch.object(admin_members.users_repo, "set_blocked") as set_blocked:
         handled = await admin_members.handle_callback(
             q, SimpleNamespace(chat_data={}), SimpleNamespace(id=980000001),
+            True, q.data,
+        )
+        check("admin can block another user",
+              handled and set_blocked.call_args.args == (42, True))
+
+    q = FakeQuery("vip_add_42")
+    with patch.object(admin_members.staff_repo, "add_vip_helper") as add_helper, \
+         patch.object(admin_members.site_auth, "sync_staff_row_from_bot") as sync_staff, \
+         patch.object(admin_members, "safe_send_message", AsyncMock()) as send_message:
+        handled = await admin_members.handle_callback(
+            q, SimpleNamespace(chat_data={}, bot=SimpleNamespace()), SimpleNamespace(id=980000001),
+            True, q.data,
+        )
+        check("admin can grant VIP Helper to another user",
+              handled and add_helper.called and sync_staff.called and send_message.called)
+
+    q = FakeQuery("vip_remove_42")
+    with patch.object(admin_members.staff_repo, "remove_vip_helper") as remove_helper, \
+         patch.object(admin_members.site_auth, "unsync_staff_row_from_bot") as unsync_staff:
+        handled = await admin_members.handle_callback(
+            q, SimpleNamespace(chat_data={}), SimpleNamespace(id=980000001),
+            True, q.data,
+        )
+        check("admin can revoke VIP Helper from another user",
+              handled and remove_helper.called and unsync_staff.called)
+
+    q = FakeQuery("block_42")
+    with patch.object(admin_members.users_repo, "set_blocked") as set_blocked:
+        handled = await admin_members.handle_callback(
+            q, SimpleNamespace(chat_data={}), SimpleNamespace(id=980000001),
             False, q.data,
         )
         check("non-admin cannot execute member actions",

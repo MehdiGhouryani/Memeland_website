@@ -46,7 +46,13 @@ async def _dispatch_callback(q, context, user, is_admin, data):
     elif data.startswith("block_"):
         if not is_admin:
             return
-        target_id = int(data.split("_")[1])
+        target_id = parse_target_id(data[len("block_"):])
+        if target_id is None:
+            await q.answer("شناسه کاربر نامعتبر است.", show_alert=True)
+            return
+        if target_id == user.id:
+            await q.answer("نمی‌توانی حساب خودت را مسدود کنی.", show_alert=True)
+            return
         users_repo.set_blocked(target_id, True)
         logger.info(f"UserBlock: uid={target_id} by={user.id}")
         await q.edit_message_text(f"🔒  کاربر {target_id} بلاک شد.")
@@ -54,7 +60,13 @@ async def _dispatch_callback(q, context, user, is_admin, data):
     elif data.startswith("unblock_"):
         if not is_admin:
             return
-        target_id = int(data.split("_")[1])
+        target_id = parse_target_id(data[len("unblock_"):])
+        if target_id is None:
+            await q.answer("شناسه کاربر نامعتبر است.", show_alert=True)
+            return
+        if target_id == user.id:
+            await q.answer("نمی‌توانی از مسیر مدیریت، وضعیت حساب خودت را تغییر دهی.", show_alert=True)
+            return
         users_repo.set_blocked(target_id, False)
         logger.info(f"UserUnblock: uid={target_id} by={user.id}")
         await q.edit_message_text(f"🔓  کاربر {target_id} آنبلاک شد.")
@@ -62,7 +74,13 @@ async def _dispatch_callback(q, context, user, is_admin, data):
     elif data.startswith("vip_add_"):
         if not is_admin:
             return
-        target_id = int(data.split("_")[2])
+        target_id = parse_target_id(data[len("vip_add_"):])
+        if target_id is None:
+            await q.answer("شناسه کاربر نامعتبر است.", show_alert=True)
+            return
+        if target_id == user.id:
+            await q.answer("نمی‌توانی خودت را به VIP Helper ارتقا دهی.", show_alert=True)
+            return
         staff_repo.add_vip_helper(target_id, added_by=user.id)
         site_auth.sync_staff_row_from_bot(target_id, "vip_helper")  # ⚠️ هماهنگی با وب‌اپ
         logger.info(f"VipAdd: uid={target_id} by={user.id}")
@@ -74,7 +92,13 @@ async def _dispatch_callback(q, context, user, is_admin, data):
     elif data.startswith("vip_remove_"):
         if not is_admin:
             return
-        target_id = int(data.split("_")[2])
+        target_id = parse_target_id(data[len("vip_remove_"):])
+        if target_id is None:
+            await q.answer("شناسه کاربر نامعتبر است.", show_alert=True)
+            return
+        if target_id == user.id:
+            await q.answer("نمی‌توانی نقش خودت را از این مسیر تغییر دهی.", show_alert=True)
+            return
         staff_repo.remove_vip_helper(target_id)
         site_auth.unsync_staff_row_from_bot(target_id)  # ⚠️ هماهنگی با وب‌اپ
         logger.info(f"VipDel: uid={target_id} by={user.id}")
@@ -87,8 +111,9 @@ async def _dispatch_callback(q, context, user, is_admin, data):
 async def handle_step_find_user(update: Update, context: ContextTypes.DEFAULT_TYPE, user, text):
     if user.id not in ADMIN_IDS:
         return
-    if text.isdigit():
-        row = users_repo.find_by_id(int(text))
+    target_id = parse_target_id(text.strip())
+    if target_id is not None:
+        row = users_repo.find_by_id(target_id)
     else:
         row = users_repo.find_by_username(text.lstrip("@"))
     if not row:
