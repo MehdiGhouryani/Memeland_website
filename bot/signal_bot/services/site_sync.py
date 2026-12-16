@@ -32,6 +32,18 @@ _RETRY_ATTEMPTS = 3
 _RETRY_DELAY_SECONDS = 0.4
 
 
+def _queue_legacy_result(conn, signal_id, payload):
+    """Use the caller's create transaction and preserve existing event versions."""
+    from signal_bot.services import durable_sync
+
+    existing = conn.execute(
+        "SELECT 1 FROM sync_outbox WHERE signal_id=? AND event_type='signal.result' LIMIT 1",
+        (signal_id,),
+    ).fetchone()
+    if not existing:
+        durable_sync.enqueue_event(conn, signal_id, "signal.result", payload)
+
+
 async def push_signal_created(bot_signal_id: int, owner_telegram_id: int, coin: str,
                                direction, signal_type: str, note: str = "",
                                channel: str = "alt", tier: str = "free",
@@ -45,7 +57,7 @@ async def push_signal_created(bot_signal_id: int, owner_telegram_id: int, coin: 
     try:
         conn.execute("BEGIN IMMEDIATE")
         row = conn.execute(
-            "SELECT site_signal_id FROM signals WHERE id=?", (bot_signal_id,)
+            "SELECT site_signal_id, status, result, points FROM signals WHERE id=?", (bot_signal_id,)
         ).fetchone()
         if row is None:
             conn.rollback()
@@ -72,6 +84,11 @@ async def push_signal_created(bot_signal_id: int, owner_telegram_id: int, coin: 
             if create_event_id is None:
                 create_event_id = durable_sync.ensure_event(
                     conn, bot_signal_id, "signal.created", payload, requeue_delivered=True
+                )
+
+            if row[1] == "approved" and row[2] in RESULT_TO_SITE:
+                _queue_legacy_result(
+                    conn, bot_signal_id, {"result_key": row[2], "points": row[3] or 0},
                 )
 
         image_event_id = None
@@ -228,13 +245,9 @@ def push_signal_from_site(site_signal_id: int, owner_telegram_id: int, coin: str
             conn, site_signal_id, "signal.created", payload, requeue_delivered=True
         )
         # Persist both obligations before the worker can link the legacy row.
-        # Existing result events already carry their original conflict version.
-        if current[2] is None and current[1] in ("win", "loss") and not conn.execute(
-            "SELECT 1 FROM sync_outbox WHERE signal_id=? AND event_type='signal.result' LIMIT 1",
-            (site_signal_id,),
-        ).fetchone():
-            durable_sync.enqueue_event(
-                conn, site_signal_id, "signal.result",
+        if current[2] is None and current[1] in ("win", "loss"):
+            _queue_legacy_result(
+                conn, site_signal_id,
                 {"result_text": current[0] or "", "outcome_status": current[1]},
             )
         conn.commit()
@@ -432,6 +445,8 @@ async def reconcile(dry_run: bool = False) -> dict:
             risk_level=risk_level or "low", created_at=signals_repo.get_created_at(sid),
         )
         stats["bot_to_site" if ok else "bot_failed"] += 1
+        if ok and durable_sync.event_status("bot", sid, "signal.result") not in (None, "delivered"):
+            stats["result_failed"] += 1
 
     # ── جهت ۲: سیگنال‌های سایت که معادل رباتی ندارن ─────────────────────
     unlinked = site_signals.get_unlinked_rows()

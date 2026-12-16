@@ -608,6 +608,57 @@ check(
     and drain(20)["processed"] == 0,
 )
 
+# Approved legacy bot rows may already be closed without any outbox history.
+closed_bot_id = signals_repo.insert_signal(LEGACY_BOT_USER, "$CLOSED-BOT")
+conn = bot_db.get_db()
+try:
+    conn.execute(
+        "UPDATE signals SET status='approved', result='win_5x', points=5 WHERE id=?",
+        (closed_bot_id,),
+    )
+    conn.commit()
+finally:
+    conn.close()
+
+asyncio.run(site_sync.reconcile(dry_run=True))
+check(
+    "preview does not enqueue or link a closed bot signal",
+    durable_sync.event_status("bot", closed_bot_id, "signal.result") is None
+    and site_signals.get_id_by_bot_signal_id(closed_bot_id) is None,
+)
+with patch.object(durable_sync, "enqueue_event", side_effect=interrupt_result):
+    interrupted = asyncio.run(site_sync.push_signal_created(
+        closed_bot_id, LEGACY_BOT_USER, "$CLOSED-BOT", None, "full",
+    ))
+check(
+    "bot result write failure rolls back creation",
+    not interrupted and durable_sync.event_status("bot", closed_bot_id, "signal.created") is None
+    and site_signals.get_id_by_bot_signal_id(closed_bot_id) is None,
+)
+with patch.object(durable_sync, "process_pending_events", side_effect=lambda limit: drain(1)):
+    report = asyncio.run(site_sync.reconcile())
+check(
+    "bot backfill keeps an undelivered result queued and visible in the report",
+    durable_sync.event_status("bot", closed_bot_id, "signal.result") == "pending"
+    and report["result_failed"] >= 1,
+)
+drain(20)
+asyncio.run(site_sync.reconcile())
+closed_site_id = site_signals.get_id_by_bot_signal_id(closed_bot_id)
+closed_row = site_signals.get_by_id_full(closed_site_id) if closed_site_id else None
+conn = site_db.get_db()
+try:
+    history_count = conn.execute(
+        "SELECT COUNT(*) FROM signal_result_history WHERE signal_id=?", (closed_site_id,),
+    ).fetchone()[0]
+finally:
+    conn.close()
+check(
+    "worker recovers the exact bot result once across repeated reconciliation",
+    closed_row and (closed_row["result"], closed_row["outcome_status"]) == site_sync.RESULT_TO_SITE["win_5x"]
+    and history_count == 1 and durable_sync.event_status("bot", closed_bot_id, "signal.result") == "delivered",
+)
+
 failed = [name for name, passed in checks if not passed]
 print(f"\nTotal: {len(checks)} | Passed: {len(checks)-len(failed)} | Failed: {len(failed)}")
 for name in failed:
