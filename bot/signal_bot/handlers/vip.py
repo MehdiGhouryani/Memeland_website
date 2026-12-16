@@ -8,7 +8,7 @@ from telegram.constants import ParseMode
 from signal_bot.config import settings
 from signal_bot.site import vip
 from signal_bot.site import auth as site_auth
-from signal_bot.services import vip_group
+from signal_bot.services import vip_group, conversation_state
 from signal_bot.logger import logger
 from signal_bot.keyboards.keyboards import btn
 from signal_bot.utils import esc
@@ -432,18 +432,15 @@ async def vip_admin_callback(update, context, q, user, data):
     if data == "adm_vip":
         # دکمه‌ی بازگشت/لغو باید مرحله‌ی ورودی جاری را هم پاک کند؛ وگرنه
         # متن بعدی ادمین ممکن است ناخواسته به‌عنوان days یا Telegram ID مصرف شود.
-        if context.chat_data.get("step") in {
-            "vip_grant_input", "vip_extend_input", "vip_search_input"
-        }:
-            context.chat_data.pop("step", None)
-            context.chat_data.pop("vip_target_id", None)
+        conversation_state.finish(context.chat_data)
+        context.chat_data.pop("vip_target_id", None)
         await _show_admin_vip_list(q, context, page=1)
     elif data.startswith("adm_vip_status_"):
         status = data.rsplit("_", 1)[-1]
         if status not in _VIP_STATUS_LABELS:
             await q.answer("فیلتر وضعیت نامعتبر است.", show_alert=True)
             return
-        context.chat_data.pop("step", None)
+        conversation_state.finish(context.chat_data)
         context.chat_data.pop("vip_target_id", None)
         await _show_admin_vip_list(q, context, status=status, page=1)
     elif data == "adm_vip_clear":
@@ -455,14 +452,14 @@ async def vip_admin_callback(update, context, q, user, data):
             return
         await _show_admin_vip_list(q, context, page=page)
     elif data == "adm_vip_grant":
-        context.chat_data["step"] = "vip_grant_input"
+        conversation_state.start(context.chat_data, "vip_grant_input")
         await q.edit_message_text(
             "<b>➕ اعطای اشتراک VIP</b>\nشناسه تلگرام و تعداد روز را با فاصله بفرست.\n"
             "نمونه: <code>123456789 30</code>",
             reply_markup=_vip_cancel_markup(), parse_mode=ParseMode.HTML,
         )
     elif data == "adm_vip_search":
-        context.chat_data["step"] = "vip_search_input"
+        conversation_state.start(context.chat_data, "vip_search_input")
         await q.edit_message_text(
             "<b>🔎 جست‌وجوی عضو VIP</b>\nشناسه عددی تلگرام را بفرست.",
             reply_markup=_vip_cancel_markup(), parse_mode=ParseMode.HTML,
@@ -483,8 +480,9 @@ async def vip_admin_callback(update, context, q, user, data):
         if target_id is None:
             await q.answer("شناسه‌ی کاربر نامعتبر است.", show_alert=True)
             return
-        context.chat_data["vip_target_id"] = target_id
-        context.chat_data["step"] = "vip_extend_input"
+        conversation_state.start(
+            context.chat_data, "vip_extend_input", vip_target_id=target_id,
+        )
         await q.edit_message_text(
             f"<b>➕ تمدید اشتراک</b>\nشناسه کاربر: <code>{target_id}</code>\n"
             "تعداد روز اضافه را بفرست.",
@@ -553,9 +551,13 @@ async def vip_admin_callback(update, context, q, user, data):
 
 
 async def handle_step_vip_grant(update, context, user, text):
+    if not conversation_state.is_active(context.chat_data, "vip_grant_input"):
+        conversation_state.finish(context.chat_data)
+        await update.message.reply_text("این مرحله منقضی شده؛ دوباره از پنل شروع کن.")
+        return
     admin_id = _admin_id(update)
     if admin_id is None:
-        context.chat_data.pop("step", None)
+        conversation_state.finish(context.chat_data)
         await update.message.reply_text("⛔️ دسترسی مدیریت VIP ندارید.")
         return
     parts = text.split()
@@ -573,7 +575,7 @@ async def handle_step_vip_grant(update, context, user, text):
         logger.exception("VipPanelGrantFailed")
         await update.message.reply_text("❌ اعطای اشتراک انجام نشد؛ جزئیات در لاگ ثبت شد.")
         return
-    context.chat_data.pop("step", None)
+    conversation_state.finish(context.chat_data)
     context.chat_data.pop("vip_target_id", None)
     suffix = " لینک دعوت برای کاربر ارسال شد." if invite_result == "sent" else (
         " ارسال دعوت ناموفق بود؛ جاب بعداً تلاش می‌کند." if invite_result == "failed" else ""
@@ -585,6 +587,10 @@ async def handle_step_vip_grant(update, context, user, text):
 
 
 async def handle_step_vip_extend(update, context, user, text):
+    if not conversation_state.is_active(context.chat_data, "vip_extend_input"):
+        conversation_state.finish(context.chat_data)
+        await update.message.reply_text("این مرحله منقضی شده؛ دوباره از پنل شروع کن.")
+        return
     admin_id = _admin_id(update)
     if admin_id is None:
         context.chat_data.pop("step", None)
@@ -618,6 +624,10 @@ async def handle_step_vip_extend(update, context, user, text):
 
 
 async def handle_step_vip_search(update, context, user, text):
+    if not conversation_state.is_active(context.chat_data, "vip_search_input"):
+        conversation_state.finish(context.chat_data)
+        await update.message.reply_text("این مرحله منقضی شده؛ دوباره از پنل شروع کن.")
+        return
     if _admin_id(update) is None:
         context.chat_data.pop("step", None)
         await update.message.reply_text("⛔️ دسترسی مدیریت VIP ندارید.")
@@ -626,7 +636,7 @@ async def handle_step_vip_search(update, context, user, text):
     if not query.isdecimal() or len(query) > 32:
         await update.message.reply_text("فقط شناسه عددی تلگرام را بفرست.")
         return
-    context.chat_data.pop("step", None)
+    conversation_state.finish(context.chat_data)
     context.chat_data["vip_admin_query"] = query
     context.chat_data["vip_admin_page"] = 1
     body, keyboard = build_admin_vip_view(
