@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, resolve, sep } from "node:path";
+import test from "node:test";
+
+const read = (path) => readFileSync(path, "utf8");
+
+test("AI entrypoint and core project contract stay concise", () => {
+  const agents = read("AGENTS.md");
+  const project = read("PROJECT.md");
+  const map = read("docs/AI_CONTEXT_MAP.md");
+
+  assert.ok(Buffer.byteLength(agents, "utf8") < 8_000, "AGENTS.md should remain a short router, not another project manual");
+  assert.ok(Buffer.byteLength(project, "utf8") < 20_000, "PROJECT.md should remain a compact always-read contract");
+  assert.match(agents, /do not load the whole repository/i);
+  assert.match(agents, /do not read every document or every test/i);
+  assert.match(project, /single source of truth/i);
+  assert.match(map, /Task → source → test map/);
+});
+
+test("AI entrypoint, project contract and task map links resolve", () => {
+  const docs = [
+    "AGENTS.md",
+    "PROJECT.md",
+    "docs/AI_CONTEXT_MAP.md",
+    "docs/UX_CONTRACT.md",
+    "docs/SEO_CONTRACT.md",
+    "docs/UNIFIED_INTEGRATION_PLAN.md",
+    "HANDOFF.md",
+    "bot/README.md",
+    "bot/signal_bot/site/README.md",
+    "docs/README.md",
+  ];
+
+  for (const doc of docs) {
+    const content = read(doc);
+    const directory = dirname(doc);
+    for (const match of content.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
+      const target = match[1].split("#", 1)[0].split("?", 1)[0];
+      if (!target || /^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith("//")) continue;
+      const absolute = resolve(directory, decodeURIComponent(target));
+      assert.ok(existsSync(absolute), `${doc} has a broken internal link: ${target}`);
+    }
+  }
+});
+
+test("legacy bot HTTP routes are explicitly isolated from runtime routing", () => {
+  const siteGuide = read("bot/signal_bot/site/README.md");
+  const runtime = read("bot/signal_bot/web/runtime_routes.py");
+  const harness = read("bot/signal_bot/site/routes.py");
+  const regression = read("bot/tests/test_runtime_surface.py");
+
+  assert.match(siteGuide, /routes\.py.*TEST_ONLY/i);
+  assert.match(harness, /never called by the bot runtime/i);
+  assert.match(runtime, /register_runtime/);
+  assert.match(regression, /signal_bot\.site\.routes.*not in sys\.modules/);
+});

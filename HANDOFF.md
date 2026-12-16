@@ -1,60 +1,37 @@
-# MemeLand — راهنمای ادامه پروژه
+# MemeLand Bot — Current Handoff
 
-**مخزن واحد:** https://github.com/MehdiGhouryani/Memeland_website — شاخه `main`.
-**مرجع تفصیلی:** [PROJECT.md](PROJECT.md). این فایل خلاصه اجرایی تحویل به چت جدید است؛ در صورت تعارض زمان‌بندی، دستور جدید مالک در این فایل مقدم است.
+This file is a bot-specific checkpoint only. [PROJECT.md](PROJECT.md) owns the product/engineering contract and release status. [AGENTS.md](AGENTS.md) is the AI entrypoint; [docs/AI_CONTEXT_MAP.md](docs/AI_CONTEXT_MAP.md) routes tasks to source and tests. Do not read the whole repository for a bot-only task.
 
-## ۱. هدف نهایی
+## Current verified baseline
 
-یک محصول MemeLand با وب‌سایت Next.js و ربات Telegram، یک مخزن و در نهایت یک VPS و دو سرویس مستقل. سایت مرجع اصلی کاربران، نقش‌ها، اشتراک Alpha Plus، مقالات/تحلیل‌ها، Calls و نتایج است. ربات رابط تلگرام، اعلان، ترجیحات، پشتیبانی و درخواست‌های مجاز به سایت را مدیریت می‌کند. وب‌سایت و Mini App یک محصول واحد باشند؛ کاربر تلگرام پس از احراز هویت معتبر شناخته شود و دسترسی VIP خودکار باشد. نسخه مرورگر نیز قابل استفاده باشد. شروع تازه؛ انتقال داده‌های قدیمی لازم نیست.
+- Branch: `main`.
+- Latest inspected bot commit: `fcd51272486b311a83013156949764021193aa4c` — `refactor(bot): split VIP commands and admin workflows`.
+- Exact-head CI: [run 49837634121](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49837634121) succeeded for both website verify and Bot Regression.
+- Bot regression suite: 47 test files at the inspected baseline.
+- P2.3 access foundation is implemented: central entry policy, private-only sensitive steps, state clearing on denial and owner-only operations.
+- P2.4 is **in progress**, not accepted.
 
-**اولویت قطعی فعلی:** بازنویسی و بهینه‌سازی ربات پیش از Docker Compose. نه تغییر ظاهر بی‌دلیل سایت و نه استقرار زودهنگام.
+## P2.4 current structure
 
-## ۲. محصول مورد انتظار
+- Handler registration: `bot/signal_bot/handlers/__init__.py`.
+- Admin routing and feature/member/signal workflows: `admin.py`, `admin_features.py`, `admin_members.py`, `admin_signals.py`, `admin_broadcast.py`.
+- Signal flow: `signal_parser.py` / service parser, `signal_submission.py`, `signals.py`.
+- VIP flow: `vip_access.py`, `vip_commands.py`, `vip_admin.py`, `vip_views.py`; `vip.py` remains a compatibility facade.
+- Conversation routing: `text_router.py`, `common.py`, `services/conversation_state.py`.
 
-- نقش‌های MEMBER / ADMIN / OWNER، مستقل از اشتراک Alpha Plus (همان VIP). مهمان نقش نیست. اعطا/تمدید/لغو اشتراک و نقش با شناسه عددی Telegram، کنترل انقضا و ثبت ممیزی. مدیر نتواند خودش ارتقای نقش دهد یا آخرین مالک را حذف کند.
-- ورود Mini App فقط با initData معتبر سمت سرور؛ ورود مرورگر، پیوند هویت با اثبات مالکیت هر دو حساب. ایمیل ساختگی و اعتماد به ID خام ممنوع.
-- ظاهر فعلی Market/Calls، تفکیک Public و Alpha Plus، برند و تصویر hero تأییدشده، فارسی/انگلیسی و Light/Dark حفظ شوند. پنل مدیریت فارسی/انگلیسی.
-- Call فقط توسط مدیر مجاز ثبت شود؛ چرخه بررسی/انتشار و اصلاح نتایج در سایت، بدون عدد یا بازده ساختگی. دسترسی خصوصی از سمت سرور کنترل شود.
-- فقط قیمت BTC/ETH/SOL در بخش Market با منبع، زمان به‌روزرسانی، cache و وضعیت stale. قیمت‌گیری تک‌توکن و رتبه‌بندی/امتیاز/جایزه/پرداخت حذف شده و نباید بازگردند.
-- پروفایل عضو: وضعیت، تاریخ انقضا، تمدید و پشتیبانی؛ خرید دستی از راه پشتیبانی، بدون checkout.
-- انتشار مقاله یا Call از سایت -> اعلان تلگرام با لینک canonical و دکمه «لغو اعلان / Unsubscribe»؛ لغو کلی اعلان‌های محتوایی، امکان فعال‌سازی مجدد، بررسی مجدد مجوز و ترجیح هنگام ارسال، عدم افشای VIP، جلوگیری از اعلان تکراری زبان‌ها.
-- Track Record بر اساس شواهد واقعی و روش محاسبه مصوب؛ حالت خالی صادقانه.
+## Immediate next task
 
-## ۳. وضعیت واقعی تا زمان تحویل
+1. Inspect the latest `vip_admin.py` and `vip.py` imports/callers after the command/panel split; remove only demonstrably duplicate or obsolete code.
+2. Audit VIP callback parsing, feature gates, admin identity fallback and conversation-state lifecycle. Confirm denial clears sensitive pending input and that callback IDs/state are validated at the trust boundary.
+3. Keep the compatibility facade until all callers are migrated. Do not delete the `bot/signal_bot/site` directory as a unit.
+4. Add focused negative and regression cases to the relevant `bot/tests/test_vip_*.py`, access and conversation-state suites.
+5. Run all Bot Regression tests and inspect the exact-head GitHub CI before closing P2.4.
 
-| بخش | وضعیت |
-|---|---|
-| P0 — پاک‌سازی | انجام شده؛ وب‌اپ قدیمی، پرداخت، جوایز، امتیازدهی و قیمت‌گیری خودکار حذف شدند |
-| P1 — ادغام | انجام شده؛ کد Python در `bot/` و CI مشترک؛ مخزن قدیمی صرفاً مرجع بازگشت |
-| P2.1–2.2 — تحلیل و هسته | هسته از ۴۶۹ به ۷۲ خط تفکیک شد؛ registration، operations و workerها جدا شدند |
-| P2.3 — دسترسی | سیاست ورودی مشترک، private-only و کنترل مراحل متنی/Callback پیاده شده؛ پایه با CI سبز تأیید شده است |
-| P2.4 — بازآرایی ربات | در حال انجام: منوی نقش‌محور، بازنشستگی مسیرهای قدیمی، تفکیک signal submission و VIP access/commands/admin/views، بازبینی نقش‌ها و stateها |
-| P2.5–2.8 | باقی‌مانده؛ P2.5 مرزهای adapter/API و حذف بک‌اند تکراری است |
-| Compose / استقرار | تعویق صریح؛ Production HOLD |
+After P2.4 acceptance, P2.5 replaces transitional local product adapters with small fail-closed website API ports. Do not start Compose/deployment before the bot and API boundaries are accepted. No production credentials, live polling, BotFather URL, DNS or deployment changes in this phase.
 
-آخرین نسخه کاملاً سبز: [e1c5689](https://github.com/MehdiGhouryani/Memeland_website/commit/e1c568917654c2829e910075572337c8ebe9c038)، [CI 49786032516](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49786032516). اجرای دقیق HEAD موفق شد: Web verification با 54/54 مرحله و Bot Regression با 47 فایل تست. شش artifact شامل اسکرین‌شات مرورگر، گزارش دسترس‌پذیری، Performance Baseline و bundle diagnostics تولید شد. Production دست‌نخورده و HOLD است.
+## Safety
 
-ربات هنوز بک‌اند انتقالی `bot/signal_bot/site/` و sync مستقیم SQLite دارد. این بخش، سایت جدید نیست. آن را بدون جایگزین امن حذف نکن؛ در معماری نهایی نباید محصول دوم یا مرجع دوم دسترسی باشد.
-
-## ۴. مسیر عملیاتی ادامه (اولویت‌ها)
-
-1. **P2.3:** ابتدا CI دقیق HEAD؛ سپس تکمیل سیاست دسترسی مشترک. بررسی مسیرهای callback، دستورات، عکس و مراحل متنی؛ بستن callback قدیمی/نامعتبر و جلوگیری از ادامه state منقضی. بررسی `direction_callback`، `fastcall_skipdir`، مسیرهای VIP و نقش‌های قدیمی. رفتار fail-closed و تست عدم دسترسی.
-2. **P2.4 (در حال انجام):** بازآرایی handlerها بر اساس مسئولیت. منوی اصلی نقش‌محور، feature controls، signal parser/submission، admin signals/broadcast/members و VIP views جدا شده‌اند. `admin.py` به 157 خط و `signals.py` به 279 خط رسیده‌اند. در گام بعد VIP به access، commands و admin panel تفکیک شده و سپس مرز نقش‌ها و stateهای متنی بازبینی می‌شوند. حفظ دسترسی‌ها و تست‌های رگرسیون الزامی است.
-3. **P2.5:** تعریف interfaceهای کوچک و جایگزینی بک‌اند قدیمی با adapterهای fail-closed/mock تا آماده‌شدن API سایت. حذف CMS، auth، staff/VIP و Call تکراری به ترتیب وابستگی؛ عدم دسترسی مستقیم ربات به SQLite سایت جدید. تست‌های معتبر انتقالی را تا جایگزینی نگه دار.
-4. **P2.6:** بازنویسی ارتباط سایت و اعلان‌ها: قرارداد ورودی/خروجی versioned، delivery idempotent، retry/backoff، entitlement و opt-out در لحظه dispatch. عدم ارسال واقعی در CI.
-5. **P2.7:** ذخیره‌سازی محدود به نیاز ربات، لاگ تشخیصی کوتاه، خطاهای امن، health/readiness، بررسی وابستگی‌ها و فایل‌های اضافی.
-6. **P2.8:** بازبینی کل ربات، تست‌های امنیتی/رگرسیون و پذیرش معماری. سپس فازهای P3–P9 در PROJECT.md برای قرارداد، هویت، دسترسی، Calls، اعلان، پروفایل و Market/Track Record تکمیل شوند. بخش‌هایی که در P2 آماده می‌شوند دوباره‌کاری نشوند.
-7. **بعد از پذیرش بازنویسی و مرز ارتباطی:** Docker Compose، دو سرویس و فضای داده مستقل، شبکه خصوصی، اجرای یک‌دستوری؛ سپس سخت‌سازی P10، استقرار P11 و جمع‌بندی P12. هیچ استقرار یا تغییر BotFather/DNS یا آرشیو مخزن قدیمی بدون پذیرش و مجوز مالک.
-
-## ۵. قواعد کار برای مدل
-
-- ابتدا HEAD، وضعیت CI و فایل‌های واقعی را بخوان؛ هر بار یک اصلاح منسجم را واقعاً پیاده‌سازی کن، نه گزارش تکراری تحلیل. مستقیم روی main، بدون force؛ از expected SHA استفاده کن و تغییرات هم‌زمان را حفظ کن.
-- معماری ساده، ماژولار، حداقل پیچیدگی؛ کد تکراری و قابلیت مرده را حذف کن. کامنت‌ها کوتاه، لاگ‌ها فشرده و تشخیصی؛ بدون token، secret یا داده حساس.
-- تست امنیتی و رگرسیون را تضعیف نکن. فقط تست قابلیت واقعاً حذف‌شده را با دلیل کنار بگذار؛ تست جایگزین برای رفتار لازم. CI دقیق همان commit معیار پذیرش است.
-- پروژه را با MDهای گزارش روزانه شلوغ نکن. PROJECT.md قرارداد اصلی؛ HANDOFF.md فقط خلاصه انتقال؛ README راهنمای اجرا. تغییرات مهم را در همین مرجع‌ها به‌روز کن.
-- داده واقعی، فایل .env، کلید، لاگ، SQLite، pickle، upload و خروجی build وارد Git نشوند. ربات واقعی را با توکن تولید در تست اجرا نکن؛ دو polling هم‌زمان ممنوع.
-- گزارش به مالک کوتاه و فارسی: تغییر واقعی، لینک commit، نتیجه واقعی CI، مانع و قدم بعدی. از درصد پیشرفت ساختگی و ادعای تکمیل بدون تست پرهیز کن.
-
-## ۶. شروع چت جدید
-
-این فایل و PROJECT.md را بخوان و مخزن main را بازبینی کن. آخرین CI سبز روی e1c5689 است. P2.4 هنوز باز است: تکمیل تفکیک VIP و بازبینی role/state. پس از پذیرش P2.4 به P2.5 (مرزهای adapter/API) برو. Docker Compose فعلاً ممنوع است. هدف، آماده‌سازی یک ربات کم‌حجم و اصولی برای محصول واحد است، نه ادامه پاک‌سازی بی‌پایان یا بازنویسی ظاهر سایت.
+- Website is intended to own canonical identity, roles, Alpha Plus entitlement and product records; bot owns Telegram delivery/preferences.
+- Never use Telegram chat membership or a raw client ID as proof of identity or entitlement.
+- No direct website SQLite access, shared credentials, duplicated CMS/auth/product authority, real notification sends in CI, or simultaneous polling with a production token.
+- Preserve the website's current behavior and approved UX while preparing the integration.

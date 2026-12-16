@@ -1,24 +1,22 @@
 # Documentation index
 
-Use [PROJECT.md](../PROJECT.md) as the single source of truth for product scope, implementation rules, current status and the next task. This index is navigation only; it is not a second roadmap.
+[PROJECT.md](../PROJECT.md) is the single source for product/engineering invariants, current phase and immediate next task. [AGENTS.md](../AGENTS.md) is the entrypoint for AI coding agents. [AI Context Map](./AI_CONTEXT_MAP.md) routes tasks to only the required files and tests.
 
-## Project entry points
+## Specialist contracts — load only when relevant
 
-- [README](../README.md) — product overview, local development and operating constraints.
-- [PROJECT contract](../PROJECT.md) — authoritative implementation contract and current project status.
-- [Contributing](../CONTRIBUTING.md) — branch, commit, verification and cleanup conventions.
+- [UX contract](./UX_CONTRACT.md) — visual system, page/task UX, responsive behavior, accessibility, themes and localization.
+- [SEO contract](./SEO_CONTRACT.md) — indexability, canonical/hreflang, robots, sitemap and discoverability.
+- [Unified website / Telegram integration plan](./UNIFIED_INTEGRATION_PLAN.md) — target ownership model, security policy and P0–P12 integration gates; planning reference only.
+- [Brand/product strategy](./brand-product-strategy.md) — brand and business intent.
+- [Performance methodology v0.1](./performance-methodology-v0.1.md) — draft proposal, not approved for public results.
+- [System design](./system-design.svg) — current module boundaries and system diagram.
+
+## Delivery, evidence and operations
+
+- [CONTRIBUTING](../CONTRIBUTING.md) — branch, commit, verification and repository hygiene.
 - [Security policy](../SECURITY.md) — private vulnerability reporting.
-
-## Engineering and release evidence
-
-- [Production readiness audit](./PRODUCTION_READINESS_AUDIT.md) — route, handler and architecture inventory with the original audit baseline.
-- [Production readiness progress](./PRODUCTION_READINESS_PROGRESS.md) — verified defects, test evidence, release gates and outstanding owner actions.
-- [Manual release acceptance](./MANUAL_RELEASE_ACCEPTANCE.md) — staging-only visual, accessibility, workflow, security and recovery sign-off checklist.
-- [Repository maintenance](./REPOSITORY_MAINTENANCE.md) — GitHub branch inventory, repository settings and recurring maintenance procedure.
-- [System design](./system-design.svg) — module boundaries, data model and visual system.
-
-## Product and operational references
-
-- [Brand and product strategy](./brand-product-strategy.md) — approved brand and product direction.
-- [Performance methodology v0.1](./performance-methodology-v0.1.md) — draft proposal; not approved for public performance claims.
+- [Production readiness audit](./PRODUCTION_READINESS_AUDIT.md) — dated route/handler and architecture snapshot; historical evidence.
+- [Production readiness progress](./PRODUCTION_READINESS_PROGRESS.md) — dated defect/release evidence; current HEAD/status remain in PROJECT.md.
+- [Manual release acceptance](./MANUAL_RELEASE_ACCEPTANCE.md) — staging-only visual, accessibility, workflow, security and recovery checklist.
+- [Repository maintenance](./REPOSITORY_MAINTENANCE.md) — GitHub housekeeping and owner-side settings checks.
 - [Operations and recovery](../ops/README.md) — single-instance deployment, backup, restore, rollback and email drills.
