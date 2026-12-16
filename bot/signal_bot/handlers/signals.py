@@ -48,7 +48,7 @@ from signal_bot.keyboards.keyboards import (
 )
 from signal_bot.utils import esc
 from signal_bot.handlers.common import guard_callback
-from signal_bot.services import bot_policy, conversation_state
+from signal_bot.services import bot_policy
 
 
 def _detect_direction(text: str):
@@ -181,13 +181,11 @@ async def signals_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if not ok:
             await q.answer(msg, show_alert=True)
             return
-        token = conversation_state.start(
-            context.chat_data, "choose_channel", step_key="signal_step",
-            pending_type="full",
-        )
+        context.chat_data.clear()
+        context.chat_data["pending_type"] = "full"
         await q.edit_message_text(
             f"<b>📸  Full Signal</b>\n{SEP}\n\nاول کانال/دسته‌ی این سیگنال رو انتخاب کن:",
-            reply_markup=channel_picker_kb(token), parse_mode=ParseMode.HTML
+            reply_markup=channel_picker_kb(), parse_mode=ParseMode.HTML
         )
 
     elif data == "sigtype_fast":
@@ -195,66 +193,49 @@ async def signals_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if not ok:
             await q.answer(msg, show_alert=True)
             return
-        token = conversation_state.start(
-            context.chat_data, "choose_channel", step_key="signal_step",
-            pending_type="fast",
-        )
+        context.chat_data.clear()
+        context.chat_data["pending_type"] = "fast"
         await q.edit_message_text(
             f"<b>⚡  Fast Call</b>\n{SEP}\n\nاول کانال/دسته‌ی این سیگنال رو انتخاب کن:",
-            reply_markup=channel_picker_kb(token), parse_mode=ParseMode.HTML
+            reply_markup=channel_picker_kb(), parse_mode=ParseMode.HTML
         )
 
     # ── انتخاب کانال (قدم تازه، بین انتخاب نوع سیگنال و پرسیدن محتوا/کوین) ──
     # قبلاً این مفهوم اصلاً وجود نداشت؛ سیگنال‌ها همیشه channel="alt" هاردکد
     # به سایت سینک می‌شدن، فارغ از این‌که واقعاً دکس/بورس بود یا نه.
     elif data.startswith("ch_"):
-        channel, separator, token = data[3:].rpartition("_")
-        if (
-            not separator
-            or not conversation_state.is_active(
-                context.chat_data, "choose_channel",
-                step_key="signal_step", token=token,
-            )
-        ):
-            await q.edit_message_text("این دکمه قدیمی یا منقضی شده است. از منو دوباره شروع کن.", reply_markup=back_main_kb())
-            return
         pending = context.chat_data.get("pending_type")
-        if pending not in ("full", "fast") or channel not in CHANNEL_LABELS:
-            await q.edit_message_text("انتخاب نامعتبر است؛ از منو دوباره شروع کن.", reply_markup=back_main_kb())
+        if pending not in ("full", "fast"):
+            # کاربر یه‌جوری به این مرحله رسیده بدون این‌که واقعاً تو فلو باشه
+            # (مثلاً دکمه‌ی قدیمی رو زده بعد از cancel) — گمراه‌کننده سکوت
+            # نکنیم، برگردونیمش به منو.
+            await q.edit_message_text("این مرحله منقضی شده. از منو دوباره شروع کن.", reply_markup=back_main_kb())
             return
+        channel = data[len("ch_"):]
+        if channel not in CHANNEL_LABELS:
+            channel = DEFAULT_CHANNEL
         context.chat_data["channel"] = channel
-        conversation_state.set_step(context.chat_data, "choose_risk", step_key="signal_step")
         # ⚠️ فیچر جدید: بعد از کانال، سطح ریسک رو می‌پرسیم؛ فقط بعدش می‌ریم
         # سراغ محتوا/کوین. دقیقاً هم‌الگو با قدمِ کانال (که خودش قبلاً همینجوری
         # اضافه شده بود).
         await q.edit_message_text(
             f"{'📸  Full Signal' if pending == 'full' else '⚡  Fast Call'}  ·  {CHANNEL_LABELS[channel]}\n{SEP}\n\n"
             f"سطح ریسک این سیگنال چقدره؟",
-            reply_markup=risk_picker_kb(token), parse_mode=ParseMode.HTML
+            reply_markup=risk_picker_kb(), parse_mode=ParseMode.HTML
         )
 
     elif data.startswith("risk_"):
-        risk_level, separator, token = data[5:].rpartition("_")
-        if (
-            not separator
-            or not conversation_state.is_active(
-                context.chat_data, "choose_risk",
-                step_key="signal_step", token=token,
-            )
-        ):
-            await q.edit_message_text("این دکمه قدیمی یا منقضی شده است. از منو دوباره شروع کن.", reply_markup=back_main_kb())
-            return
         pending = context.chat_data.get("pending_type")
-        if pending not in ("full", "fast") or context.chat_data.get("channel") not in CHANNEL_LABELS:
+        if pending not in ("full", "fast") or "channel" not in context.chat_data:
             await q.edit_message_text("این مرحله منقضی شده. از منو دوباره شروع کن.", reply_markup=back_main_kb())
             return
+        risk_level = data[len("risk_"):]
         if risk_level not in RISK_LEVEL_LABELS:
-            await q.edit_message_text("سطح ریسک نامعتبر است؛ از منو دوباره شروع کن.", reply_markup=back_main_kb())
-            return
+            risk_level = DEFAULT_RISK_LEVEL
         context.chat_data["risk_level"] = risk_level
         channel = context.chat_data["channel"]
         if pending == "full":
-            conversation_state.set_step(context.chat_data, "full_content", step_key="signal_step")
+            context.chat_data["signal_step"] = "full_content"
             await q.edit_message_text(
                 f"<b>📸  Full Signal</b>  ·  {CHANNEL_LABELS[channel]}  ·  {RISK_LEVEL_LABELS[risk_level]}\n{SEP}\n\n"
                 f"عکس تحلیل/سیگنالت رو بفرست، یا اگه عکس نداری، همینجا متنی بنویسش.\n"
@@ -262,27 +243,16 @@ async def signals_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 reply_markup=cancel_kb(), parse_mode=ParseMode.HTML
             )
         else:
-            conversation_state.set_step(context.chat_data, "fast_coin", step_key="signal_step")
+            context.chat_data["signal_step"] = "fast_coin"
             await q.edit_message_text(
                 f"<b>⚡  Fast Call</b>  ·  {CHANNEL_LABELS[channel]}  ·  {RISK_LEVEL_LABELS[risk_level]}\n{SEP}\n\n"
                 f"🪙  اسم کوین/توکن (یا آدرس قرارداد) رو بنویس:\nمثال: <code>PEPE</code>",
                 reply_markup=cancel_kb(), parse_mode=ParseMode.HTML
             )
 
-    elif data.startswith("fastcall_skipdir_"):
-        token = data.rsplit("_", 1)[-1]
-        if (
-            not conversation_state.is_active(
-                context.chat_data, "fast_direction",
-                step_key="signal_step", token=token,
-            )
-            or context.chat_data.get("pending_type") != "fast"
-            or not context.chat_data.get("coin")
-        ):
-            await q.edit_message_text("این مرحله منقضی شده یا قبلاً تکمیل شده است.", reply_markup=back_main_kb())
-            return
+    elif data == "fastcall_skipdir":
         context.chat_data["direction"] = None
-        await _submit_signal(q, context, user, signal_type="fast", require_flow=True)
+        await _submit_signal(q, context, user, signal_type="fast")
 
     # ── خودگزارش‌دهی/آپدیت نتیجه توسط خودِ ثبت‌کننده ──────────
     # طبق خواسته‌ی کارفرما: کسی که سیگنال داده، خودش نتیجه رو ثبت کنه و امتیاز
@@ -386,29 +356,26 @@ async def _show_active_signals(q, context):
 
 
 async def direction_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Finalize only the active, unexpired Fast Call conversation."""
-    guard = await guard_callback(update, context)
-    if guard is None:
+    """فقط برای فینال‌کردن Fast Call بعد از گرفتن اسم کوین (از طریق دکمه در دایرکت)."""
+    q = update.callback_query
+    await q.answer()
+    user = q.from_user
+    # این هندلر با pattern جدا (^dir_) ثبت می‌شه و از common.guard_callback رد نمی‌شه؛
+    # پس چک بلاک‌بودن و چک نوع چت رو خودش صریحاً انجام می‌ده (همون دلیل امنیتی
+    # guard_callback — این دکمه هم به chat_data مشترکِ گروه وابسته‌ست).
+    if users_repo.is_blocked(user.id) and not access.is_admin(user.id):
+        await q.answer("⛔️ دسترسی شما مسدود شده!", show_alert=True)
         return
-    q, user, _, _ = guard
-    direction, separator, token = q.data[4:].rpartition("_")
-    if (
-        not separator
-        or direction not in {"LONG", "SHORT"}
-        or not conversation_state.is_active(
-            context.chat_data, "fast_direction",
-            step_key="signal_step", token=token,
-        )
-        or context.chat_data.get("pending_type") != "fast"
-        or not context.chat_data.get("coin")
-    ):
-        await q.edit_message_text(
-            "این دکمه قدیمی یا منقضی شده است. از منو دوباره شروع کن.",
-            reply_markup=back_main_kb(),
-        )
+    if update.effective_chat.type != "private":
+        await q.answer("💬  این مرحله فقط تو دایرکت کار می‌کنه — بهم پیام بده: /start",
+                       show_alert=True)
         return
+    if not bot_policy.can_submit_signal(user.id):
+        await q.answer(bot_policy.SUBMISSION_DENIED, show_alert=True)
+        return
+    direction = q.data.split("_", 1)[1]
     context.chat_data["direction"] = direction
-    await _submit_signal(q, context, user, signal_type="fast", require_flow=True)
+    await _submit_signal(q, context, user, signal_type="fast")
 
 
 async def photo_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -440,13 +407,8 @@ async def photo_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         # نادیده گرفته می‌شه — بدون پاسخ مزاحم به هر عکسی که رد می‌شه.
         return
 
-    if (
-        not conversation_state.is_active(
-            context.chat_data, "full_content", step_key="signal_step",
-        )
-        or context.chat_data.get("pending_type") != "full"
-    ):
-        await update.message.reply_text("این مرحله منقضی شده یا معتبر نیست؛ از منو دوباره شروع کن.")
+    if context.chat_data.get("signal_step") != "full_content":
+        await update.message.reply_text("برای ثبت سیگنال، اول از منو «📡 ثبت سیگنال» رو بزن.")
         return
 
     from signal_bot.site.feature_controls import is_enabled
@@ -468,10 +430,10 @@ async def photo_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.chat_data["direction"]     = direction
     context.chat_data["photo_file_id"] = photo_file_id
     context.chat_data["description"]   = caption
-    await _submit_signal(update.message, context, user, signal_type="full", require_flow=True)
+    await _submit_signal(update.message, context, user, signal_type="full")
 
 
-async def _submit_signal(q_or_msg, context, user, signal_type: str, *, require_flow=False):
+async def _submit_signal(q_or_msg, context, user, signal_type: str):
     """ثبت نهایی سیگنال (Full یا Fast) در دیتابیس + اطلاع به کاربر و Admin/VIP Helper."""
     from signal_bot.site import feature_controls
     d     = context.chat_data
@@ -482,21 +444,6 @@ async def _submit_signal(q_or_msg, context, user, signal_type: str, *, require_f
             await q_or_msg.edit_message_text(bot_policy.SUBMISSION_DENIED)
         else:
             await q_or_msg.reply_text(bot_policy.SUBMISSION_DENIED)
-        return
-    if require_flow and (
-        not conversation_state.is_active(
-            context.chat_data,
-            "full_content" if signal_type == "full" else "fast_direction",
-            step_key="signal_step",
-        )
-        or context.chat_data.get("pending_type") != signal_type
-    ):
-        context.chat_data.clear()
-        rejection = "این مرحله منقضی شده یا معتبر نیست؛ از منو دوباره شروع کن."
-        if is_cb:
-            await q_or_msg.edit_message_text(rejection, reply_markup=back_main_kb())
-        else:
-            await q_or_msg.reply_text(rejection)
         return
     if not feature_controls.is_enabled("bot.main.submit_signal"):
         context.chat_data.pop("signal_step", None)
@@ -623,15 +570,10 @@ async def handle_step_fast_coin(update: Update, context: ContextTypes.DEFAULT_TY
     # ممکنه آدرس قرارداد (حساس به بزرگی/کوچکی حروف) هم باشه.
     coin = text.strip()[:50]
     context.chat_data["coin"] = coin
-    if not conversation_state.set_step(context.chat_data, "fast_direction", step_key="signal_step"):
-        context.chat_data.clear()
-        await update.message.reply_text("این مرحله منقضی شده؛ از منو دوباره شروع کن.")
-        return
-    token = context.chat_data.get(conversation_state.TOKEN_KEY)
     await update.message.reply_html(
         f"<b>⚡  Fast Call</b>\n{SEP}\n\n"
         f"🪙  کوین: <b>{esc(coin)}</b>\n\nجهت رو انتخاب کن (اختیاری):",
-        reply_markup=direction_kb(token)
+        reply_markup=direction_kb()
     )
 
 

@@ -575,7 +575,6 @@ CALLBACK_FEATURE_PREFIXES = (
     ("ch_", "bot.main.submit_signal"),
     ("risk_", "bot.main.submit_signal"),
     ("dir_", "bot.main.submit_signal"),
-    ("fastcall_skipdir_", "bot.main.submit_signal"),
 )
 
 

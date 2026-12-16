@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as tmp:
     os.environ.update(BOT_TOKEN="123456:TEST", ADMIN_IDS="777", DB_FILE=str(Path(tmp)/"bot.db"), SITE_DB_FILE=str(Path(tmp)/"site.db"), NOTIFY_DB_FILE=str(Path(tmp)/"notify.db"))
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from signal_bot.handlers import text_router
-    from signal_bot.services import bot_policy, conversation_state
+    from signal_bot.services import bot_policy
     from signal_bot.site import feature_controls
 
     async def check():
@@ -20,9 +20,7 @@ with tempfile.TemporaryDirectory() as tmp:
             dispatch = AsyncMock()
             msg = SimpleNamespace(text="draft", reply_text=AsyncMock())
             update = SimpleNamespace(effective_user=SimpleNamespace(id=uid,username="test",full_name="Test"), effective_chat=SimpleNamespace(type=chat), message=msg)
-            state = {}
-            conversation_state.start(state, "broadcast", broadcast_token="stale")
-            context = SimpleNamespace(chat_data=state)
+            context = SimpleNamespace(chat_data={"step":"broadcast","broadcast_token":"stale"})
             with patch.dict(text_router.STEP_HANDLERS,{"broadcast":dispatch}), patch.object(bot_policy,"is_blocked",return_value=blocked), patch.object(feature_controls,"is_enabled",return_value=True), patch.object(text_router.users_repo,"register_user"):
                 await text_router.text_handler(update,context)
             assert dispatch.called == permitted, (uid,chat,blocked)

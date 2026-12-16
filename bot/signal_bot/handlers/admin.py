@@ -12,7 +12,7 @@ from signal_bot.config.settings import (
     SEP, ADMIN_IDS, RESULT_LABEL, CHANNEL_ID, SIGNAL_TYPE_LABELS
 )
 from signal_bot.db import users_repo, signals_repo, staff_repo, broadcast_repo
-from signal_bot.services import access, results, site_sync, image_upload, conversation_state
+from signal_bot.services import access, results, site_sync, image_upload
 from signal_bot.site import auth as site_auth
 from signal_bot.services.notify import safe_send_message, safe_send_photo
 from signal_bot.keyboards.keyboards import (
@@ -518,7 +518,7 @@ async def admin_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif data == "adm_fixresult":
         if not is_admin:
             return
-        conversation_state.start(context.chat_data, "admin_fix_result_id")
+        context.chat_data["step"] = "admin_fix_result_id"
         await q.edit_message_text(
             "🔧  <b>اصلاح نتیجه‌ی یک سیگنال</b>\n\n"
             "شماره‌ی سیگنال رو بفرست (همون #عددی که تو پیام‌ها می‌بینی).\n"
@@ -553,7 +553,9 @@ async def admin_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if not is_admin:
             return
         # Start a fresh draft; never reuse an older preview or its token.
-        conversation_state.start(context.chat_data, "broadcast")
+        for key in ("broadcast_draft", "broadcast_recipient_count", "broadcast_token"):
+            context.chat_data.pop(key, None)
+        context.chat_data["step"] = "broadcast"
         await q.edit_message_text(
             f"<b>📢  پیام همگانی</b>\n{SEP}\n\nمتن پیام رو بفرست.\n"
             "اول پیش‌نمایش می‌بینی و فقط با تأیید جداگانه ارسال می‌شه.",
@@ -566,7 +568,7 @@ async def admin_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         token = data[len("adm_broadcast_cancel_"):]
         stored_token = context.chat_data.get("broadcast_token")
         if (
-            not conversation_state.is_active(context.chat_data, "broadcast_confirm")
+            context.chat_data.get("step") not in {"broadcast", "broadcast_confirm"}
             or not isinstance(stored_token, str)
             or not token
             or not secrets.compare_digest(token, stored_token)
@@ -587,7 +589,7 @@ async def admin_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         stored_token = context.chat_data.get("broadcast_token")
         draft = context.chat_data.get("broadcast_draft")
         if (
-            not conversation_state.is_active(context.chat_data, "broadcast_confirm")
+            context.chat_data.get("step") != "broadcast_confirm"
             or not isinstance(draft, str)
             or not draft
             or not isinstance(stored_token, str)
@@ -600,7 +602,7 @@ async def admin_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         # Reserve in-memory state synchronously, then claim the token in SQLite
         # before any recipient send. The DB primary key prevents replay after
         # process restarts as well as duplicate callback delivery.
-        conversation_state.set_step(context.chat_data, "broadcast_sending")
+        context.chat_data["step"] = "broadcast_sending"
         for key in ("broadcast_draft", "broadcast_recipient_count", "broadcast_token"):
             context.chat_data.pop(key, None)
 
@@ -685,7 +687,7 @@ async def admin_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 "برای جلوگیری از ارسال تکراری، این درخواست دوباره اجرا نمی‌شود."
             )
         finally:
-            conversation_state.finish(context.chat_data)
+            context.chat_data.pop("step", None)
             for key in ("broadcast_draft", "broadcast_recipient_count", "broadcast_token"):
                 context.chat_data.pop(key, None)
 
@@ -699,7 +701,7 @@ async def admin_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif data == "adm_users":
         if not is_admin:
             return
-        conversation_state.start(context.chat_data, "find_user")
+        context.chat_data["step"] = "find_user"
         await q.edit_message_text(
             f"<b>👥  مدیریت کاربران</b>\n{SEP}\n\nیوزرنیم یا آیدی کاربر رو بنویس:",
             reply_markup=back_main_kb(), parse_mode=ParseMode.HTML
@@ -779,7 +781,7 @@ async def cmd_setwatermark(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def handle_step_broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE, user, text):
     """Collect a draft and show it; delivery only happens on explicit confirmation."""
-    if user.id not in ADMIN_IDS or not conversation_state.is_active(context.chat_data, "broadcast"):
+    if user.id not in ADMIN_IDS or context.chat_data.get("step") != "broadcast":
         return
 
     draft = str(text or "").strip()
@@ -815,9 +817,7 @@ async def handle_step_broadcast(update: Update, context: ContextTypes.DEFAULT_TY
     context.chat_data["broadcast_draft"] = draft
     context.chat_data["broadcast_recipient_count"] = len(all_users)
     context.chat_data["broadcast_token"] = token
-    if not conversation_state.set_step(context.chat_data, "broadcast_confirm"):
-        context.chat_data.clear()
-        return
+    context.chat_data["step"] = "broadcast_confirm"
     keyboard = InlineKeyboardMarkup([
         [btn("✅ تأیید و ارسال", f"adm_broadcast_confirm_{token}", "success")],
         [btn("❌ لغو پیش‌نویس", f"adm_broadcast_cancel_{token}", "danger")],

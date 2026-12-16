@@ -18,7 +18,6 @@ sys.path.insert(0, str(ROOT))
 
 from signal_bot.handlers import admin as admin_handlers
 from signal_bot.db import connection as bot_db, broadcast_repo
-from signal_bot.services import conversation_state
 
 
 SUPERADMIN_ID = 981000001
@@ -205,10 +204,11 @@ async def main_async() -> None:
               and len(broadcast_rows) == 1)
 
         # Simulate stale PicklePersistence state after a process restart.
-        conversation_state.start(
-            context.chat_data, "broadcast_confirm",
-            broadcast_draft=draft, broadcast_token=confirm_token,
-        )
+        context.chat_data.update({
+            "step": "broadcast_confirm",
+            "broadcast_draft": draft,
+            "broadcast_token": confirm_token,
+        })
         replay = FakeQuery(f"adm_broadcast_confirm_{confirm_token}")
         await admin_handlers.admin_callback(callback_update(replay), context)
         check("قفل SQLite حتی با state قدیمی پس از ری‌استارت از ارسال دوباره جلوگیری می‌کند",
@@ -217,7 +217,7 @@ async def main_async() -> None:
               and "step" not in context.chat_data)
 
         # The preview itself must fit Telegram's message length ceiling.
-        conversation_state.start(context.chat_data, "broadcast")
+        context.chat_data["step"] = "broadcast"
         update, message = text_update()
         await admin_handlers.handle_step_broadcast(
             update, context, SimpleNamespace(id=SUPERADMIN_ID), "x" * 4000

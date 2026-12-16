@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT))
 from signal_bot.config import settings
 from signal_bot.site import db as site_db
 from signal_bot.site import feature_controls
+from signal_bot.services import conversation_state
 from signal_bot.handlers import admin as admin_handlers
 from signal_bot.keyboards.keyboards import admin_kb, admin_section_kb
 
@@ -253,7 +254,8 @@ async def main_async():
                 message=msg,
                 effective_chat=SimpleNamespace(type="private"),
             )
-            router_context = SimpleNamespace(chat_data={"step": "broadcast"})
+            router_context = SimpleNamespace(chat_data={})
+            conversation_state.start(router_context.chat_data, "broadcast")
             await text_router_handlers.text_handler(router_update, router_context)
             check("متنِ مرحله‌ی همگانی پس از خاموش‌شدن قابلیت اجرا نمی‌شود",
                   not dispatched and "step" not in router_context.chat_data
