@@ -77,7 +77,7 @@ async def photo_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     user = update.effective_user
     users_repo.register_user(user.id, user.username, user.full_name)
-    if not bot_policy.cansubmit_signal(user.id):
+    if not bot_policy.can_submit_signal(user.id):
         return
     if users_repo.is_blocked(user.id) and not access.is_admin(user.id):
         return
@@ -297,7 +297,7 @@ async def cmd_fastcall(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """/fastcall COIN [long|short] [alt|dex|stock|irbourse] — قابل استفاده در گروه یا دایرکت."""
     user = update.effective_user
     users_repo.register_user(user.id, user.username, user.full_name)
-    if not bot_policy.cansubmit_signal(user.id):
+    if not bot_policy.can_submit_signal(user.id):
         return
     if users_repo.is_blocked(user.id) and not access.is_admin(user.id):
         return
@@ -339,7 +339,7 @@ async def cmd_fullsignal(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """
     user = update.effective_user
     users_repo.register_user(user.id, user.username, user.full_name)
-    if not bot_policy.cansubmit_signal(user.id):
+    if not bot_policy.can_submit_signal(user.id):
         return
     if users_repo.is_blocked(user.id) and not access.is_admin(user.id):
         return
