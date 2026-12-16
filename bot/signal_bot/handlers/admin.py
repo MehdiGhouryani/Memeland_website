@@ -8,15 +8,13 @@ from telegram import Update, InlineKeyboardMarkup
 from telegram.ext import ContextTypes
 from telegram.constants import ParseMode
 
-from signal_bot.config.settings import (
-    SEP, ADMIN_IDS, RESULT_LABEL, CHANNEL_ID, SIGNAL_TYPE_LABELS
-)
+from signal_bot.config.settings import SEP, ADMIN_IDS
 from signal_bot.db import users_repo, signals_repo, staff_repo, broadcast_repo
-from signal_bot.services import access, results, site_sync, image_upload, conversation_state
+from signal_bot.services import access, conversation_state
 from signal_bot.site import auth as site_auth
-from signal_bot.services.notify import safe_send_message, safe_send_photo
+from signal_bot.services.notify import safe_send_message
 from signal_bot.keyboards.keyboards import (
-    admin_kb, back_main_kb, approve_reject_kb, signal_result_kb, user_manage_kb, btn
+    admin_kb, back_main_kb, user_manage_kb, btn
 )
 from signal_bot.handlers.common import guard_callback
 from signal_bot.handlers import admin_features, admin_signals
@@ -30,7 +28,6 @@ async def admin_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     q, user, is_admin, is_vip_helper = guard
     data = q.data
-    can_review = is_admin or is_vip_helper
 
     # مدیریت اشتراک VIP در همان سرویس مشترک وب‌اپ؛ callbackهای آن از adm_.* عبور می‌کنند.
     if data == "adm_vip" or data.startswith("adm_vip_"):
@@ -40,6 +37,8 @@ async def admin_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     # تنظیم دکمه‌ها و قابلیت‌ها: مخصوص شناسه‌های محیطی ADMIN_IDS، نه staff admin.
     if await admin_features.handle_callback(q, user, data):
+        return
+    if await admin_signals.handle_callback(q, context, user, is_admin, is_vip_helper, data):
         return
 
     if data.startswith("adm_section_"):

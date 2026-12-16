@@ -16,7 +16,7 @@ os.environ["DB_FILE"] = str(Path(TMP.name) / "bot.db")
 os.environ["SITE_DB_FILE"] = str(Path(TMP.name) / "site.db")
 sys.path.insert(0, str(ROOT))
 
-from signal_bot.handlers import admin_signals
+from signal_bot.handlers import admin_signals, admin as admin_handlers
 from signal_bot.handlers import text_router
 
 
@@ -84,6 +84,19 @@ async def main_async():
     check("fix-result text step is routed to the signal domain",
           text_router.STEP_HANDLERS["admin_fix_result_id"]
           is admin_signals.handle_step_admin_fix_result_id)
+
+    q = FakeQuery("adm_pending")
+    update = SimpleNamespace(
+        callback_query=q,
+        effective_chat=SimpleNamespace(type="private"),
+    )
+    with patch.object(admin_handlers, "guard_callback", AsyncMock(
+        return_value=(q, member, True, False)
+    )), patch.object(admin_handlers.admin_features, "handle_callback", AsyncMock(return_value=False)), \
+         patch.object(admin_handlers.admin_signals, "handle_callback", AsyncMock(return_value=True)) as route:
+        await admin_handlers.admin_callback(update, context)
+        check("admin router delegates signal callbacks to the signal domain",
+              route.await_count == 1 and route.await_args.args[-1] == "adm_pending")
 
 
 def main():

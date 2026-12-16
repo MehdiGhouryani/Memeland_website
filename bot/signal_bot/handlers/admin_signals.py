@@ -122,7 +122,10 @@ async def _dispatch_callback(q, context, user, is_admin, is_vip_helper, data):
     elif data.startswith("reject_"):
         if not can_review:
             return
-        sid = int(data.split("_")[1])
+        sid = parse_signal_id(data[len("reject_"):])
+        if sid is None:
+            await q.answer("شناسه سیگنال نامعتبر است.", show_alert=True)
+            return
         row = signals_repo.get_signal_owner(sid)
         signals_repo.set_signal_status(sid, "rejected", reviewed_by=user.id)
         logger.info(f"SigReject: sid={sid} by={user.id}")
