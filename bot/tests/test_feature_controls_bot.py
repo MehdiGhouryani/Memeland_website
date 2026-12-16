@@ -20,7 +20,7 @@ from signal_bot.config import settings
 from signal_bot.site import db as site_db
 from signal_bot.site import feature_controls
 from signal_bot.services import conversation_state
-from signal_bot.handlers import admin as admin_handlers
+from signal_bot.handlers import admin as admin_handlers, admin_features
 from signal_bot.keyboards.keyboards import admin_kb, admin_section_kb
 
 
@@ -91,7 +91,7 @@ async def main_async():
         check("ورودی مدیریت قابلیت‌ها در بخش عملیات هم در دسترس است",
               "adm_features" in _callbacks(operations))
 
-        history_button = _callbacks(admin_handlers._feature_group_keyboard())
+        history_button = _callbacks(admin_features.feature_group_keyboard())
         check("دکمه تاریخچه در پنل مدیریت قابلیت‌ها وجود دارد",
               "adm_features_history" in history_button)
 
@@ -107,47 +107,47 @@ async def main_async():
         group_view = await _call("adm_features_group_main")
         callbacks = _callbacks(group_view.last_markup)
         check("گروه منوی اصلی دکمه‌های نمایش و اجرا را جدا دارد",
-              any(x.startswith("adm_ft_v_bot.main.active_signals_") for x in callbacks)
-              and any(x.startswith("adm_ft_e_bot.main.active_signals_") for x in callbacks))
+              any(x.startswith("adm_ft_v_bot.main.support_") for x in callbacks)
+              and any(x.startswith("adm_ft_e_bot.main.support_") for x in callbacks))
         check("تمام callbackهای تولیدشده در محدودیت ۶۴ بایتی تلگرام هستند",
               all(len(x.encode("utf-8")) <= 64 for x in callbacks))
 
-        disable = await _call("adm_ft_e_bot.main.active_signals_0")
+        disable = await _call("adm_ft_e_bot.main.support_0")
         confirm_callbacks = _callbacks(disable.last_markup)
         check("خاموش‌کردن عملکرد به تأیید دوم نیاز دارد",
               "تأیید توقف قابلیت" in disable.last_text
-              and any(x.startswith("adm_ft_confirm_e_bot.main.active_signals_") for x in confirm_callbacks))
+              and any(x.startswith("adm_ft_confirm_e_bot.main.support_") for x in confirm_callbacks))
         check("قبل از تأیید دوم قابلیت هنوز روشن است",
-              feature_controls.is_enabled("bot.main.active_signals") is True)
+              feature_controls.is_enabled("bot.main.support") is True)
 
         confirm_data = next(x for x in confirm_callbacks if x.startswith("adm_ft_confirm_e_"))
         confirmed = await _call(confirm_data)
         check("پس از تأیید دوم عملکرد واقعاً غیرفعال می‌شود",
-              feature_controls.is_enabled("bot.main.active_signals") is False)
+              feature_controls.is_enabled("bot.main.support") is False)
         check("پس از تغییر، صفحه گروه دوباره رندر می‌شود",
               "عملکرد: ⏸ غیرفعال" in confirmed.last_text)
 
-        activated = await _call("adm_ft_e_bot.main.active_signals_1")
+        activated = await _call("adm_ft_e_bot.main.support_1")
         check("فعال‌سازی مجدد بدون تأیید مخرب انجام می‌شود",
-              feature_controls.is_enabled("bot.main.active_signals") is True
+              feature_controls.is_enabled("bot.main.support") is True
               and "عملکرد: 🟢 فعال" in activated.last_text)
 
         # Actually click the visibility toggle, then inspect the real user menu.
-        hidden = await _call("adm_ft_v_bot.main.active_signals_2")
+        hidden = await _call("adm_ft_v_bot.main.support_2")
         check("دکمه از طریق پنل سوپرادمین مخفی می‌شود",
-              feature_controls.get_feature_state("bot.main.active_signals")["visible"] is False
+              feature_controls.get_feature_state("bot.main.support")["visible"] is False
               and "نمایش: 🚫 پنهان" in hidden.last_text)
 
         # A hidden button disappears from the actual generated menu.
         from signal_bot.keyboards.keyboards import main_menu_kb
         visible_callbacks = _callbacks(main_menu_kb())
         check("دکمه مخفی‌شده از منوی اصلی حذف می‌شود",
-              "menu_activesignals" not in visible_callbacks)
+              "menu_support" not in visible_callbacks)
 
         history_view = await _call("adm_features_history")
         check("تاریخچه تغییرات از داخل تلگرام قابل مشاهده است",
               "تاریخچه تغییرات قابلیت‌ها" in history_view.last_text
-              and "سیگنال‌های فعال" in history_view.last_text
+              and "پشتیبانی" in history_view.last_text
               and str(SUPERADMIN) in history_view.last_text)
         history_staff = await _call("adm_features_history", user_id=STAFF_ADMIN)
         check("مشاهده تاریخچه نیز فقط برای سوپرادمین مجاز است",
@@ -198,11 +198,11 @@ async def main_async():
 
         # Re-enable visibility but disable execution, then prove the shared guard blocks old callbacks.
         feature_controls.update_feature_control(
-            "bot.main.active_signals", visible=True, updated_by=SUPERADMIN,
+            "bot.main.support", visible=True, updated_by=SUPERADMIN,
             expected_version=3,
         )
         feature_controls.update_feature_control(
-            "bot.main.active_signals", enabled=False, updated_by=SUPERADMIN,
+            "bot.main.support", enabled=False, updated_by=SUPERADMIN,
             expected_version=4,
         )
         from signal_bot.handlers import common as common_handlers
@@ -212,7 +212,7 @@ async def main_async():
         common_handlers.users_repo.is_blocked = lambda _uid: False
         common_handlers.access.is_vip_helper = lambda _uid: False
         try:
-            blocked_query = FakeQuery("menu_activesignals", SUPERADMIN)
+            blocked_query = FakeQuery("menu_support", SUPERADMIN)
             guarded = await common_handlers.guard_callback(
                 SimpleNamespace(
                     callback_query=blocked_query,
@@ -220,12 +220,23 @@ async def main_async():
                 ),
                 SimpleNamespace(),
             )
-            check("callback قدیمی یا دست‌کاری‌شده برای قابلیت خاموش‌شده متوقف می‌شود",
+            check("callback قابلیت خاموش‌شده حتی با وجود دکمه قدیمی متوقف می‌شود",
                   guarded is None and blocked_query.answers[-1][1] is True)
         finally:
             common_handlers.users_repo.is_blocked = old_is_blocked
             common_handlers.access.is_admin = old_admin_check
             common_handlers.access.is_vip_helper = old_helper_check
+
+        retired_query = FakeQuery("menu_activesignals", SUPERADMIN)
+        retired_guard = await common_handlers.guard_callback(
+            SimpleNamespace(
+                callback_query=retired_query,
+                effective_chat=SimpleNamespace(type="private"),
+            ),
+            SimpleNamespace(),
+        )
+        check("callback قدیمی فید تلگرام بازنشسته رد می‌شود",
+              retired_guard is None and retired_query.answers[-1][1] is True)
 
         # A pending text step must not continue after its feature is disabled.
         from signal_bot.handlers import text_router as text_router_handlers

@@ -13,7 +13,7 @@ from telegram.ext import ContextTypes
 from telegram.constants import ParseMode
 
 from signal_bot.site import app_settings
-from signal_bot.db import users_repo, signals_repo
+from signal_bot.db import users_repo
 from signal_bot.services import access, bot_policy
 from signal_bot.keyboards.keyboards import main_menu_kb, caller_menu_kb, back_main_kb, support_kb
 from signal_bot.utils import esc
@@ -47,7 +47,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         f"سلام <b>{esc(user.first_name)}</b>! 👋\nبه <b>MemeLand</b> خوش آمدید.",
         reply_markup=main_menu_kb(
             is_admin, access.is_vip_helper(user.id),
-            signals_repo.has_any_signal(user.id), bot_policy.is_staff_admin(user.id)
+            False, bot_policy.is_staff_admin(user.id)
         ),
     )
 
@@ -75,9 +75,12 @@ async def guard_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
                        show_alert=True)
         return None
 
-    # گیت مرکزی اجرای قابلیت‌ها: callback قدیمی یا دست‌کاری‌شده نیز باید رد شود.
+    # Retired actions stay mapped so old Telegram messages fail closed.
     from signal_bot.site import feature_controls
     feature_key = feature_controls.feature_key_for_callback(q.data)
+    if feature_key in bot_policy.RETIRED_FEATURES:
+        await q.answer("این گزینه دیگر در ربات فعال نیست؛ از Memeland Hub استفاده کن.", show_alert=True)
+        return None
     if feature_key in bot_policy.ADMIN_SIGNAL_FEATURES and not bot_policy.can_submit_signal(user.id):
         await q.answer(bot_policy.SUBMISSION_DENIED, show_alert=True)
         return None
@@ -106,11 +109,10 @@ async def common_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         # ممکن است ناخواسته به broadcast، اعطای پاداش یا تأیید پایان فصل برسد.
         # chat_data فقط state موقت همان چت خصوصی را نگه می‌دارد.
         context.chat_data.clear()
-        is_signal_giver = signals_repo.has_any_signal(user.id)
         is_vip_admin = bot_policy.is_staff_admin(user.id)
         await q.edit_message_text(
             "🏠  <b>منوی اصلی</b>\n\nیه گزینه انتخاب کن 👇",
-            reply_markup=main_menu_kb(is_admin, is_vip_helper, is_signal_giver, is_vip_admin), parse_mode=ParseMode.HTML
+            reply_markup=main_menu_kb(is_admin, is_vip_helper, False, is_vip_admin), parse_mode=ParseMode.HTML
         )
     elif data == "menu_support":
         support_url = app_settings.get_support_url()
