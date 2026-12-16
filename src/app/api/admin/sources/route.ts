@@ -3,7 +3,7 @@ import {
   createSourceReference,
   listAdminSourceReferences,
   listSourceOptions,
-} from "@/modules/content/article-service";
+} from "@/modules/content/source-reference-service";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

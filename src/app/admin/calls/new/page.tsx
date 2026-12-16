@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getRequestAdminLocale } from "@/lib/i18n/request";
 import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { getCurrentAdmin } from "@/lib/admin-session";
-import { listSourceOptions } from "@/modules/content/article-service";
+import { listSourceOptions } from "@/modules/content/source-reference-service";
 import { listCallOpportunities } from "@/modules/content/call-service";
 import { CallEditor } from "@/modules/content/call-editor";
 

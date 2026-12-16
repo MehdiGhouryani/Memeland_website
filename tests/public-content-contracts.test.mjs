@@ -98,7 +98,7 @@ test("Article category translations are locale-specific, Owner-managed and audit
 
 test("Source Library search is bounded and usage discovery is author-scoped", async () => {
   const contracts = await readFile(join(root, "src/modules/content/contracts.ts"), "utf8");
-  const service = await readFile(join(root, "src/modules/content/article-service.ts"), "utf8");
+  const service = await readFile(join(root, "src/modules/content/source-reference-service.ts"), "utf8");
   const page = await readFile(join(root, "src/app/admin/sources/page.tsx"), "utf8");
   const detail = await readFile(join(root, "src/app/admin/sources/[sourceReferenceId]/page.tsx"), "utf8");
   const route = await readFile(join(root, "src/app/api/admin/sources/route.ts"), "utf8");
@@ -133,7 +133,7 @@ test("Source Library search is bounded and usage discovery is author-scoped", as
 });
 
 test("Source usage sections use independent stable cursors and exact role-scoped counts", async () => {
-  const service = await readFile(join(root, "src/modules/content/article-service.ts"), "utf8");
+  const service = await readFile(join(root, "src/modules/content/source-reference-service.ts"), "utf8");
   const usageStart = service.indexOf("const SOURCE_USAGE_PAGE_SIZE = 25;");
   const usageEnd = service.indexOf("\nexport async function updateSourceReference", usageStart);
   assert.ok(usageStart >= 0 && usageEnd > usageStart, "Source usage service block should be identifiable");
