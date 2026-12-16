@@ -1,5 +1,6 @@
 """Telegram admin workflows for signal review and result management."""
-from telegram import InlineKeyboardMarkup
+from telegram import Update, InlineKeyboardMarkup
+from telegram.ext import ContextTypes
 from telegram.constants import ParseMode
 
 from signal_bot.config.settings import ADMIN_IDS, RESULT_LABEL, SEP, SIGNAL_TYPE_LABELS
