@@ -56,12 +56,19 @@ test("legacy bot HTTP routes are explicitly isolated from runtime routing", () =
   assert.match(regression, /signal_bot\.site\.routes.*not in sys\.modules/);
 });
 
+
 test("AI context map concrete repository paths resolve", () => {
   const map = read("docs/AI_CONTEXT_MAP.md");
-  const repositoryRoots = /^(?:src|bot|tests|scripts|prisma|ops|public|\\.github)\\//;
+  const repositoryRoots = ["src/", "bot/", "tests/", "scripts/", "prisma/", "ops/", "public/", ".github/"];
   const references = [...map.matchAll(/`([^`]+)`/g)]
     .map((match) => match[1])
-    .filter((path) => repositoryRoots.test(path) && !/[*{}]/.test(path) && !/\\s/.test(path));
+    .filter((path) =>
+      repositoryRoots.some((root) => path.startsWith(root)) &&
+      !path.includes("*") &&
+      !path.includes("{") &&
+      !path.includes("}") &&
+      !path.includes(" "),
+    );
   const missing = references.filter((path) =>
     !existsSync(resolve(path.endsWith("/") ? path.slice(0, -1) : path)),
   );
