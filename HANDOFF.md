@@ -52,6 +52,12 @@ This file is the bot-specific checkpoint. [PROJECT.md](PROJECT.md) owns product/
 - Telegram group work is serialized per user within one bot process. The worker rechecks queued removals and notifications against the current period. The recorded second step of group removal is retried in the same configured group even if a newer period exists. Telegram calls and SQLite writes cannot commit atomically.
 - Run `tests/test_vip_period_consistency.py` with the VIP lifecycle, panel, access and expiry suites. These exercise temporary legacy storage with Telegram test doubles. They do not verify Next.js entitlements or a live group.
 
+## Public research feed
+
+GET /research/feed.json?lang=fa (or en) exposes up to five published summaries through the research page's own reader, including its locale fallback. No user data, writes, credentials or subscription decisions. The endpoint is public once deployed. Keep MEMELAND_RESEARCH_ORIGIN unset until release review. For staging use the exact canonical HTTPS origin of APP_URL without a path. Test /research and /research en in private chat after publication, edit and unpublication. Each request fetches anew. Existing Telegram messages are not edited. A failed request never falls back to stored content.
+
+Run `node --test tests/research-feed.test.mjs` and `python3 bot/tests/test_research_feed.py` from repository root. Both use tests/fixtures/research-feed.json. This public reader does not advance the privileged integration gate.
+
 ## Immediate next work
 
 1. Verify Website Verify and Bot Regression on the current main SHA. Resolve any failures and review outstanding handler, state and permission findings before accepting P2.4.

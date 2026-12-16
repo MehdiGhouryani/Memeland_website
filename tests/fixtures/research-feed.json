@@ -1,0 +1,14 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "MemeLand Research",
+  "home_page_url": "https://example.test/research",
+  "feed_url": "https://example.test/research/feed.json?lang=fa",
+  "items": [{
+    "id": "https://example.test/research/%D9%85%D9%85",
+    "url": "https://example.test/research/%D9%85%D9%85",
+    "title": "پژوهش <A> & B",
+    "language": "fa",
+    "date_published": "2026-01-01T00:00:00.000Z",
+    "content_text": "نمونه"
+  }]
+}
