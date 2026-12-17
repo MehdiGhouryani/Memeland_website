@@ -51,9 +51,11 @@ def encode(values):
     return "".join(lines)
 
 
-def settings(config, data):
-    web = read_env(config / "web.env")
-    bot = read_env(config / "bot.env")
+def settings(config, data, *, web=None, bot=None, web_port=3000):
+    if web is None:
+        web = read_env(config / "web.env")
+    if bot is None:
+        bot = read_env(config / "bot.env")
     require(re.fullmatch(r"[0-9]+:[\w-]+", bot.get("BOT_TOKEN", "")), "Check BOT_TOKEN in bot.env")
     ids = list(dict.fromkeys(i.strip() for i in bot.get("ADMIN_IDS", "").split(",")))
     require(all(re.fullmatch(r"[1-9][0-9]{0,15}", i) and int(i) < 2**53 for i in ids),
@@ -82,9 +84,9 @@ def settings(config, data):
         require(len(common[name]) >= 32, "Invalid " + name)
     require(len(set(common.values())) == 2, "Bridge and sync keys must differ")
     port = bot.get("IPN_WEBHOOK_PORT") or web.get("MINI_BRIDGE_PORT") or "8443"
-    require(port.isdecimal() and 0 < int(port) <= 65535 and int(port) != 3000, "Invalid bot port")
+    require(port.isdecimal() and 0 < int(port) <= 65535 and int(port) != web_port, "Invalid bot port")
     require(not web.get("MINI_BRIDGE_PORT") or web["MINI_BRIDGE_PORT"] == port, "Bridge ports differ")
-    require(bot.get("MINI_WEBSITE_PORT") in (None, "", "3000"), "Expected standard Next.js port 3000")
+    require(bot.get("MINI_WEBSITE_PORT") in (None, "", str(web_port)), "Conflicting website ports")
     previous = json.loads(web.get("MINI_ADMIN_MAP") or "{}")
     require(isinstance(previous, dict), "Invalid MINI_ADMIN_MAP")
     mapping = {}
@@ -100,7 +102,7 @@ def settings(config, data):
     require(len(set(mapping.values())) == len(ids), "Each admin needs a separate identity")
     website = dict(common, MINI_ADMIN_MAP=json.dumps(mapping, separators=(",", ":")), MINI_BRIDGE_PORT=port)
     polling = dict(common, MEMELAND_ENV="production", IPN_WEBHOOK_HOST="127.0.0.1",
-                   IPN_WEBHOOK_PORT=port, MINI_WEBSITE_PORT="3000", SITE_URL=origin,
+                   IPN_WEBHOOK_PORT=port, MINI_WEBSITE_PORT=str(web_port), SITE_URL=origin,
                    MEMELAND_WEBSITE_ORIGIN=origin, ADMIN_IDS=",".join(ids))
     if not bot.get("SUPPORT_TELEGRAM_ID") and not bot.get("SUPPORT_USERNAME"):
         polling["SUPPORT_TELEGRAM_ID"] = ids[0]

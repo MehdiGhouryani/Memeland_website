@@ -1,0 +1,110 @@
+"""Offline release checks with real Linux process trees, sockets and SQLite."""
+import json
+from pathlib import Path
+import socket
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import tmux_release as app
+
+
+class TmuxRelease(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.bot = self.root / "prior-checkout"
+        self.bot.mkdir()
+        self.state = self.root / "state"
+        self.state.mkdir()
+        swap = patch.multiple(app, ROOT=self.root, STATE=self.state)
+        swap.start()
+        self.addCleanup(swap.stop)
+        ports = []
+        for _ in range(2):
+            listener = socket.socket()
+            self.addCleanup(listener.close)
+            listener.bind(("127.0.0.1", 0))
+            listener.listen()
+            ports.append(listener.getsockname()[1])
+        (self.root / ".env").write_text(f"APP_URL=https://test.example\nDATABASE_URL=file:./web.db\nPORT={ports[0]}\n")
+        (self.bot / ".env").write_text(f"BOT_TOKEN=123:test\nADMIN_IDS=123\nIPN_WEBHOOK_PORT={ports[1]}\n")
+        for path in [self.root / "web.db", *(self.bot / n for n in ("site.db", "notify.db", "signals.db"))]:
+            with sqlite3.connect(path) as db:
+                db.execute("CREATE TABLE fixture(id)")
+        (self.bot / "main.py").write_text("import time; time.sleep(20)")
+        self.active = {}
+        for name, cmd, binary, folder in [
+            ("meme", ["next-server", "20"], "/bin/sleep", self.root),
+            ("bot", [sys.executable, "main.py"], sys.executable, self.bot),
+        ]:
+            proc = subprocess.Popen(cmd, executable=binary, cwd=folder)
+            self.addCleanup(proc.wait)
+            self.addCleanup(proc.terminate)
+            self.active[name] = ("%1", proc.pid, folder)
+
+    def test_external_bot_and_backup(self):
+        _, _, home, _, paths, _ = app.inputs(self.active)
+        self.assertEqual(home, self.bot)
+        self.assertEqual(paths[2], self.bot / "site.db")
+        backup = self.root / "backup"
+        app.backup(backup, paths)
+        self.assertEqual(json.loads((backup / "paths.json").read_text())[2], str(paths[2]))
+        with sqlite3.connect(backup / "2.db") as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM fixture").fetchone()[0], 0)
+
+    def test_missing_storage(self):
+        (self.bot / "notify.db").unlink()
+        with self.assertRaisesRegex(ValueError, "Missing existing SQLite"):
+            app.inputs(self.active)
+
+    def test_wrong_pane(self):
+        with patch.object(app, "running_server", return_value=True), patch.object(app, "output", return_value="bot|%2|12|vim|/home"):
+            with self.assertRaisesRegex(ValueError, "Unexpected foreground"):
+                app.panes()
+
+    def test_no_double_start(self):
+        with patch.object(app, "running_server", return_value=True), patch.object(app, "output", return_value="meme\nbot"), \
+                patch.object(app, "panes", return_value=self.active), patch.object(subprocess, "run") as run:
+            with self.assertRaisesRegex(ValueError, "Already running"):
+                app.start(self.root, "bot")
+            run.assert_not_called()
+
+    def test_partial_stop_resumes_before_migration(self):
+        dest = self.state / "release"
+        dest.mkdir()
+        (self.state / "telegram.key").write_text("fixture")
+        paths = app.inputs(self.active)[4]
+        plan = dict(active=self.active, paths=paths, backup=self.state / "backup", pids={"bot": [], "meme": []})
+        (dest / "plan.json").write_text(json.dumps(plan, default=str))
+        remaining = {"meme": self.active["meme"]}
+        def stop(name, active, pids):
+            remaining.pop(name)
+        with patch.object(app, "panes", side_effect=lambda: dict(remaining)), patch.object(app, "stop", side_effect=stop) as stopped, \
+                patch.object(app, "complete_migration") as migrate, patch.object(app, "activate"):
+            app.switch(dest)
+            self.assertTrue((self.state / "backup/0.db").exists())
+            self.assertTrue((dest / "backed-up").exists())
+            self.assertEqual(stopped.call_count, 1)
+            migrate.assert_called_once_with(dest)
+            app.switch(dest)
+            self.assertEqual(stopped.call_count, 1)
+
+    def test_interrupted_migration(self):
+        (self.root / "meme.runtime").write_text("{}")
+        (self.root / "owners.json").write_text("[]")
+        with patch.object(app, "panes", return_value={}), patch.object(app, "migrate") as migrate:
+            migrate.side_effect = [RuntimeError(), None]
+            with self.assertRaises(RuntimeError):
+                app.complete_migration(self.root)
+            app.complete_migration(self.root)
+            app.complete_migration(self.root)
+            self.assertEqual(migrate.call_count, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

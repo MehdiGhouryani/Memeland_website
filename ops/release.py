@@ -103,6 +103,7 @@ def deploy(account):
     run(".venv/bin/python", "-c", "import sys; sys.path.insert(0,'bot'); from signal_bot.config import settings; settings.validate()",
         env={**read_env(config / "bot.env"), **polling})
     build = dict(web_env, DATABASE_URL="file:" + str(dest / "build.db"))
+    run("python3", "-c", "from pathlib import Path; Path('build.db').touch()")
     run("npm", "run", "db:deploy", env=build)
     run("npm", "run", "build", env=build)
     run("npm", "run", "db:check-drift", env=build)
