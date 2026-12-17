@@ -1,0 +1,20 @@
+[Unit]
+Description=MemeLand Telegram polling
+After=network-online.target memeland.service
+RequiresMountsFor=/var/lib/memeland
+
+[Service]
+User=memeland
+WorkingDirectory=/srv/memeland/current/bot
+EnvironmentFile=/etc/memeland/bot.env
+EnvironmentFile=/etc/memeland/bot.auto
+ExecStart=/srv/memeland/current/.venv/bin/python main.py
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=45
+UMask=0077
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

@@ -375,3 +375,24 @@ async def apply_website(bot, change):
     if item["status"] == "active":
         return await issue_invite(bot, item) not in ("failed", "disabled")
     return await remove_membership(bot, item) not in ("failed", "disabled")
+
+
+async def bind_group(update, context):
+    """First-time binding only. No guessing from a bot invitation or a forwarded message."""
+    from signal_bot.services import access, bot_policy
+    chat, user, message = update.effective_chat, update.effective_user, update.effective_message
+    if (not chat or chat.type not in ("group", "supergroup") or not user or not message
+            or message.sender_chat or not access.is_admin(user.id) or bot_policy.is_blocked(user.id)):
+        return
+    admin = await context.bot.get_chat_member(chat.id, user.id)
+    if admin.status not in ("creator", "administrator"):
+        return
+    me = await context.bot.get_chat_member(chat.id, context.bot.id)
+    if me.status != "administrator" or not me.can_invite_users or not me.can_restrict_members:
+        await message.reply_text("برای اتصال گروه، دسترسی دعوت و محدود کردن اعضا را به ربات بدهید.")
+        return
+    if group_enabled():
+        await message.reply_text("گروه VIP قبلاً تنظیم شده است. این دستور گروه را تغییر نمی‌دهد.")
+        return
+    app_settings.set("vip_group_id", str(chat.id), updated_by=user.id)
+    await message.reply_text("این گروه برای عضویت آلفا پلاس متصل شد.")

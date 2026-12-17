@@ -48,6 +48,13 @@ async def main() -> int:
           and healthy["required_healthy"] == healthy["required_total"])
 
 
+    worker_monitor.register_worker("website_sync", interval_sec=10, first_delay_sec=4, required=True)
+    check("required sync worker gates readiness until first successful request",
+          worker_monitor.health_snapshot()["status"] == "starting")
+    worker_monitor.record_started("website_sync")
+    worker_monitor.record_success("website_sync")
+    check("healthy sync worker releases readiness", worker_monitor.health_snapshot()["status"] == "ok")
+
     worker_monitor.register_worker("vip_expiry", interval_sec=3600, first_delay_sec=60, required=False)
     worker_monitor.record_failure("vip_expiry", RuntimeError("optional job probe"))
     with_optional_failure = worker_monitor.health_snapshot()

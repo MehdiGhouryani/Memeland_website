@@ -166,10 +166,12 @@ def health_snapshot(now: float | None = None) -> dict:
         states = [dict(value) for _, value in sorted(_WORKERS.items())]
 
     by_name = {state["name"]: state for state in states}
-    missing = [name for name in REQUIRED_WORKERS if name not in by_name]
+    required = list(REQUIRED_WORKERS)
+    required.extend(item["name"] for item in states if item["required"] and item["name"] not in required)
+    missing = [name for name in required if name not in by_name]
     required_states = {
         name: _worker_status(by_name[name], t)
-        for name in REQUIRED_WORKERS
+        for name in required
         if name in by_name
     }
 
@@ -205,7 +207,7 @@ def health_snapshot(now: float | None = None) -> dict:
     return {
         "status": overall,
         "scheduler_available": scheduler_available,
-        "required_total": len(REQUIRED_WORKERS),
+        "required_total": len(required),
         "required_healthy": required_healthy,
         "missing_workers": missing,
         "workers": workers,

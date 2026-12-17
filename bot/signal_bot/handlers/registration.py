@@ -16,6 +16,7 @@ def register_handlers(app):
         app.add_handler(CommandHandler("calls", website_sync.calls_command))
         app.add_handler(CommandHandler("vip_repair", vip_commands.vip_repair))
         app.add_handler(CommandHandler("vip_diff", vip_commands.vip_diff))
+        app.add_handler(CommandHandler("vip_bind", vip_group.bind_group))
         app.add_handler(CommandHandler("call_draft", signal_submission.call_draft))
         app.add_handler(CommandHandler("call_event", signal_submission.call_event))
         app.add_handler(ChatJoinRequestHandler(vip_group.handle_join_request))
