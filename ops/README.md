@@ -38,3 +38,15 @@ After release approval configure the same origin in the bot service environment 
 The one-time cleanup removed all 45 SHA-pinned historical/closed refs after verifying each exact head and confirming no open PR. The Light Theme branch was reviewed and retired because its functionality is already present on `main` in a more complete implementation. The current branch inventory contains only `main`, with zero open PRs. The PowerShell helper remains for audit history; do not rerun it.
 
 Repository settings still require owner action in GitHub Settings: enable automatic deletion of merged branches, retain Squash only, and add a `main` ruleset that blocks force-push and branch deletion while preserving authorized direct pushes. These settings are separate from the production deployment gates.
+
+## Telegram Mini App account
+
+Use the canonical HTTPS APP_URL in BotFather. The bot and website must share a loopback network namespace. The adapter is off by default. Keep the existing bot token in the bot environment only.
+
+1. Generate a dedicated key once with `openssl rand -hex 32`. Put the same value in MINI_BRIDGE_KEY in both private runtime environments. Never use a NEXT_PUBLIC variable or put it in Git.
+2. Keep IPN_WEBHOOK_HOST=127.0.0.1 in the bot. Set MINI_BRIDGE_PORT on the website to match the bot's IPN_WEBHOOK_PORT (default 8443). Never expose /internal/v1/mini through Nginx. Use the existing bot SUPPORT_USERNAME without @ for the private purchase link. A numeric support contact can fall back to a tg:// link.
+3. In the website environment set e.g. `MINI_ADMIN_MAP='{"123456789":"existing-admin-user-id"}'` with real values. Use the decimal Telegram ID and the existing AdminUser.id from the team record. On the host, find the correct row with `sqlite3 -readonly /var/lib/memeland/site.db 'SELECT id,displayName,role FROM AdminUser WHERE isActive=1;'` if using the standard database path. Only map trusted bot admins to their own accounts. A helper alone cannot enter. An empty map disables panel access from Telegram.
+4. Deploy the site build and restart the existing bot and site processes with updated environments. No database migration or second polling process is needed. Forward POST /api/mini to Next.js without caching and without logging request bodies or cookies. Rate-limit launch traffic at the edge.
+5. Check browser anonymity, then launch from Telegram with ordinary, active VIP and mapped staff accounts. Check both languages, support destination, panel access, sign-out and revoked sessions. If needed, disable by removing MINI_BRIDGE_KEY from both services and restarting.
+
+The bot validates signed launch data once within five minutes. Sessions last 30 minutes or until the single bot process restarts. Reopen from the bot after expiry. Profile refresh reads the bot's current VIP membership. This display does not grant private website content or link email accounts. Panel requests check bot staff status, the explicit mapping and the website's active session and role. Existing frame restrictions remain in place, so use a native Telegram WebView, not an embedded Telegram Web iframe.

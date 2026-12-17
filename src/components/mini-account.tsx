@@ -1,0 +1,110 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { createPortal } from "react-dom";
+import { useEffect, useRef, useState } from "react";
+import type { MiniMessages } from "@/lib/i18n/messages";
+
+type Profile = {
+  id: string; name: string; admin: boolean; vip: boolean;
+  days: number | null; support: string | null; expires: number;
+};
+
+async function request(action: string, tab: string, launch?: string): Promise<Profile> {
+  const result = await fetch("/api/mini", {
+    method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action, tab, launch }),
+  });
+  if (!result.ok) throw new Error("Mini App unavailable");
+  return result.json();
+}
+
+// A launch may be consumed only once, including during React development remounts.
+let pending: Promise<Profile> | undefined;
+function loadProfile() {
+  const launch = new URLSearchParams(location.hash.slice(1)).get("tgWebAppData");
+  if (launch) {
+    history.replaceState(history.state, "", location.pathname + location.search);
+    const tab = crypto.randomUUID();
+    sessionStorage.setItem("ml-tab", tab);
+    pending = request("start", tab, launch).finally(() => { pending = undefined; });
+  }
+  const tab = sessionStorage.getItem("ml-tab");
+  return pending ?? (tab ? request("profile", tab) : null);
+}
+
+export function MiniAccount({ labels }: { labels: MiniMessages }) {
+  const router = useRouter();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let current = true;
+    let timer: number;
+    function refresh() {
+      if (document.hidden) return;
+      loadProfile()?.then((data) => {
+        if (!current) return;
+        setFailed(false);
+        setProfile(data);
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          setProfile(null);
+          setFailed(true);
+        }, Math.max(0, data.expires * 1000 - Date.now()));
+      }).catch(() => {
+        if (current) { setFailed(true); setProfile(null); }
+      });
+    }
+    refresh();
+    window.addEventListener("pageshow", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+      window.removeEventListener("pageshow", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+
+  async function openPanel() {
+    setBusy(true);
+    try {
+      await request("admin", sessionStorage.getItem("ml-tab") || "");
+      router.push("/admin");
+    } catch {
+      setProfile(null);
+      setFailed(true);
+      setBusy(false);
+    }
+  }
+
+  if (failed) return <div className="mini-bar container" role="status">
+    {labels.retry}
+  </div>;
+  if (!profile) return null;
+  return <div className="mini-bar container">
+    <button className="mini-user" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+        <circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>
+      </svg>
+      <bdi>{profile.name}</bdi>
+      {profile.vip && <strong>Alpha Plus</strong>}
+    </button>
+    <dialog ref={dialog} className="mini-card" aria-labelledby="mini-name">
+      <form method="dialog"><button aria-label={labels.close}>×</button></form>
+      <h2 id="mini-name"><bdi>{profile.name}</bdi></h2>
+      <p>{labels.telegram} · <bdi>{profile.id}</bdi></p>
+      <p>{labels.membership} · <strong>{profile.vip ? "Alpha Plus (VIP)" : labels.standard}</strong></p>
+      {profile.vip && profile.days !== null && <p>{profile.days + labels.days}</p>}
+      {!profile.vip && profile.support && <a className="mini-action" href={profile.support} rel="noreferrer">
+        {labels.support}
+      </a>}
+    </dialog>
+    {profile.admin && createPortal(<button className="mini-action mini-panel" disabled={busy} onClick={openPanel}>
+      {busy ? "…" : labels.panel}
+    </button>, document.body)}
+  </div>;
+}

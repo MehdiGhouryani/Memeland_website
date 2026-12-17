@@ -190,4 +190,6 @@ def register_runtime(app: web.Application):
     # Temporary managed media route until website media integration.
     app.router.add_get("/static/uploads/{filename}", handle_local_upload, name="local_upload")
 
-
+    if os.getenv("MINI_BRIDGE_KEY"):
+        from signal_bot.web.mini_identity import identity
+        app.router.add_post("/internal/v1/mini", identity)

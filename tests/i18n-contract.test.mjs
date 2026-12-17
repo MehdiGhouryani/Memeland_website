@@ -260,3 +260,9 @@ test("UTC date formats stay isolated by locale and preset across repeated render
     }
   }
 });
+
+test("switching locale requests a fresh document for the rewritten root layout", async () => {
+  const switcher = await source("src/components/language-switcher.tsx");
+  assert.match(switcher, /<a\s+href=\{links\?\.\[nextLocale\] \?\? localizePathname\(pathname, nextLocale\)\}/);
+  assert.doesNotMatch(switcher, /next\/link/);
+});

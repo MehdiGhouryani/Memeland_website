@@ -2,6 +2,8 @@ import "server-only";
 import { runtimeMessages } from "./runtime-messages";
 import type { SupportedLocale } from "./locales";
 
+export type MiniMessages = Record<"retry" | "close" | "telegram" | "membership" | "standard" | "days" | "support" | "panel", string>;
+
 export type CallsMessages = {
   eyebrow: string; title: string; description: string; filters: string; active: string;
   tokenSymbol: string; symbolPlaceholder: string; timeHorizon: string; allHorizons: string;
@@ -27,6 +29,16 @@ export type CallsMessages = {
 const messageCatalog = {
   en: {
     language: { name: "English", switchLabel: "Language", contentEnglish: "Original content is in English.", contentPersian: "Original content is in Persian." },
+    mini: {
+      retry: "Reopen the app from Telegram to sign in again.",
+      close: "Close",
+      telegram: "Telegram ID",
+      membership: "Membership",
+      standard: "Standard",
+      days: " days left",
+      support: "Message support for Alpha Plus",
+      panel: "Admin panel",
+    },
     navigation: {
       home: "Home", market: "Market", research: "Articles", trackRecord: "Results", opportunities: "Projects", updates: "Updates",
       publicCalls: "Public Calls", about: "About", contact: "Contact",
@@ -309,6 +321,16 @@ const messageCatalog = {
   },
   fa: {
     language: { name: "فارسی", switchLabel: "زبان", contentEnglish: "متن اصلی به زبان انگلیسی منتشر شده است.", contentPersian: "متن اصلی به زبان فارسی منتشر شده است." },
+    mini: {
+      retry: "برای ورود دوباره، وب‌اپ را از ربات باز کنید.",
+      close: "بستن",
+      telegram: "شناسه تلگرام",
+      membership: "عضویت",
+      standard: "عادی",
+      days: " روز باقی‌مانده",
+      support: "خرید Alpha Plus از پشتیبانی",
+      panel: "پنل مدیریت",
+    },
     navigation: {
       home: "خانه", market: "بازار", research: "مقالات", trackRecord: "عملکرد", opportunities: "پروژه‌ها", updates: "تازه‌ها",
       publicCalls: "سیگنال‌های عمومی", about: "درباره ما", contact: "تماس",
@@ -592,6 +614,7 @@ const messageCatalog = {
   },
 } as const satisfies Record<SupportedLocale, {
   language: { name: string; switchLabel: string; contentEnglish: string; contentPersian: string };
+  mini: MiniMessages;
   navigation: Record<string, string>;
   footer: Record<string, string>;
   notFound: Record<string, string>;

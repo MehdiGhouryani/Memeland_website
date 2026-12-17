@@ -1,7 +1,8 @@
 import "server-only";
 
 import { cache } from "react";
-import { headers } from "next/headers";
+import { adminCookie, miniCookie, panelSession } from "./mini";
+import { cookies, headers } from "next/headers";
 import { auth } from "./auth";
 import { prepareDatabase } from "./prisma";
 import {
@@ -22,7 +23,11 @@ export class AdminAuthenticationError extends Error {
 
 export const getCurrentAdmin = cache(async () => {
   const prisma = await prepareDatabase();
-  const session = await auth.api.getSession({
+  const jar = await cookies();
+  const token = jar.get(adminCookie)?.value;
+  if (jar.has(miniCookie) && !token) return null;
+  if (token && token !== jar.get(miniCookie)?.value) return null;
+  const session = token ? await panelSession(token).catch(() => null) : await auth.api.getSession({
     headers: await headers(),
   });
 

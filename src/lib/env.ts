@@ -4,6 +4,9 @@ import { z } from "zod";
 
 const schema = z
   .object({
+    MINI_BRIDGE_KEY: z.string().optional(),
+    MINI_BRIDGE_PORT: z.string().optional(),
+    MINI_ADMIN_MAP: z.string().optional(),
     DATABASE_URL: z
       .string()
       .regex(/^file:.+$/, "DATABASE_URL must be a SQLite file URL.")

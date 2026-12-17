@@ -8,7 +8,7 @@ import { useState } from "react";
 
 const authClient = createAuthClient();
 
-export function AdminSignOutButton() {
+export function AdminSignOutButton({ mini = false }: { mini?: boolean }) {
   const { t } = useAdminTranslator();
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -18,6 +18,17 @@ export function AdminSignOutButton() {
     setPending(true);
     setError(null);
     try {
+      if (mini) {
+        const response = await fetch("/api/mini", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "logout" }),
+        });
+        if (!response.ok) throw new Error("Sign out failed");
+        sessionStorage.removeItem("ml-tab");
+        router.replace("/");
+        router.refresh();
+        return;
+      }
       const result = await authClient.signOut();
       if (result.error) {
         setError(t("Sign out could not be completed. Please retry."));

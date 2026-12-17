@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { localizePathname, type LanguageSwitchLinks, type SupportedLocale } from "@/lib/i18n/locales";
 
@@ -19,7 +18,7 @@ export function LanguageSwitcher({
   const accessibleLabel = nextLocale === "en" ? "Switch language to English" : "تغییر زبان به فارسی";
 
   return (
-    <Link
+    <a
       href={links?.[nextLocale] ?? localizePathname(pathname, nextLocale)}
       className={className}
       lang={nextLocale}
@@ -27,6 +26,6 @@ export function LanguageSwitcher({
       title={accessibleLabel}
     >
       {label}<span className="sr-only"> {accessibleLabel}</span>
-    </Link>
+    </a>
   );
 }

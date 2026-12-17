@@ -3084,3 +3084,18 @@ html[dir="rtl"] .home-track-record__content h2{ letter-spacing: normal; }
     justify-self: center;
   }
 }
+
+/* Verified Telegram Mini App account */
+.site-header:has(.mini-bar) { height: auto; }
+.site-header:has(.mini-user) :is(.site-nav__link--member, .site-mobile-menu__utility) { display:none; }
+.mini-bar { display:flex; justify-content:right; font-size:13px; color:var(--muted); }
+.mini-user { display:flex; align-items:center; gap:8px; min-height:44px; color:var(--text); cursor:pointer; }
+.mini-user bdi { max-width:42vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mini-bar strong { color:var(--gold); }
+.mini-card { margin:auto; width:min(340px,92vw); border-radius:20px; padding:24px; background:var(--surface); color:var(--text); border:1px solid var(--line); font-size:15px; line-height:2; overflow-wrap:anywhere; }
+.mini-card::backdrop { background:rgb(0 0 0 / .6); }
+.mini-card form { float:inline-end; }
+.mini-card button { width:44px; height:44px; font-size:24px; cursor:pointer; }
+.mini-card h2 { font-size:20px; font-weight:700; }
+.mini-action { display:block; text-align:center; margin-top:16px; padding:10px 16px; min-height:44px; border-radius:24px; background:var(--accent); color:var(--accent-foreground); font-weight:700; cursor:pointer; }
+.mini-panel { position:fixed; right:16px; bottom:calc(104px + env(safe-area-inset-bottom)); z-index:40; box-shadow:0 6px 24px #0003; }

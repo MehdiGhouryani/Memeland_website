@@ -18,7 +18,7 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
   return (
     <AdminLocaleProvider initialLocale={locale}>
       {adminUser ? (
-        <AdminHeader displayName={adminUser.displayName} role={adminUser.role} initialTheme={initialTheme} locale={locale} />
+        <AdminHeader displayName={adminUser.displayName} role={adminUser.role} mini={adminUser.sessionId.startsWith("mini-")} initialTheme={initialTheme} locale={locale} />
       ) : null}
       {children}
     </AdminLocaleProvider>
