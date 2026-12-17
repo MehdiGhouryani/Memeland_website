@@ -54,6 +54,25 @@ class MarketTests(unittest.IsolatedAsyncioTestCase):
             await research.market_command(self.update, self.ctx)
             self.reply.assert_not_called()
 
+    async def test_private_website_membership(self):
+        with patch.dict(os.environ, MINI_BRIDGE_KEY="a" * 40), patch.object(
+                research.website_account, "lookup", return_value={"active": True, "expiresAt": None}) as lookup:
+            await research.account_command(self.update, self.ctx)
+            lookup.assert_awaited_once_with(self.user.id)
+            self.assertIn("Alpha Plus", self.reply.await_args.args[0])
+            rows = self.reply.await_args.kwargs["reply_markup"].inline_keyboard
+            self.assertEqual(rows[1][0].web_app.url, BASE + "/en/market?channel=ALPHA_PLUS")
+            lookup.return_value = {"active": False, "expiresAt": None}
+            await research.account_command(self.update, self.ctx)
+            self.assertIn("Standard", self.reply.await_args.args[0])
+            lookup.side_effect = TimeoutError()
+            await research.account_command(self.update, self.ctx)
+            self.assertIn("unavailable", self.reply.await_args.args[0])
+            self.update.effective_chat.type = "group"
+            lookup.reset_mock()
+            await research.account_command(self.update, self.ctx)
+            lookup.assert_not_called()
+
     async def test_profile(self):
         query = SimpleNamespace(data="menu_profile", edit_message_text=AsyncMock())
         with patch.object(profile, "guard_callback", return_value=(query, self.user, None, None)), \

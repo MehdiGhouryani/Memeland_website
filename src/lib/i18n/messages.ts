@@ -2,7 +2,7 @@ import "server-only";
 import { runtimeMessages } from "./runtime-messages";
 import type { SupportedLocale } from "./locales";
 
-export type MiniMessages = Record<"retry" | "close" | "telegram" | "membership" | "standard" | "days" | "support" | "panel", string>;
+export type MiniMessages = Record<"retry" | "close" | "telegram" | "membership" | "standard" | "days" | "support" | "panel" | "botVip" | "resolve" | "market", string>;
 
 export type CallsMessages = {
   eyebrow: string; title: string; description: string; filters: string; active: string;
@@ -33,7 +33,10 @@ const messageCatalog = {
       retry: "Reopen the app from Telegram to sign in again.",
       close: "Close",
       telegram: "Telegram ID",
-      membership: "Membership",
+      membership: "Website membership",
+      botVip: "Your Telegram VIP is active. Contact support to verify website access.",
+      resolve: "Check access with support",
+      market: "Open Alpha Plus",
       standard: "Standard",
       days: " days left",
       support: "Message support for Alpha Plus",
@@ -325,7 +328,10 @@ const messageCatalog = {
       retry: "برای ورود دوباره، وب‌اپ را از ربات باز کنید.",
       close: "بستن",
       telegram: "شناسه تلگرام",
-      membership: "عضویت",
+      membership: "عضویت سایت",
+      botVip: "اشتراک VIP ربات فعال است. برای بررسی دسترسی سایت با پشتیبانی تماس بگیرید.",
+      resolve: "بررسی دسترسی با پشتیبانی",
+      market: "مشاهده سیگنال‌های آلفا پلاس",
       standard: "عادی",
       days: " روز باقی‌مانده",
       support: "خرید Alpha Plus از پشتیبانی",

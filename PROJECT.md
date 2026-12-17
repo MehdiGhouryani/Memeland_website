@@ -1,6 +1,6 @@
 # MemeLand — Project Contract
 
-**Last reviewed:** 2026-12-16  
+**Last reviewed:** 2026-12-18
 **Repository:** https://github.com/MehdiGhouryani/Memeland_website  
 **Implementation branch:** `main`
 
@@ -54,7 +54,7 @@ Roles are OWNER, EDITOR and ANALYST. Authorization is deny-by-default and must b
 
 ### Member / Alpha Plus
 - Member and Admin identities, sessions and cookies are separate.
-- Member onboarding is invitation-only email OTP; OTP storage is hashed, short-lived, attempt-limited and rate-limited.
+- Email onboarding is invitation-only OTP. Verified Telegram launches can create a separate standard Member or use an OWNER-prepared numeric ID. No automatic account merging. OTP storage is hashed, short-lived, attempt-limited and rate-limited.
 - Alpha Plus is an entitlement, not a staff role. Private reads require a current, unexpired, unrevoked server-side entitlement.
 - Unknown/disabled/banned member login responses remain non-enumerating.
 - CI's mocked email is not evidence of real provider delivery.
@@ -124,7 +124,7 @@ Load [docs/UX_CONTRACT.md](docs/UX_CONTRACT.md) only for design, page, interacti
 The current phased integration plan is [docs/UNIFIED_INTEGRATION_PLAN.md](docs/UNIFIED_INTEGRATION_PLAN.md); it is a planning reference, not an instruction to bypass the active bot phase.
 
 
-Bot integration stays disabled until a separately reviewed adapter and contract exist. The optional [Mini App account adapter](ops/README.md#telegram-mini-app-account) displays bot membership and allows explicitly mapped bot administrators to enter their existing website panel. It requires explicit server configuration and is off by default. The long-term unified website/Telegram program is documented in [docs/UNIFIED_INTEGRATION_PLAN.md](docs/UNIFIED_INTEGRATION_PLAN.md). It is a specialized planning/architecture reference, not permission to skip phases or activate production integration. The immediate bot task is recorded in [HANDOFF.md](HANDOFF.md); do not infer the current phase from old commit text in other files.
+Bot integration stays disabled until a separately reviewed adapter and contract exist. The optional [Mini App account adapter](ops/README.md#telegram-mini-app-account) registers verified Telegram identities, reads website Alpha Plus grants in both clients and allows explicitly mapped bot administrators to enter their existing website panel. It requires explicit server configuration and is off by default. The long-term unified website/Telegram program is documented in [docs/UNIFIED_INTEGRATION_PLAN.md](docs/UNIFIED_INTEGRATION_PLAN.md). It is a specialized planning/architecture reference, not permission to skip phases or activate production integration. The immediate bot task is recorded in [HANDOFF.md](HANDOFF.md); do not infer the current phase from old commit text in other files.
 
 Key target: website owns canonical identity, roles, entitlements and product records; bot owns Telegram delivery/preferences and calls authenticated website interfaces. Never trust `initDataUnsafe`, raw Telegram IDs or chat membership as proof of identity/entitlement. Never share the website database or bot token.
 
@@ -153,7 +153,9 @@ Work directly on `main` as owner-authorized. Use a fresh expected-head lease, sm
 
 ## 8. Current verified state and immediate next task
 
-**Last fully verified baseline before the current bot-hardening change:** `3c76c92d7e6efdda7b12516cfca03bffd7544f2a` — [commit](https://github.com/MehdiGhouryani/Memeland_website/commit/3c76c92d7e6efdda7b12516cfca03bffd7544f2a). Exact-head CI [run 49855935429](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49855935429) completed successfully: website verification and Bot Regression both passed, including database/migration/drift and encrypted restore checks, typecheck, lint, tests, production build, browser smoke and accessibility scans. The current bot-hardening change requires its own exact-head CI before acceptance.
+**Integration status:** See [the implementation review](docs/UNIFIED_INTEGRATION_PLAN.md#implementation-review) for P0–P12 coverage and remaining synchronization work. The website owns Alpha Plus. Bot group VIP grants and Call submissions still follow separate workflows.
+
+**Historical baseline:** `3c76c92d7e6efdda7b12516cfca03bffd7544f2a` — [commit](https://github.com/MehdiGhouryani/Memeland_website/commit/3c76c92d7e6efdda7b12516cfca03bffd7544f2a). Exact-head CI [run 49855935429](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49855935429) completed successfully: website verification and Bot Regression both passed, including database/migration/drift and encrypted restore checks, typecheck, lint, tests, production build, browser smoke and accessibility scans. The current bot-hardening change requires its own exact-head CI before acceptance.
 
 **Bot phase:** P2.3 access foundation is in place; P2.4 handler/menu decomposition is still open. The latest verified baseline before the current bot-hardening change is [`3c76c92`](https://github.com/MehdiGhouryani/Memeland_website/commit/3c76c92d7e6efdda7b12516cfca03bffd7544f2a), with [exact-head CI run 49855935429](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49855935429) passing website and bot jobs. Runtime handler registration is `bot/signal_bot/handlers/registration.py` (not the empty `handlers/__init__.py`). The active focus is one permission policy for membership-admin access, safe VIP callback/state lifecycle, and the remaining registered handler graph. Transitional `site.auth`, `site.vip` and `site.feature_controls` adapters must remain until callers are migrated through reviewed website API ports. [Current bot handoff](HANDOFF.md).
 

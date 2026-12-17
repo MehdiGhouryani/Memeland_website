@@ -2,6 +2,7 @@ import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
 import { z } from "zod";
+import { telegramId } from "@/lib/telegram-member";
 import { prepareDatabase } from "@/lib/prisma";
 import { requireAdminPermission } from "@/lib/admin-session";
 
@@ -18,10 +19,21 @@ export class MemberManagementError extends Error {
   }
 }
 
+function oneIdentity(value: { email?: string; telegramId?: string }) {
+  return Boolean(value.email) !== Boolean(value.telegramId);
+}
+
+function memberKey(value: { email?: string | null; telegramId?: string | null }) {
+  if (value.telegramId) return { telegramId: value.telegramId };
+  if (value.email) return { email: value.email };
+  throw new MemberManagementError(400, "INVALID_IDENTITY", "A member identity is required.");
+}
+
 const grantSchema = z.object({
-  email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
+  email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()).optional(),
+  telegramId: telegramId.optional(),
   expiresAt: z.string().datetime({ offset: true }).nullable().optional(),
-}).strict().superRefine((value, context) => {
+}).strict().refine(oneIdentity).superRefine((value, context) => {
   if (value.expiresAt && new Date(value.expiresAt) <= new Date()) {
     context.addIssue({
       code: "custom",
@@ -33,7 +45,8 @@ const grantSchema = z.object({
 
 function serializeMember(member: {
   id: string;
-  email: string;
+  email: string | null;
+  telegramId: string | null;
   displayName: string;
   isActive: boolean;
   banned?: boolean;
@@ -52,6 +65,7 @@ function serializeMember(member: {
   return {
     id: member.id,
     email: member.email,
+    telegramId: member.telegramId,
     displayName: member.displayName,
     isActive: member.isActive && !activeBan,
     createdAt: member.createdAt.toISOString(),
@@ -92,6 +106,7 @@ export async function listMemberAccounts(input: unknown = {}) {
     conditions.push({
       OR: [
         { email: { contains: query.q } },
+        { telegramId: { contains: query.q } },
         { displayName: { contains: query.q } },
       ],
     });
@@ -132,6 +147,7 @@ export async function listMemberAccounts(input: unknown = {}) {
       select: {
         id: true,
         email: true,
+        telegramId: true,
         displayName: true,
         isActive: true,
         banned: true,
@@ -159,9 +175,10 @@ export async function listMemberAccounts(input: unknown = {}) {
 
 
 const inviteSchema = z.object({
-  email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
+  email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()).optional(),
+  telegramId: telegramId.optional(),
   displayName: z.string().trim().min(1).max(80),
-}).strict();
+}).strict().refine(oneIdentity);
 
 export async function provisionMemberAccount(input: unknown) {
   const actor = await requireAdminPermission("members", "create");
@@ -172,22 +189,23 @@ export async function provisionMemberAccount(input: unknown) {
   try {
     return await prisma.$transaction(async (tx) => {
       const existing = await tx.memberUser.findUnique({
-        where: { email: parsed.email },
+        where: memberKey(parsed),
         select: { id: true },
       });
       if (existing) {
-        throw new MemberManagementError(409, "MEMBER_ALREADY_EXISTS", "A member account already exists for this email address.");
+        throw new MemberManagementError(409, "MEMBER_ALREADY_EXISTS", "A member account already exists for this identity.");
       }
 
       const member = await tx.memberUser.create({
         data: {
-          email: parsed.email,
+          ...memberKey(parsed),
           displayName: parsed.displayName,
           emailVerified: false,
         },
         select: {
           id: true,
           email: true,
+          telegramId: true,
           displayName: true,
           isActive: true,
           createdAt: true,
@@ -202,7 +220,7 @@ export async function provisionMemberAccount(input: unknown) {
           targetType: "MemberUser",
           targetId: member.id,
           metadata: {
-            email: member.email,
+            ...memberKey(member),
             vipGranted: false,
           } satisfies Prisma.InputJsonObject,
         },
@@ -218,7 +236,7 @@ export async function provisionMemberAccount(input: unknown) {
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
     ) {
-      throw new MemberManagementError(409, "MEMBER_ALREADY_EXISTS", "A member account already exists for this email address.");
+      throw new MemberManagementError(409, "MEMBER_ALREADY_EXISTS", "A member account already exists for this identity.");
     }
     throw error;
   }
@@ -233,10 +251,11 @@ export async function grantAlphaPlusAccess(input: unknown) {
 
   return prisma.$transaction(async (tx) => {
     const member = await tx.memberUser.findUnique({
-      where: { email: parsed.email },
+      where: memberKey(parsed),
       select: {
         id: true,
         email: true,
+        telegramId: true,
         displayName: true,
         isActive: true,
         banned: true,
@@ -249,7 +268,7 @@ export async function grantAlphaPlusAccess(input: unknown) {
       throw new MemberManagementError(
         404,
         "MEMBER_NOT_FOUND",
-        "Invite this email address before granting Alpha Plus access.",
+        parsed.telegramId ? "Create this Telegram member before granting Alpha Plus access." : "Invite this email address before granting Alpha Plus access.",
       );
     }
 
@@ -283,7 +302,7 @@ export async function grantAlphaPlusAccess(input: unknown) {
         targetType: "MemberUser",
         targetId: member.id,
         metadata: {
-          email: member.email,
+          ...memberKey(member),
           key: "ALPHA_PLUS",
           expiresAt: entitlement.expiresAt?.toISOString() ?? null,
         } satisfies Prisma.InputJsonObject,
@@ -305,7 +324,7 @@ export async function revokeAlphaPlusAccess(memberId: string) {
   return prisma.$transaction(async (tx) => {
     const member = await tx.memberUser.findUnique({
       where: { id: memberId },
-      select: { id: true, email: true },
+      select: { id: true, email: true, telegramId: true },
     });
     if (!member) {
       throw new MemberManagementError(404, "MEMBER_NOT_FOUND", "Member account was not found.");
@@ -331,7 +350,7 @@ export async function revokeAlphaPlusAccess(memberId: string) {
         targetType: "MemberUser",
         targetId: member.id,
         metadata: {
-          email: member.email,
+          ...memberKey(member),
           key: "ALPHA_PLUS",
         } satisfies Prisma.InputJsonObject,
       },

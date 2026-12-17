@@ -73,7 +73,7 @@ export default async function AdminMembersPage({ searchParams }: PageProps) {
             <AdminListFilters
               action="/admin/members"
               ariaLabel="Member directory filters"
-              search={{ label: "Search", value: q, placeholder: "Name or email address" }}
+              search={{ label: "Search", value: q, placeholder: locale === "fa" ? "نام، ایمیل یا شناسه تلگرام" : "Name, email or Telegram ID" }}
               fields={[
                 { name: "status", label: "Account status", value: status, options: MEMBER_ACCOUNT_STATUS_OPTIONS },
                 { name: "alphaPlus", label: "Alpha Plus access", value: alphaPlus, options: MEMBER_ALPHA_PLUS_OPTIONS },

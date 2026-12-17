@@ -1059,3 +1059,20 @@ def revoke(
         raise
     finally:
         conn.close()
+
+
+def membership_snapshot(telegram_id):
+    """Read the current group period without running expiry jobs or changing rows."""
+    uid = _positive_id(telegram_id, "Telegram ID")
+    conn = get_db()
+    try:
+        row = conn.execute(
+            "SELECT expires_at FROM vip_memberships WHERE telegram_id=? "
+            "AND status='active' ORDER BY id DESC LIMIT 1", (uid,)
+        ).fetchone()
+        if not row:
+            return False, None
+        expiry = _parse_datetime(row[0])
+        return expiry is None or expiry > _now(), expiry
+    finally:
+        conn.close()

@@ -7,7 +7,8 @@ import { localizePathname, type SupportedLocale } from "@/lib/i18n/locales";
 
 const memberAuthClient = createAuthClient({ basePath: "/api/member-auth" });
 
-export function MemberSignOutButton({ locale, label, pendingLabel, errorLabel }: {
+export function MemberSignOutButton({ mini, locale, label, pendingLabel, errorLabel }: {
+  mini?: boolean;
   locale: SupportedLocale;
   label: string;
   pendingLabel: string;
@@ -21,11 +22,17 @@ export function MemberSignOutButton({ locale, label, pendingLabel, errorLabel }:
     setPending(true);
     setError(false);
     try {
-      const result = await memberAuthClient.signOut();
-      if (result.error) {
+      const failed = mini
+        ? !(await fetch("/api/mini", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "logout" }),
+          })).ok
+        : !!(await memberAuthClient.signOut()).error;
+      if (failed) {
         setError(true);
         return;
       }
+      if (mini) sessionStorage.removeItem("ml-tab");
       router.replace(localizePathname("/", locale));
       router.refresh();
     } catch {

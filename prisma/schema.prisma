@@ -651,7 +651,8 @@ model RateLimit {
 
 model MemberUser {
   id            String             @id @default(cuid())
-  email         String             @unique
+  email         String?            @unique
+  telegramId    String?            @unique
   displayName   String
   emailVerified Boolean            @default(false)
   image         String?

@@ -18,6 +18,7 @@ def register_handlers(app):
     app.add_handler(CommandHandler(["logs", "syslog"], operations.handle_logs_command))
     app.add_handler(CommandHandler("diag", operations.handle_diag_command))
     app.add_handler(CommandHandler("website_status", operations.handle_website_status))
+    app.add_handler(CommandHandler("vip_check", operations.handle_vip_check))
     app.add_handler(CommandHandler("sync_all", operations.handle_sync_all_command))
     app.add_handler(CommandHandler("wipe_sessions", operations.handle_wipe_sessions_command))
     app.add_handler(CommandHandler("vip_grant", vip_commands.vip_grant))

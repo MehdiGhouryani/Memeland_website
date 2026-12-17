@@ -23,7 +23,7 @@ def membership_summary(uid):
     return {
         "vip": bool(current),
         "days": current.get("days_remaining") if current else None,
-        "support": None if current else app_settings.get_support_url(),
+        "support": app_settings.get_support_url(),
     }
 
 
@@ -290,3 +290,27 @@ async def handle_chat_member_update(update, context):
                 )
     except Exception as error:
         logger.error("VipGroupMembershipRecordFailed: uid=%s error=%s", user.id, error)
+
+
+async def compare_website_membership(uid):
+    """Owner diagnostic only. Never grant, revoke, invite or remove members."""
+    from signal_bot.services import website_account
+
+    local, group_expiry = await asyncio.to_thread(vip_service.membership_snapshot, uid)
+    website = await website_account.lookup(uid)
+    web_expiry = website_account.expiration(website)
+    active = website["active"]
+
+    def label(is_active, expiry):
+        if not is_active:
+            return "غیرفعال"
+        return "فعال · بدون انقضا" if expiry is None else f"فعال تا {expiry:%Y-%m-%d %H:%M:%S} UTC"
+
+    if active != local:
+        result = "وضعیت دسترسی متفاوت است."
+    elif active and web_expiry != group_expiry:
+        result = "زمان انقضا متفاوت است."
+    else:
+        result = "وضعیت فعلی یکسان است."
+    return (f"شناسه تلگرام · {uid}\nاشتراک گروه · {label(local, group_expiry)}\n"
+            f"آلفا پلاس سایت · {label(active, web_expiry)}\n{result}")

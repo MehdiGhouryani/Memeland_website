@@ -1,7 +1,8 @@
 import "server-only";
 
 import { cache } from "react";
-import { headers } from "next/headers";
+import { miniCookie, miniIdentity } from "./mini";
+import { cookies, headers } from "next/headers";
 import { memberAuth } from "@/lib/member-auth";
 import { prepareDatabase } from "@/lib/prisma";
 
@@ -22,16 +23,26 @@ export class MemberEntitlementError extends Error {
 }
 
 export const getCurrentMember = cache(async () => {
-  const prisma = await prepareDatabase();
+  const token = (await cookies()).get(miniCookie)?.value;
+  if (token) {
+    const profile = await miniIdentity({ session: token }).catch(() => null);
+    if (!profile) return null;
+    return memberAccess({ telegramId: profile.id }, new Date(profile.expires * 1000));
+  }
   const session = await memberAuth.api.getSession({ headers: await headers() });
   if (!session) return null;
+  return memberAccess({ id: session.user.id }, session.session.expiresAt);
+});
 
+export async function memberAccess(where: { id: string } | { telegramId: string }, sessionExpiresAt?: Date) {
+  const prisma = await prepareDatabase();
   const now = new Date();
   const user = await prisma.memberUser.findUnique({
-    where: { id: session.user.id },
+    where,
     select: {
       id: true,
       email: true,
+      telegramId: true,
       displayName: true,
       isActive: true,
       banned: true,
@@ -56,12 +67,13 @@ export const getCurrentMember = cache(async () => {
   return {
     id: user.id,
     email: user.email,
+    telegramId: user.telegramId,
     displayName: user.displayName,
     hasAlphaPlus: alphaPlus !== null,
     alphaPlusExpiresAt: alphaPlus?.expiresAt ?? null,
-    sessionExpiresAt: session.session.expiresAt,
+    sessionExpiresAt,
   };
-});
+}
 
 export async function requireAlphaPlusMember() {
   const member = await getCurrentMember();

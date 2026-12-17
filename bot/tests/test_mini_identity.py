@@ -43,7 +43,7 @@ class Identity(AioHTTPTestCase):
                 vip_group.app_settings, "get_support_url", return_value="https://t.me/support"):
             active.return_value = {"days_remaining": 12, "invite_link": "private"}
             self.assertEqual(vip_group.membership_summary(123),
-                             {"vip": True, "days": 12, "support": None})
+                             {"vip": True, "days": 12, "support": "https://t.me/support"})
             active.return_value = None
             self.assertEqual(vip_group.membership_summary(123),
                              {"vip": False, "days": None, "support": "https://t.me/support"})

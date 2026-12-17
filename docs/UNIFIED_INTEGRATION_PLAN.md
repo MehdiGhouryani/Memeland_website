@@ -6,6 +6,22 @@
 
 **Decision recorded 2026-12-16; planning only.** Fresh launch: assume no legacy production records need migration or backfill. Keep the new website's existing Market/Calls layout, Public and Alpha Plus channels, brand, bilingual UI and light/dark themes. The reserved domain is `memelandpro.com` (HTTPS/canonical host still to be verified). The same application serves normal browsers and Telegram Mini App. The old frontend has already been removed from the bot source; switching the live Mini App URL and retiring any remaining runtime deployment must wait for end-to-end acceptance. No website features, schema, credentials, deployment or bot URL change in this planning commit.
 
+#### Implementation review
+
+Reviewed 2026-12-18 against the registered handlers, API routes, schema and tests. These are repository capabilities. Deployment and acceptance on the real Telegram client remain separate checks.
+
+| Phase | Current evidence | Remaining work |
+|---|---|---|
+| P0–P2 | Bot and web share one repository and CI. Registered handlers use the central policy. Legacy routes are retired from the HTTP runtime. | Finish P2.4 handler and menu separation. Retire transitional auth, VIP and feature adapters only after their callers move. |
+| P3 | The bot validates launches on /internal/v1/mini. The website verifies signed requests on /api/internal/v1/alpha. Both are synchronous and read status on demand. | Version shared fixtures and error codes. Add durable idempotency, retry and reconciliation for writes. |
+| P4–P5 | First verified launch or OWNER provisioning creates a unique Telegram Member. The website checks its current grant for private Calls, the Mini App and the private bot account view. Website staff access requires a separate mapped and active admin. | No automatic email linking. Replace manual admin mapping with reviewed Team operations. Move legacy VIP grant, extend and revoke commands to website services and make group invite/removal follow website grants. |
+| P6 | /market and /research bot commands read public website feeds. The website and bot still have separate Call writes. | Submit and update through website review with stable IDs. Return status and results to the bot. Prevent double publication. |
+| P7 | Bot delivery preferences and outbox exist. Public feed reads do not trigger deliveries. | Add a website publication outbox and bot inbox, deduplicate translations and retries, recheck preferences and audience immediately before dispatch. |
+| P8 | Account dialog, support link, expiry and direct panel entry exist. /account reads current website status when configured. | Verify real Telegram clients, payment-support handoff and any legacy discrepancies. |
+| P9–P12 | Public site reported reachable. Local checks cover simulated Telegram and schema upgrades. | Quotes and verified performance remain separate work. Finish live role, privacy and recovery checks, backup rehearsal, rollout and retirement of obsolete writers. |
+
+**Next synchronization milestone.** Private owner command `/vip_check ID` now compares one group subscription with website access and checks expiry mismatches. The existing `/sync_all` targets legacy signals only. Extend the comparison to a paginated discrepancy report with suspension and revocation reasons, without importing records. Then route authorized bot VIP writes to the website with an operation ID and audit actor. Apply group changes from a durable queue. Test duplicate requests, outage recovery, concurrent renewal and revocation, expired grants, blocked members, late delivery and restart before removing legacy writes. Keep the existing website grant authoritative, including when a group subscription disagrees.
+
 #### Verified legacy behavior and reuse
 
 Reference the bot repository [MEMELAND](https://github.com/MehdiGhouryani/MEMELAND), especially:

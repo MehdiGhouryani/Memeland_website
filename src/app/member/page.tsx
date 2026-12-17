@@ -33,7 +33,7 @@ export default async function MemberAccountPage() {
         data-alpha-plus={member.hasAlphaPlus ? "active" : "inactive"}>
         <p className="member-account__label eyebrow">{copy.signedInAs}</p>
         <p className="member-account__display-name mt-2 text-lg font-semibold">{member.displayName}</p>
-        <p className="member-account__email muted mt-1 break-all text-sm" dir="ltr">{member.email}</p>
+        <p className="member-account__email muted mt-1 break-all text-sm" dir="ltr">{member.telegramId ? "Telegram · " + member.telegramId : member.email}</p>
         <div className="mt-8 border-t border-[var(--line)] pt-6">
           <p className={"member-account__status " + (member.hasAlphaPlus ? "text-sm font-semibold text-[var(--accent)]" : "text-sm font-semibold")}>
             {member.hasAlphaPlus ? copy.alphaPlusActive : copy.alphaPlusInactive}
@@ -49,7 +49,7 @@ export default async function MemberAccountPage() {
           )}
         </div>
         <div className="mt-8 flex flex-wrap items-center gap-3">
-          <MemberSignOutButton locale={locale} label={copy.signOut} pendingLabel={copy.signingOut} errorLabel={copy.signOutError} />
+          <MemberSignOutButton mini={!!member.telegramId} locale={locale} label={copy.signOut} pendingLabel={copy.signingOut} errorLabel={copy.signOutError} />
           <Link href={localizePathname("/research", locale)} className="text-xs text-[var(--accent)]">{copy.backToResearch} ↗</Link>
         </div>
       </section>

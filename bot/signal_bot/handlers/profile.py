@@ -3,7 +3,7 @@ import os
 
 from telegram import Update
 from signal_bot.handlers.research import ACCOUNT_FA, account_keyboard
-from signal_bot.services import research_feed
+from signal_bot.services import research_feed, website_account, bot_policy
 from telegram.ext import ContextTypes
 from telegram.constants import ParseMode
 
@@ -28,8 +28,13 @@ async def profile_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
             except ValueError:
                 base = None
             keyboard = profile_headline_kb()
+            text = ACCOUNT_FA if base else "اتصال به حساب سایت فعلاً ممکن نیست."
+            if base and website_account.enabled():
+                if not bot_policy.is_private(update) or bot_policy.is_blocked(user.id):
+                    return
+                text = await website_account.summary(user.id)
             await q.edit_message_text(
-                ACCOUNT_FA if base else "اتصال به حساب سایت فعلاً ممکن نیست.",
+                text,
                 reply_markup=account_keyboard(base, extra_rows=keyboard.inline_keyboard) if base else keyboard,
             )
             return

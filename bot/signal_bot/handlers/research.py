@@ -4,9 +4,9 @@ import logging
 from html import escape
 
 import aiohttp
-from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 
-from signal_bot.services import bot_policy, research_feed
+from signal_bot.services import bot_policy, research_feed, website_account
 
 ACCOUNT_FA = "وضعیت و تاریخ انقضای Alpha Plus را پس از ورود به حساب سایت ببینید."
 ACCOUNT_EN = "Sign in on the website to check your Alpha Plus status and expiry."
@@ -14,6 +14,14 @@ ACCOUNT_EN = "Sign in on the website to check your Alpha Plus status and expiry.
 
 def account_keyboard(base, english=False, extra_rows=()):
     root = base + ("/en" if english else "")
+    if website_account.enabled():
+        return InlineKeyboardMarkup([
+            [InlineKeyboardButton("Open MemeLand" if english else "ورود به میم‌لند",
+                                  web_app=WebAppInfo(url=root))],
+            [InlineKeyboardButton("Alpha Plus", web_app=WebAppInfo(
+                url=root + "/market?channel=ALPHA_PLUS"))],
+            *extra_rows,
+        ])
     return InlineKeyboardMarkup([
         [InlineKeyboardButton("My account" if english else "حساب من در سایت", url=root + "/member")],
         [InlineKeyboardButton("Alpha Plus", url=root + "/market?channel=ALPHA_PLUS")],
@@ -52,7 +60,9 @@ async def _website(update, context, section):
         await message.reply_text("Website connection is offline." if english else "اتصال به سایت فعال نیست.")
         return
     if section == "account":
-        await message.reply_text(ACCOUNT_EN if english else ACCOUNT_FA,
+        text = (await website_account.summary(user.id, english)
+                if website_account.enabled() else ACCOUNT_EN if english else ACCOUNT_FA)
+        await message.reply_text(text,
                                  reply_markup=account_keyboard(base, english))
         return
     try:

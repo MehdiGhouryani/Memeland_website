@@ -8,13 +8,19 @@ import { useRouter } from "next/navigation";
 
 export type MemberRow = {
   id: string;
-  email: string;
+  email: string | null;
+  telegramId: string | null;
   displayName: string;
   isActive: boolean;
   createdAt: string;
   alphaPlusStatus: "NONE" | "ACTIVE" | "EXPIRED" | "REVOKED";
   alphaPlusExpiresAt: string | null;
 };
+
+function identityInput(value: string) {
+  const clean = value.trim();
+  return /^[0-9]+$/.test(clean) ? { telegramId: clean } : { email: clean.toLowerCase() };
+}
 
 const statusLabel: Record<MemberRow["alphaPlusStatus"], string> = {
   NONE: "No VIP access",
@@ -63,7 +69,7 @@ export function MemberManager({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email: inviteEmail.trim().toLowerCase(),
+          ...identityInput(inviteEmail),
           displayName: inviteName.trim(),
         }),
       });
@@ -74,7 +80,7 @@ export function MemberManager({
       }
       setInviteEmail("");
       setInviteName("");
-      setInviteNotice(t("Member account created without VIP access. The invited address can now request an email code."));
+      setInviteNotice(t(identityInput(inviteEmail).telegramId ? "Telegram member created without Alpha Plus." : "Member account created without VIP access. The invited address can now request an email code."));
       router.refresh();
     } catch {
       setInviteError(t("Network error. Please try again."));
@@ -95,7 +101,7 @@ export function MemberManager({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email: email.trim().toLowerCase(),
+          ...identityInput(email),
           expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
         }),
       });
@@ -143,7 +149,7 @@ export function MemberManager({
           <p className="eyebrow">{t("INVITATION-ONLY MEMBER")}</p>
           <h2 className="mt-2 text-xl font-semibold">{t("Create a member account")}</h2>
           <p className="muted mt-2 text-sm leading-6">
-            {t("Only this pre-approved email address can request a sign-in code. Creating the account does not grant VIP access.")}
+            {t("Use a numeric Telegram ID or an email address. Creating an account does not grant VIP access.")}
           </p>
         </div>
         <label className="block">
@@ -152,8 +158,8 @@ export function MemberManager({
             className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         </label>
         <label className="block">
-          <span className="eyebrow">{t("EMAIL")}</span>
-          <input required type="email" maxLength={254} autoComplete="email" readOnly={action === "invite"} value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)}
+          <span className="eyebrow">{t("EMAIL")} {t("OR TELEGRAM ID")}</span>
+          <input required type="text" dir="ltr" maxLength={254} autoComplete="off" readOnly={action === "invite"} value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)}
             className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         </label>
         <div className="md:col-span-2">
@@ -171,12 +177,12 @@ export function MemberManager({
           <p className="eyebrow">{t("ALPHA PLUS ENTITLEMENT")}</p>
           <h2 className="mt-2 text-xl font-semibold">{t("Grant VIP access")}</h2>
           <p className="muted mt-2 text-sm leading-6">
-            {t("Only an invited member account can receive VIP. Create the member in the invitation form above first. Leaving expiry empty grants ongoing access until revoked.")}
+            {t("Only an invited member account can receive VIP by email. Telegram members appear after their first launch or can be created above. Leave expiry blank for ongoing access.")}
           </p>
         </div>
         <label className="block md:col-span-2">
-          <span className="eyebrow">{t("INVITED MEMBER EMAIL")}</span>
-          <input required type="email" maxLength={254} autoComplete="email" readOnly={action === "grant"} value={email} onChange={(event) => setEmail(event.target.value)}
+          <span className="eyebrow">{t("INVITED MEMBER EMAIL")} {t("OR TELEGRAM ID")}</span>
+          <input required type="text" dir="ltr" maxLength={254} autoComplete="off" readOnly={action === "grant"} value={email} onChange={(event) => setEmail(event.target.value)}
             className="mt-2 w-full rounded-lg border border-[var(--line)] form-control px-4 py-3 text-sm" />
         </label>
         <label className="block md:col-span-2">
@@ -220,7 +226,7 @@ export function MemberManager({
               <article key={member.id} className="panel flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   <p className="font-semibold">{member.displayName}</p>
-                  <p className="muted mt-1 break-all text-xs">{member.email}</p>
+                  <p className="muted mt-1 break-all text-xs">{member.telegramId ? <bdi>Telegram · {member.telegramId}</bdi> : member.email}</p>
                   <div className="mt-3 flex flex-wrap items-center gap-3 text-[10px]">
                     <span className={member.alphaPlusStatus === "ACTIVE" ? "text-[var(--accent)]" : "muted"}>
                       {t(statusLabel[member.alphaPlusStatus])}

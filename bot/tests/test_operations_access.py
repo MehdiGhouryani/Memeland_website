@@ -17,11 +17,25 @@ with tempfile.TemporaryDirectory() as tmp:
         for uid, chat in [(123, "private"), (777, "group"), (777, "supergroup")]:
             msg = SimpleNamespace(reply_text=AsyncMock(), reply_document=AsyncMock())
             update = SimpleNamespace(effective_user=SimpleNamespace(id=uid), effective_chat=SimpleNamespace(type=chat), message=msg)
-            for fn in (operations.handle_website_status, operations.handle_logs_command, operations.handle_diag_command, operations.handle_sync_all_command, operations.handle_wipe_sessions_command):
+            for fn in (operations.handle_vip_check, operations.handle_website_status, operations.handle_logs_command, operations.handle_diag_command, operations.handle_sync_all_command, operations.handle_wipe_sessions_command):
                 await fn(update, SimpleNamespace(args=["confirm"]))
             assert not msg.reply_text.called and not msg.reply_document.called
         msg = SimpleNamespace(reply_text=AsyncMock())
         update = SimpleNamespace(effective_user=SimpleNamespace(id=777), effective_chat=SimpleNamespace(type="private"), message=msg)
+        from signal_bot.services import vip_group, website_account
+        with patch.object(vip_group.vip_service, "membership_snapshot", return_value=(False, None)) as snapshot, \
+                patch.object(website_account, "lookup", return_value={"active": True, "expiresAt": None}) as lookup:
+            await operations.handle_vip_check(update, SimpleNamespace(args=["0"]))
+            snapshot.assert_not_called()
+            lookup.assert_not_called()
+            await operations.handle_vip_check(update, SimpleNamespace(args=["123456789"]))
+            assert "متفاوت" in msg.reply_text.call_args.args[0]
+            lookup.return_value = {"active": False, "expiresAt": None}
+            await operations.handle_vip_check(update, SimpleNamespace(args=["123456789"]))
+            assert "یکسان" in msg.reply_text.call_args.args[0]
+            lookup.side_effect = TimeoutError()
+            await operations.handle_vip_check(update, SimpleNamespace(args=["123456789"]))
+            assert "ممکن نشد" in msg.reply_text.call_args.args[0]
         with patch("signal_bot.services.website_status.check", return_value=(False, "FAIL ready")):
             await operations.handle_website_status(update, SimpleNamespace(args=[]))
             assert "FAIL ready" in msg.reply_text.call_args.args[0]

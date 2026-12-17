@@ -289,3 +289,22 @@ async def handle_website_status(update: Update, context: ContextTypes.DEFAULT_TY
     ok, report = await website_status.check()
     title = "✅ اتصال عمومی سایت سالم است" if ok else "⚠️ اتصال عمومی سایت نیاز به بررسی دارد"
     await update.message.reply_text(f"{title}\n{report}", parse_mode=None)
+
+
+async def handle_vip_check(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not _authorized(update):
+        return
+    from signal_bot.services import vip_group
+
+    args = context.args or []
+    raw = args[0] if len(args) == 1 else ""
+    if (not raw.isascii() or not raw.isdigit() or len(raw) > 16
+            or raw.startswith("0") or int(raw) >= 2**53):
+        await update.message.reply_text("مثال بررسی اشتراک بدون تغییر داده‌ها\n/vip_check 123456789")
+        return
+    try:
+        report = await vip_group.compare_website_membership(int(raw))
+    except Exception as error:
+        logging.warning("Membership comparison unavailable (%s)", type(error).__name__)
+        report = "مقایسه اشتراک ممکن نشد. اتصال داخلی سایت و ربات را بررسی کنید."
+    await update.message.reply_text(report, parse_mode=None)

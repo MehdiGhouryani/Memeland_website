@@ -15,7 +15,7 @@ export async function SiteHeader({ locale, languageSwitchLinks }: { locale: Supp
   return (
     <>
       <header className="site-header">
-        <MiniAccount labels={messages.mini} />
+        <MiniAccount labels={messages.mini} locale={locale} />
         <nav className="container site-nav" aria-label={messages.navigation.main}>
           <SiteNavLink locale={locale} path="/" className="brand-lockup">
             <BrandMark /><BrandWordmark /><span className="brand-tagline">DEX MARKET INSIGHTS</span>

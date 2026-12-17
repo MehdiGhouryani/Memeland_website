@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { memberAccess } from "@/lib/member-session";
+import { registerTelegramMember } from "@/lib/telegram-member";
 import { env } from "@/lib/env";
 import { panelSession, adminCookie, mappedAdmin, miniCookie, miniIdentity, registerPanel, revokePanel } from "@/lib/mini";
 
@@ -35,8 +37,13 @@ export async function POST(request: NextRequest) {
       ? { launch: data.launch, tab: data.tab } : { session, tab: data.tab });
     if (!profile) return reply(401);
     const admin = await mappedAdmin(profile);
-    const { id, name, vip, days, support, expires } = profile;
-    const response = reply(200, { id, name, vip, days, support, admin: !!admin, expires });
+    const { id, name, support, expires } = profile;
+    if (data.action === "start") await registerTelegramMember(id, name);
+    const member = await memberAccess({ telegramId: id });
+    const vip = !!member?.hasAlphaPlus;
+    const days = vip && member?.alphaPlusExpiresAt
+      ? Math.ceil((member.alphaPlusExpiresAt.getTime() - Date.now()) / 86400000) : null;
+    const response = reply(200, { id, name, vip, days, botVip: profile.vip, support: vip ? null : support, admin: !!admin, expires });
     const expiresAt = new Date(expires * 1000);
     if (data.action === "start") {
       response.cookies.set(miniCookie, profile.session, { ...flags, expires: expiresAt });
