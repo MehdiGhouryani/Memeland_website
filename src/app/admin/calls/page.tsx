@@ -9,7 +9,7 @@ import { AdminPagination } from "@/components/admin-pagination";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { ADMIN_CONTENT_STATUSES, ADMIN_CONTENT_SORTS, ADMIN_CONTENT_SORT_OPTIONS, createAdminFilterQuery, parseAdminQueryValue, parseAdminSearchQuery, parseAdminIdentifierQuery, ADMIN_CONTENT_STATUS_OPTIONS, ADMIN_CALL_VISIBILITIES, ADMIN_CALL_VISIBILITY_OPTIONS, ADMIN_PUBLIC_CALL_VISIBILITIES, ADMIN_PUBLIC_CALL_VISIBILITY_OPTIONS } from "@/lib/admin-list-query";
 import { listAdminContentAuthorOptions } from "@/modules/content/admin-list-options-service";
-import { listAdminCalls, listCallOpportunities } from "@/modules/content/call-service";
+import { listAdminCalls, listCallOpportunities, telegramIntake } from "@/modules/content/call-service";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -58,6 +58,7 @@ export default async function AdminCallsPage({ searchParams }: PageProps) {
   }));
   const filterQuery = createAdminFilterQuery({ status, visibility, q, authorId, projectId, sort });
   const filterActive = Boolean(status || visibility || q || authorId || projectId);
+  const submissions = await telegramIntake();
   const result = await listAdminCalls({ page, pageSize: 20, status, visibility, q, authorId, projectId, sort });
 
   return (
@@ -71,6 +72,11 @@ export default async function AdminCallsPage({ searchParams }: PageProps) {
           </div>
           <Link href="/admin/calls/new" className="rounded-full action-primary px-6 py-3 text-xs font-bold tracking-wider text-[var(--accent-foreground)]">{t("NEW CALL / SETUP")}</Link>
         </div>
+        {submissions.length > 0 && <details className="panel mb-6 p-4">
+          <summary className="cursor-pointer">{locale === "fa" ? "ارسال‌های ناتمام تلگرام" : "Unfinished Telegram submissions"} ({submissions.length})</summary>
+          {submissions.map((item) => <Link key={item.id} href={"/admin/calls/new?submission=" + item.id}
+            className="block border-b border-[var(--line)] py-3 text-sm"><bdi>{item.title || item.thesis.slice(0, 80) || item.id}</bdi> ↗</Link>)}
+        </details>}
         <AdminListFilters
           action="/admin/calls"
           ariaLabel="Call filters"

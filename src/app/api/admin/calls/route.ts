@@ -12,5 +12,5 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  return runAdminApi(async () => createCallDraft(await readAdminJsonBody(request)), 201);
+  return runAdminApi(async () => createCallDraft(await readAdminJsonBody(request), request.headers.get("x-telegram-submission")), 201);
 }

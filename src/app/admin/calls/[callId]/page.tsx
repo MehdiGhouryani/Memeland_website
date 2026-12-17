@@ -149,7 +149,7 @@ export default async function AdminCallDetailPage({ params }: PageProps) {
             <CallWorkflowActions
               callId={call.id}
               status={call.status}
-              isOwner={adminUser.role === "OWNER"}
+              isOwner={adminUser.role === "OWNER" && (call.status === "PUBLISHED" || adminUser.id !== call.author.id)}
               canEdit={canEdit}
             />
             {canAppendEvent ? <CallEventEditor callId={call.id} /> : null}

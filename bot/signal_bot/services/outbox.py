@@ -268,6 +268,13 @@ async def process_batch(bot, *, batch_size: int = BATCH_SIZE, now: float = None,
             stats["dead"] += 1
             continue
         try:
+            if kind in ("website_call", "website_channel"):
+                from signal_bot.services import website_sync
+                payload = await website_sync.delivery(kind, chat_id, payload)
+                if payload is None:
+                    _finish(oid, "dead", error="Website audience or publication changed", t=t)
+                    stats["dead"] += 1
+                    continue
             await _send_one(bot, chat_id, payload)
             _finish(oid, "sent", t=t)
             stats["sent"] += 1

@@ -411,65 +411,94 @@ export async function getAdminCall(callId: string) {
   return toCallDto(row);
 }
 
-export async function createCallDraft(input: unknown) {
+export async function telegramIntake(id?: string) {
+  const actor = await requireAdminPermission("calls", "create");
+  const prisma = await prepareDatabase();
+  return prisma.telegramSubmission.findMany({
+    where: { authorId: actor.id, ...(id ? { id } : { callId: null }) },
+    orderBy: { createdAt: "desc" }, take: id ? 1 : 25,
+    select: { id: true, title: true, thesis: true, risk: true, callId: true },
+  });
+}
+
+export async function createCallDraft(input: unknown, submission?: string | null) {
   const actor = await requireAdminPermission("calls", "create");
   const parsed = callDraftCreateSchema.parse(input);
+  const prisma = await prepareDatabase();
+  const callId = await prisma.$transaction((tx) => insertCallDraft(tx, actor, parsed, submission));
+  return getAdminCall(callId);
+}
+
+export async function insertCallDraft(
+  tx: Prisma.TransactionClient, actor: CallActor, parsed: ReturnType<typeof callDraftCreateSchema.parse>,
+  submission?: string | null,
+) {
   if (parsed.visibility === "ALPHA_PLUS" && actor.role !== "OWNER") {
     forbidden("Only an OWNER can create Alpha Plus calls.");
   }
-  const prisma = await prepareDatabase();
-  const callId = await prisma.$transaction(async (tx) => {
-    await assertCallProject(tx, parsed.projectId);
-    await assertCallSources(tx, parsed.sourceReferenceIds);
-    const call = await tx.opportunityCall.create({
-      data: {
-        project: { connect: { id: parsed.projectId } },
-        setupNumber: parsed.setupNumber,
-        slug: parsed.slug,
-        deliveryType: parsed.deliveryType,
-        horizon: parsed.horizon,
-        visibility: parsed.visibility,
-        title: parsed.title,
-        thesis: parsed.thesis,
-        entryMin: parsed.entryMin,
-        entryMax: parsed.entryMax ?? null,
-        quoteSymbol: parsed.quoteSymbol,
-        targetLevels: parsed.targetLevels as Prisma.InputJsonValue,
-        invalidationPrice: parsed.invalidationPrice ?? null,
-        invalidationRule: parsed.invalidationRule,
-        riskLevel: parsed.riskLevel,
-        status: "DRAFT",
-        author: { connect: { id: actor.id } },
-      },
-      select: { id: true },
+  if (submission) {
+    const row = await tx.telegramSubmission.findFirst({
+      where: { id: submission, authorId: actor.id }, select: { callId: true },
     });
-    if (parsed.sourceReferenceIds.length > 0) {
-      await tx.opportunityCallSource.createMany({
-        data: parsed.sourceReferenceIds.map((sourceReferenceId) => ({
-          callId: call.id,
-          sourceReferenceId,
-        })),
-      });
-    }
-    const revisionNumber = await writeCallRevision(
-      tx,
-      call.id,
-      actor.id,
-      callSnapshot({
-        ...parsed,
-        entryMax: parsed.entryMax ?? null,
-        invalidationPrice: parsed.invalidationPrice ?? null,
-      }),
-    );
-    await auditCallAction(tx, actor.id, "CALL_DRAFT_CREATED", call.id, {
-      projectId: parsed.projectId,
+    if (!row) notFound();
+    if (row.callId) return row.callId;
+  }
+  await assertCallProject(tx, parsed.projectId);
+  await assertCallSources(tx, parsed.sourceReferenceIds);
+  const call = await tx.opportunityCall.create({
+    data: {
+      project: { connect: { id: parsed.projectId } },
       setupNumber: parsed.setupNumber,
+      slug: parsed.slug,
+      deliveryType: parsed.deliveryType,
+      horizon: parsed.horizon,
       visibility: parsed.visibility,
-      revisionNumber,
-    });
-    return call.id;
+      title: parsed.title,
+      thesis: parsed.thesis,
+      entryMin: parsed.entryMin,
+      entryMax: parsed.entryMax ?? null,
+      quoteSymbol: parsed.quoteSymbol,
+      targetLevels: parsed.targetLevels as Prisma.InputJsonValue,
+      invalidationPrice: parsed.invalidationPrice ?? null,
+      invalidationRule: parsed.invalidationRule,
+      riskLevel: parsed.riskLevel,
+      status: "DRAFT",
+      author: { connect: { id: actor.id } },
+    },
+    select: { id: true },
   });
-  return getAdminCall(callId);
+  if (submission) {
+    const linked = await tx.telegramSubmission.updateMany({
+      where: { id: submission, authorId: actor.id, callId: null }, data: { callId: call.id },
+    });
+    if (linked.count !== 1) conflict("Submission already linked.");
+  }
+  if (parsed.sourceReferenceIds.length > 0) {
+    await tx.opportunityCallSource.createMany({
+      data: parsed.sourceReferenceIds.map((sourceReferenceId) => ({
+        callId: call.id,
+        sourceReferenceId,
+      })),
+    });
+  }
+  const revisionNumber = await writeCallRevision(
+    tx,
+    call.id,
+    actor.id,
+    callSnapshot({
+      ...parsed,
+      entryMax: parsed.entryMax ?? null,
+      invalidationPrice: parsed.invalidationPrice ?? null,
+    }),
+  );
+  await auditCallAction(tx, actor.id, "CALL_DRAFT_CREATED", call.id, {
+    projectId: parsed.projectId,
+    setupNumber: parsed.setupNumber,
+    visibility: parsed.visibility,
+    revisionNumber,
+  });
+  return call.id;
+
 }
 
 export async function updateCallDraft(callId: string, input: unknown) {
@@ -626,6 +655,7 @@ export async function publishCall(callId: string) {
     if (current.status !== "APPROVED" || !current.approvedAt || !current.reviewerId) {
       conflict("Only independently reviewed and approved calls can be published.");
     }
+    if (current.authorId === actor.id) conflict("Authors cannot publish their own calls.");
     if (current.authorId === current.reviewerId) {
       conflict("A call cannot be published without an independent reviewer.");
     }
@@ -668,29 +698,35 @@ export async function appendCallEvent(callId: string, input: unknown) {
   const actor = await requireAdminPermission("calls", "update");
   const parsed = callEventCreateSchema.parse(input);
   const prisma = await prepareDatabase();
-  await prisma.$transaction(async (tx) => {
-    const current = await tx.opportunityCall.findUnique({
-      where: { id: callId },
-      select: { id: true, authorId: true, status: true, visibility: true },
-    });
-    if (!current) notFound();
-    assertCallAuthorAccess(actor, current.authorId);
-    if (current.visibility === "ALPHA_PLUS" && actor.role !== "OWNER") notFound();
-    if (current.status !== "PUBLISHED") conflict("Live updates can be appended only to an issued call.");
-    const event = await tx.opportunityCallEvent.create({
-      data: {
-        call: { connect: { id: callId } },
-        eventType: parsed.eventType,
-        body: parsed.body as Prisma.InputJsonValue,
-        schemaVersion: 1,
-        author: { connect: { id: actor.id } },
-      },
-      select: { id: true },
-    });
-    await auditCallAction(tx, actor.id, "CALL_EVENT_APPENDED", callId, {
-      eventId: event.id,
-      eventType: parsed.eventType,
-    });
-  });
+  await prisma.$transaction((tx) => insertCallEvent(tx, actor, callId, parsed));
   return getAdminCall(callId);
+}
+
+export async function insertCallEvent(
+  tx: Prisma.TransactionClient, actor: CallActor, callId: string,
+  parsed: ReturnType<typeof callEventCreateSchema.parse>,
+) {
+  const current = await tx.opportunityCall.findUnique({
+    where: { id: callId },
+    select: { id: true, authorId: true, status: true, visibility: true },
+  });
+  if (!current) notFound();
+  assertCallAuthorAccess(actor, current.authorId);
+  if (current.visibility === "ALPHA_PLUS" && actor.role !== "OWNER") notFound();
+  if (current.status !== "PUBLISHED") conflict("Live updates can be appended only to an issued call.");
+  const event = await tx.opportunityCallEvent.create({
+    data: {
+      call: { connect: { id: callId } },
+      eventType: parsed.eventType,
+      body: parsed.body as Prisma.InputJsonValue,
+      schemaVersion: 1,
+      author: { connect: { id: actor.id } },
+    },
+    select: { id: true },
+  });
+  await auditCallAction(tx, actor.id, "CALL_EVENT_APPENDED", callId, {
+    eventId: event.id,
+    eventType: parsed.eventType,
+  });
+  return event.id;
 }

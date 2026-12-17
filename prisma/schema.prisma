@@ -731,3 +731,36 @@ model MemberEntitlement {
   @@index([key, revokedAt, expiresAt])
   @@index([grantedByAdminId, createdAt])
 }
+
+// Durable, ordered references. The dispatcher reloads current authorization and content.
+model TelegramChange {
+  id          Int     @id @default(autoincrement())
+  kind        String
+  entity      String
+  eventId     String?
+  availableAt Int     @default(0)
+  done        Boolean @default(false)
+
+  @@index([done, availableAt, id])
+  @@index([kind, entity, id])
+}
+
+model TelegramOperation {
+  id          String   @id
+  fingerprint String
+  actorId     String
+  result      Json
+  createdAt   DateTime @default(now())
+}
+
+model TelegramSubmission {
+  id        String   @id @default(cuid())
+  authorId  String
+  title     String
+  thesis    String
+  risk      String
+  callId    String?  @unique
+  createdAt DateTime @default(now())
+
+  @@index([authorId, createdAt])
+}

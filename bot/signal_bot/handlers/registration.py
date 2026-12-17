@@ -1,9 +1,9 @@
 """Telegram handler registration. Keep specific callbacks before fallback."""
-from telegram.ext import CommandHandler, CallbackQueryHandler, MessageHandler, ChatMemberHandler, filters
+from telegram.ext import ChatJoinRequestHandler, CommandHandler, CallbackQueryHandler, MessageHandler, ChatMemberHandler, filters
 from signal_bot.handlers import common, profile, signals, signal_submission, admin, notifications, vip_commands, vip_admin, operations
 from signal_bot.handlers.research import research_command, market_command, account_command
 from signal_bot.handlers.text_router import text_handler
-from signal_bot.services import vip_group
+from signal_bot.services import vip_group, website_sync
 
 
 def register_handlers(app):
@@ -12,6 +12,13 @@ def register_handlers(app):
     app.add_handler(CommandHandler("help", common.cmd_help))
     app.add_handler(CommandHandler("research", research_command))
     app.add_handler(CommandHandler("market", market_command))
+    if website_sync.enabled():
+        app.add_handler(CommandHandler("calls", website_sync.calls_command))
+        app.add_handler(CommandHandler("vip_repair", vip_commands.vip_repair))
+        app.add_handler(CommandHandler("vip_diff", vip_commands.vip_diff))
+        app.add_handler(CommandHandler("call_draft", signal_submission.call_draft))
+        app.add_handler(CommandHandler("call_event", signal_submission.call_event))
+        app.add_handler(ChatJoinRequestHandler(vip_group.handle_join_request))
     app.add_handler(CommandHandler("account", account_command))
     app.add_handler(CommandHandler("fastcall", signal_submission.cmd_fastcall))
     app.add_handler(CommandHandler("fullsignal", signal_submission.cmd_fullsignal))

@@ -32,6 +32,10 @@ async def handle_callback(q, context, user, is_admin, is_vip_helper, data):
         or data.startswith(("approve_", "reject_", "setresult_", "fixresult_"))
     ):
         return False
+    from signal_bot.services import website_sync
+    if website_sync.enabled():
+        await website_sync.open_calls(user, q.message)
+        return True
     await _dispatch_callback(q, context, user, is_admin, is_vip_helper, data)
     return True
 

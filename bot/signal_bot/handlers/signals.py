@@ -27,6 +27,16 @@ async def signals_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     q, user, is_admin, is_vip_helper = guard
     data = q.data
+    from signal_bot.services import website_sync
+    if website_sync.enabled() and (
+        data in ("menu_mysignals", "menu_myresults", "menu_activesignals")
+        or data.startswith(("mysig_", "myresult_", "selfresult_"))
+    ):
+        return await website_sync.open_calls(user, q.message)
+    if data == "menu_signal" and website_sync.enabled():
+        await q.edit_message_text("متن سیگنال را ثبت کنید و جزئیات را در وب‌اپ تکمیل کنید. انتشار پس از تأیید مستقل انجام می‌شود.",
+                                  reply_markup=signal_menu_kb())
+        return
 
     # ── سیگنال‌های من ─────────────────────────────────────
     if data.startswith("signal_cancel_"):

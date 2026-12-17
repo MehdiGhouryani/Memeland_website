@@ -25,3 +25,22 @@ export function verifiedAccount(headers: Headers) {
   seen.set(nonce, now + 60);
   return id;
 }
+
+export function verifySync(headers: Headers, body: string) {
+  const key = env.TELEGRAM_SYNC_KEY;
+  if (!key || key.length < 32 || key === env.MINI_BRIDGE_KEY) return false;
+  const parts = /^(\d{10})\.([a-f0-9]{32})\.([a-f0-9]{64})$/.exec(headers.get("x-ml-sync") ?? "");
+  if (!parts) return false;
+  const [, stamp, nonce, mac] = parts;
+  const now = Math.floor(Date.now() / 1000);
+  if (Math.abs(now - Number(stamp)) > 30) return false;
+  const expected = createHmac("sha256", key).update("sync:v1:" + stamp + "." + nonce + "." + body).digest();
+  if (!timingSafeEqual(expected, Buffer.from(mac, "hex"))) return false;
+  for (const [value, until] of seen) {
+    if (until >= now) break;
+    seen.delete(value);
+  }
+  if (seen.has(nonce) || seen.size >= 10000) return false;
+  seen.set(nonce, now + 60);
+  return true;
+}

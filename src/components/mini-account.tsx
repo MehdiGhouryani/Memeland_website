@@ -28,7 +28,16 @@ function loadProfile() {
     history.replaceState(history.state, "", location.pathname + location.search);
     const tab = crypto.randomUUID();
     sessionStorage.setItem("ml-tab", tab);
-    pending = request("start", tab, launch).then((profile) => {
+    pending = request("start", tab, launch).then(async (profile) => {
+      const workspace = new URLSearchParams(location.search).get("workspace");
+      if (profile.admin && workspace && /^(calls|members|new|call-[a-z0-9]{20,40}|submission-[a-z0-9]{20,40})$/.test(workspace)) {
+        await request("admin", tab);
+        const destination = workspace.startsWith("submission-")
+          ? "/admin/calls/new?submission=" + workspace.slice(11)
+          : workspace.startsWith("call-") ? "/admin/calls/" + workspace.slice(5)
+          : workspace === "new" ? "/admin/calls/new" : "/admin/" + workspace;
+        location.replace(destination);
+      }
       // The first document was rendered before the HttpOnly cookie existed.
       if (/^\/(en\/)?(market|calls|member)(\/|$)/.test(location.pathname)) {
         location.reload();

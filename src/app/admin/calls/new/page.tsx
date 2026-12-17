@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { redirect, notFound } from "next/navigation";
 import { getRequestAdminLocale } from "@/lib/i18n/request";
 import { translateAdminText } from "@/lib/i18n/admin-messages";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { listSourceOptions } from "@/modules/content/source-reference-service";
-import { listCallOpportunities } from "@/modules/content/call-service";
+import { listCallOpportunities, telegramIntake } from "@/modules/content/call-service";
 import { CallEditor } from "@/modules/content/call-editor";
 
 export const dynamic = "force-dynamic";
@@ -14,12 +14,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-type PageProps = { searchParams: Promise<{ opportunityId?: string }> };
+type PageProps = { searchParams: Promise<{ opportunityId?: string; submission?: string }> };
 
 export default async function NewCallPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const adminUser = await getCurrentAdmin();
   if (!adminUser) redirect("/admin/login");
+  const intake = params.submission ? (await telegramIntake(params.submission))[0] : null;
+  if (params.submission && !intake) notFound();
+  if (intake?.callId) redirect("/admin/calls/" + intake.callId);
   const locale = (await getRequestAdminLocale()) ?? "en";
   const t = (value: string) => translateAdminText(locale, value);
   const [opportunities, sources] = await Promise.all([
@@ -42,6 +45,7 @@ export default async function NewCallPage({ searchParams }: PageProps) {
           </div>
         ) : (
           <CallEditor
+            intake={intake}
             opportunities={opportunities}
             sources={sources.items}
             sourcesHasMore={sources.hasMore}

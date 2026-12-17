@@ -108,6 +108,7 @@ export function CallEditor({
   initial,
   allowAlphaPlus,
   initialProjectId,
+  intake,
 }: {
   opportunities: AvailableOpportunity[];
   sources: SourceReference[];
@@ -115,22 +116,23 @@ export function CallEditor({
   initial?: InitialCall;
   allowAlphaPlus: boolean;
   initialProjectId?: string;
+  intake?: { id: string; title: string; thesis: string; risk: string } | null;
 }) {
   const { t } = useAdminTranslator();
   const router = useRouter();
   const [projectId, setProjectId] = useState(
     initial?.projectId ??
     (opportunities.some((item) => item.projectId === initialProjectId) ? initialProjectId : undefined) ??
-    opportunities[0]?.projectId ??
+    (intake ? "" : opportunities[0]?.projectId) ??
     "",
   );
   const [setupNumber, setSetupNumber] = useState(String(initial?.setupNumber ?? 1));
-  const [title, setTitle] = useState(initial?.title ?? "");
+  const [title, setTitle] = useState(initial?.title ?? intake?.title ?? "");
   const { slug, editSlug, suggestSlug } = useDraftSlug(initial?.slug);
   const [deliveryType, setDeliveryType] = useState<InitialCall["deliveryType"]>(initial?.deliveryType ?? "COMMUNITY_CALL");
   const [horizon, setHorizon] = useState<InitialCall["horizon"]>(initial?.horizon ?? "SHORT_TERM");
   const [visibility, setVisibility] = useState<CallVisibility>(initial?.visibility ?? "PUBLIC");
-  const [thesis, setThesis] = useState(initial?.thesis ?? "");
+  const [thesis, setThesis] = useState(initial?.thesis ?? intake?.thesis ?? "");
   const [entryMin, setEntryMin] = useState(initial?.entryMin ?? "");
   const [entryMax, setEntryMax] = useState(initial?.entryMax ?? "");
   const [quoteSymbol, setQuoteSymbol] = useState(initial?.quoteSymbol === "UNSPECIFIED" ? "" : initial?.quoteSymbol ?? "");
@@ -139,7 +141,7 @@ export function CallEditor({
   const [invalidationRule, setInvalidationRule] = useState(
     initial?.invalidationRule.startsWith("REVIEW REQUIRED:") ? "" : initial?.invalidationRule ?? "",
   );
-  const [riskLevel, setRiskLevel] = useState<InitialCall["riskLevel"]>(initial?.riskLevel ?? "HIGH");
+  const [riskLevel, setRiskLevel] = useState<InitialCall["riskLevel"]>(initial?.riskLevel ?? (intake?.risk === "LOW" ? "LOW" : "HIGH"));
   const [sourceReferenceIds, setSourceReferenceIds] = useState<string[]>(initial?.sourceReferenceIds ?? []);
   const [pending, setPending] = useState(false);
   const [dirty, setDirty] = useUnsavedChanges();
@@ -195,7 +197,7 @@ export function CallEditor({
         initial ? `/api/admin/calls/${initial.id}` : "/api/admin/calls",
         {
           method: initial ? "PATCH" : "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...(intake ? { "x-telegram-submission": intake.id } : {}) },
           body: JSON.stringify(payload),
         },
       );

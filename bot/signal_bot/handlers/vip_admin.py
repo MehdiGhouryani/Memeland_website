@@ -3,7 +3,7 @@ from telegram import InlineKeyboardMarkup
 from telegram.constants import ParseMode
 
 from signal_bot.site import vip
-from signal_bot.services import vip_group, conversation_state
+from signal_bot.services import vip_group, conversation_state, website_sync
 from signal_bot.logger import logger
 from signal_bot.keyboards.keyboards import btn
 from signal_bot.handlers.vip_access import _admin_id, _clear_pending_vip_input
@@ -153,6 +153,9 @@ async def vip_admin_callback(update, context, q, user, data):
             return
         target_id, expected_membership_id = confirmation
         try:
+            if website_sync.enabled():
+                return await website_sync.change_vip(user.id, target_id, "revoke", q.message,
+                                                     period=expected_membership_id, callback=q.id)
             item = vip.revoke(
                 target_id,
                 granted_by=user.id,
@@ -241,6 +244,9 @@ async def handle_step_vip_grant(update, context, user, text):
         return
     try:
         telegram_id, days = int(parts[0]), int(parts[1])
+        if website_sync.enabled():
+            _clear_pending_vip_input(context)
+            return await website_sync.change_vip(admin_id, telegram_id, "grant", update.message, days)
         item = vip.grant(telegram_id, days, granted_by=admin_id,
                          message_id=getattr(update.message, "message_id", None))
     except (TypeError, ValueError) as error:
@@ -283,6 +289,10 @@ async def handle_step_vip_extend(update, context, user, text):
         return
     try:
         days = int(text)
+        if website_sync.enabled():
+            _clear_pending_vip_input(context)
+            return await website_sync.change_vip(admin_id, int(target_id), "extend", update.message,
+                                                 days, period=period_id)
         item = vip.extend(int(target_id), days, granted_by=admin_id,
                           expected_membership_id=period_id,
                           message_id=getattr(update.message, "message_id", None))

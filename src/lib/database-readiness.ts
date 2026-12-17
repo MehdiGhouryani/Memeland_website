@@ -1,7 +1,7 @@
 import type { PrismaClient } from "../generated/prisma/client";
 
 // Keep this at the latest committed migration; the regression test checks it.
-export const REQUIRED_SCHEMA_MIGRATION = "20261218010000_telegram_member_identity";
+export const REQUIRED_SCHEMA_MIGRATION = "20261218020000_telegram_sync";
 
 export async function assertDatabaseReady(
   client: Pick<PrismaClient, "$queryRaw">,

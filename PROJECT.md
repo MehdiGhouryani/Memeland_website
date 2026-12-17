@@ -153,7 +153,7 @@ Work directly on `main` as owner-authorized. Use a fresh expected-head lease, sm
 
 ## 8. Current verified state and immediate next task
 
-**Integration status:** See [the implementation review](docs/UNIFIED_INTEGRATION_PLAN.md#implementation-review) for P0–P12 coverage and remaining synchronization work. The website owns Alpha Plus. Bot group VIP grants and Call submissions still follow separate workflows.
+**Integration status:** See [the implementation review](docs/UNIFIED_INTEGRATION_PLAN.md#implementation-review) for P0–P12 coverage and remaining synchronization work. The website owns Alpha Plus. With TELEGRAM_SYNC_KEY configured, bot VIP operations and Call intake use the website. The bot consumes durable website changes. See the [activation and recovery procedure](ops/README.md#vip-and-call-synchronization). Live Telegram acceptance remains open.
 
 **Historical baseline:** `3c76c92d7e6efdda7b12516cfca03bffd7544f2a` — [commit](https://github.com/MehdiGhouryani/Memeland_website/commit/3c76c92d7e6efdda7b12516cfca03bffd7544f2a). Exact-head CI [run 49855935429](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49855935429) completed successfully: website verification and Bot Regression both passed, including database/migration/drift and encrypted restore checks, typecheck, lint, tests, production build, browser smoke and accessibility scans. The current bot-hardening change requires its own exact-head CI before acceptance.
 

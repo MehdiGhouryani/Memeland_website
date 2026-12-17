@@ -4,6 +4,7 @@ import { z } from "zod";
 
 const schema = z
   .object({
+    TELEGRAM_SYNC_KEY: z.string().optional(),
     MINI_BRIDGE_KEY: z.string().optional(),
     MINI_BRIDGE_PORT: z.string().optional(),
     MINI_ADMIN_MAP: z.string().optional(),

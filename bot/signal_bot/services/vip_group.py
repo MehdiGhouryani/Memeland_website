@@ -113,6 +113,9 @@ async def issue_invite(bot, membership: dict, force: bool = False) -> str:
                 return "inactive"
 
             # خطای API را «عضو نیست» فرض نمی‌کنیم تا دعوت بی‌مورد ساخته نشود.
+            managed = current.get("source") == "website"
+            if managed and not (await _website_active(telegram_id)):
+                return "inactive"
             chat_member = await bot.get_chat_member(chat_id=group_id, user_id=telegram_id)
             if not _active(telegram_id, membership_id):
                 return "inactive"
@@ -143,12 +146,12 @@ async def issue_invite(bot, membership: dict, force: bool = False) -> str:
                 expiry = datetime.fromisoformat(current["expires_at"])
                 if expiry.tzinfo is None:
                     expiry = expiry.replace(tzinfo=timezone.utc)
-                deadline = min(deadline, expiry + timedelta(hours=max(0, settings.VIP_GRACE_HOURS)))
+                deadline = min(deadline, expiry if managed else expiry + timedelta(hours=max(0, settings.VIP_GRACE_HOURS)))
                 if deadline <= now:
                     return "inactive"
             invite = await bot.create_chat_invite_link(
                 chat_id=group_id,
-                member_limit=1,
+                **({"creates_join_request": True} if managed else {"member_limit": 1}),
                 expire_date=deadline,
             )
             invite_link = getattr(invite, "invite_link", None)
@@ -163,8 +166,9 @@ async def issue_invite(bot, membership: dict, force: bool = False) -> str:
                 await bot.send_message(
                     chat_id=telegram_id,
                     text=("👑 عضویت VIP شما فعال است.\n"
-                          "لینک ورود یک‌بارمصرف تا پایان دسترسی و حداکثر ۴۸ ساعت اعتبار دارد.\n"
-                          f"{invite_link}"),
+                          + ("درخواست ورود با همین حساب تلگرام را ارسال کنید. اعتبار لینک حداکثر ۴۸ ساعت است." if managed
+                             else "لینک ورود یک‌بارمصرف تا پایان دسترسی و حداکثر ۴۸ ساعت اعتبار دارد.")
+                          + f"\n{invite_link}"),
                 )
                 if not _active(telegram_id, membership_id):
                     await _discard_link(bot, group_id, membership_id, invite_link)
@@ -217,6 +221,8 @@ async def remove_membership(bot, membership: dict) -> str:
                 return "not_applicable"
             if not vip_service.has_event(membership_id, current["status"]):
                 return "not_applicable"
+            if current.get("source") == "website" and await _website_active(telegram_id):
+                return "not_applicable"
             await bot.ban_chat_member(chat_id=group_id, user_id=telegram_id)
             try:
                 vip_service.log_event(membership_id, telegram_id, "group_unban_pending",
@@ -252,6 +258,40 @@ def _is_member(chat_member) -> bool:
     if status in ("member", "administrator", "creator"):
         return True
     return status == "restricted" and bool(getattr(chat_member, "is_member", False))
+
+
+async def _website_active(uid):
+    from signal_bot.services import website_account
+    return (await website_account.lookup(uid))["active"]
+
+
+async def handle_join_request(update, context):
+    """Only approve requests for this bot's bound link and the current website member."""
+    join = update.chat_join_request
+    if not join or not await _matches_configured_group(context.bot, join.chat.id):
+        return
+    link = join.invite_link
+    if not link or link.creator.id != context.bot.id:
+        return
+    uid = join.from_user.id
+    async with _member_lock(uid):
+        current = vip_service.get_active(uid)
+        if (not current or current.get("source") != "website"
+                or current.get("tg_invite_link") != link.invite_link):
+            await join.decline()
+            return
+        try:
+            allowed = await _website_active(uid)
+        except Exception as error:
+            logger.warning("Website join check unavailable: %s", type(error).__name__)
+            await join.decline()
+            return
+        if not allowed or not _active(uid, current["id"]):
+            await join.decline()
+            return
+        await join.approve()
+        await _discard_link(context.bot, join.chat.id, current["id"], link.invite_link)
+        vip_service.record_group_join(uid)
 
 
 async def handle_chat_member_update(update, context):
@@ -314,3 +354,24 @@ async def compare_website_membership(uid):
         result = "وضعیت فعلی یکسان است."
     return (f"شناسه تلگرام · {uid}\nاشتراک گروه · {label(local, group_expiry)}\n"
             f"آلفا پلاس سایت · {label(active, web_expiry)}\n{result}")
+
+
+def website_version(uid, period):
+    from signal_bot.services.website_sync import Refused
+    item = vip_service.get_membership(period)
+    if (not item or item["telegram_id"] != uid or item["status"] != "active"
+            or item["source"] != "website" or not item["order_id"]):
+        raise Refused("دوره معتبر سایت پیدا نشد. وضعیت را با /vip_check بررسی کنید.")
+    return int(item["order_id"])
+
+
+async def apply_website(bot, change):
+    item = await asyncio.to_thread(vip_service.project_website_period, change)
+    if not item:
+        return True
+    if not group_enabled():
+        return False
+    await reconcile_group_actions(bot)
+    if item["status"] == "active":
+        return await issue_invite(bot, item) not in ("failed", "disabled")
+    return await remove_membership(bot, item) not in ("failed", "disabled")

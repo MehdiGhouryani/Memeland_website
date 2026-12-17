@@ -161,6 +161,13 @@ async def submit_signal(q_or_msg, context, user, signal_type: str, *, require_fl
             await q_or_msg.reply_text(rejection)
         return
 
+    from signal_bot.services import website_sync
+    if website_sync.enabled():
+        message = q_or_msg.message if is_cb else q_or_msg
+        payload = dict(d)
+        context.chat_data.clear()
+        return await website_sync.submit_signal(user, message, payload)
+
     try:
         signal_id = signals_repo.insert_signal(
             user.id,
@@ -384,3 +391,54 @@ async def cmd_fullsignal(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # انتخاب کانال بگیره و از description حذفش کنه. با نبود این خط، channel
     # خودش تو submit_signal روی DEFAULT_CHANNEL می‌مونه — دقیقاً رفتار قبلی.
     await submit_signal(update.message, context, user, signal_type="full")
+
+
+async def _call_command(update, action):
+    import json
+    from signal_bot.services.website_sync import Refused, enabled, operation, open_calls, request, workspace_button
+    from signal_bot.site.feature_controls import is_enabled
+
+    user, message = update.effective_user, update.effective_message
+    if (not enabled() or not user or not message or not bot_policy.is_private(update)
+            or not bot_policy.can_submit_signal(user.id) or bot_policy.is_blocked(user.id)
+            or not is_enabled("bot.main.submit_signal")):
+        return
+    parts = (message.text or "").split(maxsplit=1)
+    raw = parts[1] if len(parts) == 2 else ""
+    if action == "draft":
+        if not raw:
+            await open_calls(user, message, "new")
+            return
+        try:
+            draft = json.loads(raw)
+            if not isinstance(draft, dict):
+                raise ValueError()
+        except (ValueError, RecursionError):
+            await message.reply_text("برای فرم ثبت، /call_draft را بدون متن بفرستید. ورودی پیشرفته باید JSON معتبر باشد.")
+            return
+        fields = {"draft": draft}
+    else:
+        pieces = raw.split(maxsplit=2)
+        kinds = ("TARGET_REACHED", "STOP_HIT", "ENTRY_FILLED", "PARTIAL_EXIT",
+                 "CLOSED", "AMENDMENT", "COMMENTARY", "NOTE")
+        if len(pieces) != 3 or pieces[1].upper() not in kinds:
+            await message.reply_text("/call_event slug TARGET_REACHED توضیح نتیجه\n" + " · ".join(kinds))
+            return
+        fields = {"slug": pieces[0], "event": {"eventType": pieces[1].upper(), "body": {
+            "schemaVersion": 1, "blocks": [{"type": "paragraph", "content": [
+                {"type": "text", "text": pieces[2]}]}]}}}
+    try:
+        source = f"command:{message.chat_id}:{message.message_id}"
+        result = await request(action, actor=str(user.id), operation=operation(user.id, source), **fields)
+        title = "پیش‌نویس ثبت شد." if action == "draft" else "رویداد سیگنال ثبت شد."
+        await message.reply_text(title, reply_markup=workspace_button("call-" + result["callId"], "مشاهده سیگنال"))
+    except Refused as error:
+        await message.reply_text(str(error))
+
+
+async def call_draft(update, context):
+    await _call_command(update, "draft")
+
+
+async def call_event(update, context):
+    await _call_command(update, "event")

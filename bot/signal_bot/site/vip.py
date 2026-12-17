@@ -1076,3 +1076,57 @@ def membership_snapshot(telegram_id):
         return expiry is None or expiry > _now(), expiry
     finally:
         conn.close()
+
+
+def project_website_period(snapshot):
+    """Apply one version atomically. Local period IDs protect pending panel confirmations."""
+    uid = _positive_id(snapshot["target"], "Telegram ID")
+    version = _positive_id(snapshot["revision"], "Revision")
+    now = _now()
+    expiry = _parse_datetime(snapshot["expiresAt"])
+    active = snapshot["active"] and (expiry is None or expiry > now)
+    stamp = _iso(now)
+    conn = get_db()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute("""CREATE TABLE IF NOT EXISTS website_vip_projection(
+            telegram_id INTEGER PRIMARY KEY, revision INTEGER NOT NULL, period_id INTEGER)""")
+        saved = conn.execute("SELECT revision,period_id FROM website_vip_projection WHERE telegram_id=?",
+                             (uid,)).fetchone()
+        if saved and saved[0] > version:
+            conn.rollback()
+            return None
+        row = conn.execute("SELECT id,status FROM vip_memberships WHERE telegram_id=? "
+                           "AND status!='pending' ORDER BY id DESC LIMIT 1", (uid,)).fetchone()
+        mid = row[0] if row else None
+        current = bool(row and row[1] == "active")
+        same = saved and saved == (version, mid)
+        if current and (not active or not same):
+            status = "expired" if snapshot.get("expired") else "revoked"
+            conn.execute("UPDATE vip_memberships SET status=?,updated_at=? WHERE id=?", (status, stamp, mid))
+            _insert_event(conn, mid, uid, status, detail="website", actor=0, created_at=stamp)
+            if status == "expired":
+                _insert_event(conn, mid, uid, "expiry_notification_pending", actor=0, created_at=stamp)
+        if active and not (same and current):
+            mid = conn.execute("""INSERT INTO vip_memberships
+                (telegram_id,plan_key,status,started_at,expires_at,source,order_id,created_at,updated_at)
+                VALUES (?,?,'active',?,?,'website',?,?,?)""",
+                (uid, "custom" if expiry else "lifetime", stamp,
+                 expiry.isoformat() if expiry else None, str(version), stamp, stamp)).lastrowid
+            _insert_event(conn, mid, uid, "granted", detail="website", actor=0, created_at=stamp)
+        conn.execute("INSERT OR REPLACE INTO website_vip_projection VALUES (?,?,?)", (uid, version, mid))
+        conn.commit()
+        return get_membership(mid) if mid else None
+    finally:
+        conn.close()
+
+
+def projection_ids(cursor):
+    """The website orders decimal IDs as text. Use identical cursor ordering."""
+    conn = get_db()
+    try:
+        return [row[0] for row in conn.execute(
+            "SELECT DISTINCT CAST(telegram_id AS TEXT) AS uid FROM vip_memberships "
+            "WHERE status='active' AND CAST(telegram_id AS TEXT)>? ORDER BY uid LIMIT 26", (cursor,))]
+    finally:
+        conn.close()

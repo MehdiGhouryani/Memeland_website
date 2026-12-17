@@ -26,6 +26,12 @@ def register_workers(app):
     jq = app.job_queue
     worker_monitor.set_scheduler_available(jq is not None)
     if jq is not None:
+        from signal_bot.services import website_sync
+        if website_sync.enabled():
+            _schedule_monitored_job(
+                jq, "website_sync", website_sync.sync_job,
+                interval=10, first=4, required=True,
+            )
         _schedule_monitored_job(
             jq, "notification_outbox", outbox.outbox_job,
             interval=1, first=5, required=True,
