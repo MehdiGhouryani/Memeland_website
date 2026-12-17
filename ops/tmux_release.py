@@ -56,8 +56,12 @@ def panes(include_monitor=False):
             require(name not in result, "Duplicate app: " + name)
             result[name] = record
             continue
+        # Legacy deployments used "memeland"; tmux also resolves "meme" as its prefix.
+        if name == "memeland" and Path(folder).resolve() == ROOT:
+            name = "meme"
         if name not in NAMES:
             continue
+        command = Path(command).name
         if command in ("bash", "sh", "zsh", "fish", "dash"):
             continue
         require(name not in result, "Multiple active panes in " + name)
@@ -198,6 +202,18 @@ def backup(folder, paths):
             src.backup(dst)
             require(dst.execute("PRAGMA quick_check").fetchall() == [("ok",)], "Invalid recovery copy")
     private_write(folder / "paths.json", json.dumps(list(map(str, paths))))
+
+
+def reuse_website_session(record):
+    if not running_server():
+        return
+    rows = [line.split("|") for line in output("tmux", "list-panes", "-a", "-F",
+            "#{session_name}|#{pane_id}|#{pane_pid}|#{pane_current_command}").splitlines()]
+    old = [row for row in rows if row[0] == "memeland"]
+    if (len(old) == 1 and old[0][1:3] == [record[0], str(record[1])]
+            and old[0][3] in ("bash", "sh", "dash", "fish", "zsh")
+            and not any(row[0] == SESSION for row in rows)):
+        output("tmux", "rename-session", "-t", "=memeland", SESSION)
 
 
 def reserve_windows():
@@ -417,11 +433,13 @@ def switch(dest):
             staging.rename(recovery)
         private_write(dest / "backed-up", "ok")
     if not (dest / "migrated").exists():
-        revision = json.loads((dest / "plan.json").read_text()).get("revision", "HEAD")
+        plan = json.loads((dest / "plan.json").read_text())
+        revision = plan.get("revision", "HEAD")
         if revision != "HEAD" and output("git", "rev-parse", "HEAD") != revision:
             require(output("git", "branch", "--show-current") == "main" and not output("git", "status", "--porcelain"),
                     "Checkout changed during preparation")
             subprocess.run(["git", "merge", "--ff-only", "--no-overwrite-ignore", revision], check=True)
+        reuse_website_session(plan["active"]["meme"])
         reserve_windows()
     complete_migration(dest)
     activate(dest)

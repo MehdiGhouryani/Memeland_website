@@ -47,6 +47,22 @@ class TmuxRelease(unittest.TestCase):
             self.addCleanup(proc.terminate)
             self.active[name] = ("%1", proc.pid, folder)
 
+    def test_vps_legacy_layout(self):
+        rows = (f"BME|%5|513116|sudo|/opt/bme_bot|sudo\n"
+                f"bot|%1|{self.active['bot'][1]}|.venv/bin/python|{self.root}|python\n"
+                f"memeland|%2|{self.active['meme'][1]}|npm|{self.root}|npm")
+        with patch.object(app, "running_server", return_value=True), patch.object(app, "output", return_value=rows):
+            detected = app.panes()
+            self.assertEqual(set(detected), {"bot", "meme"})
+            self.assertEqual(detected["meme"][0], "%2")
+            self.assertEqual(detected["bot"][0], "%1")
+        for name in app.NAMES:
+            self.assertTrue(app.verify_app(name, detected[name]))
+        idle = f"memeland|%2|{self.active['meme'][1]}|bash\nBME|%5|513116|sudo"
+        with patch.object(app, "running_server", return_value=True), patch.object(app, "output", return_value=idle) as out:
+            app.reuse_website_session(detected["meme"])
+            out.assert_called_with("tmux", "rename-session", "-t", "=memeland", "meme")
+
     def test_external_bot_and_backup(self):
         _, _, home, _, paths, _ = app.inputs(self.active)
         self.assertEqual(home, self.bot)
@@ -85,7 +101,7 @@ class TmuxRelease(unittest.TestCase):
         def stop(name, active, pids):
             remaining.pop(name)
         with patch.object(app, "panes", side_effect=lambda *_: dict(remaining)), patch.object(app, "stop", side_effect=stop) as stopped, \
-                patch.object(app, "reserve_windows"), patch.object(app, "complete_migration") as migrate, patch.object(app, "activate"):
+                patch.object(app, "reuse_website_session"), patch.object(app, "reserve_windows"), patch.object(app, "complete_migration") as migrate, patch.object(app, "activate"):
             app.switch(dest)
             self.assertTrue((self.state / "backup/0.db").exists())
             self.assertTrue((dest / "backed-up").exists())
