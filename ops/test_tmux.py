@@ -84,7 +84,7 @@ class TmuxRelease(unittest.TestCase):
         remaining = {"meme": self.active["meme"]}
         def stop(name, active, pids):
             remaining.pop(name)
-        with patch.object(app, "panes", side_effect=lambda: dict(remaining)), patch.object(app, "stop", side_effect=stop) as stopped, \
+        with patch.object(app, "panes", side_effect=lambda *_: dict(remaining)), patch.object(app, "stop", side_effect=stop) as stopped, \
                 patch.object(app, "complete_migration") as migrate, patch.object(app, "activate"):
             app.switch(dest)
             self.assertTrue((self.state / "backup/0.db").exists())

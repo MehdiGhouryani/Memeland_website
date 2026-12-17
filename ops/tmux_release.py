@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import shlex
+import signal
 import shutil
 import socket
 import sqlite3
@@ -11,6 +12,7 @@ import subprocess
 import sys
 import time
 
+from runner import SESSION, WINDOWS
 from release import ready
 from telegram_setup import private_write, provision, read_env, require, settings
 
@@ -25,13 +27,35 @@ def output(*args, **kw):
     return subprocess.check_output(args, text=True, **kw).strip()
 
 
-def panes():
+def owned(name, record):
+    _, pid, folder = record
+    dest = folder.parent if name == "bot" else folder
+    if dest.parent != STATE or not dest.name.startswith("release-"):
+        return False
+    try:
+        args = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
+    except FileNotFoundError:
+        return False
+    return args[-3:] == [os.fsencode(dest / "ops/runner.py"), name.encode(), b""]
+
+
+def panes(include_monitor=False):
     if not running_server():
         return {}
     result = {}
     for line in output("tmux", "list-panes", "-a", "-F",
-                       "#{session_name}|#{pane_id}|#{pane_pid}|#{pane_current_command}|#{pane_current_path}").splitlines():
+                       "#{session_name}|#{pane_id}|#{pane_pid}|#{pane_current_command}|#{pane_current_path}|#{window_name}").splitlines():
         name, pane, pid, command, folder = line.split("|", 4)
+        folder, _, window = folder.rpartition("|") if "|" in folder else (folder, "", "")
+        if name == SESSION:
+            name = next((key for key, title in WINDOWS.items() if title == window), None)
+            record = (pane, int(pid), Path(folder))
+            require(name and owned(name, record), "Unrecognized pane in memeland. No changes made.")
+            if name == "monitor" and not include_monitor:
+                continue
+            require(name not in result, "Duplicate app: " + name)
+            result[name] = record
+            continue
         if name not in NAMES:
             continue
         if command in ("bash", "sh", "zsh", "fish", "dash"):
@@ -56,7 +80,7 @@ def processes(pid):
 
 def verify_app(name, record):
     _, pid, folder = record
-    matches = []
+    matches = [pid] if owned(name, record) else []
     for child in processes(pid):
         try:
             args = Path(f"/proc/{child}/cmdline").read_bytes().decode(errors="replace").split("\0")
@@ -145,13 +169,21 @@ def inputs(active):
 
 
 def stop(name, active, pids):
-    require(panes().get(name) == active[name] and verify_app(name, active[name]) == pids[name],
+    managed = owned(name, active[name])
+    require(panes(True).get(name) == active[name] and (managed or verify_app(name, active[name]) == pids[name]),
             "Process changed since preflight: " + name)
-    subprocess.run(["tmux", "send-keys", "-t", active[name][0], "C-c"], check=True)
-    for _ in range(60):
-        if not any(Path(f"/proc/{pid}").exists() for pid in pids[name]) and name not in panes():
-            return
-        time.sleep(1)
+    if managed:
+        os.kill(active[name][1], signal.SIGTERM)
+    else:
+        subprocess.run(["tmux", "send-keys", "-t", active[name][0], "C-c"], check=True)
+    for _ in range(120):
+        time.sleep(0.5)
+        try:
+            if name not in panes(True) and not any(Path(f"/proc/{pid}").exists() for pid in pids[name]):
+                return
+        except (ValueError, subprocess.CalledProcessError):
+            # A dying pane can still appear in tmux after /proc has been removed.
+            continue
     raise RuntimeError("Graceful stop failed for " + name + ". No forced termination.")
 
 
@@ -169,28 +201,44 @@ def backup(folder, paths):
 
 
 def start(dest, name):
-    sessions = output("tmux", "list-sessions", "-F", "#{session_name}", stderr=subprocess.DEVNULL).splitlines() if running_server() else []
-    if name in sessions:
-        require(name not in panes(), "Already running: " + name)
-        args = ["new-window", "-t", name + ":", "-n", "release"]
+    require(name not in panes(True), "Already running: " + name)
+    sessions = output("tmux", "list-sessions", "-F", "#{session_name}").splitlines() if running_server() else []
+    directory = dest / "bot" if name == "bot" else dest
+    command = "exec " + shlex.join([sys.executable, "-B", str(dest / "ops/runner.py"), name])
+    index = list(WINDOWS).index(name)
+    if SESSION in sessions:
+        args = ["new-window", "-d", "-t", f"{SESSION}:{index}"]
     else:
-        args = ["new-session", "-d", "-s", name]
-    command = shlex.join([sys.executable, "-B", str(dest / "ops/tmux_release.py"), "run", name])
-    subprocess.run(["tmux", *args, "-c", str(dest), command], check=True)
+        args = ["new-session", "-d", "-s", SESSION]
+    result = output("tmux", *args, "-P", "-F", "#{window_id} #{window_index}",
+                    "-n", WINDOWS[name], "-c", str(directory), command)
+    window, number = result.split()
+    if SESSION not in sessions:
+        output("tmux", "set-option", "-t", SESSION, "renumber-windows", "off")
+        if int(number) != index:
+            output("tmux", "move-window", "-s", window, "-t", f"{SESSION}:{index}")
+    output("tmux", "set-window-option", "-t", window, "automatic-rename", "off")
+    output("tmux", "set-window-option", "-t", window, "remain-on-exit", "off")
+    for _ in range(50):
+        try:
+            record = panes(True).get(name)
+            lock = STATE / (WINDOWS[name] + ".lock")
+            if record and lock.read_text() == str(record[1]):
+                return
+        except (ValueError, FileNotFoundError):
+            pass
+        time.sleep(0.1)
+    raise RuntimeError("Managed window failed to start: " + name)
+
+
+def stop_monitor():
+    active = panes(True)
+    if "monitor" in active:
+        stop("monitor", active, {"monitor": verify_app("monitor", active["monitor"])})
 
 
 def running_server():
     return subprocess.run(["tmux", "list-sessions"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
-
-
-def launch(name):
-    env = json.loads((ROOT / (name + ".runtime")).read_text())
-    if name == "bot":
-        os.chdir(ROOT / "bot")
-        cmd = [str(ROOT / ".venv/bin/python"), "main.py"]
-    else:
-        cmd = [env.pop("NODE_BINARY"), "node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", env["PORT"]]
-    os.execve(cmd[0], cmd, env)
 
 
 def complete_migration(dest):
@@ -202,20 +250,32 @@ def complete_migration(dest):
     private_write(dest / "migrated", "ok")
 
 
-def activate(dest):
+def check_service(dest, name):
     web = json.loads((dest / "meme.runtime").read_text())
     bot = json.loads((dest / "bot.runtime").read_text())
+    if name == "meme":
+        base = "http://127.0.0.1:" + web["PORT"]
+        ready(base + "/api/health/ready")
+        ready(base + "/api/internal/v1/sync", bot["TELEGRAM_SYNC_KEY"])
+    else:
+        ready("http://127.0.0.1:" + bot["IPN_WEBHOOK_PORT"] + "/healthz")
+
+
+def activate(dest):
+    require((dest / "ops/runner.py").is_file(), "Prior split release. Run ./memeland.sh update")
     for name in ("meme", "bot"):
         if not running_server() or name not in panes():
             start(dest, name)
         else:
-            require(panes()[name][2] in (dest, dest / "bot"), "Different version running: " + name)
-        if name == "meme":
-            base = "http://127.0.0.1:" + web["PORT"]
-            ready(base + "/api/health/ready")
-            ready(base + "/api/internal/v1/sync", bot["TELEGRAM_SYNC_KEY"])
-        else:
-            ready("http://127.0.0.1:" + bot["IPN_WEBHOOK_PORT"] + "/healthz")
+            record = panes()[name]
+            require(owned(name, record) and record[2] == (dest / "bot" if name == "bot" else dest),
+                    "Different version running: " + name)
+        check_service(dest, name)
+    monitor = panes(True).get("monitor")
+    if monitor and monitor[2] != dest:
+        stop_monitor()
+    if not monitor or monitor[2] != dest:
+        start(dest, "monitor")
     private_write(STATE / "current", str(dest))
     (STATE / "pending").unlink(missing_ok=True)
     print("Both services and authenticated synchronization are ready.")
@@ -295,6 +355,8 @@ def deploy(active, web, bot, home, port, paths, pids):
         private_write(source, json.dumps(dict(root=str(ROOT), bot=str(home), cwd=str(active["bot"][2]), relative=relative)))
     private_write(dest / "owners.json", json.dumps(owners))
     private_write(dest / "plan.json", json.dumps(dict(backup=recovery, paths=paths, active=active, pids=pids), default=str))
+    if (STATE / "current").exists():
+        private_write(STATE / "previous", (STATE / "current").read_text())
     private_write(STATE / "pending", str(dest))
     switch(dest)
 
@@ -306,6 +368,7 @@ def switch(dest):
         for name in NAMES:
             if name in panes():
                 stop(name, active, plan["pids"])
+        stop_monitor()
         require(not panes(), "Old processes still running")
         for ids in plan["pids"].values():
             require(not any(Path(f"/proc/{pid}").exists() for pid in ids), "Previous process still present")
@@ -322,14 +385,14 @@ def switch(dest):
 
 def main(action):
     os.umask(0o077)
-    if action == "run":
-        launch(sys.argv[2])
-        return
     require(not os.getenv("TMUX"), "Use a separate SSH shell outside tmux")
     require(shutil.which("tmux"), "Install tmux on the VPS")
     if action == "check":
         require(not (STATE / "pending").exists(), "Interrupted activation. Use ./update.sh --resume")
         inputs(panes())
+        print("Checking isolated tmux windows with temporary local processes...", flush=True)
+        subprocess.run([sys.executable, "-B", "ops/test_session.py",
+                        "Session.test_real_private_tmux_server"], check=True, timeout=100)
         return
     STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
     require(STATE.stat().st_uid == os.getuid() and not STATE.stat().st_mode & 0o077, "Private state directory required")
