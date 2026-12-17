@@ -14,7 +14,8 @@ import { hasAdminPermission } from "@/modules/identity/permissions";
 type NavigationItem = { href: string; label: string };
 type NavigationGroup = { key: string; label: string; items: NavigationItem[] };
 
-export function AdminHeader({ displayName, role, initialTheme, locale }: {
+export function AdminHeader({ mini, displayName, role, initialTheme, locale }: {
+  mini?: boolean;
   displayName: string;
   role: string;
   initialTheme: "dark" | "light";
@@ -144,7 +145,7 @@ export function AdminHeader({ displayName, role, initialTheme, locale }: {
           <span className="muted hidden text-xs sm:inline">{displayName} · {role}</span>
           <AdminLanguageToggle />
           <ThemeToggle locale={locale} initialTheme={initialTheme} />
-          <AdminSignOutButton />
+          <AdminSignOutButton mini={mini} />
         </div>
       </nav>
     </header>

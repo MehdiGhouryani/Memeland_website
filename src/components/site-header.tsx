@@ -1,3 +1,4 @@
+import { MiniAccount } from "./mini-account";
 import { getMessages } from "@/lib/i18n/messages";
 import { type LanguageSwitchLinks, type SupportedLocale } from "@/lib/i18n/locales";
 import { LanguageSwitcher } from "./language-switcher";
@@ -14,6 +15,7 @@ export async function SiteHeader({ locale, languageSwitchLinks }: { locale: Supp
   return (
     <>
       <header className="site-header">
+        <MiniAccount labels={messages.mini} />
         <nav className="container site-nav" aria-label={messages.navigation.main}>
           <SiteNavLink locale={locale} path="/" className="brand-lockup">
             <BrandMark /><BrandWordmark /><span className="brand-tagline">DEX MARKET INSIGHTS</span>

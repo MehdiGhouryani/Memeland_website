@@ -17,6 +17,16 @@ def _member_lock(telegram_id):
     return _ACTION_LOCKS.setdefault(int(telegram_id), asyncio.Lock())
 
 
+def membership_summary(uid):
+    """Expose only the active status, remaining days and purchase contact."""
+    current = vip_service.get_active(uid)
+    return {
+        "vip": bool(current),
+        "days": current.get("days_remaining") if current else None,
+        "support": None if current else app_settings.get_support_url(),
+    }
+
+
 def _active(uid, mid):
     current = vip_service.get_active(uid)
     return current if current and current["id"] == mid else None
