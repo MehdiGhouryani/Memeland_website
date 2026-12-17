@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { JsonLd } from "@/components/json-ld";
+import { shareImage } from "@/lib/metadata";
 import { env } from "@/lib/env";
 import { getRequestAdminLocale, getRequestLocale } from "@/lib/i18n/request";
 import { LOCALE_CONFIG } from "@/lib/i18n/locales";
@@ -67,10 +68,12 @@ export const metadata: Metadata = {
     siteName: "MemeLand",
     title: "MemeLand — DEX Market Insights",
     description: siteDescription,
+    images: [shareImage(true)],
     locale: "en_US",
   },
   twitter: {
     card: "summary",
+    images: [shareImage(true)],
     title: "MemeLand — DEX Market Insights",
     description: siteDescription,
   },
