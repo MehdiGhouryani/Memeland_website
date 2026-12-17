@@ -11,7 +11,7 @@ case "${1:-}" in
       exec ./update.sh --tmux
     fi
     exec ./update.sh --resume ;;
-  attach) exec tmux attach-session -t '=memeland' ;;
+  attach) exec tmux attach-session -t '=meme' ;;
   status|logs|backup|rollback|restart|stop|autostart)
     exec python3 -B ops/session_control.py "$@" ;;
   *) echo "Usage: ./memeland.sh start|stop|restart [web|bot]|update|resume|status|logs [web|bot]|attach|backup|doctor|rollback|autostart on|off"

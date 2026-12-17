@@ -85,7 +85,7 @@ class TmuxRelease(unittest.TestCase):
         def stop(name, active, pids):
             remaining.pop(name)
         with patch.object(app, "panes", side_effect=lambda *_: dict(remaining)), patch.object(app, "stop", side_effect=stop) as stopped, \
-                patch.object(app, "complete_migration") as migrate, patch.object(app, "activate"):
+                patch.object(app, "reserve_windows"), patch.object(app, "complete_migration") as migrate, patch.object(app, "activate"):
             app.switch(dest)
             self.assertTrue((self.state / "backup/0.db").exists())
             self.assertTrue((dest / "backed-up").exists())
@@ -93,6 +93,20 @@ class TmuxRelease(unittest.TestCase):
             migrate.assert_called_once_with(dest)
             app.switch(dest)
             self.assertEqual(stopped.call_count, 1)
+
+    def test_only_retire_exact_idle_legacy_bot(self):
+        (self.root / "plan.json").write_text(json.dumps({"active": {"bot": ["%1", 99, "/bot"]}}))
+        for rows, should_close in [("bot|%1|99|bash", True), ("bot|%1|101|bash", False),
+                                   ("bot|%1|99|bash\nbot|%2|12|vim", False)]:
+            (self.root / "legacy-checked").unlink(missing_ok=True)
+            with patch.object(app, "output", return_value=rows) as out, patch.object(app, "processes", return_value=[99]):
+                app.retire_bot_shell(self.root)
+                self.assertEqual(any(c.args[1] == "kill-pane" for c in out.call_args_list), should_close)
+
+    def test_keep_existing_website_shell(self):
+        with patch.object(app, "running_server", return_value=True), patch.object(app, "output", return_value="meme|@1|0|bash") as out:
+            app.reserve_windows()
+            out.assert_any_call("tmux", "move-window", "-s", "@1", "-t", "meme:3")
 
     def test_interrupted_migration(self):
         (self.root / "meme.runtime").write_text("{}")

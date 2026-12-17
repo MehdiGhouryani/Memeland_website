@@ -11,7 +11,7 @@ import time
 import urllib.request
 
 WINDOWS = {"meme": "website", "bot": "bot", "monitor": "monitor"}
-SESSION = "memeland"
+SESSION = "meme"
 
 
 def command(dest, name):

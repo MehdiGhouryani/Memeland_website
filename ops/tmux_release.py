@@ -47,10 +47,10 @@ def panes(include_monitor=False):
                        "#{session_name}|#{pane_id}|#{pane_pid}|#{pane_current_command}|#{pane_current_path}|#{window_name}").splitlines():
         name, pane, pid, command, folder = line.split("|", 4)
         folder, _, window = folder.rpartition("|") if "|" in folder else (folder, "", "")
-        if name == SESSION:
-            name = next((key for key, title in WINDOWS.items() if title == window), None)
-            record = (pane, int(pid), Path(folder))
-            require(name and owned(name, record), "Unrecognized pane in memeland. No changes made.")
+        key = next((k for k, title in WINDOWS.items() if title == window), None)
+        record = (pane, int(pid), Path(folder))
+        if name in (SESSION, "memeland") and key and owned(key, record):
+            name = key
             if name == "monitor" and not include_monitor:
                 continue
             require(name not in result, "Duplicate app: " + name)
@@ -200,6 +200,42 @@ def backup(folder, paths):
     private_write(folder / "paths.json", json.dumps(list(map(str, paths))))
 
 
+def reserve_windows():
+    # Keep the original website shell available without occupying managed slots.
+    if not running_server():
+        return
+    rows = output("tmux", "list-panes", "-a", "-F",
+                  "#{session_name}|#{window_id}|#{window_index}|#{pane_current_command}").splitlines()
+    windows = [row.split("|") for row in rows if row.startswith(SESSION + "|")]
+    if not windows:
+        return
+    output("tmux", "set-option", "-t", "=" + SESSION, "renumber-windows", "off")
+    free = max(3, max(int(row[2]) for row in windows) + 1)
+    moved = set()
+    for _, window, index, command in windows:
+        if int(index) < 3 and window not in moved:
+            require(command in ("bash", "sh", "zsh", "fish", "dash"), "Occupied website window")
+            output("tmux", "move-window", "-s", window, "-t", f"{SESSION}:{free}")
+            moved.add(window)
+            free += 1
+
+
+def retire_bot_shell(dest):
+    plan = dest / "plan.json"
+    if not plan.exists() or (dest / "legacy-checked").exists():
+        return
+    original, pid, _ = json.loads(plan.read_text())["active"]["bot"]
+    rows = output("tmux", "list-panes", "-a", "-F",
+                  "#{session_name}|#{pane_id}|#{pane_pid}|#{pane_current_command}").splitlines()
+    old = [row.split("|") for row in rows if row.startswith("bot|")]
+    if len(old) == 1 and old[0][1:3] == [original, str(pid)] and old[0][3] in ("bash", "sh", "dash", "fish", "zsh") and len(processes(int(old[0][2]))) == 1:
+        output("tmux", "kill-pane", "-t", original)
+    elif old:
+        print("Kept bot session: other work or an unrecognized pane is present.")
+    output("tmux", "select-window", "-t", SESSION + ":0")
+    private_write(dest / "legacy-checked", "ok")
+
+
 def start(dest, name):
     require(name not in panes(True), "Already running: " + name)
     sessions = output("tmux", "list-sessions", "-F", "#{session_name}").splitlines() if running_server() else []
@@ -276,6 +312,7 @@ def activate(dest):
         stop_monitor()
     if not monitor or monitor[2] != dest:
         start(dest, "monitor")
+    retire_bot_shell(dest)
     private_write(STATE / "current", str(dest))
     (STATE / "pending").unlink(missing_ok=True)
     print("Both services and authenticated synchronization are ready.")
@@ -289,12 +326,12 @@ def migrate(dest, env, owners):
         provision(db, json.loads(env["MINI_ADMIN_MAP"]), owners)
 
 
-def deploy(active, web, bot, home, port, paths, pids):
+def deploy(active, web, bot, home, port, paths, pids, revision="HEAD"):
     require(not (STATE / "pending").exists(), "Interrupted activation. Use ./update.sh --resume")
     stamp = time.strftime("%Y%m%d-%H%M%S")
     dest = STATE / ("release-" + stamp)
     dest.mkdir()
-    with subprocess.Popen(["git", "archive", "HEAD"], stdout=subprocess.PIPE) as archive:
+    with subprocess.Popen(["git", "archive", revision], stdout=subprocess.PIPE) as archive:
         subprocess.run(["tar", "-xf", "-", "-C", dest], stdin=archive.stdout, check=True)
         require(archive.wait() == 0, "Git export failed")
     common = {k: os.environ[k] for k in ("PATH", "HOME", "USER", "LANG", "TZ") if k in os.environ}
@@ -354,7 +391,7 @@ def deploy(active, web, bot, home, port, paths, pids):
                     for k, v in FILES.items()}
         private_write(source, json.dumps(dict(root=str(ROOT), bot=str(home), cwd=str(active["bot"][2]), relative=relative)))
     private_write(dest / "owners.json", json.dumps(owners))
-    private_write(dest / "plan.json", json.dumps(dict(backup=recovery, paths=paths, active=active, pids=pids), default=str))
+    private_write(dest / "plan.json", json.dumps(dict(backup=recovery, paths=paths, active=active, pids=pids, revision=revision), default=str))
     if (STATE / "current").exists():
         private_write(STATE / "previous", (STATE / "current").read_text())
     private_write(STATE / "pending", str(dest))
@@ -379,6 +416,13 @@ def switch(dest):
             shutil.copy2(STATE / "telegram.key", staging / "telegram.key")
             staging.rename(recovery)
         private_write(dest / "backed-up", "ok")
+    if not (dest / "migrated").exists():
+        revision = json.loads((dest / "plan.json").read_text()).get("revision", "HEAD")
+        if revision != "HEAD" and output("git", "rev-parse", "HEAD") != revision:
+            require(output("git", "branch", "--show-current") == "main" and not output("git", "status", "--porcelain"),
+                    "Checkout changed during preparation")
+            subprocess.run(["git", "merge", "--ff-only", "--no-overwrite-ignore", revision], check=True)
+        reserve_windows()
     complete_migration(dest)
     activate(dest)
 
@@ -391,7 +435,7 @@ def main(action):
         require(not (STATE / "pending").exists(), "Interrupted activation. Use ./update.sh --resume")
         inputs(panes())
         print("Checking isolated tmux windows with temporary local processes...", flush=True)
-        subprocess.run([sys.executable, "-B", "ops/test_session.py",
+        subprocess.run([sys.executable, "-B", str(Path(__file__).with_name("test_session.py")),
                         "Session.test_real_private_tmux_server"], check=True, timeout=100)
         return
     STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -409,7 +453,7 @@ def main(action):
             switch(dest)
         elif action == "deploy":
             active = panes()
-            deploy(active, *inputs(active))
+            deploy(active, *inputs(active), revision=sys.argv[2] if len(sys.argv) > 2 else "HEAD")
 
 
 if __name__ == "__main__":

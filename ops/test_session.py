@@ -100,19 +100,19 @@ time.sleep(60)
                 name = args[args.index("-n")+1]
                 index = ("website", "bot", "monitor").index(name)
                 if running:
-                    self.assertEqual(args[args.index("-t")+1], "memeland:" + str(index))
+                    self.assertEqual(args[args.index("-t")+1], "meme:" + str(index))
                 else:
-                    self.assertEqual(args[args.index("-s")+1], "memeland")
+                    self.assertEqual(args[args.index("-s")+1], "meme")
                 command = shlex.split(args[-1])
                 self.assertEqual(command[0], "exec")
                 proc = subprocess.Popen(command[1:], cwd=directory, stdout=subprocess.DEVNULL)
                 running[name] = (proc, directory, index)
                 return f"@{index} {index}"
             if action == "list-panes":
-                return "\n".join(f"memeland|%{i}|{p.pid}|python|{d}|{name}"
+                return "\n".join(f"meme|%{i}|{p.pid}|python|{d}|{name}"
                                  for name, (p, d, i) in running.items() if p.poll() is None)
             if action == "list-sessions":
-                return "memeland"
+                return "meme"
             return ""
         def server():
             for name in list(running):
