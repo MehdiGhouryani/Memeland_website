@@ -86,6 +86,9 @@ export function proxy(request: NextRequest) {
   const response = isEnglishPath
     ? (() => {
         const rewrittenUrl = request.nextUrl.clone();
+        // Next listens on HTTP behind TLS termination. Keep internal rewrites on
+        // that listener even when X-Forwarded-Proto describes public HTTPS.
+        rewrittenUrl.protocol = "http:";
         rewrittenUrl.pathname = stripLocalePrefix(pathname);
         return NextResponse.rewrite(rewrittenUrl, { request: { headers: requestHeaders } });
       })()
