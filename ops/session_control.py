@@ -9,7 +9,7 @@ import sys
 import time
 
 import tmux_release as app
-from runner import SESSION, WINDOWS, health
+from runner import SESSION, WINDOWS, health, diagnostics
 from telegram_setup import private_write, require
 
 
@@ -118,6 +118,7 @@ def report(action, names):
             dest = directories()
             print(dest.name, "pending" if (app.STATE / "pending").exists() else "current")
             health(dest)
+            diagnostics(dest)
 
 
 def main(action, arg=None):
@@ -137,6 +138,9 @@ def main(action, arg=None):
         if action == "stop":
             return halt(names)
         require(not (app.STATE / "pending").exists(), "Use ./memeland.sh resume")
+        if action == "export":
+            import recovery
+            return recovery.export(dest)
         if action == "backup":
             return snapshot(dest)
         require(action == "restart", "Unknown operation")

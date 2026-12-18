@@ -179,7 +179,12 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - name: Check release setup and SQLite handover
         working-directory: .
-        run: python ops/test_setup.py && python ops/test_tmux.py
+        run: python ops/test_setup.py && python ops/test_tmux.py && python ops/test_recovery.py
+      - name: Test supervisor in an isolated tmux server
+        working-directory: .
+        run: |
+          command -v tmux || (sudo apt-get update && sudo apt-get install -y tmux)
+          python ops/test_session.py
       - name: Validate Python syntax
         run: python -m compileall -q main.py signal_bot tests tools
       - name: Run bot regression suite

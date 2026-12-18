@@ -1,4 +1,5 @@
 import { toNextJsHandler } from "better-auth/next-js";
+import { memberEmailReady } from "@/lib/member-email";
 import { memberAuth } from "@/lib/member-auth";
 import { prepareDatabase } from "@/lib/prisma";
 
@@ -14,5 +15,8 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   await prepareDatabase();
+  if (!memberEmailReady && !new URL(request.url).pathname.endsWith("/sign-out")) {
+    return Response.json({ error: "EMAIL_UNAVAILABLE" }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
   return handlers.POST(request);
 }

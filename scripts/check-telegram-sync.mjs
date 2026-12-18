@@ -39,12 +39,16 @@ try {
   db.exec("INSERT INTO AdminUser(id,email,role,displayName,updatedAt) VALUES('fixture','owner@example.test','OWNER','Test',CURRENT_TIMESTAMP)");
   server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", "3199"], {
     env: { ...process.env, DATABASE_URL: "file:" + file, MINI_ADMIN_MAP: '{"123":"fixture"}',
-      TELEGRAM_SYNC_KEY: keys.sync, MINI_BRIDGE_KEY: keys.alpha }, stdio: "inherit",
+      RESEND_API_KEY: "", MEMBER_EMAIL_FROM: "", TELEGRAM_SYNC_KEY: keys.sync, MINI_BRIDGE_KEY: keys.alpha }, stdio: "inherit",
   });
   for (let n = 0; n < 80; n++) {
     if (server.exitCode !== null) throw new Error("Test server exited");
     if (await fetch(origin + "/api/health").then(r => r.ok, () => false)) break;
     await delay(250);
+  }
+  for (const path of ["email-otp/send-verification-otp", "sign-in/email-otp"]) {
+    const unavailable = await fetch(origin + "/api/member-auth/" + path, { method: "POST" });
+    assert.equal(unavailable.status, 503);
   }
   for (const [kind, data] of [["alpha",uid], ["sync",'{"action":"pending"}']]) {
     const headers = signed(kind, data);
@@ -68,6 +72,15 @@ try {
   assert.deepEqual(await sync({ action: "get", id: result.revision }), { skip: true });
   assert.equal((await sync({ action: "get", id: next.revision })).active, true);
   await sync({ action: "vip", actor: "123", operation: key(), target: uid, verb: "revoke", expected: next.revision });
+  assert.equal((await post("alpha", uid)).active, false);
+  assert.deepEqual(await sync({ action: "audience", ids: [uid] }), { ids: [] });
+  const renewed = await sync({ ...grant, operation: key() });
+  db.exec("UPDATE MemberEntitlement SET expiresAt=NULL");
+  assert.equal((await post("alpha", uid)).active, true);
+  assert.equal((await sync({ ...extend, operation: key(), expected: renewed.revision }, 409)).error, "STALE");
+  assert.equal((await sync({ ...extend, operation: key(), expected: undefined }, 409)).error, "LIFETIME");
+  db.prepare("UPDATE MemberEntitlement SET expiresAt=?").run(new Date(Date.now() + 1100).toISOString());
+  await delay(1250);
   assert.equal((await post("alpha", uid)).active, false);
   assert.deepEqual(await sync({ action: "audience", ids: [uid] }), { ids: [] });
   const draft = { action: "submit", actor: "123", operation: key(), title: "نمونه", thesis: "Test", risk: "HIGH" };

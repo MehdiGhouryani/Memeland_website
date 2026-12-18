@@ -82,13 +82,6 @@ const schema = z
           message: "MEMBER_AUTH_SECRET is required in production.",
         });
       }
-      if (!value.RESEND_API_KEY || !value.MEMBER_EMAIL_FROM) {
-        context.addIssue({
-          code: "custom",
-          path: ["RESEND_API_KEY"],
-          message: "RESEND_API_KEY and MEMBER_EMAIL_FROM are required in production for member email sign-in.",
-        });
-      }
       if (!value.AUTH_SECRET) {
         context.addIssue({
           code: "custom",

@@ -1,3 +1,4 @@
+import "./performance.css";
 import type { ReactNode } from "react";
 import { AdminHeader } from "@/components/admin-header";
 import { getCurrentAdmin } from "@/lib/admin-session";

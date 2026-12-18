@@ -1,3 +1,4 @@
+import { MarketQuotes } from "@/components/market-quotes";
 import { DirectoryPagination } from "@/components/directory-pagination";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -119,6 +120,7 @@ export default async function MarketPage({ searchParams }: PageProps) {
         fa: marketHref(query, query.page, channel, "fa"),
         en: marketHref(query, query.page, channel, "en"),
       }}>
+      <MarketQuotes locale={locale} />
       <div className="market-controls">
         <CallAudienceTabs
           publicHref={marketHref(query, 1, "PUBLIC", locale)}

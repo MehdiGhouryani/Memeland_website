@@ -6,7 +6,7 @@ from html import escape
 import aiohttp
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 
-from signal_bot.services import bot_policy, research_feed, website_account
+from signal_bot.services import bot_policy, market_quotes, research_feed, website_account
 
 ACCOUNT_FA = "وضعیت و تاریخ انقضای Alpha Plus را پس از ورود به حساب سایت ببینید."
 ACCOUNT_EN = "Sign in on the website to check your Alpha Plus status and expiry."
@@ -81,6 +81,8 @@ async def _website(update, context, section):
         heading = "Latest research" if english else "تازه‌ترین پژوهش‌های میم‌لند"
         button_text = "All research" if english else "همهٔ پژوهش‌ها"
     lines = [f"<b>{heading}</b>"]
+    if market and (snapshot := await market_quotes.summary()):
+        lines.insert(0, snapshot)
     if not articles:
         lines.append("No published items yet." if english else "هنوز موردی منتشر نشده است.")
     for url, title in articles.items():

@@ -32,3 +32,7 @@ test("production requires independent signing secrets", () => {
   assert.ok(schema.safeParse(production).success);
   assert.ok(!schema.safeParse({ ...production, MEMBER_AUTH_SECRET: production.AUTH_SECRET }).success);
 });
+
+test("production can serve Telegram members without an email provider", () => {
+  assert.ok(schema.safeParse({ ...production, RESEND_API_KEY: "", MEMBER_EMAIL_FROM: "" }).success);
+});

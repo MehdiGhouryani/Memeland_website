@@ -284,7 +284,7 @@ test("public positioning reflects the brand-first DEX research promise without i
 test("global stylesheet preserves the Tailwind entrypoint and MEMELAND design foundation", async () => {
   const css = await readFile(join(root, "src", "app", "globals.css"), "utf8");
 
-  assert.ok(css.startsWith('@import "tailwindcss";'));
+  assert.ok(css.startsWith('@import "tailwindcss" source("../");'));
   assert.match(css, /:root\s*\{/);
   for (const token of ["--bg", "--surface", "--line", "--text", "--muted", "--accent", "--gold"]) {
     assert.ok(css.includes(token), `missing core design token ${token}`);

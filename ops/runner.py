@@ -1,4 +1,7 @@
 """One foreground supervisor per managed service. Signals are intentional stops."""
+from contextlib import closing
+import shutil
+import sqlite3
 import fcntl
 import json
 import os
@@ -34,6 +37,28 @@ def health(dest):
         except (OSError, ValueError, AttributeError):
             ok = False
         print(f"{label:15} {'ready' if ok else 'unavailable'}", flush=True)
+
+
+def diagnostics(dest):
+    free = shutil.disk_usage(dest).free
+    print("Disk free:", round(free / 2**30, 1), "GiB", "LOW" if free < 2**30 else "")
+    latest = max((f.stat().st_mtime for f in dest.parent.glob("snapshot-*.mlbackup")), default=0)
+    print("Last encrypted export:", time.strftime("%F %T", time.localtime(latest)) if latest else "none")
+    try:
+        web = json.loads((dest / "meme.runtime").read_text())
+        bot = json.loads((dest / "bot.runtime").read_text())
+        with closing(sqlite3.connect(Path(web["DATABASE_URL"][5:]).as_uri()+"?mode=ro", uri=True, timeout=.25)) as db:
+            due = db.execute("SELECT count(*) FROM TelegramChange WHERE done=0 AND availableAt<=?", (int(time.time()),)).fetchone()[0]
+        with closing(sqlite3.connect(Path(bot["NOTIFY_DB_FILE"]).as_uri()+"?mode=ro", uri=True, timeout=.25)) as db:
+            count, oldest, retries = db.execute("SELECT count(*),min(created_ts),sum(attempts) FROM notification_outbox "
+                                                "WHERE status IN ('pending','sending')").fetchone()
+            uncertain = db.execute("SELECT count(*) FROM notification_outbox WHERE status='dead' "
+                                   "AND last_error LIKE 'delivery outcome unknown%'").fetchone()[0]
+        age = max(0, int(time.time()-oldest)) if oldest else 0
+        print(f"Sync due: {due} | Outbox: {count} | Oldest: {age}s | Retries: {retries or 0} | Review: {uncertain}",
+              "CHECK" if age > 3600 or due > 100 or uncertain else "")
+    except (sqlite3.Error, OSError, KeyError, ValueError):
+        print("Queue metrics unavailable")
 
 
 def supervise(dest, name, stopped, lock_fd):
@@ -79,6 +104,7 @@ def main():
         while not stopped.is_set():
             print("\033[2J\033[H", time.strftime("%F %T"), dest.name, flush=True)
             health(dest)
+            diagnostics(dest)
             print("Host load (1m):", round(os.getloadavg()[0], 2))
             for service in ("website", "bot"):
                 try:

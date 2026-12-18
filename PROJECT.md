@@ -150,4 +150,4 @@ Work directly on `main` as owner-authorized. Use a fresh expected-head lease, sm
 
 The operator has reported a running single-host tmux release and verified Telegram entry. Readiness covers the website, worker and signed sync endpoint. Live group membership, delivery, recovery and email acceptance remain open. Public performance figures remain blocked.
 
-Next product task: [WEB-01](docs/UNIFIED_INTEGRATION_PLAN.md#web-01) — unify the Mini App support destination and validate the Alpha Plus handoff. Check the candidate CI results and deployment recovery gates before rollout. See [manual acceptance](docs/MANUAL_RELEASE_ACCEPTANCE.md) and [operations](ops/README.md).
+Next product task is device and VPS acceptance of the [integration plan](docs/UNIFIED_INTEGRATION_PLAN.md), including the Alpha Plus support handoff and indicative CoinLore prices. Check the candidate CI results and deployment recovery gates before rollout. See [manual acceptance](docs/MANUAL_RELEASE_ACCEPTANCE.md) and [operations](ops/README.md).

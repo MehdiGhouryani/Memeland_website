@@ -2,8 +2,14 @@ import "server-only";
 
 import { env } from "@/lib/env";
 
+export const memberEmailReady = Boolean(
+  env.RESEND_API_KEY?.trim() && env.MEMBER_EMAIL_FROM?.trim() &&
+  !/@example\.(com|org|net)>?$/i.test(env.MEMBER_EMAIL_FROM.trim()) &&
+  (env.CI === "true" || !/placeholder/i.test(env.RESEND_API_KEY)),
+);
+
 export async function sendMemberSignInCode(email: string, otp: string): Promise<void> {
-  if (!env.RESEND_API_KEY || !env.MEMBER_EMAIL_FROM) {
+  if (!memberEmailReady) {
     throw new Error("Member email delivery is not configured.");
   }
 

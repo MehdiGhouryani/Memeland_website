@@ -1,3 +1,4 @@
+import { memberEmailReady } from "@/lib/member-email";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { PageFrame } from "@/components/page-frame";
@@ -27,7 +28,7 @@ export default async function MemberLoginPage() {
   return (
     <PageFrame compact locale={locale} eyebrow={copy.eyebrow} title={copy.title} description={copy.description}>
       <div className="mx-auto max-w-md">
-        <MemberLoginForm copy={copy} />
+        {memberEmailReady ? <MemberLoginForm copy={copy} /> : <p role="status">{copy.telegramLogin}</p>}
         <p className="muted mt-5 text-center text-xs leading-6">{copy.inviteOnly}</p>
       </div>
     </PageFrame>
