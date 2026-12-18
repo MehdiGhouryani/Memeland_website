@@ -85,6 +85,10 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/memeland-playwright" --no-save playwright@1.66.0 axe-core@4.14.1
           "$RUNNER_TEMP/memeland-playwright/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Check Telegram profile, header and support handoff
+        run: node scripts/check-mini-app.mjs
+        env:
+          PLAYWRIGHT_MODULE_PATH: ${{ runner.temp }}/memeland-playwright/node_modules/playwright/index.mjs
       - name: Run Admin/Auth smoke test and capture UI screenshots
         run: npm run test:admin-auth
         env:

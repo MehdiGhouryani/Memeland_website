@@ -6,6 +6,8 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import threading
+from contextlib import closing
 import unittest
 from unittest.mock import patch
 
@@ -91,6 +93,48 @@ class TmuxRelease(unittest.TestCase):
         for db in opened:
             with self.assertRaises(sqlite3.ProgrammingError):
                 db.execute("SELECT 1")
+
+    def test_writer_lock_wait_and_incomplete_history(self):
+        path = self.root / "web.db"
+        for mode in ("DELETE", "WAL"):
+            with closing(sqlite3.connect(path, check_same_thread=False)) as db:
+                db.execute("PRAGMA journal_mode=" + mode)
+                db.execute("BEGIN IMMEDIATE")
+                with self.assertRaisesRegex(RuntimeError, "writer busy"):
+                    app.wait_for_writer(path, timeout=.02)
+                timer = threading.Timer(.08, db.rollback)
+                timer.start()
+                app.wait_for_writer(path, timeout=2)
+                timer.join()
+        with closing(sqlite3.connect(path)) as db, db:
+            db.execute("CREATE TABLE _prisma_migrations(finished_at, rolled_back_at)")
+            db.execute("INSERT INTO _prisma_migrations VALUES(NULL,NULL)")
+        with self.assertRaisesRegex(ValueError, "Unfinished"):
+            app.wait_for_writer(path)
+
+    def test_retry_initialization_only(self):
+        env = {"DATABASE_URL": "file:" + str(self.root / "web.db"), "MINI_ADMIN_MAP": "{}"}
+        busy = subprocess.CompletedProcess([], 1, "database is locked sql_migration_persistence::initialize")
+        failed = subprocess.CompletedProcess([], 1, "database is locked applying migration")
+        ok = subprocess.CompletedProcess([], 0, "ok")
+        with patch.object(subprocess, "run", side_effect=[busy, ok, ok, failed]) as run, \
+                patch.object(app.time, "sleep"), patch.object(app, "provision") as provision:
+            app.migrate(self.root, env, [])
+            provision.assert_called_once()
+            with self.assertRaises(subprocess.CalledProcessError):
+                app.migrate(self.root, env, [])
+            self.assertEqual(run.call_count, 4)
+
+    def test_skip_only_unchanged_runtime(self):
+        (self.root / ".next").mkdir()
+        (self.root / ".next/BUILD_ID").touch()
+        data = {"commit": "abc", "settings": "original"}
+        (self.root / "release.json").write_text(json.dumps(data))
+        with patch.object(app, "output", return_value="docs/README.md") as diff:
+            self.assertTrue(app.unchanged(self.root, data))
+            self.assertFalse(app.unchanged(self.root, dict(data, settings="changed")))
+            diff.return_value = "bot/public-contact.json"
+            self.assertFalse(app.unchanged(self.root, data))
 
     def test_missing_storage(self):
         (self.bot / "notify.db").unlink()

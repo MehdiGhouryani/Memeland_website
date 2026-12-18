@@ -1,6 +1,7 @@
 """Checked updates for a single Linux tmux server. No service manager or sudo."""
 from contextlib import closing
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -342,16 +343,77 @@ def activate(dest):
     print("Both services and authenticated synchronization are ready.")
 
 
+def wait_for_writer(path, timeout=12):
+    """Let SQLite wait on a real lock. Never rerun partially applied SQL."""
+    with closing(sqlite3.connect(path.as_uri() + "?mode=rw", uri=True, timeout=timeout)) as db:
+        try:
+            db.execute("BEGIN EXCLUSIVE")
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name='_prisma_migrations'").fetchone():
+                require(not db.execute("SELECT 1 FROM _prisma_migrations WHERE finished_at IS NULL "
+                                       "AND rolled_back_at IS NULL LIMIT 1").fetchone(),
+                        "Unfinished Prisma migration. Inspect migration history before resuming.")
+        except sqlite3.OperationalError as error:
+            if "locked" in str(error).lower() or "busy" in str(error).lower():
+                raise RuntimeError("SQLite writer busy. Release the lock, then ./memeland.sh resume") from error
+            raise
+        finally:
+            db.rollback()
+
+
 def migrate(dest, env, owners):
-    for task in ("db:deploy", "db:check-drift"):
-        subprocess.run(["npm", "run", task], cwd=dest, env=env, check=True)
     path = Path(env["DATABASE_URL"][5:])
+    for task in ("db:deploy", "db:check-drift"):
+        for attempt in range(3):
+            wait_for_writer(path)
+            run = subprocess.run(["npm", "run", task], cwd=dest, env=env, stdout=subprocess.PIPE,
+                                 stderr=subprocess.STDOUT, text=True)
+            print(run.stdout, flush=True)
+            if run.returncode == 0:
+                break
+            # Only retry initialization, never SQL execution or schema differences.
+            if (attempt == 2 or task != "db:deploy" or "database is locked" not in run.stdout.lower()
+                    or "sql_migration_persistence::initialize" not in run.stdout):
+                run.check_returncode()
+            print("SQLite initialization busy. Rechecking migration history...", flush=True)
+            time.sleep(2 ** attempt)
     with closing(sqlite3.connect(path.as_uri() + "?mode=rw", uri=True)) as db:
         provision(db, json.loads(env["MINI_ADMIN_MAP"]), owners)
 
 
+def release_inputs(home, revision):
+    digest = hashlib.sha256()
+    for path in (ROOT / ".env", ROOT / ".env.production", ROOT / ".env.local",
+                 ROOT / ".env.production.local", home / ".env", STATE / "telegram.key"):
+        digest.update(hashlib.sha256(path.read_bytes() if path.exists() else b"").digest())
+    digest.update(str((sys.version, sys.executable, shutil.which("node"), output("node", "-v"),
+                       output("npm", "-v"), os.environ.get("PATH"))).encode())
+    return {"commit": output("git", "rev-parse", revision), "settings": digest.hexdigest()}
+
+
+def unchanged(previous, candidate):
+    file = previous / "release.json"
+    if not file.is_file() or not (previous / ".next/BUILD_ID").is_file():
+        return False
+    old = json.loads(file.read_text())
+    if old["settings"] != candidate["settings"]:
+        return False
+    files = output("git", "diff", "--name-only", "--no-renames", old["commit"], candidate["commit"]).splitlines()
+    return all(name.startswith("docs/") or ("/" not in name and name.endswith(".md")) for name in files)
+
+
 def deploy(active, web, bot, home, port, paths, pids, revision="HEAD"):
     require(not (STATE / "pending").exists(), "Interrupted activation. Use ./update.sh --resume")
+    started = time.monotonic()
+    metadata = release_inputs(home, revision)
+    marker = STATE / "current"
+    if marker.exists():
+        previous = Path(marker.read_text())
+        if unchanged(previous, metadata):
+            for name in NAMES:
+                check_service(previous, name)
+            if panes(True).get("monitor"):
+                print("Runtime unchanged. Website, bot and sync ready. No restart required.")
+                return
     stamp = time.strftime("%Y%m%d-%H%M%S")
     dest = STATE / ("release-" + stamp)
     dest.mkdir()
@@ -363,8 +425,10 @@ def deploy(active, web, bot, home, port, paths, pids, revision="HEAD"):
     trial = dest / "trial.db"
     trial_url = "file:" + str(trial)
     def run(*cmd, env=common):
+        before = time.monotonic()
         subprocess.run(cmd, check=True, cwd=dest, env=env)
-    run("npm", "ci", "--include=dev", env=dict(common, DATABASE_URL=trial_url))
+        print(f"{' '.join(cmd[:3])} took {time.monotonic()-before:.1f}s", flush=True)
+    run("npm", "ci", "--include=dev", env=dict(common, DATABASE_URL=trial_url, npm_config_prefer_offline="true", npm_config_fetch_retries="3", NODE_OPTIONS="--dns-result-order=ipv4first"))
     run("python3", "-m", "venv", ".venv")
     run(".venv/bin/python", "-m", "pip", "install", "-r", "bot/requirements.txt")
     # Use the same parsers as production for quotes, comments and variable expansion.
@@ -413,6 +477,10 @@ def deploy(active, web, bot, home, port, paths, pids, revision="HEAD"):
         relative = {k: "cwd" if locate(home, original.get(k) or v) != Path(bot[k]) else "home"
                     for k, v in FILES.items()}
         private_write(source, json.dumps(dict(root=str(ROOT), bot=str(home), cwd=str(active["bot"][2]), relative=relative)))
+    metadata = release_inputs(home, revision) if not marker.exists() else metadata
+    require(metadata == release_inputs(home, revision), "Settings or source changed during preparation")
+    private_write(dest / "release.json", json.dumps(metadata))
+    print(f"Preparation took {time.monotonic()-started:.1f}s", flush=True)
     private_write(dest / "owners.json", json.dumps(owners))
     private_write(dest / "plan.json", json.dumps(dict(backup=recovery, paths=paths, active=active, pids=pids, revision=revision), default=str))
     if (STATE / "current").exists():
@@ -422,6 +490,7 @@ def deploy(active, web, bot, home, port, paths, pids, revision="HEAD"):
 
 
 def switch(dest):
+    started = time.monotonic()
     if not (dest / "backed-up").exists():
         plan = json.loads((dest / "plan.json").read_text())
         active = {k: (v[0], v[1], Path(v[2])) for k, v in plan["active"].items()}
@@ -450,6 +519,7 @@ def switch(dest):
         reserve_windows()
     complete_migration(dest)
     activate(dest)
+    print(f"Activation took {time.monotonic()-started:.1f}s", flush=True)
 
 
 def main(action):
@@ -484,5 +554,5 @@ def main(action):
 if __name__ == "__main__":
     try:
         main(sys.argv[1])
-    except (ValueError, RuntimeError, OSError, subprocess.CalledProcessError) as error:
+    except (ValueError, RuntimeError, OSError, sqlite3.Error, subprocess.CalledProcessError) as error:
         sys.exit(f"Update stopped: {error}")

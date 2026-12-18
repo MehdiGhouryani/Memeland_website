@@ -1,5 +1,6 @@
 """تنها لایه‌ی دسترسی به تنظیمات قابل‌مدیریت اپلیکیشن سایت."""
-import re
+import json
+from pathlib import Path
 import sqlite3
 from datetime import datetime, timezone
 
@@ -128,20 +129,9 @@ def set(key, value, updated_by=None):
     return get(key)
 
 
-def get_support_url():
-    """ساخت لینک تماس بر اساس تنظیمات مؤثر و سپس اولین ادمین پیکربندی‌شده."""
-    username = str(get("support_username", "") or "").strip()
-    if re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{4,31}", username):
-        return f"https://t.me/{username}"
+_contact = json.loads((Path(__file__).resolve().parents[2] / "public-contact.json").read_text(encoding="utf8"))
 
-    support_id = str(get("support_telegram_id", "") or "").strip()
-    for candidate in [support_id, *getattr(settings, "ADMIN_IDS", [])]:
-        raw = str(candidate or "").strip()
-        if raw.isdecimal():
-            try:
-                value = int(raw)
-            except (ValueError, OverflowError):
-                continue
-            if 0 < value <= _MAX_SQLITE_INT:
-                return f"tg://user?id={value}"
-    return None
+
+def get_support_url():
+    """The public support account never falls back to a private owner ID."""
+    return "https://t.me/" + _contact["telegram"]

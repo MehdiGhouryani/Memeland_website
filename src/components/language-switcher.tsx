@@ -20,6 +20,10 @@ export function LanguageSwitcher({
   return (
     <a
       href={links?.[nextLocale] ?? localizePathname(pathname, nextLocale)}
+      onClick={(event) => {
+        const link = event.currentTarget;
+        if (!links?.[nextLocale]) link.search = window.location.search;
+      }}
       className={className}
       lang={nextLocale}
       hrefLang={nextLocale}

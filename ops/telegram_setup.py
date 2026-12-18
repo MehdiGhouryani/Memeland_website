@@ -104,8 +104,6 @@ def settings(config, data, *, web=None, bot=None, web_port=3000):
     polling = dict(common, MEMELAND_ENV="production", IPN_WEBHOOK_HOST="127.0.0.1",
                    IPN_WEBHOOK_PORT=port, MINI_WEBSITE_PORT=str(web_port), SITE_URL=origin,
                    MEMELAND_WEBSITE_ORIGIN=origin, ADMIN_IDS=",".join(ids))
-    if not bot.get("SUPPORT_TELEGRAM_ID") and not bot.get("SUPPORT_USERNAME"):
-        polling["SUPPORT_TELEGRAM_ID"] = ids[0]
     for name, file in dict(DB_FILE="signals.db", SITE_DB_FILE="site.db", NOTIFY_DB_FILE="notify.db",
                            PERSISTENCE_FILE="bot_state.pkl", UPLOAD_STORAGE_DIR="uploads").items():
         polling[name] = bot.get(name) or str(data / "bot" / file)

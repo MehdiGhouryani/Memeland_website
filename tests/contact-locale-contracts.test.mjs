@@ -22,7 +22,7 @@ test("Contact route publishes the supplied contact destinations", async () => {
   const page = await readFile(join(root, "src/app/contact/page.tsx"), "utf8");
   assert.match(page, /contact-placeholder/);
   assert.match(page, /https:\/\/t\.me\/memetrend_fa/);
-  assert.match(page, /https:\/\/t\.me\/memeland_assist/);
+  assert.ok(page.includes("href={supportUrl}"));
   assert.match(page, /https:\/\/www\.instagram\.com\/memeland_pro\//);
   assert.match(page, /indexable: false/);
 });

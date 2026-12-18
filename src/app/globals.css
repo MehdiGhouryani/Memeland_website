@@ -3107,3 +3107,13 @@ html[dir="rtl"] .home-track-record__content h2{ letter-spacing: normal; }
 }
 
 @media (max-width: 370px) { .mini-user bdi { max-width: 58px; } .mini-user strong { font-size: 10px; } }
+
+.mini-contact { display:flex; align-items:center; justify-content:center; gap:12px; margin-top:8px; }
+.mini-contact bdi { user-select:all; }
+.mini-contact button, .mini-bar[role="status"] button { width:auto; min-width:44px; min-height:44px; font-size:13px; text-decoration:underline; cursor:pointer; }
+.mini-user { min-width:0; }
+.mini-user svg { flex:none; }
+@media (max-width: 480px) {
+  .mini-user strong { display:none; }
+  .mini-user { max-width:100%; }
+}

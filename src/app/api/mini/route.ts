@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { supportUrl } from "@/lib/support";
 import { z } from "zod";
 import { memberAccess } from "@/lib/member-session";
 import { registerTelegramMember } from "@/lib/telegram-member";
@@ -37,13 +38,13 @@ export async function POST(request: NextRequest) {
       ? { launch: data.launch, tab: data.tab } : { session, tab: data.tab });
     if (!profile) return reply(401);
     const admin = await mappedAdmin(profile);
-    const { id, name, support, expires } = profile;
+    const { id, name, expires } = profile;
     if (data.action === "start") await registerTelegramMember(id, name);
     const member = await memberAccess({ telegramId: id });
     const vip = !!member?.hasAlphaPlus;
     const days = vip && member?.alphaPlusExpiresAt
       ? Math.ceil((member.alphaPlusExpiresAt.getTime() - Date.now()) / 86400000) : null;
-    const response = reply(200, { id, name, vip, days, botVip: profile.vip, support: vip ? null : support, admin: !!admin, expires });
+    const response = reply(200, { id, name, vip, days, botVip: profile.vip, until: vip ? member?.alphaPlusExpiresAt : null, support: vip ? null : supportUrl, admin: !!admin, expires });
     const expiresAt = new Date(expires * 1000);
     if (data.action === "start") {
       response.cookies.set(miniCookie, profile.session, { ...flags, expires: expiresAt });

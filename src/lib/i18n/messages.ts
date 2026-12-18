@@ -2,7 +2,7 @@ import "server-only";
 import { runtimeMessages } from "./runtime-messages";
 import type { SupportedLocale } from "./locales";
 
-export type MiniMessages = Record<"retry" | "close" | "telegram" | "membership" | "standard" | "days" | "support" | "panel" | "botVip" | "resolve" | "market", string>;
+export type MiniMessages = Record<"copy" | "copied" | "forever" | "refresh" | "retry" | "close" | "telegram" | "membership" | "standard" | "days" | "support" | "panel" | "botVip" | "resolve" | "market", string>;
 
 export type CallsMessages = {
   eyebrow: string; title: string; description: string; filters: string; active: string;
@@ -39,7 +39,7 @@ const messageCatalog = {
       market: "Open Alpha Plus",
       standard: "Standard",
       days: " days left",
-      support: "Message support for Alpha Plus",
+      support: "Join Alpha Plus", copy: "Copy", copied: "Copied", forever: "No expiration", refresh: "Try again",
       panel: "Admin panel",
     },
     navigation: {
@@ -334,7 +334,7 @@ const messageCatalog = {
       market: "مشاهده سیگنال‌های آلفا پلاس",
       standard: "عادی",
       days: " روز باقی‌مانده",
-      support: "خرید Alpha Plus از پشتیبانی",
+      support: "عضو Alpha Plus شو", copy: "کپی", copied: "کپی شد", forever: "بدون انقضا", refresh: "تلاش دوباره",
       panel: "پنل مدیریت",
     },
     navigation: {

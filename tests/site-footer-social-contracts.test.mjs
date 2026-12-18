@@ -20,7 +20,7 @@ test("about page social cards use the matching minimal icons and keep support av
   const about = await readFile(join(root, "src/app/about/page.tsx"), "utf8");
   assert.match(about, /SocialIcon/);
   assert.match(about, /memetrend_fa/);
-  assert.match(about, /memeland_assist/);
+  assert.ok(about.includes("href: supportUrl") && about.includes("handle: supportHandle"));
   assert.match(about, /memeland_pro/);
   assert.match(about, /<SocialIcon platform=\{platform\} \/>/);
   assert.match(about, /target="_blank"\s+rel="noopener noreferrer"/);

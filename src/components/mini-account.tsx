@@ -1,5 +1,6 @@
 "use client";
 
+import { openSupport, supportHandle, supportUrl } from "@/lib/support";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
@@ -8,7 +9,7 @@ import type { MiniMessages } from "@/lib/i18n/messages";
 
 type Profile = {
   id: string; name: string; admin: boolean; vip: boolean; botVip: boolean;
-  days: number | null; support: string | null; expires: number;
+  days: number | null; until: string | null; expires: number;
 };
 
 async function request(action: string, tab: string, launch?: string): Promise<Profile> {
@@ -55,6 +56,7 @@ export function MiniAccount({ labels, locale }: { labels: MiniMessages; locale: 
   const dialog = useRef<HTMLDialogElement>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [failed, setFailed] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -102,11 +104,11 @@ export function MiniAccount({ labels, locale }: { labels: MiniMessages; locale: 
   }
 
   if (failed) return <div className="mini-bar" role="status">
-    {labels.retry}
+    <button type="button" title={labels.retry} onClick={() => refreshProfile.current()}>{labels.refresh}</button>
   </div>;
   if (!profile) return null;
   return <div className="mini-bar">
-    <button className="mini-user" aria-haspopup="dialog" onClick={() => { dialog.current?.showModal(); refreshProfile.current(); }}>
+    <button className="mini-user" aria-haspopup="dialog" onClick={() => { setCopied(false); dialog.current?.showModal(); refreshProfile.current(); }}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
         <circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>
       </svg>
@@ -118,12 +120,26 @@ export function MiniAccount({ labels, locale }: { labels: MiniMessages; locale: 
       <h2 id="mini-name"><bdi>{profile.name}</bdi></h2>
       <p>{labels.telegram} · <bdi>{profile.id}</bdi></p>
       <p>{labels.membership} · <strong>{profile.vip ? "Alpha Plus (VIP)" : labels.standard}</strong></p>
-      {profile.vip && profile.days !== null && <p>{profile.days + labels.days}</p>}
+      {profile.vip && <p>{profile.until && profile.days !== null
+        ? <>{profile.days + labels.days} · <time dateTime={profile.until}>{new Date(profile.until).toLocaleDateString(locale)}</time></>
+        : labels.forever}</p>}
       {profile.vip && <a className="mini-action" href={localizePathname("/market", locale) + "?channel=ALPHA_PLUS"}>{labels.market}</a>}
       {!profile.vip && profile.botVip && <p>{labels.botVip}</p>}
-      {!profile.vip && profile.support && <a className="mini-action" href={profile.support} rel="noreferrer">
-        {profile.botVip ? labels.resolve : labels.support}
-      </a>}
+      {!profile.vip && <>
+        <a className="mini-action" href={supportUrl} rel="noreferrer" onClick={(event) => {
+          if (openSupport(window)) event.preventDefault();
+        }}>{profile.botVip ? labels.resolve : labels.support}</a>
+        <div className="mini-contact">
+          <bdi dir="ltr">{supportHandle}</bdi>
+          <button type="button" aria-live="polite" onClick={async () => {
+            try { await navigator.clipboard.writeText(supportHandle); setCopied(true); }
+            catch {
+              const handle = dialog.current?.querySelector(".mini-contact bdi");
+              if (handle) window.getSelection()?.selectAllChildren(handle);
+            }
+          }}>{copied ? labels.copied : labels.copy}</button>
+        </div>
+      </>}
     </dialog>
     {profile.admin && createPortal(<button className="mini-action mini-panel" disabled={busy} onClick={openPanel}>
       {busy ? "…" : labels.panel}
