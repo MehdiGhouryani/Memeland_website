@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { prepareDatabase } from "@/lib/prisma";
-import { env } from "@/lib/env";
+import { staffId, callerTelegramId } from "@/lib/telegram-staff";
 import { telegramId } from "@/lib/telegram-member";
 import { callDraftCreateSchema, callEventCreateSchema } from "@/modules/content/call-contracts";
 import { CallWorkflowError, insertCallDraft, insertCallEvent } from "@/modules/content/call-service";
@@ -34,10 +34,6 @@ const command = z.discriminatedUnion("action", [
 type Mutation = Extract<z.infer<typeof command>, { actor: string }>;
 type Tx = Prisma.TransactionClient;
 
-function adminMap() {
-  return z.record(telegramId, z.string().min(1)).parse(JSON.parse(env.MINI_ADMIN_MAP || "{}"));
-}
-
 async function revision(tx: Tx, uid: string) {
   return (await tx.telegramChange.findFirst({
     where: { kind: "vip", entity: uid }, orderBy: { id: "desc" }, select: { id: true },
@@ -45,7 +41,7 @@ async function revision(tx: Tx, uid: string) {
 }
 
 async function write(tx: Tx, data: Mutation) {
-  const actorId = adminMap()[data.actor];
+  const actorId = await staffId(tx, data.actor);
   if (!actorId) throw new SyncError(403, "UNMAPPED");
   const user = await tx.adminUser.findUnique({ where: { id: actorId },
     select: { role: true, isActive: true, banned: true, banExpires: true } });
@@ -175,7 +171,7 @@ export async function runSync(input: unknown) {
   return db.$transaction(async (tx) => {
     if ("actor" in data) return write(tx, data);
     if (data.action === "report") {
-      const owner = adminMap()[data.owner];
+      const owner = await staffId(tx, data.owner);
       const staff = owner && await tx.adminUser.findUnique({ where: { id: owner },
         select: { role: true, isActive: true, banned: true, banExpires: true } });
       if (!staff || !staff.isActive || staff.role !== "OWNER" ||
@@ -219,7 +215,7 @@ export async function runSync(input: unknown) {
     if (change.eventId && !event) return { skip: true };
     const timestamp = event?.createdAt ?? call.publishedAt;
     if (!timestamp || Date.now() - timestamp.getTime() > 3600000) return { skip: true };
-    const caller = Object.entries(adminMap()).find(([, value]) => value === call.authorId)?.[0] ?? null;
+    const caller = await callerTelegramId(tx, call.authorId);
     return { kind: change.kind, caller, restricted, event: restricted ? null : event?.eventType ?? null,
       title: restricted ? null : call.title, slug: restricted ? null : call.slug };
   });

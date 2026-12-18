@@ -9,6 +9,8 @@ import { useRouter } from "next/navigation";
 import { ADMIN_ROLES } from "@/modules/identity/permissions";
 
 type AdminTeamRow = {
+  telegramStaffId: string | null;
+  managed: boolean;
   id: string;
   email: string;
   displayName: string;
@@ -141,6 +143,32 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
     }
   }
 
+  async function changeTelegram(admin: AdminTeamRow, event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const previous = admin.telegramStaffId;
+    const id = previous ? null : String(new FormData(event.currentTarget).get("telegramId")).trim();
+    const action = previous ? t("Disconnect Telegram") : t("Link Telegram");
+    if (!window.confirm(action + " · " + (id ?? previous) + " · " + admin.email + "? " + t("Their existing sessions will be revoked."))) return;
+    setPending(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const response = await fetch("/api/admin/team/" + admin.id, {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "telegram", id, previous }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) setError(t(result?.message ?? "Access denied."));
+      else setNotice(t("Telegram access updated. Reopen the Mini App."));
+      router.refresh();
+    } catch {
+      setError(t("Network error. Please try again."));
+    } finally {
+      setPending(false);
+    }
+  }
+
   async function reactivate(admin: AdminTeamRow) {
     if (!window.confirm(t("Reactivate") + " " + admin.email + "? " + t("The administrator will be able to sign in again."))) return;
     setPending(true);
@@ -230,6 +258,17 @@ export function AdminTeamManager({ admins, currentAdminId, totalCount, paginatio
               <article key={admin.id} className="panel grid gap-4 p-5 lg:grid-cols-[minmax(0,1.2fr)_180px_minmax(0,1fr)] lg:items-center">
                 <div className="min-w-0">
                   <p className="font-semibold">{admin.displayName}</p>
+                  {admin.telegramStaffId && <p className="text-sm"><bdi>Telegram · {admin.telegramStaffId}</bdi></p>}
+                  {!isSelf && !admin.managed && (admin.isActive || admin.telegramStaffId) &&
+                    <form className="mt-2 flex flex-wrap gap-2" onSubmit={event => changeTelegram(admin, event)}>
+                      {!admin.telegramStaffId && <input name="telegramId" required dir="ltr" inputMode="numeric"
+                        pattern="[1-9][0-9]{0,15}" maxLength={16} disabled={pending}
+                        placeholder={t("Numeric Telegram ID")} aria-label={t("Numeric Telegram ID") + " · " + admin.email}
+                        className="form-control min-h-11 w-44 max-w-full rounded-xl px-3 text-sm" />}
+                      <button type="submit" disabled={pending} className="min-h-11 rounded-full border border-[var(--line)] px-4 text-xs font-semibold">
+                        {admin.telegramStaffId ? t("Disconnect Telegram") : t("Link Telegram")}
+                      </button>
+                    </form>}
                   <p className="muted mt-1 break-all text-xs">{admin.email}</p>
                   <p className="muted mt-2 text-xs">{t("Added")} <time dateTime={admin.createdAt}>{formatUtcDateTime(admin.createdAt, locale)}</time></p>
                 </div>

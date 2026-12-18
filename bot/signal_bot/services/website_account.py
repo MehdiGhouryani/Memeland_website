@@ -1,8 +1,7 @@
 """Private, read-only website Alpha Plus lookup from the polling process."""
 import asyncio
 from datetime import datetime, timezone
-import hashlib
-import hmac
+from signal_bot.services.bridge_signing import proof
 import os
 import secrets
 import time
@@ -15,9 +14,8 @@ def enabled():
 
 
 def _proof(uid, key):
-    value = f"{int(time.time())}.{secrets.token_hex(16)}.{uid}"
-    mac = hmac.new(key.encode(), ("alpha:v1:" + value).encode(), hashlib.sha256)
-    return value + "." + mac.hexdigest()
+    return proof("alpha", key, f"{int(time.time())}.{secrets.token_hex(16)}", str(uid))
+
 
 
 async def lookup(uid):

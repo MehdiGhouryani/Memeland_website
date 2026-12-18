@@ -53,7 +53,16 @@ async def identity(request):
             not hmac.compare_digest(request.headers.get("Authorization", "").encode(),
                                     ("Bearer " + key).encode())):
         raise web.HTTPForbidden()
-    data = await request.json()
+    try:
+        data = await request.json()
+    except (ValueError, RecursionError):
+        raise web.HTTPBadRequest() from None
+    if (not isinstance(data, dict) or set(data) not in (
+            {"launch", "tab"}, {"session"}, {"session", "tab"}, {"session", "logout"}, {"session", "tab", "logout"})
+            or any(not isinstance(data[k], str) or not 0 < len(data[k]) <= 64
+                   for k in ("tab", "session") if k in data)
+            or ("logout" in data and data["logout"] is not True)):
+        raise web.HTTPBadRequest()
     now = int(time.time())
     for cache in (_used, _sessions, _attempts):
         while cache:

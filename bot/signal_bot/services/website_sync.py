@@ -1,7 +1,7 @@
 """Authenticated website commands and durable change consumption by one bot process."""
 import asyncio
 import hashlib
-import hmac
+from signal_bot.services.bridge_signing import proof
 import json
 import logging
 import os
@@ -36,8 +36,7 @@ async def request(action, **fields):
     body = json.dumps(dict(action=action, **fields), sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     for attempt in range(2):
         prefix = f"{int(time.time())}.{secrets.token_hex(16)}"
-        mac = hmac.new(key.encode(), f"sync:v1:{prefix}.{body}".encode(), hashlib.sha256).hexdigest()
-        headers = {"Content-Type": "application/json", "X-ML-Sync": prefix + "." + mac}
+        headers = {"Content-Type": "application/json", "X-ML-Sync": proof("sync", key, prefix, body)}
         try:
             async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=5)) as client:
                 async with client.post(url, data=body.encode(), headers=headers, allow_redirects=False) as response:

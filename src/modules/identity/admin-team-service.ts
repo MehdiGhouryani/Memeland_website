@@ -1,5 +1,7 @@
 import "server-only";
 
+import { configuredStaff } from "@/lib/telegram-staff";
+import { telegramId } from "@/lib/telegram-member";
 import { headers } from "next/headers";
 import { Prisma } from "@/generated/prisma/client";
 import { z } from "zod";
@@ -145,6 +147,7 @@ export async function listAdminUsers(input: unknown = {}) {
       take: query.pageSize + 1,
       select: {
         id: true,
+        telegramStaffId: true,
         email: true,
         displayName: true,
         role: true,
@@ -171,11 +174,14 @@ export async function listAdminUsers(input: unknown = {}) {
         _count: { _all: true },
       })
     : [];
+  const configured = configuredStaff();
   const sessionCounts = new Map(sessionGroups.map((row) => [row.adminUserId, row._count._all]));
 
   return {
     items: pageRows.map((row) => ({
       id: row.id,
+      telegramStaffId: row.telegramStaffId ?? Object.keys(configured).find(uid => configured[uid] === row.id) ?? null,
+      managed: Object.values(configured).includes(row.id),
       email: row.email,
       displayName: row.displayName,
       role: row.role,
@@ -438,4 +444,34 @@ export async function revokeAllAdminSessions(adminId: string) {
     });
   });
   return getAdminUserWithSessions(adminId);
+}
+
+export async function linkTelegramStaff(adminId: string, requested: string | null, previous: string | null) {
+  const actor = await requireAdminPermission("admins", "updateRole");
+  const uid = telegramId.nullable().parse(requested);
+  const reserved = configuredStaff();
+  if (actor.id === adminId || Object.values(reserved).includes(adminId) || (uid && reserved[uid])) {
+    conflict("This Telegram mapping is protected.");
+  }
+  const db = await prepareDatabase();
+  await db.$transaction(async tx => {
+    const select = { role: true, isActive: true, banned: true, banExpires: true, telegramStaffId: true };
+    const owner = await tx.adminUser.findUnique({ where: { id: actor.id }, select });
+    const current = await tx.adminUser.findUnique({ where: { id: adminId }, select });
+    if (!current) notFound();
+    if (!owner || owner.role !== "OWNER" || !isActiveAdmin(owner, new Date())) conflict("Access denied.");
+    if (current.telegramStaffId !== previous) conflict("Refresh the team before changing access.");
+    if (uid === previous) return;
+    if (uid) {
+      if (previous || !isActiveAdmin(current, new Date())) conflict("Remove the existing link first.");
+      const member = await tx.memberUser.findUnique({ where: { telegramId: uid } });
+      if (!member || !isActiveAdmin(member, new Date())) conflict("An active Telegram member is required.");
+      if (await tx.adminUser.findUnique({ where: { telegramStaffId: uid } })) conflict("Telegram ID already linked.");
+    }
+    await tx.adminUser.update({ where: { id: adminId }, data: { telegramStaffId: uid } });
+    const revoked = await tx.adminSession.deleteMany({ where: { adminUserId: adminId } });
+    await auditAdminAction(tx, actor.id, uid ? "TELEGRAM_STAFF_LINKED" : "TELEGRAM_STAFF_UNLINKED",
+      adminId, { previous, telegramId: uid, revoked: revoked.count });
+  });
+  return { ok: true };
 }

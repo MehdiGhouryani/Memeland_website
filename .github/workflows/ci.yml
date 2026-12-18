@@ -79,6 +79,8 @@ jobs:
             ${{ runner.os }}-next-${{ hashFiles('package-lock.json') }}-
             ${{ runner.os }}-next-
       - run: npm run build
+      - name: Check signed bot and website contracts
+        run: node scripts/check-telegram-sync.mjs
       - name: Check English routes behind HTTPS termination
         run: LOCALE_PROXY_INTEGRATION=1 node --test tests/locale-proxy.integration.test.mjs
       - name: Install Playwright Chromium for visual smoke screenshots

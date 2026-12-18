@@ -41,7 +41,8 @@ export async function POST(request: NextRequest) {
     const { id, name, expires } = profile;
     if (data.action === "start") await registerTelegramMember(id, name);
     const member = await memberAccess({ telegramId: id });
-    const vip = !!member?.hasAlphaPlus;
+    if (!member) return reply(403);
+    const vip = member.hasAlphaPlus;
     const days = vip && member?.alphaPlusExpiresAt
       ? Math.ceil((member.alphaPlusExpiresAt.getTime() - Date.now()) / 86400000) : null;
     const response = reply(200, { id, name, vip, days, botVip: profile.vip, until: vip ? member?.alphaPlusExpiresAt : null, support: vip ? null : supportUrl, admin: !!admin, expires });

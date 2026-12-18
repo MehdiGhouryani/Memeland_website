@@ -12,11 +12,14 @@ type Profile = {
   days: number | null; until: string | null; expires: number;
 };
 
+class SessionEnded extends Error {}
+
 async function request(action: string, tab: string, launch?: string): Promise<Profile> {
   const result = await fetch("/api/mini", {
-    method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" },
+    signal: AbortSignal.timeout(10000), method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ action, tab, launch }),
   });
+  if (result.status === 401 || result.status === 403) throw new SessionEnded();
   if (!result.ok) throw new Error("Mini App unavailable");
   return result.json();
 }
@@ -55,6 +58,7 @@ export function MiniAccount({ labels, locale }: { labels: MiniMessages; locale: 
   const refreshProfile = useRef<() => void>(() => {});
   const dialog = useRef<HTMLDialogElement>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [ended, setEnded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -68,15 +72,17 @@ export function MiniAccount({ labels, locale }: { labels: MiniMessages; locale: 
       const attempt = ++generation;
       loadProfile()?.then((data) => {
         if (!current || generation !== attempt) return;
+        setEnded(false);
         setFailed(false);
         setProfile(data);
         window.clearTimeout(timer);
         timer = window.setTimeout(() => {
+          setEnded(true);
           setProfile(null);
           setFailed(true);
         }, Math.max(0, data.expires * 1000 - Date.now()));
-      }).catch(() => {
-        if (current && generation === attempt) { setFailed(true); setProfile(null); }
+      }).catch((error) => {
+        if (current && generation === attempt) { setEnded(error instanceof SessionEnded); setFailed(true); setProfile(null); }
       });
     }
     refresh();
@@ -104,7 +110,7 @@ export function MiniAccount({ labels, locale }: { labels: MiniMessages; locale: 
   }
 
   if (failed) return <div className="mini-bar" role="status">
-    <button type="button" title={labels.retry} onClick={() => refreshProfile.current()}>{labels.refresh}</button>
+    {ended ? labels.retry : <button type="button" title={labels.retry} onClick={() => refreshProfile.current()}>{labels.refresh}</button>}
   </div>;
   if (!profile) return null;
   return <div className="mini-bar">

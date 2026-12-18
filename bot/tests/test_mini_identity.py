@@ -58,6 +58,8 @@ class Identity(AioHTTPTestCase):
             async def post(body):
                 return await self.client.post("/mini", json=body, headers=headers)
 
+            for malformed in [[], {"session": []}, {"launch": launch()}, {"session": "a", "logout": 1}]:
+                self.assertEqual((await post(malformed)).status, 400)
             for bad in [launch(-400), launch(100), launch() + "&user=x", "user=1", launch() + "a"]:
                 self.assertEqual((await post(dict(data, launch=bad))).status, 401)
             result = await (await post(data)).json()

@@ -1,4 +1,5 @@
 import "server-only";
+import { staffId } from "./telegram-staff";
 import { env } from "./env";
 import { randomUUID, createHash } from "node:crypto";
 import { z } from "zod";
@@ -26,6 +27,7 @@ export async function miniIdentity(body: Record<string, unknown>) {
     headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+  if (result.status === 429 || result.status >= 500) throw new Error("Mini bridge unavailable");
   if (!result.ok || body.logout) return null;
   const data = identity.parse(await result.json());
   if (data.expires * 1000 <= Date.now()) return null;
@@ -38,10 +40,9 @@ function panelId(session: string) {
 
 export async function mappedAdmin(profile: z.infer<typeof identity>) {
   if (!profile.staff) return null;
-  const map = z.record(z.string(), z.string()).parse(JSON.parse(env.MINI_ADMIN_MAP || "{}"));
-  const id = map[profile.id];
-  if (!id) return null;
   const db = await prepareDatabase();
+  const id = await staffId(db, profile.id);
+  if (!id) return null;
   const user = await db.adminUser.findUnique({ where: { id },
     select: { isActive: true, banned: true, banExpires: true } });
   if (!user?.isActive || (user.banned && (!user.banExpires || user.banExpires > new Date()))) return null;

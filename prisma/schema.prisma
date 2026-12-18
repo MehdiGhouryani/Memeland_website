@@ -101,6 +101,7 @@ enum MemberEntitlementKey {
 }
 
 model AdminUser {
+  telegramStaffId            String?                            @unique
   id                         String                             @id @default(cuid())
   email                      String                             @unique
   passwordHash               String?

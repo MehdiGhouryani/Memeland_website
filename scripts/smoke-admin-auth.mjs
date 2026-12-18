@@ -3234,6 +3234,23 @@ try {
     ownerIdDatabase.close();
   }
 
+  // Verify link/unlink against real owner permissions. Never bind a real Telegram identity.
+  const fixtureId = "400000000001";
+  const fixtureDb = openDatabase();
+  try {
+    fixtureDb.prepare("INSERT INTO MemberUser(id,telegramId,displayName,updatedAt) VALUES('staff-fixture',?,'Test',CURRENT_TIMESTAMP)").run(fixtureId);
+    const bind = (admin, id, previous) => fetch(localOrigin + "/api/admin/team/" + admin, {
+      method: "PATCH", headers: requestHeaders({ Cookie: cookieHeader, "Content-Type": "application/json" }),
+      body: JSON.stringify({ action: "telegram", id, previous }),
+    });
+    assert.equal((await bind(smokeOwnerId, fixtureId, null)).status, 409);
+    assert.equal((await bind(managedAdminId, fixtureId, null)).status, 200);
+    assert.equal((await bind(managedAdminId, null, null)).status, 409);
+    assert.equal((await bind(managedAdminId, null, fixtureId)).status, 200);
+    assert.equal(fixtureDb.prepare("SELECT telegramStaffId FROM AdminUser WHERE id=?").get(managedAdminId).telegramStaffId, null);
+    fixtureDb.prepare("DELETE FROM MemberUser WHERE id='staff-fixture'").run();
+  } finally { fixtureDb.close(); }
+
   // Seed disposable records with sensitive canaries so the private evidence page
   // is tested against real SQLite rows, not just source-code selection contracts.
   const performanceFixtureDatabase = openDatabase();
