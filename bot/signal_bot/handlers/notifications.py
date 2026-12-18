@@ -24,7 +24,7 @@ def _onoff(v) -> str:
     return "✅ روشن" if v else "❌ خاموش"
 
 
-def build_panel(prefs: dict, follows: int = 0):
+def build_panel(prefs: dict, follows: int = 0, language="fa"):
     """(متن HTML، کیبورد) — تابع خالص، برای تست."""
     lines = [
         "🔔 <b>اعلان‌های Memeland</b>",
@@ -43,6 +43,8 @@ def build_panel(prefs: dict, follows: int = 0):
                               callback_data="notif_toggle_signals")],
         [InlineKeyboardButton("📚 مقاله‌ها: خاموش کن" if prefs["articles"] else "📚 مقاله‌ها: روشن کن",
                               callback_data="notif_toggle_articles")],
+        [InlineKeyboardButton("🌐 زبان مقاله‌ها · " + language.upper(), callback_data="notif_language_" +
+                              ("en" if language == "fa" else "fa"))],
         [InlineKeyboardButton("🎯 تغییر حالت سیگنال", callback_data="notif_mode")],
         [InlineKeyboardButton("🔙  بازگشت", callback_data="back_main")],
     ])
@@ -60,6 +62,9 @@ def apply_action(user_id: int, action: str):
         notify_repo.mark_bot_blocked(user_id, False)
         p["bot_blocked"] = 0
 
+    if action in ("notif_language_en", "notif_language_fa"):
+        notify_repo.set_flag(f"article_language:{user_id}", action[-2:])
+        return "زبان مقاله‌ها تغییر کرد", True
     if action == "notif_toggle_signals":
         notify_repo.set_signals(user_id, not p["signals"])
         return ("اعلان سیگنال روشن شد ✅" if not p["signals"] else "اعلان سیگنال خاموش شد"), True
@@ -97,7 +102,7 @@ def apply_action(user_id: int, action: str):
 
 async def _show_panel(q_or_msg, user_id: int, *, edit: bool):
     prefs = notify_repo.get_prefs(user_id)
-    text, kb = build_panel(prefs, notify_repo.count_follows(user_id))
+    text, kb = build_panel(prefs, notify_repo.count_follows(user_id), notify_repo.get_flag(f"article_language:{user_id}", "fa"))
     if edit:
         await q_or_msg.edit_message_text(text, parse_mode=ParseMode.HTML, reply_markup=kb)
     else:

@@ -198,6 +198,21 @@ export async function runSync(input: unknown) {
       return { ok: true };
     }
     if (vip) return vip.revision === change.id ? vip : { skip: true };
+    if (change.kind === "article") {
+      const source = await tx.articleTranslation.findUnique({ where: { id: change.entity },
+        select: { articleId: true, publishedAt: true, status: true, locale: true } });
+      if (source?.status !== "PUBLISHED" || !source.publishedAt ||
+          source.publishedAt.toISOString() !== change.eventId ||
+          Date.now() - source.publishedAt.getTime() > 86400000) return { skip: true };
+      const translations = await tx.articleTranslation.findMany({
+        where: { articleId: source.articleId, status: "PUBLISHED", publishedAt: { not: null },
+          OR: (["fa", "en"] as const).map(locale => ({ locale, category: { translations: { some: { locale } } } })) },
+        select: { locale: true, slug: true, title: true },
+      });
+      if (!translations.some(row => row.locale === source.locale)) return { skip: true };
+      return { kind: "article", source: source.locale, translations };
+    }
+    if (change.kind !== "call" && change.kind !== "event") return { skip: true };
     const call = await tx.opportunityCall.findFirst({
       where: { id: change.entity, status: "PUBLISHED", issuedAt: { not: null }, publishedAt: { not: null },
         quoteSymbol: { not: "UNSPECIFIED" },

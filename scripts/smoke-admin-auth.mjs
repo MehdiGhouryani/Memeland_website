@@ -4206,10 +4206,18 @@ try {
 
   const publishResponse = await fetch(`${localOrigin}/api/admin/articles/${createdDraft.id}/publish`, {
     method: "POST",
-    headers: requestHeaders({ Cookie: reviewerCookieHeader }),
+    headers: requestHeaders({ Cookie: reviewerCookieHeader, "Content-Type": "application/json" }),
+    body: JSON.stringify({ notify: true }),
   });
   assert.equal(publishResponse.status, 200);
   assert.equal((await publishResponse.json()).status, "PUBLISHED");
+
+  const queueDb = openDatabase();
+  try {
+    const changes = queueDb.prepare("SELECT eventId FROM TelegramChange WHERE entity=? AND kind='article'").all(createdDraft.id);
+    assert.equal(changes.length, 1);
+    assert.ok(Date.parse(changes[0].eventId));
+  } finally { queueDb.close(); }
 
   const createArticleTranslationResponse = await fetch(
     `${localOrigin}/api/admin/articles/${createdDraft.id}/translations`,

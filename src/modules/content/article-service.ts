@@ -783,7 +783,7 @@ export async function approveArticle(translationId: string) {
   return getAdminArticle(translationId);
 }
 
-export async function publishArticle(translationId: string) {
+export async function publishArticle(translationId: string, notify = false) {
   const actor = await requireAdminPermission("articles", "publish");
   const prisma = await prepareDatabase();
 
@@ -810,7 +810,12 @@ export async function publishArticle(translationId: string) {
         archivedAt: null,
       },
     });
-    await auditArticleAction(tx, actor.id, "ARTICLE_PUBLISHED", translationId);
+    if (notify) {
+      await tx.telegramChange.create({
+        data: { kind: "article", entity: translationId, eventId: now.toISOString() },
+      });
+    }
+    await auditArticleAction(tx, actor.id, "ARTICLE_PUBLISHED", translationId, { notify });
   });
 
   return getAdminArticle(translationId);

@@ -26,7 +26,7 @@ from signal_bot.utils import is_quiet_hours
 BATCH_SIZE = 15                 # ≈ ۱۵ پیام در ثانیه (نصف سقف نرم ۳۰ تلگرام)
 MAX_ATTEMPTS = 5
 STUCK_AFTER_SEC = 120           # «در حال ارسال»ِ ماندهٔ بیش از این ⇒ برگرد به صف
-QUIET_KINDS = ("article", "digest")   # این نوع‌ها در ساعت سکوت نمی‌روند؛ سیگنال می‌رود
+QUIET_KINDS = ("article", "digest", "website_article")   # این نوع‌ها در ساعت سکوت نمی‌روند؛ سیگنال می‌رود
 _PER_SEND_DELAY = 0.05
 
 _paused_until = 0.0             # RetryAfter سراسری (فقط حافظه؛ بعد از ری‌استارت دوباره یاد می‌گیرد)
@@ -198,14 +198,14 @@ async def process_batch(bot, *, batch_size: int = BATCH_SIZE, now: float = None,
         # نتیجه‌ی ارسال ردیف stale نامعلوم است: Telegram ممکن است پیام را پذیرفته باشد.
         # بازیابی را ثبت می‌کنیم؛ پس از سقف تلاش‌ها دیگر کورکورانه ارسال نمی‌کنیم.
         stale_rows = conn.execute(
-            "SELECT id, send_attempts FROM notification_outbox "
+            "SELECT id, send_attempts, kind FROM notification_outbox "
             "WHERE status='sending' AND updated_at < ?",
             (t - STUCK_AFTER_SEC,),
         ).fetchall()
-        for stale_id, send_attempts in stale_rows:
+        for stale_id, send_attempts, stale_kind in stale_rows:
             note = ("delivery outcome unknown after worker interruption; "
                     "retry may duplicate a Telegram message")
-            if int(send_attempts or 0) >= max_attempts:
+            if stale_kind.startswith("website_") or int(send_attempts or 0) >= max_attempts:
                 recovered = conn.execute(
                     """UPDATE notification_outbox
                        SET status='dead', updated_at=?, last_recovered_at=?,
@@ -268,13 +268,15 @@ async def process_batch(bot, *, batch_size: int = BATCH_SIZE, now: float = None,
             stats["dead"] += 1
             continue
         try:
-            if kind in ("website_call", "website_channel"):
+            sending = False
+            if kind in ("website_call", "website_channel", "website_article"):
                 from signal_bot.services import website_sync
                 payload = await website_sync.delivery(kind, chat_id, payload)
                 if payload is None:
                     _finish(oid, "dead", error="Website audience or publication changed", t=t)
                     stats["dead"] += 1
                     continue
+            sending = True
             await _send_one(bot, chat_id, payload)
             _finish(oid, "sent", t=t)
             stats["sent"] += 1
@@ -305,7 +307,10 @@ async def process_batch(bot, *, batch_size: int = BATCH_SIZE, now: float = None,
             stats["dead"] += 1
         except (NetworkError, TelegramError, Exception) as e:   # noqa: BLE001
             n = attempts + 1
-            if n >= max_attempts:
+            if sending and kind.startswith("website_"):
+                _finish(oid, "dead", t=t, attempts=n, error="delivery outcome unknown; manual review required")
+                stats["dead"] += 1
+            elif n >= max_attempts:
                 _finish(oid, "dead", t=t, attempts=n, error=f"{type(e).__name__}: {str(e)[:150]}")
                 stats["dead"] += 1
                 logger.error(f"OutboxDead: chat={chat_id} kind={kind} after={n} err={e}")

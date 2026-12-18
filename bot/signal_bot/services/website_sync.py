@@ -98,6 +98,15 @@ async def sync_job(context):
             if change.get("kind") == "vip":
                 ack["applied"] = change["active"]
                 retry = not await vip_group.apply_website(context.bot, change)
+            elif change.get("kind") == "article":
+                from signal_bot.db import notify_repo
+                from signal_bot.services import outbox
+                if not notify_repo.broadcast_enabled():
+                    retry = True
+                else:
+                    result = outbox.enqueue("website_article", number, notify_repo.audience_article_all(),
+                                            {"change": number, "preview": notify_repo.dry_run()}, respect_cap=True)
+                    retry = result["disabled"]
             elif not change.get("skip"):
                 retry = not await enqueue_call(number, change)
         except Exception as error:
@@ -150,7 +159,32 @@ async def delivery(kind, chat_id, payload):
             return None
     target = {} if channel else {"recipient": str(chat_id)}
     change = await request("get", id=payload["change"], **target)
-    if change.get("skip") or (channel and change["restricted"]):
+    if change.get("skip"):
+        return None
+    if kind == "website_article":
+        if change.get("kind") != "article":
+            return None
+        prefs = notify_repo.get_prefs(chat_id)
+        if not preview and (not prefs["articles"] or prefs["bot_blocked"]):
+            return None
+        base = research_feed.origin(website=True)
+        if not base:
+            raise ConnectionError("Missing canonical origin")
+        language = notify_repo.get_flag(f"article_language:{chat_id}", "fa")
+        translations = {row["locale"]: row for row in change["translations"]}
+        article = translations.get(language) or translations[change["source"]]
+        english = language == "en"
+        prefix = "/en" if article["locale"] == "en" else ""
+        from urllib.parse import quote
+        button = {"text": "Read article" if english else "خواندن مقاله",
+                  "url": base + prefix + "/research/" + quote(article["slug"], safe="")}
+        buttons = [[button]]
+        if not preview:
+            buttons.append([{"text": "Mute articles" if english else "لغو اعلان مقاله",
+                             "callback_data": "notif_off_articles"}])
+        title = ("New article" if english else "مقاله جدید") + " · " + article["locale"].upper()
+        return {"text": ("🧪 " if preview else "") + title + "\n" + article["title"], "buttons": buttons}
+    if change.get("kind") == "article" or (channel and change["restricted"]):
         return None
     if not channel and not preview:
         prefs = notify_repo.get_prefs(chat_id)

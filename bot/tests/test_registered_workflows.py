@@ -65,6 +65,18 @@ async def check():
             await text_router.text_handler(update, context)
             assert context.chat_data == before, step
 
+        with patch.object(common.app_settings, "get", return_value="Support"):
+            state.start(context.chat_data, "vip_grant_input", vip_target_id=123)
+            support = await click("menu_support")
+            assert not context.chat_data
+            keyboard = support.edit_message_text.await_args.kwargs["reply_markup"]
+            assert keyboard.inline_keyboard[0][0].url == "https://t.me/memeland_assist"
+        with patch.object(notifications, "_show_panel", new=AsyncMock()), \
+                patch.object(notifications, "apply_action", return_value=("", False)):
+            state.start(context.chat_data, "broadcast", broadcast_draft="local")
+            await click("menu_notifications")
+            assert not context.chat_data
+
         for step in ("vip_grant_input", "vip_extend_input", "vip_search_input", "broadcast"):
             state.start(context.chat_data, step, vip_target_id=123)
             with patch.object(admin.users_repo, "count_users", return_value=0), \

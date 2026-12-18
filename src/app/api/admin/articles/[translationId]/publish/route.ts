@@ -1,4 +1,5 @@
-import { runAdminApi } from "@/lib/admin-api";
+import { z } from "zod";
+import { readAdminJsonBody, runAdminApi } from "@/lib/admin-api";
 import { publishArticle } from "@/modules/content/article-service";
 
 export const runtime = "nodejs";
@@ -11,6 +12,9 @@ type RouteContext = {
 export async function POST(request: Request, context: RouteContext) {
   return runAdminApi(async () => {
     const { translationId } = await context.params;
-    return publishArticle(translationId);
+    const options = request.body
+      ? z.object({ notify: z.boolean().optional() }).strict().parse(await readAdminJsonBody(request))
+      : {};
+    return publishArticle(translationId, options.notify === true);
   }, 200, request);
 }

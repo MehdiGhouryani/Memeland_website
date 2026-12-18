@@ -21,6 +21,39 @@ vip.init_db()
 
 
 class SyncTests(unittest.IsolatedAsyncioTestCase):
+    async def test_article_notification_delivery_and_recovery(self):
+        from signal_bot.db import notify_db
+        from signal_bot.handlers import notifications
+
+        notify_db.init_db()
+        notify_repo.set_flag("broadcast_enabled", "1")
+        self.addCleanup(notify_repo.set_flag, "broadcast_enabled", "0")
+        change = dict(kind="article", source="fa", translations=[
+            dict(locale="fa", title="آزمون", slug="test-fa"),
+            dict(locale="en", title="Test", slug="test-en")])
+        payload = dict(change=44, preview=False)
+        with patch.object(users_repo, "is_blocked", return_value=False), \
+                patch.object(sync, "request", return_value=change) as request:
+            notifications.apply_action(123, "notif_language_en")
+            result = await sync.delivery("website_article", 123, payload)
+            self.assertEqual(result["buttons"][0][0]["url"], "https://memeland.test/en/research/test-en")
+            change["translations"].pop()
+            result = await sync.delivery("website_article", 123, payload)
+            self.assertEqual(result["buttons"][0][0]["url"], "https://memeland.test/research/test-fa")
+            notifications.apply_action(123, "notif_off_articles")
+            self.assertIsNone(await sync.delivery("website_article", 123, payload))
+            request.return_value = {"skip": True}
+            self.assertIsNone(await sync.delivery("website_article", 124, payload))
+            request.return_value = change
+            self.assertEqual(outbox.enqueue("website_article", 44, [124], payload)["queued"], 1)
+            self.assertEqual(outbox.enqueue("website_article", 44, [124], payload)["duplicates"], 1)
+            bot = AsyncMock()
+            bot.send_message.side_effect = TimeoutError()
+            self.assertEqual((await outbox.process_batch(bot, quiet=True))["picked"], 0)
+            self.assertEqual((await outbox.process_batch(bot, quiet=False))["dead"], 1)
+            self.assertEqual((await outbox.process_batch(bot, quiet=False))["picked"], 0)
+            bot.send_message.assert_awaited_once()
+
     async def test_group_replay_and_recovery(self):
         bot = AsyncMock()
         bot.get_chat_member.return_value = NS(status="left")

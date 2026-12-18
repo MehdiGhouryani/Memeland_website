@@ -403,6 +403,7 @@ const adminPersianCopy: Readonly<Record<string, string>> = {
   "Official website ↗": "وب‌سایت رسمی ↗",
   "DEX page ↗": "صفحه DEX ↗",
   "X / Twitter ↗": "ایکس / توییتر ↗",
+  "Notify Telegram article subscribers on publication": "هنگام انتشار به مشترکان مقاله در تلگرام اطلاع بده",
   "Link Telegram": "اتصال تلگرام",
   "Disconnect Telegram": "قطع اتصال تلگرام",
   "Numeric Telegram ID": "شناسه عددی تلگرام",

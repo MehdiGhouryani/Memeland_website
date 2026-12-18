@@ -16,6 +16,7 @@ type Props = {
 export function ArticleWorkflowActions({ articleId, status, authorId, actorId, role }: Props) {
   const { t } = useAdminTranslator();
   const router = useRouter();
+  const [notify, setNotify] = useState(false);
   const [reason, setReason] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -79,7 +80,11 @@ export function ArticleWorkflowActions({ articleId, status, authorId, actorId, r
       {status === "APPROVED" && isOwner ? (
         <div>
           <p className="muted mb-4 text-sm">{t("Independent review passed. Publishing makes this article public.")}</p>
-          <button type="button" disabled={pending} onClick={() => run("publish")} className="rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:opacity-50">
+          <label className="mb-4 flex min-h-11 items-center gap-3 text-sm">
+            <input type="checkbox" disabled={pending} checked={notify} onChange={event => setNotify(event.target.checked)} />
+            {t("Notify Telegram article subscribers on publication")}
+          </label>
+          <button type="button" disabled={pending} onClick={() => run("publish", { notify })} className="rounded-full action-primary px-6 py-3 text-xs font-bold text-[var(--accent-foreground)] disabled:opacity-50">
             {pending ? t("PUBLISHING…") : t("PUBLISH ARTICLE")}
           </button>
         </div>

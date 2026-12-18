@@ -42,7 +42,8 @@ test("all state-changing Admin APIs enforce a trusted same-origin request", asyn
   for (const path of routes) {
     const route = await source(path);
     if (!/export async function (POST|PUT|PATCH|DELETE)\s*\(/.test(route)) continue;
-    if (route.includes("readAdminJsonBody(")) continue;
+    // A route with an optional JSON body must also protect a bodyless request.
+    if (route.includes("readAdminJsonBody(") && !route.includes("request.body")) continue;
     bodylessMutations += 1;
     assert.match(route, /export async function (POST|PUT|PATCH|DELETE)\(request: Request/,
       path + " must expose its Request to the origin guard");

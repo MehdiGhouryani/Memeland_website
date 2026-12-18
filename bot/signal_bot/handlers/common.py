@@ -96,6 +96,12 @@ async def guard_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
         return None
 
+    # An explicit menu change abandons input. Unsubscribe buttons on old
+    # notifications must not cancel an unrelated current conversation.
+    if q.data in ("menu_profile", "menu_profile_details", "menu_stats", "menu_support",
+                  "menu_notifications", "menu_caller_hub"):
+        context.chat_data.clear()
+
     # فقط پس از عبور از تمام گیت‌ها spinner را پاسخ می‌دهیم.
     await q.answer()
     return q, user, is_admin, is_vip_helper
