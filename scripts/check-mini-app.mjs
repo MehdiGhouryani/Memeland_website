@@ -13,6 +13,27 @@ try {
     await delay(250);
   }
   browser = await chromium.launch({ executablePath: process.env.TEST_CHROMIUM });
+  const market = await browser.newPage({ viewport: { width: 320, height: 740 } });
+  await market.route("**/api/market/quotes", route => route.fulfill({ json: {
+    prices: { BTC: 123456.78, ETH: 9876.54, SOL: 123.45 }, at: Date.now(), stale: true,
+  } }));
+  for (const path of ["/market", "/en/market"]) {
+    await market.goto(origin + path);
+    await market.getByText("$123,456.78", { exact: true }).waitFor();
+    await market.getByText(path === "/market" ? /با تأخیر/ : /Delayed/).first().waitFor();
+    const fits = await market.evaluate(async () => {
+      const style = document.createElement("style");
+      style.nonce = document.querySelector("script[nonce]").nonce;
+      style.textContent = "body * { letter-spacing:.12em!important; word-spacing:.16em!important; line-height:1.5!important }";
+      document.head.append(style);
+      await document.fonts.ready;
+      const quotes = document.querySelector('a[href="https://www.coinlore.com/"]').closest("section");
+      return [...quotes.querySelectorAll("div")].every(node =>
+        parseFloat(getComputedStyle(node).letterSpacing) > 1 && node.scrollWidth <= node.clientWidth + 2);
+    });
+    assert.ok(fits, path + " prices must fit with increased letter spacing");
+  }
+  await market.close();
   for (const width of [320, 360, 430]) {
     const page = await browser.newPage({ viewport: { width, height: 740 } });
     await page.addInitScript(() => {

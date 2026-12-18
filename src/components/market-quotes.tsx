@@ -37,9 +37,9 @@ export function MarketQuotes({ locale }: { locale: string }) {
   }, []);
   return (
     <section className="mb-4 text-center text-sm" aria-label={fa ? "قیمت به دلار" : "USD prices"}>
-      <div className="grid grid-cols-3 gap-1" dir="ltr">
+      <div className="flex flex-wrap gap-1" dir="ltr">
         {(["BTC", "ETH", "SOL"] as const).map(symbol => (
-          <div key={symbol}><span className="muted text-xs">{symbol}</span>
+          <div className="grow max-w-full wrap-anywhere" key={symbol}><span className="muted text-xs">{symbol}</span>
             <div className="font-semibold tabular-nums">{data ? money.format(data.prices[symbol]) : "—"}</div>
           </div>
         ))}
