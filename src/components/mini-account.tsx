@@ -101,11 +101,11 @@ export function MiniAccount({ labels, locale }: { labels: MiniMessages; locale: 
     }
   }
 
-  if (failed) return <div className="mini-bar container" role="status">
+  if (failed) return <div className="mini-bar" role="status">
     {labels.retry}
   </div>;
   if (!profile) return null;
-  return <div className="mini-bar container">
+  return <div className="mini-bar">
     <button className="mini-user" aria-haspopup="dialog" onClick={() => { dialog.current?.showModal(); refreshProfile.current(); }}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
         <circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>

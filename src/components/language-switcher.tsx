@@ -14,7 +14,7 @@ export function LanguageSwitcher({
 }) {
   const pathname = usePathname() ?? "/";
   const nextLocale: SupportedLocale = locale === "fa" ? "en" : "fa";
-  const label = nextLocale === "en" ? "EN" : "فا";
+  const label = nextLocale === "en" ? "EN" : "FA";
   const accessibleLabel = nextLocale === "en" ? "Switch language to English" : "تغییر زبان به فارسی";
 
   return (

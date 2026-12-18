@@ -20,7 +20,7 @@ export const LOCALE_CONFIG = {
   },
   fa: {
     label: "فارسی",
-    shortLabel: "فا",
+    shortLabel: "FA",
     htmlLang: "fa",
     intlLocale: "fa-IR",
     direction: "rtl",

@@ -15,12 +15,12 @@ export async function SiteHeader({ locale, languageSwitchLinks }: { locale: Supp
   return (
     <>
       <header className="site-header">
-        <MiniAccount labels={messages.mini} locale={locale} />
         <nav className="container site-nav" aria-label={messages.navigation.main}>
           <SiteNavLink locale={locale} path="/" className="brand-lockup">
             <BrandMark /><BrandWordmark /><span className="brand-tagline">DEX MARKET INSIGHTS</span>
             <span className="sr-only">{messages.navigation.home}</span>
           </SiteNavLink>
+          <MiniAccount labels={messages.mini} locale={locale} />
           <div className="site-nav__links">
             <div className="site-nav__primary">
               <SiteNavLink locale={locale} path="/track-record">{messages.navigation.trackRecord}</SiteNavLink>
