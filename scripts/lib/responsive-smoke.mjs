@@ -197,12 +197,14 @@ async function checkDirectoryForms(page, path) {
   const invite = page.locator("form").filter({ has: page.getByRole("heading", { name: "Create a member account", exact: true }) });
   const grant = page.locator("form").filter({ has: page.getByRole("heading", { name: "Grant VIP access", exact: true }) });
   await invite.locator("input").first().fill("Example Member");
-  for (const [form, other, url] of [
-    [invite, grant, "**/api/admin/members/invite"],
-    [grant, invite, "**/api/admin/members"],
+  for (const [form, other, url, field, value] of [
+    [invite, grant, "**/api/admin/members/invite", "email", "example@memeland.test"],
+    [invite, grant, "**/api/admin/members/invite", "telegramId", "9876543210"],
+    [grant, invite, "**/api/admin/members", "email", "example@memeland.test"],
+    [grant, invite, "**/api/admin/members", "telegramId", "9876543210"],
   ]) {
-    const email = form.locator('input[type="email"]');
-    await email.fill("example@memeland.test");
+    const identity = form.getByRole("textbox", { name: /email or telegram id/i });
+    await identity.fill(value);
     const otherButton = other.locator('button[type="submit"]');
     const label = await otherButton.innerText();
     const gate = Promise.withResolvers();
@@ -211,9 +213,12 @@ async function checkDirectoryForms(page, path) {
       await route.fulfill({ status: 422, json: { message: "Example validation error" } });
     }, { times: 1 });
     try {
-      await Promise.all([page.waitForRequest(url), form.locator('button[type="submit"]').click()]);
+      const [request] = await Promise.all([page.waitForRequest(url), form.locator('button[type="submit"]').click()]);
+      const payload = request.postDataJSON();
+      assert.equal(payload[field], value);
+      assert.ok(!Object.hasOwn(payload, field === "email" ? "telegramId" : "email"));
       assert.equal(await form.getAttribute("aria-busy"), "true");
-      assert.equal(await email.isEditable(), false);
+      assert.equal(await identity.isEditable(), false);
       assert.equal(await otherButton.innerText(), label);
       assert.ok(await otherButton.isDisabled());
     } finally {
@@ -221,8 +226,8 @@ async function checkDirectoryForms(page, path) {
     }
     const alert = form.getByRole("alert");
     await alert.waitFor();
-    assert.equal(await email.inputValue(), "example@memeland.test");
-    await email.fill("corrected@memeland.test");
+    assert.equal(await identity.inputValue(), value);
+    await identity.fill("corrected@memeland.test");
     await alert.waitFor({ state: "detached" });
   }
 }
