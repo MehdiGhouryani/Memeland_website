@@ -9,8 +9,7 @@ Read this file first. It is the repository entrypoint for AI coding agents.
 3. Read a specialist document only when the task touches its domain:
    - [UX contract](docs/UX_CONTRACT.md): page design, responsive UI, accessibility, themes, localization.
    - [SEO contract](docs/SEO_CONTRACT.md): metadata, robots, canonical URLs, sitemap and discoverability.
-   - [Unified integration plan](docs/UNIFIED_INTEGRATION_PLAN.md): website/Telegram architecture and planned phases.
-   - [Bot handoff](HANDOFF.md): the bot's current phase and immediate task.
+   - [Unified integration plan](docs/UNIFIED_INTEGRATION_PLAN.md): prioritized engineering backlog and acceptance criteria.
    - [Operations](ops/README.md): staging, deployment, backups, restore and rollback.
    - [Performance methodology](docs/performance-methodology-v0.1.md): draft only; public performance publication is blocked.
 4. Inspect the exact files and their callers before editing. Do not read all docs, all tests, or every source file by default.
@@ -49,7 +48,7 @@ A folder name alone does not establish status. Confirm imports, handler registra
 
 ## Token and scope discipline
 
-- Prefer the shortest relevant context chain. Do not re-read `PROJECT.md`, `README.md`, `HANDOFF.md` or specialist docs unless the task requires it.
+- Prefer the shortest relevant context chain. Do not re-read `PROJECT.md`, `README.md` or specialist docs unless the task requires it.
 - Do not copy long specifications into prompts or create parallel AI prompts/roadmaps.
 - Do not split a file solely because it is large. Split only when a coherent responsibility boundary improves navigation, testing or ownership.
 - Do not refactor unrelated code, redesign approved UI, invent data, add dependencies or expand product scope.

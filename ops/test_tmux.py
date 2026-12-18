@@ -73,6 +73,25 @@ class TmuxRelease(unittest.TestCase):
         with sqlite3.connect(backup / "2.db") as db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM fixture").fetchone()[0], 0)
 
+    def test_copy_releases_handles_even_on_failed_check(self):
+        connect = sqlite3.connect
+        opened = []
+
+        def track(*args, **kwargs):
+            db = connect(*args, **kwargs)
+            opened.append(db)
+            return db
+
+        with patch.object(app.sqlite3, "connect", side_effect=track):
+            app.copy_database(self.root / "web.db", self.root / "trial.db")
+            with patch.object(app, "require", side_effect=ValueError("bad copy")):
+                with self.assertRaisesRegex(ValueError, "bad copy"):
+                    app.copy_database(self.root / "web.db", self.root / "failed.db")
+        self.assertEqual(len(opened), 4)
+        for db in opened:
+            with self.assertRaises(sqlite3.ProgrammingError):
+                db.execute("SELECT 1")
+
     def test_missing_storage(self):
         (self.bot / "notify.db").unlink()
         with self.assertRaisesRegex(ValueError, "Missing existing SQLite"):

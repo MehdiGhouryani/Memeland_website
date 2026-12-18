@@ -79,6 +79,8 @@ jobs:
             ${{ runner.os }}-next-${{ hashFiles('package-lock.json') }}-
             ${{ runner.os }}-next-
       - run: npm run build
+      - name: Check English routes behind HTTPS termination
+        run: LOCALE_PROXY_INTEGRATION=1 node --test tests/locale-proxy.integration.test.mjs
       - name: Install Playwright Chromium for visual smoke screenshots
         run: |
           npm install --prefix "$RUNNER_TEMP/memeland-playwright" --no-save playwright@1.66.0 axe-core@4.14.1
@@ -169,6 +171,8 @@ jobs:
           cache: pip
           cache-dependency-path: bot/requirements.txt
       - run: python -m pip install -r requirements.txt
+      - name: Check release setup and SQLite handover
+        run: python ../ops/test_setup.py && python ../ops/test_tmux.py
       - name: Validate Python syntax
         run: python -m compileall -q main.py signal_bot tests tools
       - name: Run bot regression suite

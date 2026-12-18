@@ -1,4 +1,5 @@
 """Checked updates for a single Linux tmux server. No service manager or sudo."""
+from contextlib import closing
 import fcntl
 import json
 import os
@@ -191,6 +192,15 @@ def stop(name, active, pids):
     raise RuntimeError("Graceful stop failed for " + name + ". No forced termination.")
 
 
+def copy_database(path, target):
+    # Connection.__exit__ ends a transaction but leaves the file open.
+    # Release both handles before Prisma or the next update step takes over.
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as src, \
+            closing(sqlite3.connect(target)) as dst:
+        src.backup(dst)
+        require(dst.execute("PRAGMA quick_check").fetchall() == [("ok",)], "Invalid recovery copy")
+
+
 def backup(folder, paths):
     folder.mkdir()
     for i, path in enumerate(paths):
@@ -198,9 +208,7 @@ def backup(folder, paths):
             if path.exists():
                 shutil.copy2(path, folder / "bot_state.pkl")
             continue
-        with sqlite3.connect(path.as_uri() + "?mode=ro", uri=True) as src, sqlite3.connect(folder / f"{i}.db") as dst:
-            src.backup(dst)
-            require(dst.execute("PRAGMA quick_check").fetchall() == [("ok",)], "Invalid recovery copy")
+        copy_database(path, folder / f"{i}.db")
     private_write(folder / "paths.json", json.dumps(list(map(str, paths))))
 
 
@@ -338,7 +346,7 @@ def migrate(dest, env, owners):
     for task in ("db:deploy", "db:check-drift"):
         subprocess.run(["npm", "run", task], cwd=dest, env=env, check=True)
     path = Path(env["DATABASE_URL"][5:])
-    with sqlite3.connect(path.as_uri() + "?mode=rw", uri=True) as db:
+    with closing(sqlite3.connect(path.as_uri() + "?mode=rw", uri=True)) as db:
         provision(db, json.loads(env["MINI_ADMIN_MAP"]), owners)
 
 
@@ -381,8 +389,7 @@ def deploy(active, web, bot, home, port, paths, pids, revision="HEAD"):
         "import sys; sys.path.insert(0,'bot'); from signal_bot.config import settings; settings.validate()",
         env=bot_run)
     trial_env = dict(web_run, DATABASE_URL=trial_url)
-    with sqlite3.connect(paths[0].as_uri() + "?mode=ro", uri=True) as src, sqlite3.connect(trial) as dst:
-        src.backup(dst)
+    copy_database(paths[0], trial)
     migrate(dest, trial_env, owners)
     for file in dest.glob("trial.db*"):
         file.unlink()

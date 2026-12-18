@@ -6,7 +6,7 @@ Start with [AGENTS.md](./AGENTS.md), then [PROJECT.md](./PROJECT.md) and the tas
 
 ## Source of truth
 
-Read [PROJECT.md](./PROJECT.md) before changing the application. It is the only authoritative product contract, implementation plan and current-status record. The [README](./README.md) is the entry point; the [documentation index](./docs/README.md) explains the supporting references.
+Read [PROJECT.md](./PROJECT.md) before changing the application. It is the only authoritative product contract and current-status record. Its [technical backlog](docs/UNIFIED_INTEGRATION_PLAN.md) holds the detailed work items. The [README](./README.md) is the entry point; the [documentation index](./docs/README.md) explains the supporting references.
 
 ## Branch policy
 
@@ -59,4 +59,4 @@ For schema, authorization, publication, evidence or financial-data changes, add 
 - Add or update a focused document only when it has a distinct purpose; link it from the documentation index.
 - Review Dependabot updates weekly. Inspect release notes and peer compatibility before merging.
 - Review open PRs, issues, failed workflows and stale branches at least monthly.
-- Create a version tag or GitHub Release only after the owner approves the release and the production gates in `docs/PRODUCTION_READINESS_PROGRESS.md` are satisfied.
+- Create a version tag or GitHub Release only after the owner approves the release and the production gates in `docs/MANUAL_RELEASE_ACCEPTANCE.md` are satisfied.

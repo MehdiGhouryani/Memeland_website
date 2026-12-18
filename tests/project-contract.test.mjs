@@ -26,13 +26,16 @@ test("admin sign-out uses the single shared component", async () => {
   await assert.rejects(() => readFile(duplicate, "utf8"), { code: "ENOENT" });
 });
 
-test("website runtime does not expose unimplemented Telegram integration settings", async () => {
+test("website supports signed Telegram adapters without a bot token", async () => {
   const envSchema = await readFile(join(root, "src/lib/env.ts"), "utf8");
   const example = await readFile(join(root, ".env.example"), "utf8");
   const project = await readFile(join(root, "PROJECT.md"), "utf8");
   assert.doesNotMatch(envSchema, /BOT_INTEGRATION_/);
   assert.doesNotMatch(example, /BOT_INTEGRATION_/);
-  assert.match(project, /Bot integration stays disabled until a separately reviewed adapter and contract exist/);
+  assert.doesNotMatch(envSchema + example, /\bBOT_TOKEN\s*[:=]/);
+  assert.match(envSchema, /TELEGRAM_SYNC_KEY:/);
+  assert.match(envSchema, /MINI_BRIDGE_KEY:/);
+  assert.match(project, /Keep the bot token out of the web process/);
 });
 
 test("public application contains no placeholder contact or sample content", async () => {
@@ -49,7 +52,7 @@ test("public application contains no placeholder contact or sample content", asy
 test("project control file exists", async () => {
   const project = await readFile(join(root, "PROJECT.md"), "utf8");
   assert.match(project, /Single source of truth/);
-  assert.match(project, /MVP delivery roadmap/);
+  assert.ok(project.includes("docs/UNIFIED_INTEGRATION_PLAN.md"));
 });
 
 test("committed npm lockfile matches the package manifest", async () => {

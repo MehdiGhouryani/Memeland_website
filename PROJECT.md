@@ -119,14 +119,9 @@ Trace imports, callers, route registration, jobs, styles, tests, migrations and 
 
 Load [docs/UX_CONTRACT.md](docs/UX_CONTRACT.md) only for design, page, interaction, responsive, accessibility or localization UX work. Load the [SEO, GEO and AEO contract](docs/SEO_CONTRACT.md) only for metadata, canonical, robots, sitemap or discoverability work.
 
-## 6. MVP delivery roadmap and Telegram integration program
+## 6. Website and Telegram
 
-The current phased integration plan is [docs/UNIFIED_INTEGRATION_PLAN.md](docs/UNIFIED_INTEGRATION_PLAN.md); it is a planning reference, not an instruction to bypass the active bot phase.
-
-
-Bot integration stays disabled until a separately reviewed adapter and contract exist. The optional [Mini App account adapter](ops/README.md#telegram-mini-app-account) registers verified Telegram identities, reads website Alpha Plus grants in both clients and allows explicitly mapped bot administrators to enter their existing website panel. It requires explicit server configuration and is off by default. The long-term unified website/Telegram program is documented in [docs/UNIFIED_INTEGRATION_PLAN.md](docs/UNIFIED_INTEGRATION_PLAN.md). It is a specialized planning/architecture reference, not permission to skip phases or activate production integration. The immediate bot task is recorded in [HANDOFF.md](HANDOFF.md); do not infer the current phase from old commit text in other files.
-
-Key target: website owns canonical identity, roles, entitlements and product records; bot owns Telegram delivery/preferences and calls authenticated website interfaces. Never trust `initDataUnsafe`, raw Telegram IDs or chat membership as proof of identity/entitlement. Never share the website database or bot token.
+[Technical backlog](docs/UNIFIED_INTEGRATION_PLAN.md) tracks the remaining work, evidence and acceptance criteria. The [single-host setup](ops/README.md) provisions private integration credentials for the website and bot. Without configured adapters, never infer access from a client ID, chat membership or `initDataUnsafe`. Keep the bot token out of the web process.
 
 ## 7. Verification and change discipline
 
@@ -151,16 +146,8 @@ For trust-boundary changes, test denied roles, wrong ownership, self-approval, e
 
 Work directly on `main` as owner-authorized. Use a fresh expected-head lease, small coherent commits and no force-push. Never claim a deployment, live email delivery, WCAG certification or independent security review from CI.
 
-## 8. Current verified state and immediate next task
+## 8. Current state and immediate next task
 
-**Integration status:** See [the implementation review](docs/UNIFIED_INTEGRATION_PLAN.md#implementation-review) for P0–P12 coverage and remaining synchronization work. The website owns Alpha Plus. Use the [tmux updater](ops/README.md#telegram-and-website-in-tmux) to migrate bot and meme into a single meme session with independent supervisors and a health monitor. The [single-host updater](ops/README.md#automatic-telegram-setup-and-updates) derives internal credentials and provisions distinct Telegram owners from ADMIN_IDS. With TELEGRAM_SYNC_KEY configured, bot VIP operations and Call intake use the website. The bot consumes durable website changes. See the [activation and recovery procedure](ops/README.md#vip-and-call-synchronization). Live Telegram acceptance remains open.
+The operator has reported a running single-host tmux release and verified Telegram entry. Readiness covers the website, worker and signed sync endpoint. Live group membership, delivery, recovery and email acceptance remain open. Public performance figures remain blocked.
 
-**Historical baseline:** `3c76c92d7e6efdda7b12516cfca03bffd7544f2a` — [commit](https://github.com/MehdiGhouryani/Memeland_website/commit/3c76c92d7e6efdda7b12516cfca03bffd7544f2a). Exact-head CI [run 49855935429](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49855935429) completed successfully: website verification and Bot Regression both passed, including database/migration/drift and encrypted restore checks, typecheck, lint, tests, production build, browser smoke and accessibility scans. The current bot-hardening change requires its own exact-head CI before acceptance.
-
-**Bot phase:** P2.3 access foundation is in place; P2.4 handler/menu decomposition is still open. The latest verified baseline before the current bot-hardening change is [`3c76c92`](https://github.com/MehdiGhouryani/Memeland_website/commit/3c76c92d7e6efdda7b12516cfca03bffd7544f2a), with [exact-head CI run 49855935429](https://github.com/MehdiGhouryani/Memeland_website/actions/runs/49855935429) passing website and bot jobs. Runtime handler registration is `bot/signal_bot/handlers/registration.py` (not the empty `handlers/__init__.py`). The active focus is one permission policy for membership-admin access, safe VIP callback/state lifecycle, and the remaining registered handler graph. Transitional `site.auth`, `site.vip` and `site.feature_controls` adapters must remain until callers are migrated through reviewed website API ports. [Current bot handoff](HANDOFF.md).
-
-**Website/product baseline:** the public site, CMS, Member/Alpha Plus and Call workflows have substantial implemented foundations. Performance calculation/public reporting and live market data are not implemented. Do not confuse an evidence inventory with a completed performance product.
-
-**Release status: HOLD.** No verified production host, canonical HTTPS origin, persistent production database, off-host restore rehearsal, production secrets or real OTP delivery is recorded. Human accessibility/workflow acceptance and independent security review remain release gates. Use [docs/MANUAL_RELEASE_ACCEPTANCE.md](docs/MANUAL_RELEASE_ACCEPTANCE.md), [docs/PRODUCTION_READINESS_PROGRESS.md](docs/PRODUCTION_READINESS_PROGRESS.md) and [ops/README.md](ops/README.md) when doing release work. These dated evidence documents are not live status sources.
-
-**GitHub state:** the latest branch listing showed only `main` and marked it protected; the available integration could not expose the detailed branch-protection rules. Do not infer force-push, deletion, PR or review settings without a fresh owner-side check.
+Next product task: [WEB-01](docs/UNIFIED_INTEGRATION_PLAN.md#web-01) — unify the Mini App support destination and validate the Alpha Plus handoff. Check the candidate CI results and deployment recovery gates before rollout. See [manual acceptance](docs/MANUAL_RELEASE_ACCEPTANCE.md) and [operations](ops/README.md).

@@ -6,10 +6,9 @@ This file is a navigation index, not a product contract or task roadmap. Start f
 
 - Website: Next.js App Router / React / TypeScript / Tailwind / Prisma / SQLite.
 - Bot: Python Telegram application under `bot/`.
-- Web tests: `tests/` (53 test files at the reviewed baseline).
-- Bot tests: `bot/tests/` (47 test files at the reviewed baseline).
+- Web tests: `tests/`.
+- Bot tests: `bot/tests/`.
 - CI workflow: `.github/workflows/ci.yml`; website and Bot Regression are separate jobs.
-- Last inspected application baseline: [fcd5127](https://github.com/MehdiGhouryani/Memeland_website/commit/fcd51272486b311a83013156949764021193aa4c). Always refresh HEAD/CI before a new task; counts and SHAs here are orientation only.
 
 ## Task → source → test map
 
@@ -33,7 +32,10 @@ This file is a navigation index, not a product contract or task roadmap. Start f
 | Bot VIP memberships / admin panel | `bot/signal_bot/handlers/vip_commands.py`, `vip_admin.py`, `vip_access.py`, `vip_views.py`, `handlers/registration.py` | `services/bot_policy.py`, `services/conversation_state.py`, `services/vip_group.py`, transitional `site/vip.py`, `site/auth.py`, `site/feature_controls.py` | `bot/tests/test_vip_admin_panel.py`, `test_vip_admin_panel_actions.py`, `test_admin_permission_parity.py`, `test_navigation_state.py`; full Bot Regression |
 | Bot identity / access / conversation state | `bot/signal_bot/services/access.py`, `bot/signal_bot/services/bot_policy.py`, `bot/signal_bot/services/conversation_state.py`, `bot/signal_bot/handlers/common.py`, `bot/signal_bot/handlers/text_router.py` | exact command/callback handler, current adapter calls and session refresh logic | `bot/tests/test_admin_permission_parity.py`, `test_conversation_boundary.py`, `test_signal_conversation_state.py`, role-specific tests |
 | Bot notifications / outbox / delivery | `bot/signal_bot/handlers/notifications.py`, `bot/signal_bot/services/outbox.py`, `notify.py`, `notify_render.py` | `bot/signal_bot/db/notify_repo.py`, worker/job registration and retry/dedup logic | `bot/tests/test_announce.py`, `test_announce_gate.py`, `test_notify_infra.py`, `test_notify_wire.py`, `test_durable_sync.py` |
-| Bot runtime HTTP surface | `bot/signal_bot/web/ipn_server.py`, `bot/signal_bot/web/runtime_routes.py` | only active health/root/upload routes and middleware | `bot/tests/test_runtime_surface.py`, `bot/tests/test_healthz.py` |
+| Mini App profile | `src/components/mini-account.tsx`, `src/app/api/mini/route.ts` | `bot/signal_bot/web/mini_identity.py` | `tests/telegram-members.test.mjs`, `bot/tests/test_mini_identity.py` |
+| Telegram synchronization | `src/modules/identity/telegram-sync.ts` | `bot/signal_bot/services/website_sync.py` | `tests/telegram-sync.test.mjs`, `bot/tests/test_website_sync.py` |
+| Release preparation and recovery | `memeland.sh`, `ops/tmux_release.py` | `ops/telegram_setup.py`, `ops/runner.py` | `ops/test_tmux.py`, `ops/test_setup.py`, `ops/test_session.py` |
+| Bot runtime HTTP surface | `bot/signal_bot/web/ipn_server.py`, `bot/signal_bot/web/runtime_routes.py` | health, root, uploads, signed Mini App verification and middleware | `bot/tests/test_runtime_surface.py`, `bot/tests/test_healthz.py` |
 | Deployment / secrets / recovery | `ops/README.md`, `ops/`, `.env.example`, `src/lib/env.ts`, backup/restore scripts | actual service templates and DB path, one-instance SQLite constraint | bot/web security config, `tests/sqlite-backup.test.mjs`; manual staging checklist |
 
 **Map discipline:** paths in this table are starting points, not permission to skip call-site inspection. If a listed test has moved, verify it from the current tree and update this map in the same coherent documentation change.
@@ -47,12 +49,11 @@ Classification is intentionally file-specific. Do not assume every file in a dir
 | `src/app/**`, `src/modules/**`, `src/components/**`, `src/lib/**` | ACTIVE (subject to each module's own imports) | Main website implementation. Routes should delegate to services/DAL. |
 | `bot/main.py`, `bot/signal_bot/handlers/**`, `bot/signal_bot/services/**`, `bot/signal_bot/jobs/**` | ACTIVE with transitional dependencies | Current Telegram runtime; verify handler/job registration before changing a file. |
 | `bot/signal_bot/site/routes.py` | TEST_ONLY | Legacy API adapter regression harness. Its own docstring says it is never called by bot runtime; `test_runtime_surface.py` asserts legacy routes are not imported/exposed. |
-| `bot/signal_bot/web/runtime_routes.py` | ACTIVE, narrow surface | Current internal bot HTTP surface: health/root/upload routes only. Do not add legacy CMS/auth/product endpoints here. |
+| `bot/signal_bot/web/runtime_routes.py` | ACTIVE, narrow surface | Current internal bot HTTP surface: health/root/upload routes and optional signed identity verification. Do not add legacy CMS/auth/product endpoints here. |
 | `bot/signal_bot/site/auth.py`, `vip.py`, `feature_controls.py` | TRANSITIONAL | Still called by some active handlers, e.g. VIP access/admin. Do not delete until website API ports and callers are migrated. |
 | Other `bot/signal_bot/site/**` modules | LEGACY/TRANSITIONAL — verify individually | Some are exercised by isolated adapter tests or still imported. Trace call graph before editing/deleting. |
 | `bot/tests/**` | TEST_ONLY | Regression suite; tests may intentionally instantiate isolated legacy adapters not exposed in production. |
 | `scripts/smoke-admin-auth.mjs` | ACTIVE test orchestrator | Large browser-smoke driver; it imports focused checks from `scripts/lib/`. Do not split solely due to size; preserve exact E2E sequencing. |
-| `docs/PRODUCTION_READINESS_AUDIT.md`, `docs/PRODUCTION_READINESS_PROGRESS.md` | HISTORICAL EVIDENCE | Dated snapshots/defect ledger; current task and HEAD live in PROJECT + fresh GitHub status. |
 
 ## Large-file guidance
 

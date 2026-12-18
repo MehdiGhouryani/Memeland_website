@@ -1,6 +1,6 @@
 # MEMELAND Website
 
-**AI entrypoint:** [AGENTS.md](AGENTS.md) — concise instructions for AI coding agents. [AI Context Map](docs/AI_CONTEXT_MAP.md) routes each task to its source files and tests. [HANDOFF.md](HANDOFF.md) is the bot-specific continuation note.
+**AI entrypoint:** [AGENTS.md](AGENTS.md) — concise instructions for AI coding agents. [AI Context Map](docs/AI_CONTEXT_MAP.md) routes each task to its source files and tests. [برنامه فنی و اقدامات پیش رو](docs/UNIFIED_INTEGRATION_PLAN.md) covers the website, bot, Mini App and VPS.
 
 MemeLand is a brand-first DEX research and opportunity-intelligence website. Its public experience introduces the brand, explains its evidence-led research approach, presents genuine published work, and prioritizes transparent performance reporting when its methodology and evidence are ready. The existing repository also contains deeper Market, Calls, Member and Admin capabilities; these are preserved as domain infrastructure but are not the focus of the brand-site MVP.
 
@@ -10,7 +10,7 @@ MemeLand is a brand-first DEX research and opportunity-intelligence website. Its
 
 **Project guide:** [PROJECT.md](./PROJECT.md) is the single source of truth for ChatGPT/developer instructions, product boundaries, architecture, UX and theme requirements, acceptance criteria, current status, and the implementation sequence. Read it before changing code. Do not create a parallel roadmap or implementation plan.
 
-The website is independent from the existing Telegram bot and its operational database. Read PROJECT.md before making changes. No Telegram synchronization, wallet connection, order execution, exchange account connection, subscription billing or self-service upgrade should be assumed.
+The website and Telegram bot keep separate databases. The [single-host setup](ops/README.md) configures signed identity and synchronization endpoints for Telegram accounts, Alpha Plus and Calls. Wallet connections, trade execution, exchange accounts and billing are outside this integration.
 
 ## Repository workflow
 
@@ -71,7 +71,7 @@ node scripts/check-workspace-accessibility.mjs
 node scripts/check-public-accessibility.mjs
 ```
 
-Review the memeland-admin-accessibility and memeland-public-accessibility archives alongside screenshots, performance samples and bundle diagnostics. See [remaining release checks](docs/PRODUCTION_READINESS_PROGRESS.md) for manual coverage.
+Review the memeland-admin-accessibility and memeland-public-accessibility archives alongside screenshots, performance samples and bundle diagnostics. See [remaining release checks](docs/MANUAL_RELEASE_ACCEPTANCE.md) for manual coverage.
 
 ## Restricted admin access
 
@@ -195,7 +195,7 @@ MEMELAND is a Market-first DEX opportunity-intelligence and trading-community pl
 - Public Calls are returned only when the Call is PUBLISHED + PUBLIC, its parent TOKEN opportunity has an English published profile, and quote/invalidation context is complete. Alpha Plus records, drafts and legacy placeholder records are excluded from public pages and sitemap.
 - OWNER can classify a Call as ALPHA_PLUS. Access requires a separately provisioned Member account plus a current, unexpired and unrevoked ALPHA_PLUS entitlement. Public pages, public DALs, related-content queries and sitemap must never expose Alpha Plus content. Do not treat the visibility label alone as proof of member access.
 - Performance figures stay unpublished until the owner approves the methodology in `docs/performance-methodology-v0.1.md` and the evidence-backed calculation/review pipeline is implemented. Maximum price movement, paper-signal outcomes and actual execution returns must remain separate.
-- No live DEX price feed, Telegram sync, official Alpha Plus destination or payment processing is connected. Use only verified official brand, social and community URLs; never guess them.
+- No live DEX price feed or payment processing is connected. Use only verified official brand, social and community URLs; never guess them.
 
 Visual direction remains premium trading intelligence with a restrained mint and deep-teal product UI. The approved geometric M ribbon at `public/brand/memeland-emblem.webp` remains the primary MEMELAND mark. The homepage hero at `public/brand/memeland-hero-frog.webp` now uses the owner-approved 3D meme-culture scene: a relaxed green mascot, purple hoodie, illustrative meme-coin tokens and a floating island, with violet/blue, green and warm-gold tones that remain legible in both site themes. The artwork does not replace the official mark; the shared `BrandMark` component remains the integration point across the public site, admin shell, empty states and favicon. Emoji are never used as logo substitutes.
 

@@ -19,7 +19,8 @@ import { captureHomepageVisualReview } from "./lib/homepage-visual-smoke.mjs";
 const appUrl = process.env.APP_URL ?? "https://memeland.test";
 const host = new URL(appUrl).host;
 const port = Number(process.env.ADMIN_AUTH_TEST_PORT ?? 31373);
-const localOrigin = `http://localhost:${port}`;
+const localHost = "127.0.0.1";
+const localOrigin = `http://${localHost}:${port}`;
 const adminEmail = "ci-owner@memeland.test";
 const adminName = "CI Test Owner";
 const adminPassword = `${randomBytes(32).toString("base64url")}A1!`;
@@ -1877,7 +1878,7 @@ async function capturePublicScreenshots({ projectSlug, articleSlug, callSlug, ca
       return {
         name: pair.slice(0, separator),
         value: pair.slice(separator + 1),
-        domain: "localhost",
+        domain: localHost,
         path: "/",
         httpOnly: true,
         secure: true,
@@ -3073,7 +3074,7 @@ const childNodeOptions = [
 
 const child = spawn(
   process.execPath,
-  [nextCommand, "start", "--hostname", "::", "--port", String(port)],
+  [nextCommand, "start", "--hostname", localHost, "--port", String(port)],
   {
     env: {
       ...process.env,

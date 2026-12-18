@@ -239,7 +239,7 @@ All state-changing operations must be authorised server-side, validated at bound
 
 ## 13. Visual and interaction direction
 
-Preserve MemeLand's near-black surfaces, mint accent, deep-teal/gold geometric M ribbon emblem and approved DEX discovery artwork (WebP), Estedad Persian font and Inter Latin/market font. The M ribbon remains the one primary brand mark. A purpose-limited frog-coin illustration may appear only in the About page's meme-culture editorial section; it must never become a site-wide mascot, token identity or endorsement. A minimal radar motif may support the Market filter control. Keep the visual balance premium research/market intelligence with a restrained meme-culture personality; avoid cartoon mascots and emoji-based marks.
+Preserve MemeLand's near-black surfaces, mint accent, deep-teal/gold geometric M ribbon emblem and approved DEX discovery artwork (WebP), Estedad Persian font and Inter Latin/market font. The M ribbon remains the one primary brand mark. About uses the geometric M scene. Keep the frog artwork on the homepage. A minimal radar motif may support the Market filter control. Keep the visual balance premium research/market intelligence with a restrained meme-culture personality; avoid cartoon mascots and emoji-based marks.
 
 Priorities:
 - Clear information hierarchy and readable financial data
@@ -271,7 +271,6 @@ Unless separately approved, MemeLand website does not:
 
 - **Primary identity:** `public/brand/memeland-emblem.webp`, the existing owner-approved geometric M ribbon. Retain it in shared BrandMark, header/footer and generic brand states.
 - **Home signature:** `public/brand/memeland-hero-frog.webp`, the owner-approved 896×504 3D meme-culture hero: relaxed green mascot in a purple hoodie, illustrative meme-coin characters, floating island and a violet/blue, green and warm-gold palette. Keep all page copy and calls to action in HTML.
-- **Meme-culture accent:** `public/brand/memeland-frog-coin.webp`, original 288×288 transparent WebP. Use only in the existing About page's meme-culture editorial panel. The art is illustrative and does not depict a real token or imply endorsement or market coverage.
 - **Analytical accent:** `public/brand/memeland-market-radar.webp`, 128×128 transparent WebP. Use as a small decorative image in the Market filter summary control; do not promote it to a second logo.
 
 The home hero deliberately adds violet/blue atmosphere, saturated green and warm-gold coin accents to the established mint/deep-teal product interface. It remains a self-contained image in both themes and is not inverted or CSS-filtered. Its small pixel M motifs are decorative apparel/flag details; the geometric M ribbon remains the sole primary brand mark. The meme-coin faces are illustrative references, not official token/network logos or endorsements. No wordmark, product copy, market data or CTA is embedded in the hero image.

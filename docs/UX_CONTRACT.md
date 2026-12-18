@@ -12,7 +12,7 @@ Preserve the approved brand assets and roles:
 
 - Primary mark: public/brand/memeland-emblem.webp (geometric M ribbon).
 - Home artwork: public/brand/memeland-hero-frog.webp (owner-approved 896×504 WebP: relaxed green mascot in a purple hoodie, illustrative meme-coin character tokens and a floating island, using violet/blue, green and warm-gold tones. Keep all live copy and calls to action in HTML; the image contains no wordmark, market data or CTA).
-- About-page accent: the geometric M SVG scene in src/components/brand/. The older memeland-frog-coin.webp asset is retained for reference but is not used by application source.
+- About-page accent: the geometric M SVG scene in src/components/brand/.
 - Market-filter accent only: public/brand/memeland-market-radar.webp.
 - Persian typography: locally hosted Estedad Variable.
 - Latin/UI/market-data typography: locally hosted Inter Variable.

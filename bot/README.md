@@ -6,8 +6,7 @@ This folder contains the Telegram bot runtime within the MemeLand monorepo.
 
 - Start at [repository AGENTS.md](../AGENTS.md), then use [AI Context Map](../docs/AI_CONTEXT_MAP.md) for the exact handler/service/test chain.
 - [PROJECT.md](../PROJECT.md) contains the shared product, security and architecture invariants.
-- [HANDOFF.md](../HANDOFF.md) contains only the current bot phase and immediate next task.
-- [Unified integration plan](../docs/UNIFIED_INTEGRATION_PLAN.md) is a planning reference; it is not permission to bypass the current P2 phase gates.
+- [Unified integration plan](../docs/UNIFIED_INTEGRATION_PLAN.md) tracks outstanding work and acceptance checks.
 
 ## Layout
 
@@ -17,7 +16,7 @@ This folder contains the Telegram bot runtime within the MemeLand monorepo.
 - `signal_bot/jobs/`: worker and scheduled-task registration.
 - `signal_bot/db/`: bot-owned delivery/runtime persistence and transitional repositories.
 - `signal_bot/site/`: mixed transitional/legacy website adapters; see its local README before editing.
-- `signal_bot/web/`: small active internal HTTP surface (health, root retirement response and local uploads).
+- `signal_bot/web/`: small active internal HTTP surface (health, root retirement response, local uploads and optional signed Mini App verification).
 - `tests/`, `tools/`: bot regression and maintenance tools.
 
 ## Local verification (no live bot)

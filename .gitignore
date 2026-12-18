@@ -29,8 +29,8 @@ bot/**/*.sqlite3
 bot/**/*.sqlite3-*
 bot/**/*.pkl
 bot/**/*.pid
-bot/**/__pycache__/
-bot/**/*.py[cod]
+__pycache__/
+*.py[cod]
 bot/.venv/
 bot/venv/
 bot/.pytest_cache/
